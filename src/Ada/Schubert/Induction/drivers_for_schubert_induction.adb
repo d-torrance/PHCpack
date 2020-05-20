@@ -4,7 +4,7 @@ with Standard_Natural_Numbers_io;        use Standard_Natural_Numbers_io;
 with Standard_Integer_Numbers_io;        use Standard_Integer_Numbers_io;
 with Standard_Complex_Numbers;
 with Multprec_Natural_Numbers_io;        use Multprec_Natural_Numbers_io;
-with Standard_Natural_Vectors_io;        use Standard_Natural_Vectors_io;
+with Standard_Natural_Vectors_io;
 with Standard_Complex_Norms_Equals;      use Standard_Complex_Norms_Equals;
 with Standard_Natural_Matrices;          use Standard_Natural_Matrices;
 with Standard_Complex_Matrices;
@@ -21,10 +21,8 @@ with QuadDobl_Complex_Poly_Systems_io;   use QuadDobl_Complex_Poly_Systems_io;
 with Matrix_Indeterminates;
 with Standard_Homotopy;
 with Standard_Complex_Solutions_io;      use Standard_Complex_Solutions_io;
-with DoblDobl_Complex_Solutions_io;      use DoblDobl_Complex_Solutions_io;
-with QuadDobl_Complex_Solutions_io;      use QuadDobl_Complex_Solutions_io;
+with Black_Box_Root_Refiners;
 with Standard_IncFix_Continuation;       use Standard_IncFix_Continuation;
-with Drivers_for_Poly_Continuation;
 with Brackets_io;                        use Brackets_io;
 with Bracket_Monomials_io;               use Bracket_Monomials_io;
 with Drivers_for_Pieri_Homotopies;       use Drivers_for_Pieri_Homotopies;
@@ -39,7 +37,6 @@ with QuadDobl_Solution_Posets;
 with Wrapped_Path_Trackers;
 with Setup_Flag_Homotopies;
 with Moving_Flag_Homotopies;
-with Moving_Flag_Continuation;
 with Checker_Poset_Deformations;
 with Resolve_Schubert_Problems;          use Resolve_Schubert_Problems;
 with Write_Seed_Number;
@@ -238,15 +235,71 @@ package body Drivers_for_Schubert_Induction is
     end loop;
   end Intersection_Conditions;
 
+  function Is_Valid_Bracket
+             ( n : natural32; b : Bracket;
+               verbose : boolean := true ) return boolean is
+  begin
+    for k in b'range loop
+      if b(k) < 1 then
+        if verbose then
+          put("Entry "); put(k,1); put(" in "); Brackets_io.put(b);
+          put_line(" < 1, invalid bracket.");
+        end if;
+        return false;
+      elsif b(k) > n then
+        if verbose then
+          put("Entry "); put(k,1); put(" in "); Brackets_io.put(b);
+          put(" > "); put(n,1); put_line(", invalid bracket.");
+        end if;
+        return false;
+      elsif k > b'first then
+        if b(k-1) >= b(k) then
+          if verbose then
+            put("Entry "); put(k-1,1); put(" in "); Brackets_io.put(b);
+            put(" >= entry "); put(k,1); put_line(", invalid bracket.");
+          end if;
+          return false;
+        end if;
+      end if;
+    end loop;
+    return true;
+  end Is_Valid_Bracket;
+
+  function Is_Valid_Intersection_Condition
+             ( n : natural32; bm : Bracket_Monomial;
+               verbose : boolean := true ) return boolean is
+
+    res : boolean := true;
+
+    procedure Verify ( b : in Bracket; continue : out boolean ) is
+    begin
+      continue := Is_Valid_Bracket(n,b,verbose);
+      if not continue
+       then res := false;
+      end if;
+    end Verify;
+    procedure enum is new Enumerate_Brackets(Verify);
+
+  begin
+    enum(bm);
+    return res;
+  end Is_Valid_Intersection_Condition;
+
   procedure Resolve_Intersection_Condition ( n : in natural32 ) is
 
     bm : Bracket_Monomial := Prompt_for_Bracket_Monomial;
     nbsols : Natural_Number;
+    isvalid : boolean;
 
   begin
     put("Your product : "); put(bm); new_line;
-    Create_Intersection_Poset(integer32(n),bm,nbsols);
-    Multprec_Natural_Numbers.Clear(nbsols);
+    isvalid := Is_Valid_Intersection_Condition(n,bm);
+    if not isvalid then
+      put_line("Your product is not a valid intersection condition.");
+    else
+      Create_Intersection_Poset(integer32(n),bm,nbsols);
+      Multprec_Natural_Numbers.Clear(nbsols);
+    end if;
     Clear(bm);
   end Resolve_Intersection_Condition;
 
@@ -287,13 +340,82 @@ package body Drivers_for_Schubert_Induction is
     end loop;
   end Read_Intersection_Conditions;
 
+  function Standard_System_Solved
+              ( n,k : integer32;
+                q,rows,cols : Standard_Natural_Vectors.Vector;
+                minrep : boolean;
+                cnds : Standard_Natural_VecVecs.Link_to_VecVec;
+                vfs : Standard_Complex_VecMats.VecMat ) 
+              return Standard_Complex_Poly_Systems.Link_to_Poly_Sys is
+
+    res : Standard_Complex_Poly_Systems.Link_to_Poly_Sys;
+    mf : constant Standard_Complex_Matrices.Matrix(1..n,1..n)
+       := Setup_Flag_Homotopies.Moved_Flag(n);
+
+  begin
+    if minrep then
+      Moving_Flag_Homotopies.Minimal_Flag_Conditions
+        (n,k,q,rows,cols,cnds.all,mf,vfs,res);
+    else
+      Moving_Flag_Homotopies.Flag_Conditions
+        (n,k,q,rows,cols,cnds.all,mf,vfs,res);
+    end if;
+    return res;
+  end Standard_System_Solved;
+
+  function DoblDobl_System_Solved
+              ( n,k : integer32;
+                q,rows,cols : Standard_Natural_Vectors.Vector;
+                minrep : boolean;
+                cnds : Standard_Natural_VecVecs.Link_to_VecVec;
+                vfs : DoblDobl_Complex_VecMats.VecMat ) 
+              return DoblDobl_Complex_Poly_Systems.Link_to_Poly_Sys is
+
+    res : DoblDobl_Complex_Poly_Systems.Link_to_Poly_Sys;
+    mf : constant DoblDobl_Complex_Matrices.Matrix(1..n,1..n)
+       := Setup_Flag_Homotopies.Moved_Flag(n);
+
+  begin
+    if minrep then
+      Moving_Flag_Homotopies.Minimal_Flag_Conditions
+        (n,k,q,rows,cols,cnds.all,mf,vfs,res);
+    else
+      Moving_Flag_Homotopies.Flag_Conditions
+        (n,k,q,rows,cols,cnds.all,mf,vfs,res);
+    end if;
+    return res;
+  end DoblDobl_System_Solved;
+
+  function QuadDobl_System_Solved
+              ( n,k : integer32;
+                q,rows,cols : Standard_Natural_Vectors.Vector;
+                minrep : boolean;
+                cnds : Standard_Natural_VecVecs.Link_to_VecVec;
+                vfs : QuadDobl_Complex_VecMats.VecMat ) 
+              return QuadDobl_Complex_Poly_Systems.Link_to_Poly_Sys is
+
+    res : QuadDobl_Complex_Poly_Systems.Link_to_Poly_Sys;
+    mf : constant QuadDobl_Complex_Matrices.Matrix(1..n,1..n)
+       := Setup_Flag_Homotopies.Moved_Flag(n);
+
+  begin
+    if minrep then
+      Moving_Flag_Homotopies.Minimal_Flag_Conditions
+        (n,k,q,rows,cols,cnds.all,mf,vfs,res);
+    else
+      Moving_Flag_Homotopies.Flag_Conditions
+        (n,k,q,rows,cols,cnds.all,mf,vfs,res);
+    end if;
+    return res;
+  end QuadDobl_System_Solved;
+
   procedure Write_Results
               ( file : in file_type; n,k : in integer32;
                 q,rows,cols : in Standard_Natural_Vectors.Vector;
                 minrep : in boolean;
                 cnds : in Standard_Natural_VecVecs.Link_to_VecVec;
                 vfs : in Standard_Complex_VecMats.VecMat;
-                sols : in Standard_Complex_Solutions.Solution_List;
+                sols : in out Standard_Complex_Solutions.Solution_List;
                 fsys : out Standard_Complex_Poly_Systems.Link_to_Poly_Sys ) is
 
     use Standard_Complex_Poly_Systems;
@@ -302,7 +424,7 @@ package body Drivers_for_Schubert_Induction is
     f : Link_to_Poly_Sys;
     mf : constant Standard_Complex_Matrices.Matrix(1..n,1..n)
        := Setup_Flag_Homotopies.Moved_Flag(n);
-    locmap : Standard_Natural_Matrices.Matrix(1..n,1..k)
+    locmap : constant Standard_Natural_Matrices.Matrix(1..n,1..k)
            := Checker_Localization_Patterns.Column_Pattern(n,k,q,rows,cols);
     dim : constant natural32
         := Checker_Localization_Patterns.Degree_of_Freedom(locmap);
@@ -351,18 +473,10 @@ package body Drivers_for_Schubert_Induction is
         tmp := Tail_Of(tmp);
       end loop;
     end if;
-    if minrep then
-      Moving_Flag_Homotopies.Minimal_Flag_Conditions
-        (n,k,q,rows,cols,cnds.all,mf,vfs,f);
-    else
-      Moving_Flag_Homotopies.Flag_Conditions
-        (n,k,q,rows,cols,cnds.all,mf,vfs,f);
-    end if;
+    f := Standard_System_Solved(n,k,q,rows,cols,minrep,cnds,vfs);
     put_line(file,"THE POLYNOMIAL SYSTEM :"); put_line(file,f.all);
-    if not Is_Null(sols) then
-      new_line(file);
-      put_line(file,"THE SOLUTIONS :");
-      put(file,Length_Of(sols),natural32(Head_Of(sols).n),sols);
+    if not Is_Null(sols)
+     then Black_Box_Root_Refiners.Refine_Roots(file,f.all,sols);
     end if;
     fsys := f;
   end Write_Results;
@@ -373,7 +487,7 @@ package body Drivers_for_Schubert_Induction is
                 minrep : in boolean;
                 cnds : in Standard_Natural_VecVecs.Link_to_VecVec;
                 vfs : in DoblDobl_Complex_VecMats.VecMat;
-                sols : in DoblDobl_Complex_Solutions.Solution_List;
+                sols : in out DoblDobl_Complex_Solutions.Solution_List;
                 fsys : out DoblDobl_Complex_Poly_Systems.Link_to_Poly_Sys ) is
 
     use DoblDobl_Complex_Poly_Systems;
@@ -382,7 +496,7 @@ package body Drivers_for_Schubert_Induction is
     f : Link_to_Poly_Sys;
     mf : constant DoblDobl_Complex_Matrices.Matrix(1..n,1..n)
        := Setup_Flag_Homotopies.Moved_Flag(n);
-    locmap : Standard_Natural_Matrices.Matrix(1..n,1..k)
+    locmap : constant Standard_Natural_Matrices.Matrix(1..n,1..k)
            := Checker_Localization_Patterns.Column_Pattern(n,k,q,rows,cols);
     dim : constant natural32
         := Checker_Localization_Patterns.Degree_of_Freedom(locmap);
@@ -431,18 +545,10 @@ package body Drivers_for_Schubert_Induction is
         tmp := Tail_Of(tmp);
       end loop;
     end if;
-    if minrep then
-      Moving_Flag_Homotopies.Minimal_Flag_Conditions
-        (n,k,q,rows,cols,cnds.all,mf,vfs,f);
-    else
-      Moving_Flag_Homotopies.Flag_Conditions
-        (n,k,q,rows,cols,cnds.all,mf,vfs,f);
-    end if;
+    f := DoblDobl_System_Solved(n,k,q,rows,cols,minrep,cnds,vfs);
     put_line(file,"THE POLYNOMIAL SYSTEM :"); put_line(file,f.all);
-    if not Is_Null(sols) then
-      new_line(file);
-      put_line(file,"THE SOLUTIONS :");
-      put(file,Length_Of(sols),natural32(Head_Of(sols).n),sols);
+    if not Is_Null(sols)
+     then Black_Box_Root_Refiners.Refine_Roots(file,f.all,sols);
     end if;
     fsys := f;
   end Write_Results;
@@ -453,7 +559,7 @@ package body Drivers_for_Schubert_Induction is
                 minrep : in boolean;
                 cnds : in Standard_Natural_VecVecs.Link_to_VecVec;
                 vfs : in QuadDobl_Complex_VecMats.VecMat;
-                sols : in QuadDobl_Complex_Solutions.Solution_List;
+                sols : in out QuadDobl_Complex_Solutions.Solution_List;
                 fsys : out QuadDobl_Complex_Poly_Systems.Link_to_Poly_Sys ) is
 
     use QuadDobl_Complex_Poly_Systems;
@@ -462,7 +568,7 @@ package body Drivers_for_Schubert_Induction is
     f : Link_to_Poly_Sys;
     mf : constant QuadDobl_Complex_Matrices.Matrix(1..n,1..n)
        := Setup_Flag_Homotopies.Moved_Flag(n);
-    locmap : Standard_Natural_Matrices.Matrix(1..n,1..k)
+    locmap : constant Standard_Natural_Matrices.Matrix(1..n,1..k)
            := Checker_Localization_Patterns.Column_Pattern(n,k,q,rows,cols);
     dim : constant natural32
         := Checker_Localization_Patterns.Degree_of_Freedom(locmap);
@@ -511,18 +617,10 @@ package body Drivers_for_Schubert_Induction is
         tmp := Tail_Of(tmp);
       end loop;
     end if;
-    if minrep then
-      Moving_Flag_Homotopies.Minimal_Flag_Conditions
-        (n,k,q,rows,cols,cnds.all,mf,vfs,f);
-    else
-      Moving_Flag_Homotopies.Flag_Conditions
-        (n,k,q,rows,cols,cnds.all,mf,vfs,f);
-    end if;
+    f := QuadDobl_System_Solved(n,k,q,rows,cols,minrep,cnds,vfs);
     put_line(file,"THE POLYNOMIAL SYSTEM :"); put_line(file,f.all);
-    if not Is_Null(sols) then
-      new_line(file);
-      put_line(file,"THE SOLUTIONS :");
-      put(file,Length_Of(sols),natural32(Head_Of(sols).n),sols);
+    if not Is_Null(sols)
+     then Black_Box_Root_Refiners.Refine_Roots(file,f.all,sols);
     end if;
     fsys := f;
   end Write_Results;
@@ -756,8 +854,11 @@ package body Drivers_for_Schubert_Induction is
   procedure Reporting_Moving_Flag_Continuation
               ( n,k : in integer32; tol : in double_float;
                 rows,cols : in Standard_Natural_Vectors.Vector;
-                verify,minrep : in boolean;
+                verify,minrep,tosqr : in boolean;
                 cnds : in Standard_Natural_VecVecs.Link_to_VecVec ) is
+
+  -- DESCRIPTION :
+  --   Prompts the user for the name of the output file
 
     file : file_type;
 
@@ -767,14 +868,14 @@ package body Drivers_for_Schubert_Induction is
     Read_Name_and_Create_File(file);
     new_line;
     Reporting_Moving_Flag_Continuation
-      (file,n,k,tol,rows,cols,verify,minrep,cnds);
+      (file,n,k,tol,rows,cols,verify,minrep,tosqr,cnds);
   end Reporting_Moving_Flag_Continuation;
 
   procedure Reporting_Moving_Flag_Continuation
               ( file : in file_type; tune : in boolean;
                 n,k : in integer32; tol : in double_float;
                 rows,cols : in Standard_Natural_Vectors.Vector;
-                verify,minrep : in boolean;
+                verify,minrep,tosqr : in boolean;
                 cnds : in Standard_Natural_VecVecs.Link_to_VecVec;
                 sols : out Standard_Complex_Solutions.Solution_List;
                 fsys : out Standard_Complex_Poly_Systems.Link_to_Poly_Sys;
@@ -794,7 +895,7 @@ package body Drivers_for_Schubert_Induction is
     flags := Random_Flags(n,cnds'last);
     tstart(timer);
     Checker_Poset_Deformations.Track_All_Paths_in_Poset
-      (file,n,k,ps,verify,minrep,cnds.all,flags,tol,sols);
+      (file,n,k,0,ps,verify,minrep,tosqr,cnds.all,flags,tol,sols);
     tstop(timer);
     new_line(file);
     print_times(file,timer,"tracking all paths");
@@ -805,7 +906,7 @@ package body Drivers_for_Schubert_Induction is
               ( file : in file_type;
                 n,k : in integer32; tol : in double_float;
                 rows,cols : in Standard_Natural_Vectors.Vector;
-                verify,minrep : in boolean;
+                verify,minrep,tosqr : in boolean;
                 cnds : in Standard_Natural_VecVecs.Link_to_VecVec ) is
 
     sols : Standard_Complex_Solutions.Solution_List;
@@ -814,7 +915,7 @@ package body Drivers_for_Schubert_Induction is
 
   begin
     Reporting_Moving_Flag_Continuation
-      (file,true,n,k,tol,rows,cols,verify,minrep,cnds,sols,fsys,flgs);
+      (file,true,n,k,tol,rows,cols,verify,minrep,tosqr,cnds,sols,fsys,flgs);
   end Reporting_Moving_Flag_Continuation;
 
   procedure Run_Moving_Flag_Continuation ( n,k : in integer32 ) is
@@ -826,7 +927,7 @@ package body Drivers_for_Schubert_Induction is
     happy : boolean;
     tol : constant double_float := 1.0E-5;
     ans : character;
-    verify,minrep : boolean;
+    verify,minrep,tosquare : boolean;
     outlvl : natural32;
 
   begin
@@ -850,7 +951,11 @@ package body Drivers_for_Schubert_Induction is
     put("Use an efficient problem formulation ? (y/n) ");
     Ask_Yes_or_No(ans);
     minrep := (ans = 'y');
-    Reporting_Moving_Flag_Continuation(n,k,tol,rows,cols,verify,minrep,cnds);
+    put("Square the overdetermined homotopies ? (y/n) ");
+    Ask_Yes_or_No(ans);
+    tosquare := (ans = 'y');
+    Reporting_Moving_Flag_Continuation
+      (n,k,tol,rows,cols,verify,minrep,tosquare,cnds);
   end Run_Moving_Flag_Continuation;
 
   procedure Set_Symbol_Table
@@ -1008,6 +1113,8 @@ package body Drivers_for_Schubert_Induction is
    -- a,b : Standard_Complex_Matrices.Matrix(1..n,1..n);
 
   begin
+    put_line(file,"The start flag :"); put(file,stf);
+    put_line(file,"The target flag :"); put(file,tgf);
    -- b1(nv+1) := Create(1.0);
    -- for i in flagpols'range(1) loop
    --   for j in flagpols'range(2) loop
@@ -1019,8 +1126,8 @@ package body Drivers_for_Schubert_Induction is
    -- put_line(file,"the target flags : "); put(file,b);
     Setup_Flag_Homotopies.Add_t_Symbol;
     Moving_Flag_Homotopies.Flag_Conditions(n,k,q,rows,cols,cnd,stf,tgf,hom);
-   -- put_line(file,"the cheater's homotopy : ");
-   -- put_line(file,hom.all);
+    put_line(file,"the cheater's homotopy : ");
+    put_line(file,hom.all);
     declare
      -- sth : constant Poly_Sys(hom'range)
      --     := Standard_Complex_Poly_SysFun.Eval(hom.all,Create(0.0),nv+1);
@@ -1109,7 +1216,6 @@ package body Drivers_for_Schubert_Induction is
   --   Process the m conditions stored in conds on k-planes in n-space.
   --   Returns the intersection poset.
 
-    use Intersection_Posets;
     res : Intersection_Poset(m-1);
     p : constant Standard_Natural_Vectors.Vector(1..n)
       := Identity_Permutation(natural32(n));
@@ -1187,6 +1293,39 @@ package body Drivers_for_Schubert_Induction is
     return res;
   end Remaining_Intersection_Conditions;            
 
+  procedure Prompt_for_Resolve_Options
+              ( outlvl : out natural32; nt : out integer32;
+                monitor,verify,minrep,tosquare : out boolean ) is
+
+  -- DESCRIPTION :
+  --   Prompts the user for the options of the resolve procedure.
+
+  -- ON RETURN :
+  --   outlvl   0, 1, or 2, if 0, then no intermediate output;
+  --   nt       number of tasks, if zero, then no multitasking;
+  --   monitor  flag to write output to monitor the progress;
+  --   verify   flag to perform additional verifications;
+  --   minrep   flag for an efficient problem formulation;
+  --   tosquare flag to square the overdetermined homotopies.
+
+    ans : character;
+
+  begin
+    outlvl := Prompt_for_Output_Level;
+    monitor := (outlvl > 0);
+    verify := (outlvl = 2);
+    new_line;
+    put("Use an efficient problem formulation ? (y/n) ");
+    Ask_Yes_or_No(ans);
+    minrep := (ans = 'y');
+    put("Square the overdetermined homotopies ? (y/n) ");
+    Ask_Yes_or_No(ans);
+    tosquare := (ans = 'y');
+    put("Give the number of tasks (0 for no multitasking) : ");
+    nt := 0;
+    get(nt); skip_line; -- needed for the next option
+  end Prompt_for_Resolve_Options;
+
   procedure Resolve_Schubert_Problem
               ( file : in file_type;
                 n,k : in integer32; cnd : in Array_of_Brackets;
@@ -1195,11 +1334,10 @@ package body Drivers_for_Schubert_Induction is
     use Standard_Complex_Poly_Systems;
     use Standard_Complex_Solutions;
     use Standard_Solution_Posets;
-    use Intersection_Posets;
 
-    monitor,report,verify,minrep : boolean;
+    monitor,report,verify,minrep,tosquare : boolean;
     outlvl : natural32 := 0;
-    ans : character;
+    nt : integer32 := 0;
     nbc : constant integer32 := cnd'last;
     ips : Intersection_Poset(nbc-1) := Process_Conditions(n,k,nbc,cnd);
     sps : Solution_Poset(ips.m) := Create(ips);
@@ -1234,24 +1372,22 @@ package body Drivers_for_Schubert_Induction is
       put(file,flags(i).all);
       new_line(file);
     end loop;
-    outlvl := Prompt_for_Output_Level;
-    monitor := (outlvl > 0);
-    verify := (outlvl = 2);
-    new_line;
-    put("Use an efficient problem formulation ? (y/n) ");
-    Ask_Yes_or_No(ans);
-    minrep := (ans = 'y');
+    Prompt_for_Resolve_Options(outlvl,nt,monitor,verify,minrep,tosquare);
     new_line(file);
     if minrep
      then put_line(file,"An efficient problem formulation will be used.");
      else put_line(file,"A less efficient problem formulation will be used.");
     end if;
+    if tosquare
+     then put_line(file,"Overdetermined homotopies will be made square.");
+     else put_line(file,"Gauss-Newton trackers in overdetermined homotopies.");
+    end if;
     Wrapped_Path_Trackers.Set_Parameters(file,report);
     tstart(timer);
     if outlvl = 0 then
-      Resolve(n,k,tol,ips,sps,minrep,conds,flags,sols);
+      Resolve(n,k,nt,tol,ips,sps,minrep,tosquare,conds,flags,sols);
     else
-      Resolve(file,monitor,report,n,k,tol,ips,sps,verify,minrep,
+      Resolve(file,monitor,report,n,k,nt,tol,ips,sps,verify,minrep,tosquare,
               conds,flags,sols);
     end if;
     tstop(timer);
@@ -1261,6 +1397,7 @@ package body Drivers_for_Schubert_Induction is
     new_line(file);
     Write_Seed_Number(file);
     put_line(file,Greeting_Banners.Version);
+    Standard_Natural_VecVecs.Clear(conds);
   end Resolve_Schubert_Problem;
 
   procedure Resolve_Schubert_Problem
@@ -1271,11 +1408,10 @@ package body Drivers_for_Schubert_Induction is
     use DoblDobl_Complex_Poly_Systems;
     use DoblDobl_Complex_Solutions;
     use DoblDobl_Solution_Posets;
-    use Intersection_Posets;
 
-    monitor,report,verify,minrep : boolean;
+    monitor,report,verify,minrep,tosquare : boolean;
     outlvl : natural32 := 0;
-    ans : character;
+    nt : integer32 := 0;
     nbc : constant integer32 := cnd'last;
     ips : Intersection_Poset(nbc-1) := Process_Conditions(n,k,nbc,cnd);
     sps : Solution_Poset(ips.m) := Create(ips);
@@ -1310,24 +1446,22 @@ package body Drivers_for_Schubert_Induction is
       put(file,flags(i).all);
       new_line(file);
     end loop;
-    outlvl := Prompt_for_Output_Level;
-    monitor := (outlvl > 0);
-    verify := (outlvl = 2);
-    new_line;
-    put("Use an efficient problem formulation ? (y/n) ");
-    Ask_Yes_or_No(ans);
-    minrep := (ans = 'y');
+    Prompt_for_Resolve_Options(outlvl,nt,monitor,verify,minrep,tosquare);
     new_line(file);
     if minrep
      then put_line(file,"An efficient problem formulation will be used.");
      else put_line(file,"A less efficient problem formulation will be used.");
     end if;
+    if tosquare
+     then put_line(file,"Overdetermined homotopies will be made square.");
+     else put_line(file,"Gauss-Newton trackers in overdetermined homotopies.");
+    end if;
     Wrapped_Path_Trackers.Set_Parameters(file,report);
     tstart(timer);
     if outlvl = 0 then
-      Resolve(n,k,tol,ips,sps,minrep,conds,flags,sols);
+      Resolve(n,k,nt,tol,ips,sps,minrep,tosquare,conds,flags,sols);
     else
-      Resolve(file,monitor,report,n,k,tol,ips,sps,verify,minrep,
+      Resolve(file,monitor,report,n,k,nt,tol,ips,sps,verify,minrep,tosquare,
               conds,flags,sols);
     end if;
     tstop(timer);
@@ -1337,6 +1471,7 @@ package body Drivers_for_Schubert_Induction is
     new_line(file);
     Write_Seed_Number(file);
     put_line(file,Greeting_Banners.Version);
+    Standard_Natural_VecVecs.Clear(conds);
   end Resolve_Schubert_Problem;
 
   procedure Resolve_Schubert_Problem
@@ -1347,11 +1482,10 @@ package body Drivers_for_Schubert_Induction is
     use QuadDobl_Complex_Poly_Systems;
     use QuadDobl_Complex_Solutions;
     use QuadDobl_Solution_Posets;
-    use Intersection_Posets;
 
-    monitor,report,verify,minrep : boolean;
+    monitor,report,verify,minrep,tosquare : boolean;
     outlvl : natural32 := 0;
-    ans : character;
+    nt : integer32 := 0;
     nbc : constant integer32 := cnd'last;
     ips : Intersection_Poset(nbc-1) := Process_Conditions(n,k,nbc,cnd);
     sps : Solution_Poset(ips.m) := Create(ips);
@@ -1362,7 +1496,7 @@ package body Drivers_for_Schubert_Induction is
          := Bracket_to_Vector(cnd(cnd'first).all);
     cols : constant Standard_Natural_Vectors.Vector
          := Bracket_to_Vector(cnd(cnd'first+1).all);
-    conds : Standard_Natural_VecVecs.VecVec(1..nbc-2)
+    conds : constant Standard_Natural_VecVecs.VecVec(1..nbc-2)
           := Remaining_Intersection_Conditions(cnd);
     link2conds : constant Standard_Natural_VecVecs.Link_to_VecVec
                := new Standard_Natural_VecVecs.VecVec'(conds);
@@ -1386,24 +1520,22 @@ package body Drivers_for_Schubert_Induction is
       put(file,flags(i).all);
       new_line(file);
     end loop;
-    outlvl := Prompt_for_Output_Level;
-    monitor := (outlvl > 0);
-    verify := (outlvl = 2);
-    new_line;
-    put("Use an efficient problem formulation ? (y/n) ");
-    Ask_Yes_or_No(ans);
-    minrep := (ans = 'y');
+    Prompt_for_Resolve_Options(outlvl,nt,monitor,verify,minrep,tosquare);
     new_line(file);
     if minrep
      then put_line(file,"An efficient problem formulation will be used.");
      else put_line(file,"A less efficient problem formulation will be used.");
     end if;
+    if tosquare
+     then put_line(file,"Overdetermined homotopies will be made square.");
+     else put_line(file,"Gauss-Newton trackers in overdetermined homotopies.");
+    end if;
     Wrapped_Path_Trackers.Set_Parameters(file,report);
     tstart(timer);
     if outlvl = 0 then
-      Resolve(n,k,tol,ips,sps,minrep,conds,flags,sols);
+      Resolve(n,k,nt,tol,ips,sps,minrep,tosquare,conds,flags,sols);
     else
-      Resolve(file,monitor,report,n,k,tol,ips,sps,verify,minrep,
+      Resolve(file,monitor,report,n,k,nt,tol,ips,sps,verify,minrep,tosquare,
               conds,flags,sols);
     end if;
     tstop(timer);
@@ -1421,7 +1553,7 @@ package body Drivers_for_Schubert_Induction is
     file : file_type;
     cnd : constant Array_of_Brackets := Create(bm);
     nbc : constant integer32 := cnd'last;
-    flags : Standard_Complex_VecMats.VecMat(1..nbc-2)
+    flags : constant Standard_Complex_VecMats.VecMat(1..nbc-2)
        -- := Random_Flags(n,nbc-2);
           := Prompt_for_Generic_Flags(n,nbc-2);
 
@@ -1439,7 +1571,7 @@ package body Drivers_for_Schubert_Induction is
     file : file_type;
     cnd : constant Array_of_Brackets := Create(bm);
     nbc : constant integer32 := cnd'last;
-    flags : DoblDobl_Complex_VecMats.VecMat(1..nbc-2)
+    flags : constant DoblDobl_Complex_VecMats.VecMat(1..nbc-2)
        -- := Random_Flags(n,nbc-2);
           := Prompt_for_Generic_Flags(n,nbc-2);
 
@@ -1457,7 +1589,7 @@ package body Drivers_for_Schubert_Induction is
     file : file_type;
     cnd : constant Array_of_Brackets := Create(bm);
     nbc : constant integer32 := cnd'last;
-    flags : QuadDobl_Complex_VecMats.VecMat(1..nbc-2)
+    flags : constant QuadDobl_Complex_VecMats.VecMat(1..nbc-2)
        -- := Random_Flags(n,nbc-2);
           := Prompt_for_Generic_Flags(n,nbc-2);
 
@@ -1498,29 +1630,34 @@ package body Drivers_for_Schubert_Induction is
     cnds : Standard_Natural_VecVecs.Link_to_VecVec;
     nbsols : Natural_Number;
     ans : character;
-    inpt : boolean;
-    tol : double_float := 1.0E-5;
+    isvalid,inpt : boolean;
+   -- tol : constant double_float := 1.0E-5;
 
   begin
-    Intersection_Conditions(bm,rows,cols,cnds);
-    k := rows'last;
-    new_line;
-    put_line("MENU for Littlewood-Richardson homotopies :");
-    put_line("  0. solve a generic instance for random flags;");
-    put_line("  1. run a cheater's homotopy to other random flags;");
-    put_line("  2. solve a specific instance via cheater to given flags.");
-    put("Type 0, 1, or 2 to select from menu : ");
-    Ask_Alternative(ans,"012");
-    if ans = '0' then
-      Resolve_Schubert_Problem(n,k,bm);
+    isvalid := Is_Valid_Intersection_Condition(natural32(n),bm);
+    if not isvalid then
+      put_line("Your product is not a valid intersection condition.");
     else
+      Intersection_Conditions(bm,rows,cols,cnds);
+      k := rows'last;
       new_line;
-      put_line("resolving the intersection conditions ...");
-      Create_Intersection_Poset(n,bm,nbsols);
-      put("Number of isolated solutions : "); put(nbsols); new_line;
-      if nbsols > 0 then
-        inpt := (ans = '2');
-        Run_Cheater_Flag_Homotopy(n,k,rows.all,cols.all,cnds,inpt);
+      put_line("MENU for Littlewood-Richardson homotopies :");
+      put_line("  0. solve a generic instance for random flags;");
+      put_line("  1. run a cheater's homotopy to other random flags;");
+      put_line("  2. solve a specific instance via cheater to given flags.");
+      put("Type 0, 1, or 2 to select from menu : ");
+      Ask_Alternative(ans,"012");
+      if ans = '0' then
+        Resolve_Schubert_Problem(n,k,bm);
+      else
+        new_line;
+        put_line("resolving the intersection conditions ...");
+        Create_Intersection_Poset(n,bm,nbsols);
+        put("Number of isolated solutions : "); put(nbsols); new_line;
+        if nbsols > 0 then
+          inpt := (ans = '2');
+          Run_Cheater_Flag_Homotopy(n,k,rows.all,cols.all,cnds,inpt);
+        end if;
       end if;
     end if;
     Clear(bm);

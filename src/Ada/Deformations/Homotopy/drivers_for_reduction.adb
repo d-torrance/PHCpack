@@ -2,10 +2,12 @@ with Communications_with_User;           use Communications_with_User;
 with Timing_Package;                     use Timing_Package;
 with Numbers_io;                         use Numbers_io;
 with Standard_Natural_Numbers_io;        use Standard_Natural_Numbers_io;
-with Standard_Integer_Numbers;           use Standard_Integer_Numbers;
 with Standard_Natural_Vectors;
 with Standard_Complex_Polynomials;       use Standard_Complex_Polynomials;
 with Standard_Complex_Poly_Systems_io;   use Standard_Complex_Poly_Systems_io;
+with DoblDobl_Complex_Poly_Systems_io;   use DoblDobl_Complex_Poly_Systems_io;
+with QuadDobl_Complex_Poly_Systems_io;   use QuadDobl_Complex_Poly_Systems_io;
+with Total_Degree_Start_Systems;         use Total_Degree_Start_Systems;
 with Reduction_of_Polynomial_Systems;    use Reduction_of_Polynomial_Systems;
 with Reduction_of_Nonsquare_Systems;     use Reduction_of_Nonsquare_Systems;
 
@@ -34,6 +36,10 @@ package body Drivers_for_Reduction is
   end Display_Info;
 
   procedure Display_Menu ( exit_opt : in boolean; ans : in out character ) is
+
+  -- DESCRIPTION :
+  --   Shows the general menu for reduction methods,
+  --   prompting for a selection.
 
     m : array(0..3) of string(1..65);
 
@@ -65,7 +71,44 @@ package body Drivers_for_Reduction is
     end loop;
   end Display_Menu;
 
-  procedure Rationalize ( p : in out Poly_Sys ) is
+  procedure Linear_Display_Menu
+              ( exit_opt : in boolean; ans : in out character ) is
+
+  -- DESCRIPTION :
+  --   Shows the restricted menu for linear reduction methods,
+  --   prompting for a selection.
+
+    m : array(0..2) of string(1..65);
+
+  begin
+    m(0):="  0 : No Reduction            : leave the menu                   ";
+    m(1):="  1 : Linear Reduction        : triangulate coefficient matrix   ";
+    m(2):="  2 : Sparse Linear Reduction : diagonalize coefficient matrix   ";
+    loop
+      new_line;
+      put_line("MENU for Reducing Polynomial Systems :");
+      if exit_opt then
+        for i in m'range loop
+          put_line(m(i));
+        end loop;
+        put("Type 0, 1 or 2 to select reduction : ");
+        Ask_Alternative(ans,"012");
+      else
+        for i in 1..m'last loop
+          put_line(m(i));
+        end loop;
+        put("Type 1 or 2 to select reduction : ");
+        Ask_Alternative(ans,"12");
+      end if;
+      if ans = 'i'
+       then new_line; Display_Info;
+      end if;
+      exit when ans /= 'i';
+    end loop;
+  end Linear_Display_Menu;
+
+  procedure Rationalize
+              ( p : in out Standard_Complex_Poly_Systems.Poly_Sys ) is
 
   -- DESCRIPTION :
   --   Shortens the exponent vectors when an unknown disappears.
@@ -77,7 +120,7 @@ package body Drivers_for_Reduction is
 
       procedure rat_term ( t : in out Term; cont : out boolean ) is
 
-        tmp : constant Degrees
+        tmp : constant Standard_Complex_Polynomials.Degrees
             := new Standard_Natural_Vectors.Vector'(1..n-1 => 0);
 
       begin
@@ -117,7 +160,8 @@ package body Drivers_for_Reduction is
   end Rationalize;
 
   procedure Write_Diagnostics
-               ( file : in file_type; p : in Poly_Sys;
+               ( file : in file_type;
+                 p : in Standard_Complex_Poly_Systems.Poly_Sys;
                  diagonal,inconsistent,infinite : in boolean;
                  d : out natural32 ) is
 
@@ -150,8 +194,104 @@ package body Drivers_for_Reduction is
     end if;
   end Write_Diagnostics;
 
-  procedure Write_Results ( file : in file_type; p : in Poly_Sys;
-                            timer : in Timing_Widget; banner : in string ) is
+  procedure Write_Diagnostics
+               ( file : in file_type;
+                 p : in DoblDobl_Complex_Poly_Systems.Poly_Sys;
+                 diagonal,inconsistent,infinite : in boolean;
+                 d : out natural32 ) is
+
+  -- DESCRIPTION :
+  --   Writes diagnostics after reduction.
+
+    b : natural32;
+
+  begin
+    if not diagonal then
+      if inconsistent then
+        put_line("  Inconsistent system: no solutions.");
+        put_line(file,"  Inconsistent system: no solutions.");
+      elsif infinite then
+        put("  Probably an infinite number");
+        put_line(" of solutions.");
+        put(file,"  Probably an infinite number");
+        put_line(file," of solutions.");
+      else
+        put("  The total degree is ");
+        put(file,"  The total degree is ");
+        b := Total_Degree(p);
+        put(b,1); put(file,b,1);
+        put_line("."); put_line(file,".");
+        d := b;
+      end if;
+    else
+      put_line("  No initial terms could be eliminated.");
+      put_line(file,"  No initial terms could be eliminated.");
+    end if;
+  end Write_Diagnostics;
+
+  procedure Write_Diagnostics
+               ( file : in file_type;
+                 p : in QuadDobl_Complex_Poly_Systems.Poly_Sys;
+                 diagonal,inconsistent,infinite : in boolean;
+                 d : out natural32 ) is
+
+  -- DESCRIPTION :
+  --   Writes diagnostics after reduction.
+
+    b : natural32;
+
+  begin
+    if not diagonal then
+      if inconsistent then
+        put_line("  Inconsistent system: no solutions.");
+        put_line(file,"  Inconsistent system: no solutions.");
+      elsif infinite then
+        put("  Probably an infinite number");
+        put_line(" of solutions.");
+        put(file,"  Probably an infinite number");
+        put_line(file," of solutions.");
+      else
+        put("  The total degree is ");
+        put(file,"  The total degree is ");
+        b := Total_Degree(p);
+        put(b,1); put(file,b,1);
+        put_line("."); put_line(file,".");
+        d := b;
+      end if;
+    else
+      put_line("  No initial terms could be eliminated.");
+      put_line(file,"  No initial terms could be eliminated.");
+    end if;
+  end Write_Diagnostics;
+
+  procedure Write_Results
+              ( file : in file_type;
+                p : in Standard_Complex_Poly_Systems.Poly_Sys;
+                timer : in Timing_Widget; banner : in string ) is
+  begin
+    new_line(file);
+    put_line(file,"THE REDUCED SYSTEM :");
+    put(file,natural32(p'last),p);
+    new_line(file);
+    print_times(file,timer,banner);
+  end Write_Results;
+
+  procedure Write_Results
+              ( file : in file_type;
+                p : in DoblDobl_Complex_Poly_Systems.Poly_Sys;
+                timer : in Timing_Widget; banner : in string ) is
+  begin
+    new_line(file);
+    put_line(file,"THE REDUCED SYSTEM :");
+    put(file,natural32(p'last),p);
+    new_line(file);
+    print_times(file,timer,banner);
+  end Write_Results;
+
+  procedure Write_Results
+              ( file : in file_type;
+                p : in QuadDobl_Complex_Poly_Systems.Poly_Sys;
+                timer : in Timing_Widget; banner : in string ) is
   begin
     new_line(file);
     put_line(file,"THE REDUCED SYSTEM :");
@@ -161,7 +301,45 @@ package body Drivers_for_Reduction is
   end Write_Results;
 
   procedure Driver_for_Linear_Reduction
-              ( file : in file_type; p : in out Poly_Sys; d : out natural32 ) is
+              ( file : in file_type;
+                p : in out Standard_Complex_Poly_Systems.Poly_Sys;
+                d : out natural32 ) is
+
+    timer : Timing_Widget;
+    diagonal,inconsistent,infinite : boolean := false;
+
+  begin
+    new_line(file);
+    put_line(file,"LINEAR REDUCTION : ");
+    tstart(timer);
+    Reduce(p,diagonal,inconsistent,infinite);
+    tstop(timer);
+    Write_Diagnostics(file,p,diagonal,inconsistent,infinite,d);
+    Write_Results(file,p,timer,"Linear Reduction");
+  end Driver_for_Linear_Reduction;
+
+  procedure Driver_for_Linear_Reduction
+              ( file : in file_type;
+                p : in out DoblDobl_Complex_Poly_Systems.Poly_Sys;
+                d : out natural32 ) is
+
+    timer : Timing_Widget;
+    diagonal,inconsistent,infinite : boolean := false;
+
+  begin
+    new_line(file);
+    put_line(file,"LINEAR REDUCTION : ");
+    tstart(timer);
+    Reduce(p,diagonal,inconsistent,infinite);
+    tstop(timer);
+    Write_Diagnostics(file,p,diagonal,inconsistent,infinite,d);
+    Write_Results(file,p,timer,"Linear Reduction");
+  end Driver_for_Linear_Reduction;
+
+  procedure Driver_for_Linear_Reduction
+              ( file : in file_type;
+                p : in out QuadDobl_Complex_Poly_Systems.Poly_Sys;
+                d : out natural32 ) is
 
     timer : Timing_Widget;
     diagonal,inconsistent,infinite : boolean := false;
@@ -177,7 +355,47 @@ package body Drivers_for_Reduction is
   end Driver_for_Linear_Reduction;
 
   procedure Driver_for_Sparse_Linear_Reduction
-              ( file : in file_type; p : in out Poly_Sys; d : out natural32 ) is
+              ( file : in file_type;
+                p : in out Standard_Complex_Poly_Systems.Poly_Sys;
+                d : out natural32 ) is
+
+    timer : Timing_Widget;
+    diagonal : constant boolean := false;
+    inconsistent,infinite : boolean := false;
+
+  begin
+    new_line(file);
+    put_line(file,"SPARSE LINEAR REDUCTION : ");
+    tstart(timer);
+    Sparse_Reduce(p,inconsistent,infinite);
+    tstop(timer);
+    Write_Diagnostics(file,p,diagonal,inconsistent,infinite,d);
+    Write_Results(file,p,timer,"Sparse Reduction");
+  end Driver_for_Sparse_Linear_Reduction;
+
+  procedure Driver_for_Sparse_Linear_Reduction
+              ( file : in file_type;
+                p : in out DoblDobl_Complex_Poly_Systems.Poly_Sys;
+                d : out natural32 ) is
+
+    timer : Timing_Widget;
+    diagonal : constant boolean := false;
+    inconsistent,infinite : boolean := false;
+
+  begin
+    new_line(file);
+    put_line(file,"SPARSE LINEAR REDUCTION : ");
+    tstart(timer);
+    Sparse_Reduce(p,inconsistent,infinite);
+    tstop(timer);
+    Write_Diagnostics(file,p,diagonal,inconsistent,infinite,d);
+    Write_Results(file,p,timer,"Sparse Reduction");
+  end Driver_for_Sparse_Linear_Reduction;
+
+  procedure Driver_for_Sparse_Linear_Reduction
+              ( file : in file_type;
+                p : in out QuadDobl_Complex_Poly_Systems.Poly_Sys;
+                d : out natural32 ) is
 
     timer : Timing_Widget;
     diagonal : constant boolean := false;
@@ -195,7 +413,10 @@ package body Drivers_for_Reduction is
 
   procedure Driver_for_Nonlinear_Reduction
                 ( file : in file_type;
-                  p : in out Poly_Sys; d : out natural32 ) is
+                  p : in out Standard_Complex_Poly_Systems.Poly_Sys;
+                  d : out natural32 ) is
+
+    use Standard_Complex_Poly_Systems;
 
     res : Poly_Sys(p'range);
    -- sparse : boolean;
@@ -207,7 +428,6 @@ package body Drivers_for_Reduction is
   begin
     Rationalize(p);
     Clear(res); Copy(p,res);
-
     new_line(file);
     put_line(file,"NONLINEAR REDUCTION :");
     put("  Give the limit on #equal degree replacements : ");
@@ -222,7 +442,6 @@ package body Drivers_for_Reduction is
     put(file,max_sp,1); new_line(file);
     put(file,"  The limit on #computed R-polynomials : ");
     put(file,max_rp,1); new_line(file);
-
    -- sparse := false;
     tstart(timer);
    -- if sparse
@@ -237,7 +456,6 @@ package body Drivers_for_Reduction is
     put(file,"The total degree is "); put(file,b,1);
     put_line("."); put_line(file,".");
     d := b;
-
     new_line(file); 
     put_line(file,"Amount of arithmetic work");
     put(file,"   #equal replacements     : ");
@@ -247,7 +465,6 @@ package body Drivers_for_Reduction is
     put(file,"   #computed R-polynomials : ");
     put(file,cnt_rp,4); new_line(file);
     new_line(file);
-
     put_line(file,"The reduced system :");
     put(file,p'length,p);
     new_line(file);
@@ -256,7 +473,9 @@ package body Drivers_for_Reduction is
   end Driver_for_Nonlinear_Reduction;
 
   procedure Driver_for_Overconstrained_Reduction
-                ( p : in out Poly_Sys ) is
+              ( p : in out Standard_Complex_Poly_Systems.Poly_Sys ) is
+
+    use Standard_Complex_Poly_Systems;
 
     ans : character;
     n : constant integer32 := p'length;
@@ -287,13 +506,18 @@ package body Drivers_for_Reduction is
   end Driver_for_Overconstrained_Reduction;
 
   procedure Driver_for_Reduction
-               ( file : in file_type; p : in out Poly_Sys; d : out natural32;
-                 exit_option : in boolean ) is
+              ( file : in file_type;
+                p : in out Standard_Complex_Poly_Systems.Poly_Sys;
+                d : out natural32; exit_option : in boolean;
+                verbose : in integer32 := 0 ) is
 
     n : constant natural32 := natural32(p'length);
     ans : character := '0';
 
   begin
+    if verbose > 0
+     then put_line("-> in drivers_for_reduction.Driver_for_Reduction 1 ...");
+    end if;
     Display_Menu(exit_option,ans);
     case ans is
       when '1' => Driver_for_Linear_Reduction(file,p,d);
@@ -305,6 +529,46 @@ package body Drivers_for_Reduction is
     if Number_of_Unknowns(p(p'first)) < n
      then Driver_for_Overconstrained_Reduction(p);
     end if;
+  end Driver_for_Reduction;
+
+  procedure Driver_for_Reduction
+              ( file : in file_type;
+                p : in out DoblDobl_Complex_Poly_Systems.Poly_Sys;
+                d : out natural32; exit_option : in boolean;
+                verbose : in integer32 := 0 ) is
+
+    ans : character := '0';
+
+  begin
+    if verbose > 0
+     then put_line("-> in drivers_for_reduction.Driver_for_Reduction 2 ...");
+    end if;
+    Linear_Display_Menu(exit_option,ans);
+    case ans is
+      when '1' => Driver_for_Linear_Reduction(file,p,d);
+      when '2' => Driver_for_Sparse_Linear_Reduction(file,p,d);
+      when others => null;
+    end case;
+  end Driver_for_Reduction;
+
+  procedure Driver_for_Reduction
+              ( file : in file_type;
+                p : in out QuadDobl_Complex_Poly_Systems.Poly_Sys;
+                d : out natural32; exit_option : in boolean;
+                verbose : in integer32 := 0 ) is
+
+    ans : character := '0';
+
+  begin
+    if verbose > 0
+     then put_line("-> in drivers_for_reduction.Driver_for_Reduction 3 ...");
+    end if;
+    Linear_Display_Menu(exit_option,ans);
+    case ans is
+      when '1' => Driver_for_Linear_Reduction(file,p,d);
+      when '2' => Driver_for_Sparse_Linear_Reduction(file,p,d);
+      when others => null;
+    end case;
   end Driver_for_Reduction;
 
 end Drivers_for_Reduction;

@@ -1,4 +1,4 @@
-GPU acceleration of Newton's method and path tracking in PHCv2.4.07
+GPU acceleration of Newton's method and path tracking in PHCv2.4.75
 
 This directory is newly created in release 2.3.90 of PHCpack.
 At this point it consists of a collection of test programs to 
@@ -9,6 +9,7 @@ as a preparation for the ts_gpu tests that call the GPU.
 
 The code has been developed on the NVIDIA C2050 and K20C,
 using version 5.5 of nvcc and the GNAT GPL 2014 compiler.
+The code runs also on the NVIDIA P100, with version 8.0 of nvcc.
 
 -------------------------------------------------------------------------------
 file name             : short description
@@ -19,6 +20,7 @@ cpu2norm_qd_in_c.c    : C function called by ts_gpu2norm_qd.adb
 ts_cpu2norm_d.adb     : 2-norm of a random complex double vector
 ts_cpu2norm_dd.adb    : 2-norm of a random complex double double vector
 ts_cpu2norm_qd.adb    : 2-norm of a random complex quad double vector
+ts_cpu2norm.adb       : test for all three precisions
 -------------------------------------------------------------------------------
 gpu2norm_d.cpp        : GPU computes 2-norm of complex double vector
 gpu2norm_dd.cpp       : GPU computes 2-norm of complex double double vector
@@ -27,6 +29,7 @@ ts_gpu2norm_d_in_c.c  : calling gpu2norm_d from main C program
 ts_gpu2norm_d.adb     : Ada calls 2-norm of complex double vector
 ts_gpu2norm_dd.adb    : Ada calls 2-norm of complex double double vector
 ts_gpu2norm_qd.adb    : Ada calls 2-norm of complex quad double vector
+ts_gpu2norm.adb       : test for all three levels of precision
 -------------------------------------------------------------------------------
 ts_gpunewton          : development of acceleration of Newton's method
 ts_gpunewton_dd       : accelerating Newton's method with double doubles
@@ -71,4 +74,14 @@ ademanypaths_qd                : c++ code to track many paths with quaddobl
 ts_adepath_d                   : main test program in double precision
 ts_adepath_dd                  : main test program in double double precision
 ts_adepath_qd                  : main test program in quad double precision
+-------------------------------------------------------------------------------
+path_parameters                : parameters for the path library
+ts_pathpars                    : testing the path parameters
+maximum_power_degrees          : checks maximum power in polynomial system
+ts_ademanypaths                : calls the drivers to the ADE trackers
+-------------------------------------------------------------------------------
+mainadep.ads                   : specifies main driver for phc -j
+algorithmic_diffeval_trackers  : wrappers and drivers to the Path library
+Main_full/mainadep.adb         : body for phc -j with QD library
+Main_noqd/mainadep.adb         : body for phc -j without the QD library
 -------------------------------------------------------------------------------

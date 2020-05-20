@@ -3,10 +3,16 @@ with Standard_Natural_Numbers;           use Standard_Natural_Numbers;
 with Standard_Integer_Numbers;           use Standard_Integer_Numbers;
 with Standard_Complex_Polynomials;
 with Standard_Complex_Poly_Systems;
+with Standard_Complex_Laurentials;
+with Standard_Complex_Laur_Systems;
 with DoblDobl_Complex_Polynomials;
 with DoblDobl_Complex_Poly_Systems;
+with DoblDobl_Complex_Laurentials;
+with DoblDobl_Complex_Laur_Systems;
 with QuadDobl_Complex_Polynomials;
 with QuadDobl_Complex_Poly_Systems;
+with QuadDobl_Complex_Laurentials;
+with QuadDobl_Complex_Laur_Systems;
 
 package Square_and_Embed_Systems is
 
@@ -20,12 +26,21 @@ package Square_and_Embed_Systems is
   function Restrict ( t : Standard_Complex_Polynomials.Term;
                       m,k : integer32 )
                     return Standard_Complex_Polynomials.Term;
+  function Restrict ( t : Standard_Complex_Laurentials.Term;
+                      m,k : integer32 )
+                    return Standard_Complex_Laurentials.Term;
   function Restrict ( t : DoblDobl_Complex_Polynomials.Term;
                       m,k : integer32 )
                     return DoblDobl_Complex_Polynomials.Term;
+  function Restrict ( t : DoblDobl_Complex_Laurentials.Term;
+                      m,k : integer32 )
+                    return DoblDobl_Complex_Laurentials.Term;
   function Restrict ( t : QuadDobl_Complex_Polynomials.Term;
                       m,k : integer32 )
                     return QuadDobl_Complex_Polynomials.Term;
+  function Restrict ( t : QuadDobl_Complex_Laurentials.Term;
+                      m,k : integer32 )
+                    return QuadDobl_Complex_Laurentials.Term;
 
   -- DESCRIPTION :
   --   Only the first m variables and the last k variables remain,
@@ -34,12 +49,21 @@ package Square_and_Embed_Systems is
   function Restrict ( p : Standard_Complex_Polynomials.Poly;
                       m,k : integer32 )
                     return Standard_Complex_Polynomials.Poly;
+  function Restrict ( p : Standard_Complex_Laurentials.Poly;
+                      m,k : integer32 )
+                    return Standard_Complex_Laurentials.Poly;
   function Restrict ( p : DoblDobl_Complex_Polynomials.Poly;
                       m,k : integer32 )
                     return DoblDobl_Complex_Polynomials.Poly;
+  function Restrict ( p : DoblDobl_Complex_Laurentials.Poly;
+                      m,k : integer32 )
+                    return DoblDobl_Complex_Laurentials.Poly;
   function Restrict ( p : QuadDobl_Complex_Polynomials.Poly;
                       m,k : integer32 )
                     return QuadDobl_Complex_Polynomials.Poly;
+  function Restrict ( p : QuadDobl_Complex_Laurentials.Poly;
+                      m,k : integer32 )
+                    return QuadDobl_Complex_Laurentials.Poly;
 
   -- DESCRIPTION :
   --   Restricts the polynomial to an m-dimensional subspace, spanned
@@ -53,13 +77,28 @@ package Square_and_Embed_Systems is
                 topdim : out natural32 );
   procedure Interactive_Embed_Square_System 
               ( file : in file_type;
+                p : in Standard_Complex_Laur_Systems.Laur_Sys;
+                embsys : out Standard_Complex_Laur_Systems.Link_to_Laur_Sys;
+                topdim : out natural32 );
+  procedure Interactive_Embed_Square_System 
+              ( file : in file_type;
                 p : in DoblDobl_Complex_Poly_Systems.Poly_Sys;
                 embsys : out DoblDobl_Complex_Poly_Systems.Link_to_Poly_Sys;
                 topdim : out natural32 );
   procedure Interactive_Embed_Square_System 
               ( file : in file_type;
+                p : in DoblDobl_Complex_Laur_Systems.Laur_Sys;
+                embsys : out DoblDobl_Complex_Laur_Systems.Link_to_Laur_Sys;
+                topdim : out natural32 );
+  procedure Interactive_Embed_Square_System 
+              ( file : in file_type;
                 p : in QuadDobl_Complex_Poly_Systems.Poly_Sys;
                 embsys : out QuadDobl_Complex_Poly_Systems.Link_to_Poly_Sys;
+                topdim : out natural32 );
+  procedure Interactive_Embed_Square_System 
+              ( file : in file_type;
+                p : in QuadDobl_Complex_Laur_Systems.Laur_Sys;
+                embsys : out QuadDobl_Complex_Laur_Systems.Link_to_Laur_Sys;
                 topdim : out natural32 );
 
   -- DESCRIPTION :
@@ -75,13 +114,25 @@ package Square_and_Embed_Systems is
                 topdim : in natural32;
                 embsys : out Standard_Complex_Poly_Systems.Link_to_Poly_Sys );
   procedure Embed_Square_System 
+              ( p : in Standard_Complex_Laur_Systems.Laur_Sys;
+                topdim : in natural32;
+                embsys : out Standard_Complex_Laur_Systems.Link_to_Laur_Sys );
+  procedure Embed_Square_System 
               ( p : in DoblDobl_Complex_Poly_Systems.Poly_Sys;
                 topdim : in natural32;
                 embsys : out DoblDobl_Complex_Poly_Systems.Link_to_Poly_Sys );
   procedure Embed_Square_System 
+              ( p : in DoblDobl_Complex_Laur_Systems.Laur_Sys;
+                topdim : in natural32;
+                embsys : out DoblDobl_Complex_Laur_Systems.Link_to_Laur_Sys );
+  procedure Embed_Square_System 
               ( p : in QuadDobl_Complex_Poly_Systems.Poly_Sys;
                 topdim : in natural32;
                 embsys : out QuadDobl_Complex_Poly_Systems.Link_to_Poly_Sys );
+  procedure Embed_Square_System 
+              ( p : in QuadDobl_Complex_Laur_Systems.Laur_Sys;
+                topdim : in natural32;
+                embsys : out QuadDobl_Complex_Laur_Systems.Link_to_Laur_Sys );
 
   -- DESCRIPTION :
   --   Noninteractive version of the previous procedure,
@@ -101,13 +152,25 @@ package Square_and_Embed_Systems is
                 nq,nv,k : natural32 )
               return Standard_Complex_Poly_Systems.Poly_Sys;
   function Full_Embed_Nonsquare_System
+              ( p : Standard_Complex_Laur_Systems.Laur_Sys;
+                nq,nv,k : natural32 )
+              return Standard_Complex_Laur_Systems.Laur_Sys;
+  function Full_Embed_Nonsquare_System
               ( p : DoblDobl_Complex_Poly_Systems.Poly_Sys;
                 nq,nv,k : natural32 )
               return DoblDobl_Complex_Poly_Systems.Poly_Sys;
   function Full_Embed_Nonsquare_System
+              ( p : DoblDobl_Complex_Laur_Systems.Laur_Sys;
+                nq,nv,k : natural32 )
+              return DoblDobl_Complex_Laur_Systems.Laur_Sys;
+  function Full_Embed_Nonsquare_System
               ( p : QuadDobl_Complex_Poly_Systems.Poly_Sys;
                 nq,nv,k : natural32 )
               return QuadDobl_Complex_Poly_Systems.Poly_Sys;
+  function Full_Embed_Nonsquare_System
+              ( p : QuadDobl_Complex_Laur_Systems.Laur_Sys;
+                nq,nv,k : natural32 )
+              return QuadDobl_Complex_Laur_Systems.Laur_Sys;
 
   -- DESCRIPTION :
   --   Constructs an embedding of a nonsquare system,
@@ -131,15 +194,33 @@ package Square_and_Embed_Systems is
                 topdim : out natural32 );
   procedure Interactive_Embed_Nonsquare_System
               ( file : in file_type;
+                p : in Standard_Complex_Laur_Systems.Laur_Sys;
+                nbequ,nbunk : in natural32;
+                embsys : out Standard_Complex_Laur_Systems.Link_to_Laur_Sys;
+                topdim : out natural32 );
+  procedure Interactive_Embed_Nonsquare_System
+              ( file : in file_type;
                 p : in DoblDobl_Complex_Poly_Systems.Poly_Sys;
                 nbequ,nbunk : in natural32;
                 embsys : out DoblDobl_Complex_Poly_Systems.Link_to_Poly_Sys;
                 topdim : out natural32 );
   procedure Interactive_Embed_Nonsquare_System
               ( file : in file_type;
+                p : in DoblDobl_Complex_Laur_Systems.Laur_Sys;
+                nbequ,nbunk : in natural32;
+                embsys : out DoblDobl_Complex_Laur_Systems.Link_to_Laur_Sys;
+                topdim : out natural32 );
+  procedure Interactive_Embed_Nonsquare_System
+              ( file : in file_type;
                 p : in QuadDobl_Complex_Poly_Systems.Poly_Sys;
                 nbequ,nbunk : in natural32;
                 embsys : out QuadDobl_Complex_Poly_Systems.Link_to_Poly_Sys;
+                topdim : out natural32 );
+  procedure Interactive_Embed_Nonsquare_System
+              ( file : in file_type;
+                p : in QuadDobl_Complex_Laur_Systems.Laur_Sys;
+                nbequ,nbunk : in natural32;
+                embsys : out QuadDobl_Complex_Laur_Systems.Link_to_Laur_Sys;
                 topdim : out natural32 );
 
   -- DESCRIPTION :
@@ -156,13 +237,25 @@ package Square_and_Embed_Systems is
                 nbequ,nbunk,topdim : in natural32;
                 embsys : out Standard_Complex_Poly_Systems.Link_to_Poly_Sys );
   procedure Embed_Nonsquare_System
+              ( p : in Standard_Complex_Laur_Systems.Laur_Sys;
+                nbequ,nbunk,topdim : in natural32;
+                embsys : out Standard_Complex_Laur_Systems.Link_to_Laur_Sys );
+  procedure Embed_Nonsquare_System
               ( p : in DoblDobl_Complex_Poly_Systems.Poly_Sys;
                 nbequ,nbunk,topdim : in natural32;
                 embsys : out DoblDobl_Complex_Poly_Systems.Link_to_Poly_Sys );
   procedure Embed_Nonsquare_System
+              ( p : in DoblDobl_Complex_Laur_Systems.Laur_Sys;
+                nbequ,nbunk,topdim : in natural32;
+                embsys : out DoblDobl_Complex_Laur_Systems.Link_to_Laur_Sys );
+  procedure Embed_Nonsquare_System
               ( p : in QuadDobl_Complex_Poly_Systems.Poly_Sys;
                 nbequ,nbunk,topdim : in natural32;
                 embsys : out QuadDobl_Complex_Poly_Systems.Link_to_Poly_Sys );
+  procedure Embed_Nonsquare_System
+              ( p : in QuadDobl_Complex_Laur_Systems.Laur_Sys;
+                nbequ,nbunk,topdim : in natural32;
+                embsys : out QuadDobl_Complex_Laur_Systems.Link_to_Laur_Sys );
 
   -- DESCRIPTION :
   --   Noninteractive version of the above procedure,
@@ -179,13 +272,28 @@ package Square_and_Embed_Systems is
                 k : out natural32 );
   procedure Interactive_Square_and_Embed
               ( file : in file_type;
+                p : in Standard_Complex_Laur_Systems.Laur_Sys;
+                ep : out Standard_Complex_Laur_Systems.Link_to_Laur_Sys;
+                k : out natural32 );
+  procedure Interactive_Square_and_Embed
+              ( file : in file_type;
                 p : in DoblDobl_Complex_Poly_Systems.Poly_Sys;
                 ep : out DoblDobl_Complex_Poly_Systems.Link_to_Poly_Sys;
                 k : out natural32 );
   procedure Interactive_Square_and_Embed
               ( file : in file_type;
+                p : in DoblDobl_Complex_Laur_Systems.Laur_Sys;
+                ep : out DoblDobl_Complex_Laur_Systems.Link_to_Laur_Sys;
+                k : out natural32 );
+  procedure Interactive_Square_and_Embed
+              ( file : in file_type;
                 p : in QuadDobl_Complex_Poly_Systems.Poly_Sys;
                 ep : out QuadDobl_Complex_Poly_Systems.Link_to_Poly_Sys;
+                k : out natural32 );
+  procedure Interactive_Square_and_Embed
+              ( file : in file_type;
+                p : in QuadDobl_Complex_Laur_Systems.Laur_Sys;
+                ep : out QuadDobl_Complex_Laur_Systems.Link_to_Laur_Sys;
                 k : out natural32 );
 
   -- DESCRIPTION :
@@ -210,13 +318,25 @@ package Square_and_Embed_Systems is
                 topdim : in natural32;
                 ep : out Standard_Complex_Poly_Systems.Link_to_Poly_Sys );
   procedure Square_and_Embed
+              ( p : in Standard_Complex_Laur_Systems.Laur_Sys;
+                topdim : in natural32;
+                ep : out Standard_Complex_Laur_Systems.Link_to_Laur_Sys );
+  procedure Square_and_Embed
               ( p : in DoblDobl_Complex_Poly_Systems.Poly_Sys;
                 topdim : in natural32;
                 ep : out DoblDobl_Complex_Poly_Systems.Link_to_Poly_Sys );
   procedure Square_and_Embed
+              ( p : in DoblDobl_Complex_Laur_Systems.Laur_Sys;
+                topdim : in natural32;
+                ep : out DoblDobl_Complex_Laur_Systems.Link_to_Laur_Sys );
+  procedure Square_and_Embed
               ( p : in QuadDobl_Complex_Poly_Systems.Poly_Sys;
                 topdim : in natural32;
                 ep : out QuadDobl_Complex_Poly_Systems.Link_to_Poly_Sys );
+  procedure Square_and_Embed
+              ( p : in QuadDobl_Complex_Laur_Systems.Laur_Sys;
+                topdim : in natural32;
+                ep : out QuadDobl_Complex_Laur_Systems.Link_to_Laur_Sys );
 
   -- DESCRIPTION : 
   --   Noninteractive version of the procedure above,
@@ -230,13 +350,25 @@ package Square_and_Embed_Systems is
                n : natural32 )
              return Standard_Complex_Poly_Systems.Poly_Sys;
   function Remove_Last_Variables
+             ( p : Standard_Complex_Laur_Systems.Laur_Sys;
+               n : natural32 )
+             return Standard_Complex_Laur_Systems.Laur_Sys;
+  function Remove_Last_Variables
              ( p : DoblDobl_Complex_Poly_Systems.Poly_Sys;
                n : natural32 )
              return DoblDobl_Complex_Poly_Systems.Poly_Sys;
   function Remove_Last_Variables
+             ( p : DoblDobl_Complex_Laur_Systems.Laur_Sys;
+               n : natural32 )
+             return DoblDobl_Complex_Laur_Systems.Laur_Sys;
+  function Remove_Last_Variables
              ( p : QuadDobl_Complex_Poly_Systems.Poly_Sys;
                n : natural32 )
              return QuadDobl_Complex_Poly_Systems.Poly_Sys;
+  function Remove_Last_Variables
+             ( p : QuadDobl_Complex_Laur_Systems.Laur_Sys;
+               n : natural32 )
+             return QuadDobl_Complex_Laur_Systems.Laur_Sys;
 
   -- DESCRIPTION :
   --   Removes the last n variables of the system p, with functions
@@ -248,10 +380,19 @@ package Square_and_Embed_Systems is
               ( p : in out Standard_Complex_Poly_Systems.Poly_Sys;
                 n : in natural32 );
   procedure Remove_Last_Variables
+              ( p : in out Standard_Complex_Laur_Systems.Laur_Sys;
+                n : in natural32 );
+  procedure Remove_Last_Variables
               ( p : in out DoblDobl_Complex_Poly_Systems.Poly_Sys;
                 n : in natural32 );
   procedure Remove_Last_Variables
+              ( p : in out DoblDobl_Complex_Laur_Systems.Laur_Sys;
+                n : in natural32 );
+  procedure Remove_Last_Variables
               ( p : in out QuadDobl_Complex_Poly_Systems.Poly_Sys;
+                n : in natural32 );
+  procedure Remove_Last_Variables
+              ( p : in out QuadDobl_Complex_Laur_Systems.Laur_Sys;
                 n : in natural32 );
 
   -- DESCRIPTION :
@@ -265,13 +406,25 @@ package Square_and_Embed_Systems is
                dim,ns : natural32 )
              return Standard_Complex_Poly_Systems.Poly_Sys;
   function Remove_Embedding
+             ( p : Standard_Complex_Laur_Systems.Laur_Sys;
+               dim,ns : natural32 )
+             return Standard_Complex_Laur_Systems.Laur_Sys;
+  function Remove_Embedding
              ( p : DoblDobl_Complex_Poly_Systems.Poly_Sys;
                dim,ns : natural32 )
              return DoblDobl_Complex_Poly_Systems.Poly_Sys;
   function Remove_Embedding
+             ( p : DoblDobl_Complex_Laur_Systems.Laur_Sys;
+               dim,ns : natural32 )
+             return DoblDobl_Complex_Laur_Systems.Laur_Sys;
+  function Remove_Embedding
              ( p : QuadDobl_Complex_Poly_Systems.Poly_Sys;
                dim,ns : natural32 )
              return QuadDobl_Complex_Poly_Systems.Poly_Sys;
+  function Remove_Embedding
+             ( p : QuadDobl_Complex_Laur_Systems.Laur_Sys;
+               dim,ns : natural32 )
+             return QuadDobl_Complex_Laur_Systems.Laur_Sys;
 
   -- DESCRIPTION :
   --   Removes the embedding and extra slack variables from the system p,

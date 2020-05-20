@@ -1,3 +1,73 @@
+Mon 16 Mar 2020 : to {standard,dobldobl,quaddobl}_mixed_residuals, added
+  functions to compute the mixed residuals directly from vectors.
+
+Thu 2 Jan 2020 : for compiler warnings, modified ts_quad, ts_quadpart,
+  standard_complex_solutions.adb, standard_complex_solutions_io.adb,
+  standard_solution_array_lists.adb, ts_sols, ts_mapsols_io, ts_dicsols_io.
+
+Sun 24 Mar 2019 : added functions and procedures to *mixed_residuals to
+  evaluate the formulas for the mixed residuals directly, given evaluations.
+
+Tue 12 Mar 2019 : removed superfluous documentation from the body of
+  quaddobl_mixed_residuals.adb.
+
+Sat 9 Mar 2019 : exposed the Write_Residuals function to the specification
+  of the *_mixed_residuals packages.
+
+Fri 8 Mar 2019 : completed adding output file types to the procedures
+  and functions in standard_mixed_residuals.  Completed similar adds
+  to the {dobldobl,quaddobl}_mixed_residuals, tested by ts_mixres.
+
+Thu 7 Mar 2019 : added output to standard_mixed_residuals and ts_mixres.
+
+Wed 6 Mar 2019 : extended standard_mixed_residuals for evaluable forms
+  and copied into double double and quad double versions, with more tests
+  in ts_mixres.
+
+Tue 5 Mar 2019 : extended standard_mixed_residuals for Laurent polynomials
+  and systems of polynomials, tested by ts_mixres.
+
+Mon 4 Mar 2019 : basic version of computing a new residual in
+  standard_mixed_residuals, tested by ts_mixres.
+
+Sun 30 Dec 2018 : extended *_solution_filters* with functions to select the
+  start solutions corresponding to failed paths, tested in ts_trasols_io.
+  Updated ts_trasols_io, so the start system is written in front of the
+  start solutions which correspond to failed paths.
+  New package drivers_for_failed_paths, with code from ts_trasols_io and
+  with drivers for use in phc -v, updated drivers_for_condition_tables.adb.
+
+Sat 29 Dec 2018 : new procedure ts_trasols_io.adb to develop processing of
+  the output file of a tracker.  Extended the code in ts_trasols_io and
+  moved to new packages {standard,dobldobl,quaddobl}_tracked_solutions_io.
+
+Fri 6 Apr 2018 : added a zero_singular_split_filter to the
+  {standard,dobldobl,quaddobl}_solution_splitters, to remove the singular
+  solutions from the solutions with nonzero slack variables.
+
+Fri 30 Mar 2018 : in {standard,dobldobl,quaddobl}_solution_splitters,
+  improved the interface to the singular filters.
+
+Mon 9 Oct 2017 : new package standard_solution_manipulators to remove the
+  imaginary part of the target.  Made dobldobl and quaddobl versions of
+  this new package.
+
+Fri 23 Jun 2017 : moved packages prompt_for_systems and prompt_for_solutions
+  from the Main folder to the Solutions folder.
+
+Fri 13 Jan 2017 : new package symbols_io with utilities factored out from
+  standard_complex_solutions_io.adb.  Use symbols_io for double double and
+  quad doubles in {dobldobl,quaddobl}_complex_solutions_io.adb.
+
+Thu 12 Jan 2017 : in standard_complex_solutions_io.adb, added exception 
+  handler in the get() procedure, so phc -b -v no longer crashes when there
+  is a solution vector with NaN coordinates.  Fixed the skip_line(file)
+  in standard_complex_solutions_io.adb, only skip if ch /= '='.
+
+Mon 8 Aug 2016 : to standard_complex_solutions_io added a put_vector to
+  work on vectors of complex numbers.  Did the same for the dobldobl and
+  the quaddobl versions.
+
 Tue 17 Nov 2015 : versions for double double and quad double precision of
   the solution_splitters, in {dobldobl, quaddobl}_solution_splitters.
 

@@ -1,3 +1,17 @@
+Mon 23 Jan 2017 : suppressed a superfluous error message in poly.cpp
+  and extra printing in dict.h when reading a polynomial system from file.
+
+Sun 22 Jan 2017 : new test program test_poly.cpp, with a new makefile.
+
+Sat 21 Jan 2017 : reformatted code of poly.h and poly.cpp.
+  More reformatting in dict.h and polysol.cpp.
+  Reformatting in linklist.h and linklist.tpp.
+
+Thu 19 Jan 2017 : reformatted the code in utilities.cpp, utilities.h,
+  and polysol.cpp.  More edits in poly.cpp.
+
+Wed 18 Jan 2017 : reformatted code in poly.cpp.
+
 Wed 19 Aug 2015 : reformatted polysol.h, made deletion mute,
   also muted deletion of polynomial system in poly.h.
 

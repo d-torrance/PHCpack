@@ -14,16 +14,25 @@ with QuadDobl_Complex_Numbers;
 with Multprec_Complex_Numbers;
 with Standard_Natural_Vectors;
 with Standard_Floating_Vectors;
-with Symbol_Table,Symbol_Table_io;
+with Symbol_Table; -- ,Symbol_Table_io;
 with Standard_Complex_Polynomials;
+with Standard_Complex_Laurentials;
 with Standard_Complex_Poly_Strings;
+with Standard_Complex_Laur_Strings;
 with Standard_Complex_Poly_Systems;
+with Standard_Complex_Laur_Systems;
 with DoblDobl_Complex_Polynomials;
+with DoblDobl_Complex_Laurentials;
 with DoblDobl_Complex_Poly_Strings;
+with DoblDobl_Complex_Laur_Strings;
 with DoblDobl_Complex_Poly_Systems;
+with DoblDobl_Complex_Laur_Systems;
 with QuadDobl_Complex_Polynomials;
+with QuadDobl_Complex_Laurentials;
 with QuadDobl_Complex_Poly_Strings;
+with QuadDobl_Complex_Laur_Strings;
 with QuadDobl_Complex_Poly_Systems;
+with QuadDobl_Complex_Laur_Systems;
 with Standard_Complex_Poly_SysFun;      use Standard_Complex_Poly_SysFun;
 with Standard_Complex_Jaco_Matrices;    use Standard_Complex_Jaco_Matrices;
 with Standard_Complex_Solutions;
@@ -47,13 +56,17 @@ with QuadDobl_Hypersurface_Witdrivers;
 with Assignments_in_Ada_and_C;          use Assignments_in_Ada_and_C;
 with Assignments_of_Solutions;          use Assignments_of_Solutions;
 with Standard_PolySys_Container;
+with Standard_LaurSys_Container;
 with Standard_Solutions_Container;
 with DoblDobl_PolySys_Container;
+with DoblDobl_LaurSys_Container;
 with DoblDobl_Solutions_Container;
 with QuadDobl_PolySys_Container;
+with QuadDobl_LaurSys_Container;
 with QuadDobl_Solutions_Container;
 with PHCpack_Operations;
 with PHCpack_Operations_io;
+with Crude_Path_Trackers;
 
 function use_track ( job : integer32;
                      a : C_intarrs.Pointer;
@@ -394,7 +407,8 @@ function use_track ( job : integer32;
 
   function Job8 return integer32 is -- write a string to defined output
 
-    v_a : constant C_Integer_Array := C_intarrs.Value(a);
+    v_a : constant C_Integer_Array
+        := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
     n : constant integer := integer(v_a(v_a'first));
     n1 : constant Interfaces.C.size_t := Interfaces.C.size_t(n-1);
     v_b : constant C_Integer_Array(0..n1)
@@ -411,7 +425,8 @@ function use_track ( job : integer32;
 
   function Job9 return integer32 is -- writes integers to defined output
 
-    v_a : constant C_Integer_Array := C_intarrs.Value(a);
+    v_a : constant C_Integer_Array
+        := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
     n : constant natural32 := natural32(v_a(v_a'first));
     n1 : constant Interfaces.C.size_t := Interfaces.C.size_t(n-1);
     v_b : constant C_Integer_Array(0..n1)
@@ -438,10 +453,11 @@ function use_track ( job : integer32;
 
   function Job10 return integer32 is -- writes doubles to defined output
 
-    v_a : constant C_Integer_Array := C_intarrs.Value(a);
+    v_a : constant C_Integer_Array
+        := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
     n : constant natural32 := natural32(v_a(v_a'first));
     n1 : constant Interfaces.C.size_t := Interfaces.C.size_t(n-1);
-    v_c : C_Double_Array(0..n1)
+    v_c : constant C_Double_Array(0..n1)
         := C_dblarrs.Value(c,Interfaces.C.ptrdiff_t(n));
     d : double_float;
 
@@ -469,7 +485,8 @@ function use_track ( job : integer32;
 
   function Job11 return integer32 is -- file name to read target system
 
-    v_a : constant C_Integer_Array := C_intarrs.Value(a);
+    v_a : constant C_Integer_Array
+        := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
     n : constant integer := integer(v_a(v_a'first));
     n1 : constant Interfaces.C.size_t := Interfaces.C.size_t(n-1);
     v_b : constant C_Integer_Array(0..n1)
@@ -488,7 +505,8 @@ function use_track ( job : integer32;
 
   function Job12 return integer32 is -- file name to read start system
 
-    v_a : constant C_Integer_Array := C_intarrs.Value(a);
+    v_a : constant C_Integer_Array
+        := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
     n : constant integer := integer(v_a(v_a'first));
     n1 : constant Interfaces.C.size_t := Interfaces.C.size_t(n-1);
     v_b : constant C_Integer_Array(0..n1)
@@ -507,7 +525,8 @@ function use_track ( job : integer32;
 
   function Job13 return integer32 is -- name to read linear-product system
 
-    v_a : constant C_Integer_Array := C_intarrs.Value(a);
+    v_a : constant C_Integer_Array
+        := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
     n : constant integer := integer(v_a(v_a'first));
     n1 : constant Interfaces.C.size_t := Interfaces.C.size_t(n-1);
     v_b : constant C_Integer_Array(0..n1)
@@ -530,8 +549,10 @@ function use_track ( job : integer32;
 
   function Job15 return integer32 is -- create a diagonal homotopy
 
-    v_a : constant C_Integer_Array := C_intarrs.Value(a);
-    v_b : constant C_Integer_Array := C_intarrs.Value(b);
+    v_a : constant C_Integer_Array
+        := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
+    v_b : constant C_Integer_Array
+        := C_intarrs.Value(b,Interfaces.C.ptrdiff_t(1));
     a_dim : constant natural32 := natural32(v_a(v_a'first));
     b_dim : constant natural32 := natural32(v_b(v_b'first));
 
@@ -546,8 +567,10 @@ function use_track ( job : integer32;
 
   function Job43 return integer32 is -- dobldobl diagonal homotopy
 
-    v_a : constant C_Integer_Array := C_intarrs.Value(a);
-    v_b : constant C_Integer_Array := C_intarrs.Value(b);
+    v_a : constant C_Integer_Array
+        := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
+    v_b : constant C_Integer_Array
+        := C_intarrs.Value(b,Interfaces.C.ptrdiff_t(1));
     a_dim : constant natural32 := natural32(v_a(v_a'first));
     b_dim : constant natural32 := natural32(v_b(v_b'first));
 
@@ -562,8 +585,10 @@ function use_track ( job : integer32;
 
   function Job44 return integer32 is -- quaddobl diagonal homotopy
 
-    v_a : constant C_Integer_Array := C_intarrs.Value(a);
-    v_b : constant C_Integer_Array := C_intarrs.Value(b);
+    v_a : constant C_Integer_Array
+        := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
+    v_b : constant C_Integer_Array
+        := C_intarrs.Value(b,Interfaces.C.ptrdiff_t(1));
     a_dim : constant natural32 := natural32(v_a(v_a'first));
     b_dim : constant natural32 := natural32(v_b(v_b'first));
 
@@ -576,9 +601,64 @@ function use_track ( job : integer32;
       return 44;
   end Job44;
 
+  function Job61 return integer32 is -- standard diagonal Laurent homotopy
+
+    v_a : constant C_Integer_Array
+        := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
+    v_b : constant C_Integer_Array
+        := C_intarrs.Value(b,Interfaces.C.ptrdiff_t(1));
+    a_dim : constant natural32 := natural32(v_a(v_a'first));
+    b_dim : constant natural32 := natural32(v_b(v_b'first));
+
+  begin
+    PHCpack_Operations.Standard_Diagonal_Laurent_Homotopy(a_dim,b_dim);
+    return 0;
+  exception
+    when others =>
+      put_line("Exception at standard diagonal Laurent homotopy.");
+      return 61;
+  end Job61;
+
+  function Job62 return integer32 is -- dobldobl diagonal Laurent homotopy
+
+    v_a : constant C_Integer_Array
+        := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
+    v_b : constant C_Integer_Array
+        := C_intarrs.Value(b,Interfaces.C.ptrdiff_t(1));
+    a_dim : constant natural32 := natural32(v_a(v_a'first));
+    b_dim : constant natural32 := natural32(v_b(v_b'first));
+
+  begin
+    PHCpack_Operations.DoblDobl_Diagonal_Laurent_Homotopy(a_dim,b_dim);
+    return 0;
+  exception
+    when others =>
+      put_line("Exception at dobldobl diagonal Laurent homotopy.");
+      return 62;
+  end Job62;
+
+  function Job63 return integer32 is -- quaddobl diagonal Laurent homotopy
+
+    v_a : constant C_Integer_Array
+        := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
+    v_b : constant C_Integer_Array
+        := C_intarrs.Value(b,Interfaces.C.ptrdiff_t(1));
+    a_dim : constant natural32 := natural32(v_a(v_a'first));
+    b_dim : constant natural32 := natural32(v_b(v_b'first));
+
+  begin
+    PHCpack_Operations.QuadDobl_Diagonal_Laurent_Homotopy(a_dim,b_dim);
+    return 0;
+  exception
+    when others =>
+      put_line("Exception at quaddobl diagonal Laurent homotopy.");
+      return 63;
+  end Job63;
+
   function Job16 return integer32 is -- read a witness set
 
-    v_a : constant C_Integer_Array := C_intarrs.Value(a);
+    v_a : constant C_Integer_Array
+        := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
     k : constant natural32 := natural32(v_a(v_a'first));
     n,dim,deg : natural32;
     nbs : Standard_Natural_Vectors.Vector(1..2);
@@ -608,7 +688,8 @@ function use_track ( job : integer32;
 
   function Job17 return integer32 is -- reset input file for witness set k
 
-    v_a : constant C_Integer_Array := C_intarrs.Value(a);
+    v_a : constant C_Integer_Array
+        := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
     k : constant natural32 := natural32(v_a(v_a'first));
     deg,dim : natural32;
     nbs : Standard_Natural_Vectors.Vector(1..2);
@@ -646,11 +727,16 @@ function use_track ( job : integer32;
     cd : natural32;
 
   begin
+   -- put("  n1 = "); put(n1,1);
+   -- put("  n2 = "); put(n2,1);
+   -- put("  a = "); put(a_d,1);
+   -- put("  b = "); put(b_d,1); new_line;
     if a_d >= b_d then
       cd := Extrinsic_Diagonal_Homotopies.Cascade_Dimension(n1,n2,a_d,b_d);
     else
       cd := Extrinsic_Diagonal_Homotopies.Cascade_Dimension(n2,n1,b_d,a_d);
     end if;
+   -- put("cascade dimension cd = "); put(cd,1); new_line;
     Assign(integer32(cd),a);
     return 0;
   exception
@@ -714,8 +800,10 @@ function use_track ( job : integer32;
   begin
    -- put("#equations in systems container : "); put(lp'last,1); new_line;
    -- put("#solutions in solutions container : ");
-   -- put(Length_Of(sols),1); new_line;
+   -- put(Standard_Complex_Solutions.Length_Of(sols),1); new_line;
     Standard_Complex_Solutions.Copy(sols,clps);
+   -- put("Collapse system with k = ");
+   -- put(k,1); put(" and d = "); put(d,1); new_line;
     Extrinsic_Diagonal_Solvers.Collapse_System(lp.all,clps,k,d,cp);
     Standard_PolySys_Container.Clear;
     Standard_PolySys_Container.Initialize(cp.all);
@@ -856,6 +944,46 @@ function use_track ( job : integer32;
       return 270;
   end Job40;
 
+  function Job64 return integer32 is -- standard witness set of Laurent poly
+
+    use Standard_Hypersurface_Witdrivers;
+
+    v_a : constant C_Integer_Array
+        := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(2));
+    nv : constant natural32 := natural32(v_a(v_a'first));
+    nc : constant integer := integer(v_a(v_a'first+1));
+    nc1 : constant Interfaces.C.size_t := Interfaces.C.size_t(nc-1);
+    v_b : constant C_Integer_Array(0..nc1)
+        := C_Intarrs.Value(b,Interfaces.C.ptrdiff_t(nc));
+    s : constant String(1..nc) := C_Integer_Array_to_String(natural32(nc),v_b);
+    p : Standard_Complex_Laurentials.Poly;
+    eps : constant double_float := 1.0E-12;
+    fail : boolean;
+    e : Standard_Complex_Laur_Systems.Link_to_Laur_Sys;
+    esols : Standard_Complex_Solutions.Solution_List;
+
+  begin
+    if Symbol_Table.Empty
+     then Symbol_Table.Init(nv);
+    end if;
+    p := Standard_Complex_Laur_Strings.Parse(nv,s);
+    Silent_Root_Finder(p,eps,fail,e,esols);
+   -- if fail
+   --  then put_line("a failure occurred");
+   --  else put_line("no failure occurred");
+   -- end if;
+    Witness_Sets_io.Add_Embed_Symbols(nv-1);
+    Standard_LaurSys_Container.Clear;
+    Standard_LaurSys_Container.Initialize(e.all);
+    Standard_Solutions_Container.Clear;
+    Standard_Solutions_Container.Initialize(esols);
+    return 0;
+  exception
+    when others =>
+      put_line("Exception in standard witness set for Laurent polynomial.");
+      return 270;
+  end Job64;
+
   function Job49 return integer32 is -- dobldobl witness set of hypersurface
 
     use DoblDobl_Hypersurface_Witdrivers;
@@ -895,6 +1023,46 @@ function use_track ( job : integer32;
       put_line("Exception in double double witness set for hypersurface.");
       return 259;
   end Job49;
+
+  function Job65 return integer32 is -- dobldobl witness set of Laurent poly
+
+    use DoblDobl_Hypersurface_Witdrivers;
+
+    v_a : constant C_Integer_Array
+        := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(2));
+    nv : constant natural32 := natural32(v_a(v_a'first));
+    nc : constant integer := integer(v_a(v_a'first+1));
+    nc1 : constant Interfaces.C.size_t := Interfaces.C.size_t(nc-1);
+    v_b : constant C_Integer_Array(0..nc1)
+        := C_Intarrs.Value(b,Interfaces.C.ptrdiff_t(nc));
+    s : constant String(1..nc) := C_Integer_Array_to_String(natural32(nc),v_b);
+    p : DoblDobl_Complex_Laurentials.Poly;
+    eps : constant double_double := create(1.0E-12);
+    fail : boolean;
+    e : DoblDobl_Complex_Laur_Systems.Link_to_Laur_Sys;
+    esols : DoblDobl_Complex_Solutions.Solution_List;
+
+  begin
+    if Symbol_Table.Empty
+     then Symbol_Table.Init(nv);
+    end if;
+    p := DoblDobl_Complex_Laur_Strings.Parse(nv,s);
+    Silent_Root_Finder(p,eps,fail,e,esols);
+   -- if fail
+   --  then put_line("a failure occurred");
+   --  else put_line("no failure occurred");
+   -- end if;
+    Witness_Sets_io.Add_Embed_Symbols(nv-1);
+    DoblDobl_LaurSys_Container.Clear;
+    DoblDobl_LaurSys_Container.Initialize(e.all);
+    DoblDobl_Solutions_Container.Clear;
+    DoblDobl_Solutions_Container.Initialize(esols);
+    return 0;
+  exception
+    when others =>
+      put_line("Exception in dobldobl witness set for Laurent polynomial.");
+      return 259;
+  end Job65;
 
   function Job50 return integer32 is -- quaddobl witness set of hypersurface
 
@@ -936,10 +1104,52 @@ function use_track ( job : integer32;
       return 269;
   end Job50;
 
+  function Job66 return integer32 is -- quaddobl witness set of Laurent poly
+
+    use QuadDobl_Hypersurface_Witdrivers;
+
+    v_a : constant C_Integer_Array
+        := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(2));
+    nv : constant natural32 := natural32(v_a(v_a'first));
+    nc : constant integer := integer(v_a(v_a'first+1));
+    nc1 : constant Interfaces.C.size_t := Interfaces.C.size_t(nc-1);
+    v_b : constant C_Integer_Array(0..nc1)
+        := C_Intarrs.Value(b,Interfaces.C.ptrdiff_t(nc));
+    s : constant String(1..nc) := C_Integer_Array_to_String(natural32(nc),v_b);
+    p : QuadDobl_Complex_Laurentials.Poly;
+    eps : constant quad_double := create(1.0E-12);
+    fail : boolean;
+    e : QuadDobl_Complex_Laur_Systems.Link_to_Laur_Sys;
+    esols : QuadDobl_Complex_Solutions.Solution_List;
+
+  begin
+    if Symbol_Table.Empty
+     then Symbol_Table.Init(nv);
+    end if;
+    p := QuadDobl_Complex_Laur_Strings.Parse(nv,s);
+    Silent_Root_Finder(p,eps,fail,e,esols);
+   -- if fail
+   --  then put_line("a failure occurred");
+   --  else put_line("no failure occurred");
+   -- end if;
+    Witness_Sets_io.Add_Embed_Symbols(nv-1);
+    QuadDobl_LaurSys_Container.Clear;
+    QuadDobl_LaurSys_Container.Initialize(e.all);
+    QuadDobl_Solutions_Container.Clear;
+    QuadDobl_Solutions_Container.Initialize(esols);
+    return 0;
+  exception
+    when others =>
+      put_line("Exception in quaddobl witness set for Laurent polynomial.");
+      return 269;
+  end Job66;
+
   function Job41 return integer32 is -- standard startsols in diagonal cascade
 
-    v_a : constant C_Integer_Array := C_intarrs.Value(a);
-    v_b : constant C_Integer_Array := C_intarrs.Value(b);
+    v_a : constant C_Integer_Array
+        := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
+    v_b : constant C_Integer_Array
+        := C_intarrs.Value(b,Interfaces.C.ptrdiff_t(1));
     a_dim : constant natural32 := natural32(v_a(v_a'first));
     b_dim : constant natural32 := natural32(v_b(v_b'first));
 
@@ -954,8 +1164,10 @@ function use_track ( job : integer32;
 
   function Job45 return integer32 is -- dobldobl startsols in diagonal cascade
 
-    v_a : constant C_Integer_Array := C_intarrs.Value(a);
-    v_b : constant C_Integer_Array := C_intarrs.Value(b);
+    v_a : constant C_Integer_Array
+        := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
+    v_b : constant C_Integer_Array
+        := C_intarrs.Value(b,Interfaces.C.ptrdiff_t(1));
     a_dim : constant natural32 := natural32(v_a(v_a'first));
     b_dim : constant natural32 := natural32(v_b(v_b'first));
 
@@ -970,8 +1182,10 @@ function use_track ( job : integer32;
 
   function Job46 return integer32 is -- quaddobl startsols in diagonal cascade
 
-    v_a : constant C_Integer_Array := C_intarrs.Value(a);
-    v_b : constant C_Integer_Array := C_intarrs.Value(b);
+    v_a : constant C_Integer_Array
+        := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
+    v_b : constant C_Integer_Array
+        := C_intarrs.Value(b,Interfaces.C.ptrdiff_t(1));
     a_dim : constant natural32 := natural32(v_a(v_a'first));
     b_dim : constant natural32 := natural32(v_b(v_b'first));
 
@@ -984,17 +1198,17 @@ function use_track ( job : integer32;
       return 298;
   end Job46;
 
-  procedure Write_Symbols ( s : in Symbol_Table.Array_of_Symbols ) is
+ -- procedure Write_Symbols ( s : in Symbol_Table.Array_of_Symbols ) is
 
   -- DESCRIPTION :
   --   Writes the symbols in s to screen, useful for checking.
 
-  begin
-    for i in s'range loop
-      put(" "); Symbol_Table_io.put(s(i));
-    end loop;
-    new_line;
-  end Write_Symbols;
+ -- begin
+ --   for i in s'range loop
+ --     put(" "); Symbol_Table_io.put(s(i));
+ --   end loop;
+ --   new_line;
+ -- end Write_Symbols;
 
   function Job42 return integer32 is -- diagonal symbols doubler
 
@@ -1011,7 +1225,7 @@ function use_track ( job : integer32;
     s : constant String(1..nc) := C_Integer_Array_to_String(natural32(nc),v_b);
     sa1 : Array_of_Symbols(1..n);
     nb2 : constant natural32 := Symbol_Table.Number;
-    sa2e : Array_of_Symbols(1..integer32(nb2)) := Symbol_Table.Content;
+    sa2e : constant Array_of_Symbols(1..integer32(nb2)) := Symbol_Table.Content;
     sa2 : constant Array_of_Symbols := Remove_Embed_Symbols(sa2e);
     s11 : Array_of_Symbols(sa1'range);
     s22 : constant Array_of_Symbols(sa2'range) := Add_Suffix(sa2,'2');
@@ -1052,6 +1266,66 @@ function use_track ( job : integer32;
       put_line("Exception raised when doubling the symbols for diagonal.");
       return 230;
   end Job42;
+
+  function Job55 return integer32 is -- crude tracker in double precision
+
+  -- DESCRIPTION :
+  --   Gets the flag for the verbose mode from the first parameter a[0]
+  --   and launches the crude path tracker in double precision.
+
+    v_a : constant C_Integer_Array
+        := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
+    val : constant natural32 := natural32(v_a(v_a'first));
+    verbose : constant boolean := (val = 1);
+
+  begin
+    Crude_Path_Trackers.Standard_Track_Paths(verbose);
+    return 0;
+  exception
+    when others =>
+      put_line("Exception when launching crude tracker in double precision.");
+      raise;
+  end Job55;
+
+  function Job56 return integer32 is -- crude tracker with double doubles
+
+  -- DESCRIPTION :
+  --   Gets the flag for the verbose mode from the first parameter a[0]
+  --   and launches the crude path tracker in double double precision.
+
+    v_a : constant C_Integer_Array
+        := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
+    val : constant natural32 := natural32(v_a(v_a'first));
+    verbose : constant boolean := (val = 1);
+
+  begin
+    Crude_Path_Trackers.DoblDobl_Track_Paths(verbose);
+    return 0;
+  exception
+    when others =>
+      put_line("Exception when launching crude tracker with double doubles.");
+      raise;
+  end Job56;
+
+  function Job57 return integer32 is -- crude tracker with quad doubles
+
+  -- DESCRIPTION :
+  --   Gets the flag for the verbose mode from the first parameter a[0]
+  --   and launches the crude path tracker in double double precision.
+
+    v_a : constant C_Integer_Array
+        := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
+    val : constant natural32 := natural32(v_a(v_a'first));
+    verbose : constant boolean := (val = 1);
+
+  begin
+    Crude_Path_Trackers.QuadDobl_Track_Paths(verbose);
+    return 0;
+  exception
+    when others =>
+      put_line("Exception when launching crude tracker with double doubles.");
+      raise;
+  end Job57;
 
   function Handle_Jobs return integer32 is
   begin
@@ -1115,6 +1389,29 @@ function use_track ( job : integer32;
       when 52 => PHCpack_Operations.Create_Multprec_Homotopy; return 0;
       when 53 => return Job53; -- multiprecision homotopy with given gamma
       when 54 => Multprec_Homotopy.Clear; return 0;
+     -- crude path trackers
+      when 55 => return Job55; -- crude tracker in double precision
+      when 56 => return Job56; -- crude tracker in double double precision
+      when 57 => return Job57; -- crude tracker in quad double precision
+     -- homotopies for Laurent systems
+      when 58 =>
+        PHCpack_Operations.Standard_Cascade_Laurent_Homotopy; return 0;
+      when 59 =>
+        PHCpack_Operations.DoblDobl_Cascade_Laurent_Homotopy; return 0;
+      when 60 =>
+        PHCpack_Operations.QuadDobl_Cascade_Laurent_Homotopy; return 0;
+      when 61 => return Job61; -- standard diagonal Laurent homotopy
+      when 62 => return Job62; -- dobldobl diagonal Laurent homotopy
+      when 63 => return Job63; -- quaddobl diagonal Laurent homotopy
+      when 64 => return Job64; -- witness set for standard Laurent polynomial
+      when 65 => return Job65; -- witness set for dobldobl Laurent polynomial
+      when 66 => return Job66; -- witness set for quaddobl Laurent polynomial
+      when 67
+        => PHCpack_Operations_io.Read_DoblDobl_Target_System_without_Solutions;
+           return 0;
+      when 68
+        => PHCpack_Operations_io.Read_QuadDobl_Target_System_without_Solutions;
+           return 0;
       when others => put_line("  Sorry.  Invalid operation."); return 1;
     end case;
   end Handle_Jobs;

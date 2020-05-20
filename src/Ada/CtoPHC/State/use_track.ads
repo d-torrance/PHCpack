@@ -55,7 +55,8 @@ function use_track ( job : integer32;
 --                  is given in b, in a is the number of characters;
 --          =  13 : file name of linear-product start system to read 
 --                  is given in b, in a is the number of characters;
---          =  14 : create a cascade homotopy from the stored systems;
+--          =  14 : create a cascade homotopy from the stored systems,
+--                  in standard double precision;
 --          =  15 : create a diagonal homotopy from the systems stored
 --                  as target and start systems in standard double precision,
 --                  the input parameters a and b are the dimensions of 
@@ -137,6 +138,30 @@ function use_track ( job : integer32;
 --                  as follows a = (#step,#fail,#iter,#syst);
 --          =  38 : create a cascade homotopy from the stored systems.
 --
+-- cascade homotopy for Laurent systems :
+--
+--   job    =  58 : defines a cascade homotopy for Laurent systems
+--                  in standard double precision;
+--          =  59 : defines a cascade homotopy for Laurent systems
+--                  in double double precision;
+--          =  60 : defines a cascade homotopy for Laurent systems
+--                  in quad double precision.
+--
+-- diagonal homotopies for Laurent systems :
+--
+--   job    =  61 : make a diagonal homotopy from the Laurent systems stored
+--                  as target and start systems in standard double precision,
+--                  the input parameters a and b are the dimensions of 
+--                  the witness sets;
+--          =  62 : make a diagonal homotopy from the Laurent systems stored
+--                  as target and start systems in double double precision,
+--                  the input parameters a and b are the dimensions of 
+--                  the witness sets;
+--          =  63 : make a diagonal homotopy from the Laurent systems stored
+--                  as target and start systems in quad double precision,
+--                  the input parameters a and b are the dimensions of 
+--                  the witness sets.
+--
 -- additional operations for diagonal homotopies ...
 --
 --   job    =  40 : given in a[0] the number n of variables, 
@@ -201,6 +226,44 @@ function use_track ( job : integer32;
 --          =  53 : create homotopy with multiprecision,
 --                  with a gamma constant given by two doubles in c.
 --          =  54 : clear the homotopy.
+--
+-- Launching crude path trackers, for an artificial parameter homotopy,
+-- with defined target system, start system, and start solutions,
+-- in double, double double, and quad double precision :
+--
+--   job    =  55 : crude path trackers in double precision,
+--                  if a[0] = 1, then verbose, otherwise mute;
+--   job    =  56 : crude path trackers in double double precision,
+--                  if a[0] = 1, then verbose, otherwise mute;
+--   job    =  57 : crude path trackers in quad double precision,
+--                  if a[0] = 1, then verbose, otherwise mute.
+--
+-- Jobs to make witness sets for Laurent polynomials,
+-- in standard double, double double, and quad double precision :
+--
+--   job    =  64 : given in a[0] the number n of variables, 
+--                        in a[1] the number of characters stored in b,
+--                  where b represents a Laurent polynomial in n variables,
+--                  places a witness set in the systems and solutions
+--                  container in standard double precision for the Laurent
+--                  polynomial stored in b;
+--          =  65 : given in a[0] the number n of variables, 
+--                        in a[1] the number of characters stored in b,
+--                  where b represents a Laurent polynomial in n variables,
+--                  places a witness set in the systems and solutions
+--                  container in double double precision for the Laurent
+--                  polynomial stored in b;
+--          =  66 : given in a[0] the number n of variables, 
+--                        in a[1] the number of characters stored in b,
+--                  where b represents a Laurent polynomial in n variables,
+--                  places a witness set in the systems and solutions
+--                  container in quad double precision for the Laurent
+--                  polynomial stored in b.
+--
+-- extra jobs for double double and quad double precision :
+--
+--          =  67 : read double double target system without solutions;
+--          =  68 : read quad double target system without solutions.
 --
 -- ON RETURN :
 --   0 if the operation was successful, otherwise something went wrong,

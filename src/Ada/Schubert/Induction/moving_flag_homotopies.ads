@@ -1,12 +1,7 @@
 with text_io;                           use text_io;
-with Standard_Natural_Numbers;          use Standard_Natural_Numbers;
 with Standard_Integer_Numbers;          use Standard_Integer_Numbers;
-with Standard_Floating_Numbers;         use Standard_Floating_Numbers;
 with Standard_Natural_Vectors;
 with Standard_Natural_Vecvecs;
-with Standard_Natural_Matrices;
-with Standard_Complex_Numbers;
-with Standard_Complex_Vectors;
 with Standard_Complex_Matrices;
 with DoblDobl_Complex_Matrices;
 with QuadDobl_Complex_Matrices;
@@ -26,6 +21,9 @@ package Moving_Flag_Homotopies is
 -- DESCRIPTION :
 --   A moving flag homotopy introduces new coefficients in a general flag
 --   as defined by a generalizing sequence in a checker game.
+--   Different versions of the procedures with the same name are for
+--   different precision: standard double, double double, or quad double;
+--   and either stay silent or write extra output to file.
 
   procedure One_Flag_Homotopy
              ( n,k : in integer32;
@@ -585,7 +583,7 @@ package Moving_Flag_Homotopies is
                f : out QuadDobl_Complex_Poly_Systems.Link_to_Poly_Sys );
 
   -- DESCRIPTION :
-  --   Returns in f all polynonial equations that must be satisfied
+  --   Returns in f all polynomial equations that must be satisfied
   --   to meet all conditions by the brackets in cond,
   --   in standard double, double double, or quad double precision,
   --   for the matrices in start and target.

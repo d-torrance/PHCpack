@@ -1,3 +1,66 @@
+Fri 26 Jul 2019 : refactored procedures in random_polynomial_systems into
+  new functions to generate random polynomial systems.
+
+Sun 17 Feb 2019 : added link to array of Hessians type to
+  generic_hessian_matrices, along with a deallocator procedure.
+
+Wed 13 Feb 2019 : adjusted generic_hessian_matrices for polynomials with
+  one homotopy parameter as variable, tested in ts_hessian.
+
+Tue 12 Feb 2019 : new package generic_hessian_matrices, instantiated in
+  {standard,dobldobl,quaddobl}_complex_hessians, tested in ts_hessian.adb.
+
+Thu 3 Jan 2019 : fixed memory leak in the coefficient-parameter evaluation
+  in generic_jacobian_matrices.adb.
+
+Wed 2 Jan 2019 : exported the write_number procedure in the packages
+  {dobldobl,quaddobl}_complex_polynomials_io.
+
+Sat 18 Aug 2018 : added a pointer type to an array of polynomial systems
+  in generic_polynomial_systems and generic_laur_poly_systems.
+
+Thu 7 Jun 2018 : to generic_lists added a function to create a list with
+  one single item.  Fixed generic_polynomials and generic_laurent_polynomials
+  for a program error with the GNAT Community 2018 compiler.
+
+Mon 25 Dec 2017 : before free(p) in generic_polynomial_systems.adb,
+  must test whether the pointer is null or not.
+
+Sun 30 Jul 2017 : defined the get in quaddobl_complex_laurentials_io.adb.
+
+Tue 25 Jul 2017 : provided basic input procedures for Laurent polynomials,
+  in {dobldobl,quaddobl}_complex_laurentials_io.
+
+Sun 16 Jul 2017 : the clear in parse_dimensions.adb should not clear the
+  symbol table as this creates problems for the names_of_variables()
+  function in the solver module of phcpy.
+
+Sat 8 Jul 2017 : added operations on Laurent polynomials and systems in
+  standard_to_multprec_convertors.  Added a shallow_clear procedure
+  to generic_laur_poly_systems.
+
+Fri 30 Jun 2017 : fixed memory leak in parse_dimensions.adb.
+
+Sun 25 Jun 2017 : in generic_laur_poly_systems, added a type to define
+  arrays of Laurent systems.
+
+Thu 22 Jun 2017 : added Display_Format procedure to the package
+  standard_complex_laur_systems_io and defined the Display_Format
+  in standard_complex_laurentials_io.adb.
+
+Sun 28 May 2017 : added procedures to write polynomials to string with a
+  given array of symbols in standard_complex_poly_strings.
+  Did the same for the multprec, the dobldobl, and quaddobl versions.
+
+Mon 3 Oct 2016 : factored a new package random_polynomial_systems out of
+  the test procedure ts_randpoly.  Added an additional parameter to return
+  the generated systems in random_polynomial_systems.
+
+Tue 28 Jun 2016 : writing in standard_complex_polynomials_io.adb crashed
+  at a call to Sum(t.dg) at the input polynomial x + (-1-2*i)*y.
+  Fixed by an explicit loop instead of the call to Sum().  Applied the
+  same fix in {dobldobl,quaddobl,multprec}_complex_polynomials_io.adb.
+
 Tue 22 Mar 2016 : extended {dobldobl,quaddobl}_complex_poly_systems_io
   with procedure to write number of polynomials and variables as well.
   Bug fix in {standard,dobldobl,quaddobl,multprec}_laur_poly_convertors.adb.

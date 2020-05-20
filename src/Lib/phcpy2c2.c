@@ -3,25 +3,40 @@
 #include <Python.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <unistd.h>
 #include "phcpack.h"
 #include "unisolvers.h"
 #include "giftwrappers.h"
 #include "schubert.h"
 #include "syscon.h"
+#include "tabform.h"
+#include "syspool.h"
 #include "solcon.h"
 #include "product.h"
 #include "lists_and_strings.h"
 #include "celcon.h"
+#include "intcelcon.h"
 #include "scalers.h"
+#include "reducers.h"
 #include "numbtrop.h"
 #include "sweep.h"
+#include "multiplicity.h"
 #include "witset.h"
+#include "witsols.h"
 #include "mapcon.h"
+#include "series.h"
+#include "padcon.h"
+#include "jump_track.h"
 #include "next_track.h"
 #include "structmember.h"
 
-extern void adainit ( void );
-extern void adafinal ( void );
+#ifdef compilewgpp
+extern "C" void adainit( void );
+extern "C" void adafinal( void );
+#else
+extern void adainit( void );
+extern void adafinal( void );
+#endif
 
 int g_ada_initialized = 0;
 int g_ada_finalized = 0;
@@ -44,6 +59,16 @@ void finalize ( void )
       g_ada_finalized = 1;
       g_ada_initialized = 0;
    }
+}
+
+static PyObject *py2c_corecount
+ ( PyObject *self, PyObject *args )
+{
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+
+   int number_of_cores = sysconf(_SC_NPROCESSORS_ONLN);
+
+   return Py_BuildValue("i", number_of_cores);
 }
 
 /* The wrapping of functions in phcpack.h starts from here. */
@@ -323,6 +348,150 @@ static PyObject *py2c_write_quaddobl_start_system
    return Py_BuildValue("i",fail);
 }
 
+static PyObject *py2c_read_standard_start_Laurent_system
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;
+   fail = read_standard_start_Laurent_system();
+   
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_write_standard_start_Laurent_system
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;
+   fail = write_standard_start_Laurent_system();
+   
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_read_standard_target_Laurent_system
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;
+   fail = read_standard_target_Laurent_system();
+   
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_write_standard_target_Laurent_system
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;
+   fail = write_standard_target_Laurent_system();
+   
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_read_dobldobl_start_Laurent_system
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;
+   fail = read_dobldobl_start_Laurent_system();
+   
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_write_dobldobl_start_Laurent_system
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;
+   fail = write_dobldobl_start_Laurent_system();
+   
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_read_dobldobl_target_Laurent_system
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;
+   fail = read_dobldobl_target_Laurent_system();
+   
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_write_dobldobl_target_Laurent_system
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;
+   fail = write_dobldobl_target_Laurent_system();
+   
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_read_quaddobl_start_Laurent_system
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;
+   fail = read_quaddobl_start_Laurent_system();
+   
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_write_quaddobl_start_Laurent_system
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;
+   fail = write_quaddobl_start_Laurent_system();
+   
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_read_quaddobl_target_Laurent_system
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;
+   fail = read_quaddobl_target_Laurent_system();
+   
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_write_quaddobl_target_Laurent_system
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;
+   fail = write_quaddobl_target_Laurent_system();
+   
+   return Py_BuildValue("i",fail);
+}
+
 /* The wrapping of copying systems from and to containers starts here. */
 
 static PyObject *py2c_copy_standard_target_system_to_container
@@ -513,6 +682,150 @@ static PyObject *py2c_copy_multprec_container_to_start_system
    initialize();
    if(!PyArg_ParseTuple(args,"")) return NULL;   
    fail = copy_multprec_container_to_start_system();
+              
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_copy_standard_Laurent_container_to_start_system
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+   fail = copy_standard_Laurent_container_to_start_system();
+              
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_copy_dobldobl_Laurent_container_to_start_system
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+   fail = copy_dobldobl_Laurent_container_to_start_system();
+              
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_copy_quaddobl_Laurent_container_to_start_system
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+   fail = copy_quaddobl_Laurent_container_to_start_system();
+              
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_copy_standard_Laurent_container_to_target_system
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+   fail = copy_standard_Laurent_container_to_target_system();
+              
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_copy_dobldobl_Laurent_container_to_target_system
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+   fail = copy_dobldobl_Laurent_container_to_target_system();
+              
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_copy_quaddobl_Laurent_container_to_target_system
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+   fail = copy_quaddobl_Laurent_container_to_target_system();
+              
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_copy_standard_Laurent_start_system_to_container
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+   fail = copy_standard_Laurent_start_system_to_container();
+              
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_copy_dobldobl_Laurent_start_system_to_container
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+   fail = copy_dobldobl_Laurent_start_system_to_container();
+              
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_copy_quaddobl_Laurent_start_system_to_container
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+   fail = copy_quaddobl_Laurent_start_system_to_container();
+              
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_copy_standard_Laurent_target_system_to_container
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+   fail = copy_standard_Laurent_target_system_to_container();
+              
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_copy_dobldobl_Laurent_target_system_to_container
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+   fail = copy_dobldobl_Laurent_target_system_to_container();
+              
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_copy_quaddobl_Laurent_target_system_to_container
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+   fail = copy_quaddobl_Laurent_target_system_to_container();
               
    return Py_BuildValue("i",fail);
 }
@@ -801,7 +1114,153 @@ static PyObject *py2c_solve_by_multprec_homotopy_continuation
    return Py_BuildValue("i",fail);
 }
 
-/* The wrrapping of copying solutions from and to containers starts here. */
+static PyObject *py2c_solve_by_standard_Laurent_homotopy_continuation
+ ( PyObject *self, PyObject *args )
+{
+   int fail, nbtasks = 0;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"i",&nbtasks)) return NULL;   
+   fail = solve_by_standard_Laurent_homotopy_continuation(nbtasks);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_solve_by_dobldobl_Laurent_homotopy_continuation
+ ( PyObject *self, PyObject *args )
+{
+   int fail, nbtasks = 0;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"i",&nbtasks)) return NULL;   
+   fail = solve_by_dobldobl_Laurent_homotopy_continuation(nbtasks);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_solve_by_quaddobl_Laurent_homotopy_continuation
+ ( PyObject *self, PyObject *args )
+{
+   int fail, nbtasks = 0;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"i",&nbtasks)) return NULL;   
+   fail = solve_by_quaddobl_Laurent_homotopy_continuation(nbtasks);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_clear_standard_operations_data
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;
+   fail = clear_data();
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_clear_dobldobl_operations_data
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;
+   fail = clear_dobldobl_data();
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_clear_quaddobl_operations_data
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;
+   fail = clear_quaddobl_data();
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_clear_standard_Laurent_data
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;
+   fail = clear_standard_Laurent_data();
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_clear_dobldobl_Laurent_data
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;
+   fail = clear_dobldobl_Laurent_data();
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_clear_quaddobl_Laurent_data
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;
+   fail = clear_quaddobl_Laurent_data();
+
+   return Py_BuildValue("i",fail);
+}
+
+/* Wrapping of crude path trackers of the jumpstart library starts here. */
+
+static PyObject *py2c_standard_crude_tracker
+ ( PyObject *self, PyObject *args )
+{
+   int fail,verbose;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"i",&verbose)) return NULL;   
+   fail = standard_crude_tracker(verbose);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_dobldobl_crude_tracker
+ ( PyObject *self, PyObject *args )
+{
+   int fail,verbose;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"i",&verbose)) return NULL;   
+   fail = dobldobl_crude_tracker(verbose);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_quaddobl_crude_tracker
+ ( PyObject *self, PyObject *args )
+{
+   int fail,verbose;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"i",&verbose)) return NULL;   
+   fail = quaddobl_crude_tracker(verbose);
+
+   return Py_BuildValue("i",fail);
+}
+
+/* The wrapping of copying solutions from and to containers starts here. */
 
 static PyObject *py2c_copy_standard_target_solutions_to_container
  ( PyObject *self, PyObject *args )
@@ -981,15 +1440,19 @@ static PyObject *py2c_copy_multprec_container_to_start_solutions
 
 /* black box solver, mixed volume calculator, and Newton step */
 
-static PyObject *py2c_solve_system
+static PyObject *py2c_solve_standard_system
  ( PyObject *self, PyObject *args )
 {
-   int fail,rc,nbtasks = 0;
+   int fail,rc,nrc,silent,nbtasks = 0;
+   char rocos[1024];
 
    initialize();
-   if(!PyArg_ParseTuple(args,"i",&nbtasks)) return NULL;
-   fail = solve_system(&rc,nbtasks);
-   return Py_BuildValue("i",rc);
+   if(!PyArg_ParseTuple(args,"ii",&silent,&nbtasks)) return NULL;
+   fail = solve_standard_system(&rc,silent,&nrc,rocos,nbtasks);
+   if(silent == 1)
+      return Py_BuildValue("i",rc);
+   else
+      return Py_BuildValue("(i,s)",rc,rocos);
 }
 
 static PyObject *py2c_scan_for_symbols
@@ -1009,56 +1472,76 @@ static PyObject *py2c_scan_for_symbols
 static PyObject *py2c_solve_dobldobl_system
  ( PyObject *self, PyObject *args )
 {
-   int fail,rc,nbtasks = 0;
+   int fail,rc,nrc,silent,nbtasks = 0;
+   char rocos[1024];
 
    initialize();
-   if(!PyArg_ParseTuple(args,"i",&nbtasks)) return NULL;
-   fail = solve_dobldobl_system(&rc,nbtasks);
-   return Py_BuildValue("i",rc);
+   if(!PyArg_ParseTuple(args,"ii",&silent,&nbtasks)) return NULL;
+   fail = solve_dobldobl_system(&rc,silent,&nrc,rocos,nbtasks);
+   if(silent == 1)
+      return Py_BuildValue("i",rc);
+   else
+      return Py_BuildValue("(i,s)",rc,rocos);
 }
 
 static PyObject *py2c_solve_quaddobl_system
  ( PyObject *self, PyObject *args )
 {
-   int fail,rc,nbtasks = 0;
+   int fail,rc,nrc,silent,nbtasks = 0;
+   char rocos[1024];
 
    initialize();
-   if(!PyArg_ParseTuple(args,"i",&nbtasks)) return NULL;
-   fail = solve_quaddobl_system(&rc,nbtasks);
-   return Py_BuildValue("i",rc);
+   if(!PyArg_ParseTuple(args,"ii",&silent,&nbtasks)) return NULL;
+   fail = solve_quaddobl_system(&rc,silent,&nrc,rocos,nbtasks);
+   if(silent == 1)
+      return Py_BuildValue("i",rc);
+   else
+      return Py_BuildValue("(i,s)",rc,rocos);
 }
 
-static PyObject *py2c_solve_Laurent_system
+static PyObject *py2c_solve_standard_Laurent_system
  ( PyObject *self, PyObject *args )
 {
-   int silent,fail,rc,nbtasks = 0;
+   int silent,fail,rc,nrc,nbtasks = 0;
+   char rocos[1024];
 
    initialize();
    if (!PyArg_ParseTuple(args,"ii",&silent,&nbtasks)) return NULL;
-   fail = solve_Laurent_system(&rc,silent,nbtasks);
-   return Py_BuildValue("i",rc);
+   fail = solve_standard_Laurent_system(&rc,silent,&nrc,rocos,nbtasks);
+   if(silent == 1)
+      return Py_BuildValue("i",rc);
+   else
+      return Py_BuildValue("(i,s)",rc,rocos);
 }
 
 static PyObject *py2c_solve_dobldobl_Laurent_system
  ( PyObject *self, PyObject *args )
 {
-   int silent,fail,rc,nbtasks = 0;
+   int silent,fail,rc,nrc,nbtasks = 0;
+   char rocos[1024];
 
    initialize();
    if (!PyArg_ParseTuple(args,"ii",&silent,&nbtasks)) return NULL;
-   fail = solve_dobldobl_Laurent_system(&rc,silent,nbtasks);
-   return Py_BuildValue("i",rc);
+   fail = solve_dobldobl_Laurent_system(&rc,silent,&nrc,rocos,nbtasks);
+   if(silent == 1)
+      return Py_BuildValue("i",rc);
+   else
+      return Py_BuildValue("(i,s)",rc,rocos);
 }
 
 static PyObject *py2c_solve_quaddobl_Laurent_system
  ( PyObject *self, PyObject *args )
 {
-   int silent,fail,rc,nbtasks = 0;
+   int silent,fail,rc,nrc,nbtasks = 0;
+   char rocos[1024];
 
    initialize();
    if (!PyArg_ParseTuple(args,"ii",&silent,&nbtasks)) return NULL;
-   fail = solve_quaddobl_Laurent_system(&rc,silent,nbtasks);
-   return Py_BuildValue("i",rc);
+   fail = solve_quaddobl_Laurent_system(&rc,silent,&nrc,rocos,nbtasks);
+   if(silent == 1)
+      return Py_BuildValue("i",rc);
+   else
+      return Py_BuildValue("(i,s)",rc,rocos);
 }
 
 static PyObject *py2c_mixed_volume
@@ -1080,13 +1563,36 @@ static PyObject *py2c_mixed_volume
    }
 }
 
+static PyObject *py2c_mixed_volume_by_demics 
+ ( PyObject *self, PyObject *args )
+{
+   int stable,fail,mv,smv;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"i",&stable)) return NULL;
+   if(stable == 0)
+   {
+      fail = mixed_volume_by_demics(&mv);
+      return Py_BuildValue("i",mv);
+   }
+   else
+   {
+      fail = stable_mixed_volume_by_demics(&mv,&smv);
+      return Py_BuildValue("(i,i)",mv,smv);
+   }
+}
+
 static PyObject *py2c_standard_deflate
  ( PyObject *self, PyObject *args )
 {
+   int mxit,mxdf;
+   double terr,tres,trnk;
+
    initialize();
-   if(!PyArg_ParseTuple(args,"")) return NULL;
+   if(!PyArg_ParseTuple(args,"iiddd",&mxit,&mxdf,&terr,&tres,&trnk))
+      return NULL;
    {
-      int fail = standard_deflate();
+      int fail = standard_deflate(mxit,mxdf,terr,tres,trnk);
       return Py_BuildValue("i",fail);
    }
 }
@@ -1094,10 +1600,14 @@ static PyObject *py2c_standard_deflate
 static PyObject *py2c_dobldobl_deflate
  ( PyObject *self, PyObject *args )
 {
+   int mxit,mxdf;
+   double terr,tres,trnk;
+
    initialize();
-   if(!PyArg_ParseTuple(args,"")) return NULL;
+   if(!PyArg_ParseTuple(args,"iiddd",&mxit,&mxdf,&terr,&tres,&trnk))
+      return NULL;
    {
-      int fail = dobldobl_deflate();
+      int fail = dobldobl_deflate(mxit,mxdf,terr,tres,trnk);
       return Py_BuildValue("i",fail);
    }
 }
@@ -1105,10 +1615,14 @@ static PyObject *py2c_dobldobl_deflate
 static PyObject *py2c_quaddobl_deflate
  ( PyObject *self, PyObject *args )
 {
+   int mxit,mxdf;
+   double terr,tres,trnk;
+
    initialize();
-   if(!PyArg_ParseTuple(args,"")) return NULL;
+   if(!PyArg_ParseTuple(args,"iiddd",&mxit,&mxdf,&terr,&tres,&trnk))
+      return NULL;
    {
-      int fail = quaddobl_deflate();
+      int fail = quaddobl_deflate(mxit,mxdf,terr,tres,trnk);
       return Py_BuildValue("i",fail);
    }
 }
@@ -1518,11 +2032,35 @@ static PyObject *py2c_syscon_read_multprec_Laurent_system
 static PyObject *py2c_syscon_random_system
  ( PyObject *self, PyObject *args )
 {
-   int fail,n,m,d,c;
+   int fail,n,m,d,c,neq;
 
    initialize();
-   if(!PyArg_ParseTuple(args,"iiii",&n,&m,&d,&c)) return NULL;   
-   fail = syscon_random_system(n,m,d,c);
+   if(!PyArg_ParseTuple(args,"iiiii",&n,&m,&d,&c,&neq)) return NULL;   
+   fail = syscon_random_system(n,m,d,c,neq);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_syscon_dobldobl_random_system
+ ( PyObject *self, PyObject *args )
+{
+   int fail,n,m,d,c,neq;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"iiiii",&n,&m,&d,&c,&neq)) return NULL;   
+   fail = syscon_dobldobl_random_system(n,m,d,c,neq);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_syscon_quaddobl_random_system
+ ( PyObject *self, PyObject *args )
+{
+   int fail,n,m,d,c,neq;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"iiiii",&n,&m,&d,&c,&neq)) return NULL;   
+   fail = syscon_quaddobl_random_system(n,m,d,c,neq);
 
    return Py_BuildValue("i",fail);
 }
@@ -2414,6 +2952,283 @@ static PyObject *py2c_syscon_quaddobl_drop_variable_by_name
    return Py_BuildValue("i",fail);
 }
 
+static PyObject *py2c_syscon_standard_Laurent_drop_variable_by_index
+ ( PyObject *self, PyObject *args )
+{
+   int k,fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"i",&k)) return NULL;
+   fail = syscon_standard_Laurent_drop_variable_by_index(k);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_syscon_standard_Laurent_drop_variable_by_name
+ ( PyObject *self, PyObject *args )
+{
+   int nc,fail;
+   char *s;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"is",&nc,&s)) return NULL;
+   fail = syscon_standard_Laurent_drop_variable_by_name(nc,s);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_syscon_dobldobl_Laurent_drop_variable_by_index
+ ( PyObject *self, PyObject *args )
+{
+   int k,fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"i",&k)) return NULL;
+   fail = syscon_dobldobl_Laurent_drop_variable_by_index(k);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_syscon_dobldobl_Laurent_drop_variable_by_name
+ ( PyObject *self, PyObject *args )
+{
+   int nc,fail;
+   char *s;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"is",&nc,&s)) return NULL;
+   fail = syscon_dobldobl_Laurent_drop_variable_by_name(nc,s);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_syscon_quaddobl_Laurent_drop_variable_by_index
+ ( PyObject *self, PyObject *args )
+{
+   int k,fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"i",&k)) return NULL;
+   fail = syscon_quaddobl_Laurent_drop_variable_by_index(k);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_syscon_quaddobl_Laurent_drop_variable_by_name
+ ( PyObject *self, PyObject *args )
+{
+   int nc,fail;
+   char *s;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"is",&nc,&s)) return NULL;
+   fail = syscon_quaddobl_Laurent_drop_variable_by_name(nc,s);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_syscon_standard_one_homogenization
+ ( PyObject *self, PyObject *args )
+{
+   int fail,lintype;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"i",&lintype)) return NULL;
+
+   fail = syscon_standard_one_homogenization(lintype);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_syscon_dobldobl_one_homogenization
+ ( PyObject *self, PyObject *args )
+{
+   int fail,lintype;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"i",&lintype)) return NULL;
+
+   fail = syscon_dobldobl_one_homogenization(lintype);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_syscon_quaddobl_one_homogenization
+ ( PyObject *self, PyObject *args )
+{
+   int fail,lintype;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"i",&lintype)) return NULL;
+
+   fail = syscon_quaddobl_one_homogenization(lintype);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_syscon_add_symbol
+ ( PyObject *self, PyObject *args )
+{
+   int fail,nbc;
+   char *name;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"is",&nbc,&name)) return NULL;
+
+   fail = syscon_add_symbol(nbc,name);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_syscon_standard_one_affinization
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if (!PyArg_ParseTuple(args,"")) return NULL;
+
+   fail = syscon_standard_one_affinization();
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_syscon_dobldobl_one_affinization
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if (!PyArg_ParseTuple(args,"")) return NULL;
+
+   fail = syscon_dobldobl_one_affinization();
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_syscon_quaddobl_one_affinization
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if (!PyArg_ParseTuple(args,"")) return NULL;
+
+   fail = syscon_quaddobl_one_affinization();
+
+   return Py_BuildValue("i",fail);
+}
+
+/* The wrapping of the functions in tabform.h starts from here */
+
+static PyObject *py2c_tabform_store_standard_tableau
+ ( PyObject *self, PyObject *args )
+{
+   int fail,neq,nvr,nc1,nc2,nc3,verbose;
+   char *nbt,*cff,*xpc;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"iiisisisi",&neq,&nvr,&nc1,&nbt,&nc2,&cff,
+      &nc3,&xpc,&verbose)) return NULL;
+   {
+      if(verbose > 0)
+      {
+         printf("the string of terms : %s\n", nbt);
+         printf("the string of coefficients : %s\n", cff);
+         printf("the string of exponents : %s\n", xpc);
+      }
+      int ic1 = itemcount(nbt);
+      int ic2 = itemcount(xpc);
+      int ic3 = itemcount(cff);
+
+      if(verbose > 0)
+      {
+         printf("number of items in nbt : %d\n", ic1);
+         printf("number of items in xpc : %d\n", ic2);
+         printf("number of items in cff : %d\n", ic3);
+      }
+      int nbterms[ic1];
+      int exponents[ic2];
+      double coefficients[ic3];
+
+      str2intlist(ic1,nbt,nbterms);
+      str2intlist(ic2,xpc,exponents);
+      str2dbllist(ic3,cff,coefficients);
+
+      if(verbose > 0)
+      {
+         int idx;
+
+         printf("the number of terms : ");
+         for(idx=0; idx<ic1; idx++) printf(" %d", nbterms[idx]);
+         printf("\n");
+         printf("the coefficients : ");
+         for(idx=0; idx<ic3; idx++) printf(" %.15le", coefficients[idx]);
+         printf("\n");
+         printf("the exponents : ");
+         for(idx=0; idx<ic2; idx++) printf(" %d", exponents[idx]);
+         printf("\n");
+      }
+      fail = store_standard_tableau_form
+                (neq,nvr,nbterms,coefficients,exponents,verbose);
+   }
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_tabform_load_standard_tableau
+ ( PyObject *self, PyObject *args )
+{
+   int fail,neq,nvr,nbt,verbose;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"i",&verbose)) return NULL;
+
+   fail = load_standard_tableau_dimensions(&neq,&nvr,&nbt);
+   if(verbose > 0)
+   {
+      printf("the number of equations : %d\n", neq);
+      printf("the number of variables : %d\n", nvr);
+      printf("total number of terms : %d\n", nbt);
+   }
+   {
+      int nbterms[neq];
+      const int nbexp = nvr*nbt;
+      const int nbcff = 2*nbt;
+      int exponents[nbexp];
+      double coefficients[nbcff];
+      char strnbt[neq*8];
+      char strxps[nbexp*8];
+      char strcff[nbcff*26];
+
+      fail = number_of_standard_terms(neq,nbterms,&nbt,verbose);
+      fail = standard_tableau_form
+               (neq,nvr,nbterms,coefficients,exponents,verbose);
+
+      intlist2str(neq, nbterms, strnbt);
+      intlist2str(nbexp, exponents, strxps);
+      dbllist2str(nbcff, coefficients, strcff);
+      if(verbose > 0)
+      {
+         int idx;
+         printf("the number of terms : ");
+         for(idx=0; idx<neq; idx++) printf(" %d", nbterms[idx]);
+         printf("\n");
+         printf("its string representation : %s\n", strnbt);
+         printf("the coefficients : ");
+         for(idx=0; idx<nbcff; idx++) printf(" %.15le", coefficients[idx]);
+         printf("\n");
+         printf("its string representation : %s\n", strcff);
+         printf("the exponents : ");
+         for(idx=0; idx<nbexp; idx++) printf(" %d", exponents[idx]);
+         printf("\n");
+         printf("its string representation : %s\n", strxps);
+      }
+
+      return Py_BuildValue("(i, i, s, s, s)",
+                           neq, nvr, strnbt, strcff, strxps);
+   }
+}
+
 /* The wrapping of the functions in solcon.h starts from here. */
 
 static PyObject *py2c_solcon_read_standard_solutions
@@ -2461,6 +3276,45 @@ static PyObject *py2c_solcon_read_multprec_solutions
    if(!PyArg_ParseTuple(args,"")) return NULL;   
    fail = solcon_read_multprec_solutions();
               
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_solcon_read_standard_solutions_from_file
+ ( PyObject *self, PyObject *args )
+{
+   int nbc,fail;
+   char *name;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"is",&nbc,&name)) return NULL;   
+   fail = solcon_read_standard_solutions_from_file(nbc,name);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_solcon_read_dobldobl_solutions_from_file
+ ( PyObject *self, PyObject *args )
+{
+   int nbc,fail;
+   char *name;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"is",&nbc,&name)) return NULL;   
+   fail = solcon_read_dobldobl_solutions_from_file(nbc,name);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_solcon_read_quaddobl_solutions_from_file
+ ( PyObject *self, PyObject *args )
+{
+   int nbc,fail;
+   char *name;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"is",&nbc,&name)) return NULL;   
+   fail = solcon_read_quaddobl_solutions_from_file(nbc,name);
+
    return Py_BuildValue("i",fail);
 }
 
@@ -3118,6 +3972,78 @@ static PyObject *py2c_solcon_quaddobl_drop_coordinate_by_name
    return Py_BuildValue("i",fail);
 }
 
+static PyObject *py2c_solcon_standard_one_homogenization
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;
+   fail = solcon_standard_one_homogenization();
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_solcon_dobldobl_one_homogenization
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;
+   fail = solcon_dobldobl_one_homogenization();
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_solcon_quaddobl_one_homogenization
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;
+   fail = solcon_quaddobl_one_homogenization();
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_solcon_standard_one_affinization
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;
+   fail = solcon_standard_one_affinization();
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_solcon_dobldobl_one_affinization
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;
+   fail = solcon_dobldobl_one_affinization();
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_solcon_quaddobl_one_affinization
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;
+   fail = solcon_quaddobl_one_affinization();
+
+   return Py_BuildValue("i",fail);
+}
+
 /* The wrapping of functions with prototypes in product.h starts here. */
 
 static PyObject *py2c_product_supporting_set_structure 
@@ -3381,6 +4307,41 @@ static PyObject *py2c_celcon_number_of_cells
    return Py_BuildValue("i",length);
 }
 
+static PyObject *py2c_celcon_is_stable ( PyObject *self, PyObject *args )
+{
+   int fail,result;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;
+   fail = celcon_is_stable(&result);
+
+   return Py_BuildValue("i",result);
+}
+
+static PyObject *py2c_celcon_number_of_original_cells
+ ( PyObject *self, PyObject *args )
+{
+   int fail,result;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;
+   fail = celcon_number_of_original_cells(&result);
+
+   return Py_BuildValue("i",result);
+}
+
+static PyObject *py2c_celcon_number_of_stable_cells
+ ( PyObject *self, PyObject *args )
+{
+   int fail,result;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;
+   fail = celcon_number_of_stable_cells(&result);
+
+   return Py_BuildValue("i",result);
+}
+
 static PyObject *py2c_celcon_standard_random_coefficient_system 
  ( PyObject *self, PyObject *args )
 {
@@ -3388,7 +4349,7 @@ static PyObject *py2c_celcon_standard_random_coefficient_system
 
    initialize();
    if(!PyArg_ParseTuple(args,"")) return NULL;
-   fail = celcon_create_random_coefficient_system();
+   fail = celcon_standard_random_coefficient_system();
 
    return Py_BuildValue("i",fail);
 }
@@ -3424,7 +4385,7 @@ static PyObject *py2c_celcon_copy_into_standard_systems_container
 
    initialize();
    if(!PyArg_ParseTuple(args,"")) return NULL;
-   fail = celcon_copy_into_systems_container();
+   fail = celcon_copy_into_standard_systems_container();
 
    return Py_BuildValue("i",fail);
 }
@@ -3460,7 +4421,7 @@ static PyObject *py2c_celcon_standard_polyhedral_homotopy
   
    initialize();
    if(!PyArg_ParseTuple(args,"")) return NULL;
-   fail = celcon_create_polyhedral_homotopy();
+   fail = celcon_standard_polyhedral_homotopy();
 
    return Py_BuildValue("i",fail);
 }
@@ -3496,7 +4457,7 @@ static PyObject *py2c_celcon_solve_standard_start_system
 
    initialize();
    if(!PyArg_ParseTuple(args,"i",&k)) return NULL;
-   fail = celcon_solve_start_system(k,&nb);
+   fail = celcon_solve_standard_start_system(k,&nb);
 
    return Py_BuildValue("i",nb);
 }
@@ -3525,6 +4486,42 @@ static PyObject *py2c_celcon_solve_quaddobl_start_system
    return Py_BuildValue("i",nb);
 }
 
+static PyObject *py2c_celcon_solve_stable_standard_start_system
+ ( PyObject *self, PyObject *args )
+{
+   int fail,k,nb;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"i",&k)) return NULL;
+   fail = celcon_solve_stable_standard_start_system(k,&nb);
+
+   return Py_BuildValue("i",nb);
+}
+
+static PyObject *py2c_celcon_solve_stable_dobldobl_start_system
+ ( PyObject *self, PyObject *args )
+{
+   int fail,k,nb;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"i",&k)) return NULL;
+   fail = celcon_solve_stable_dobldobl_start_system(k,&nb);
+
+   return Py_BuildValue("i",nb);
+}
+
+static PyObject *py2c_celcon_solve_stable_quaddobl_start_system
+ ( PyObject *self, PyObject *args )
+{
+   int fail,k,nb;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"i",&k)) return NULL;
+   fail = celcon_solve_stable_quaddobl_start_system(k,&nb);
+
+   return Py_BuildValue("i",nb);
+}
+
 static PyObject *py2c_celcon_track_standard_solution_path
  ( PyObject *self, PyObject *args )
 {
@@ -3532,7 +4529,7 @@ static PyObject *py2c_celcon_track_standard_solution_path
 
    initialize();
    if(!PyArg_ParseTuple(args,"iii",&k,&i,&otp)) return NULL;
-   fail = celcon_track_solution_path(k,i,otp);
+   fail = celcon_track_standard_solution_path(k,i,otp);
 
    return Py_BuildValue("i",fail);
 }
@@ -3568,7 +4565,7 @@ static PyObject *py2c_celcon_copy_target_standard_solution_to_container
 
    initialize();
    if(!PyArg_ParseTuple(args,"ii",&k,&i)) return NULL;
-   fail = celcon_copy_target_solution_to_container(k,i);
+   fail = celcon_copy_target_standard_solution_to_container(k,i);
 
    return Py_BuildValue("i",fail);
 }
@@ -3604,7 +4601,7 @@ static PyObject *py2c_celcon_permute_standard_system
 
    initialize();
    if(!PyArg_ParseTuple(args,"")) return NULL;
-   fail = celcon_permute_system();
+   fail = celcon_permute_standard_system();
 
    return Py_BuildValue("i",fail);
 }
@@ -3645,7 +4642,246 @@ static PyObject *py2c_celcon_clear_container
    return Py_BuildValue("i",fail);
 }
 
-/* The wrapping of the functions with prototypes in scale.h starts here. */
+/* The wrapping of functions with prototypes in intcelcon.h follows. */
+
+static PyObject *py2c_intcelcon_read_mixed_cell_configuration
+ ( PyObject *self, PyObject *args )
+{
+   int fail = 0;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+
+   fail = intcelcon_read_mixed_cell_configuration();
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_intcelcon_write_mixed_cell_configuration
+ ( PyObject *self, PyObject *args )
+{
+   int fail = 0;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+
+   fail = intcelcon_write_mixed_cell_configuration();
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_intcelcon_number_of_cells
+ ( PyObject *self, PyObject *args )
+{
+   int fail,length;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;
+   fail = intcelcon_number_of_cells(&length);
+
+   return Py_BuildValue("i",length);
+}
+
+static PyObject *py2c_intcelcon_type_of_mixture
+ ( PyObject *self, PyObject *args )
+{
+   int fail,r,nbc;
+   int mix[64];
+   char strmix[256];
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;
+
+   fail = intcelcon_type_of_mixture(&r,mix);
+   nbc = intlist2str(r,mix,strmix);
+
+   return Py_BuildValue("s",strmix);
+}
+
+static PyObject *py2c_intcelcon_length_of_supports
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;
+   {
+      int dim,nbr,nbc,i;
+      int mix[64];
+
+      fail = intcelcon_type_of_mixture(&nbr,mix);
+
+      int lengths[nbr];
+      char strlengths[8*nbr];
+
+      fail = intcelcon_length_of_supports(&nbr,lengths);
+      nbc = intlist2str(nbr,lengths,strlengths);
+
+      return Py_BuildValue("s",strlengths);
+   }
+}
+
+static PyObject *py2c_intcelcon_get_lifted_point
+ ( PyObject *self, PyObject *args )
+{
+   int fail,dim,sup,ind,nbc;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"iii",&dim,&sup,&ind)) return NULL;
+   {
+      int liftedpoint[dim];
+      char strpoint[8*dim];
+
+      fail = intcelcon_get_lifted_point(dim,sup,ind,liftedpoint);
+      nbc = intlist2str(dim,liftedpoint,strpoint);
+
+      return Py_BuildValue("s",strpoint);
+   }
+}
+
+static PyObject *py2c_intcelcon_get_inner_normal
+ ( PyObject *self, PyObject *args )
+{
+   int fail,dim,idx,nbc;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"ii",&dim,&idx)) return NULL;
+   {
+      int normal[dim];
+      char strnormal[8*dim];
+
+      fail = intcelcon_get_inner_normal(dim,idx,normal);
+      nbc = intlist2str(dim,normal,strnormal);
+
+      return Py_BuildValue("s",strnormal);
+   }
+}
+
+static PyObject *py2c_intcelcon_number_of_points_in_cell
+ ( PyObject *self, PyObject *args )
+{
+   int fail,idx,nbr,nbc;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"ii",&idx,&nbr)) return NULL;
+   {
+      int lengths[nbr];
+      char strlengths[8*nbr];
+
+      fail = intcelcon_number_of_points_in_cell(idx,lengths);
+      nbc = intlist2str(nbr,lengths,strlengths);
+
+      return Py_BuildValue("s",strlengths);
+   }
+}
+
+static PyObject *py2c_intcelcon_get_point_in_cell 
+ ( PyObject *self, PyObject *args )
+{
+   int fail,dim,idcel,idsup,idpnt,nbc;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"iiii",&dim,&idcel,&idsup,&idpnt)) return NULL;
+   {
+      int point[dim];
+      char strpoint[8*dim];
+
+      fail = intcelcon_get_point_in_cell(dim,idcel,idsup,idpnt,point);
+      nbc = intlist2str(dim,point,strpoint);
+
+      return Py_BuildValue("s",strpoint);
+   }
+}
+
+static PyObject *py2c_intcelcon_mixed_volume
+ ( PyObject *self, PyObject *args )
+{
+   int fail,idx,mv;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"i",&idx)) return NULL;
+   fail = intcelcon_mixed_volume(idx,&mv);
+
+   return Py_BuildValue("i",mv);
+}
+
+static PyObject *py2c_intcelcon_initialize_supports
+ ( PyObject *self, PyObject *args )
+{
+   int fail,nbr;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"i",&nbr)) return NULL;
+   fail = intcelcon_initialize_supports(nbr);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_intcelcon_set_type_of_mixture
+ ( PyObject *self, PyObject *args )
+{
+   int fail,r,cnt;
+   char *strmix;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"is",&r,&strmix)) return NULL;
+
+   cnt = itemcount(strmix);
+   {
+      int mix[cnt];
+
+      str2intlist(cnt,strmix,mix);
+      fail = intcelcon_set_type_of_mixture(r,mix);
+   }
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_intcelcon_append_lifted_point
+ ( PyObject *self, PyObject *args )
+{
+   int fail,dim,ind,cnt;
+   char *strpoint;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"iis",&dim,&ind,&strpoint)) return NULL;
+
+   cnt = itemcount(strpoint);
+   {
+      int point[cnt];
+
+      str2intlist(cnt,strpoint,point);
+      fail = intcelcon_append_lifted_point(dim,ind,point);
+   }
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_intcelcon_make_subdivision
+ ( PyObject *self, PyObject *args )
+{
+   int fail = 0;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+
+   fail = intcelcon_make_subdivision();
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_intcelcon_clear_mixed_cell_configuration
+ ( PyObject *self, PyObject *args )
+{
+   int fail = 0;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+
+   fail = intcelcon_clear_mixed_cell_configuration();
+
+   return Py_BuildValue("i",fail);
+}
+
+/* The wrapping of the functions with prototypes in scalers.h starts here. */
 
 static PyObject *py2c_scale_standard_system
  ( PyObject *self, PyObject *args )
@@ -3791,6 +5027,61 @@ static PyObject *py2c_scale_quaddobl_solutions
       fail = quaddobl_scale_solutions(dim,10,scf);
    }
    return Py_BuildValue("i",fail);
+}
+
+/* The wrapping of the functions with prototypes in reducers.h starts here. */
+
+static PyObject *py2c_linear_reduce_standard_system
+ ( PyObject *self, PyObject *args )
+{
+   int fail,diag;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"i",&diag)) return NULL;
+
+   fail = standard_row_reduce_system(diag);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_linear_reduce_dobldobl_system
+ ( PyObject *self, PyObject *args )
+{
+   int fail,diag;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"i",&diag)) return NULL;
+
+   fail = dobldobl_row_reduce_system(diag);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_linear_reduce_quaddobl_system
+ ( PyObject *self, PyObject *args )
+{
+   int fail,diag;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"i",&diag)) return NULL;
+
+   fail = quaddobl_row_reduce_system(diag);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_nonlinear_reduce_standard_system
+ ( PyObject *self, PyObject *args )
+{
+   int fail,eqmax,spmax,rpmax,eqcnt,spcnt,rpcnt;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"iii",&eqmax,&spmax,&rpmax)) return NULL;
+
+   fail = standard_nonlinear_reduce_system
+             (eqmax,spmax,rpmax,&eqcnt,&spcnt,&rpcnt);
+
+   return Py_BuildValue("(i,i,i)",eqcnt,spcnt,rpcnt);
 }
 
 /* The wrapping of the functions with prototypes in sweep.h starts here. */
@@ -4244,6 +5535,68 @@ static PyObject *py2c_sweep_quaddobl_real_run
    fail = sweep_quaddobl_real_run();
 
    return Py_BuildValue("i",fail);
+}
+
+/* The wrapping for the multiplicity structure starts here. */
+
+static PyObject *py2c_standard_multiplicity_structure
+ ( PyObject *self, PyObject *args )
+{
+   int fail,order,verbose;
+   double tol;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"iid",&order,&verbose,&tol)) return NULL;   
+   {
+      int nbc,mult;
+      int hilb[order+1];
+      char strhilb[4*(order+1)];
+
+      fail = standard_multiplicity_structure(order,verbose,tol,&mult,hilb);
+      nbc = intlist2str(order+1,hilb,strhilb);
+   
+      return Py_BuildValue("(i,s)",mult,strhilb);
+   }
+}
+
+static PyObject *py2c_dobldobl_multiplicity_structure
+ ( PyObject *self, PyObject *args )
+{
+   int fail,order,verbose,mult;
+   double tol;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"iid",&order,&verbose,&tol)) return NULL;   
+   {
+      int nbc,mult;
+      int hilb[order+1];
+      char strhilb[4*(order+1)];
+     
+      fail = dobldobl_multiplicity_structure(order,verbose,tol,&mult,hilb);
+      nbc = intlist2str(order+1,hilb,strhilb);
+
+      return Py_BuildValue("(i,s)",mult,strhilb);
+   }
+}
+
+static PyObject *py2c_quaddobl_multiplicity_structure
+ ( PyObject *self, PyObject *args )
+{
+   int fail,order,verbose,mult;
+   double tol;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"iid",&order,&verbose,&tol)) return NULL;   
+   {
+      int nbc,mult;
+      int hilb[order+1];
+      char strhilb[4*(order+1)];
+
+      fail = quaddobl_multiplicity_structure(order,verbose,tol,&mult,hilb);
+      nbc = intlist2str(order+1,hilb,strhilb);
+
+      return Py_BuildValue("(i,s)",mult,strhilb);
+   }
 }
 
 /* The wrapping of the numerical tropisms container starts here. */
@@ -4714,6 +6067,114 @@ static PyObject *py2c_embed_quaddobl_system
    return Py_BuildValue("i",fail);
 }
 
+static PyObject *py2c_embed_standard_Laurent_system
+ ( PyObject *self, PyObject *args )
+{
+   int d,fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"i",&d)) return NULL;
+   fail = embed_standard_Laurent_system(d);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_embed_dobldobl_Laurent_system
+ ( PyObject *self, PyObject *args )
+{
+   int d,fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"i",&d)) return NULL;
+   fail = embed_dobldobl_Laurent_system(d);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_embed_quaddobl_Laurent_system
+ ( PyObject *self, PyObject *args )
+{
+   int d,fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"i",&d)) return NULL;
+   fail = embed_quaddobl_Laurent_system(d);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_swap_symbols_for_standard_witness_set
+ ( PyObject *self, PyObject *args )
+{
+   int fail,nvr,dim;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"ii",&nvr,&dim)) return NULL;
+   fail = swap_symbols_for_standard_witness_set(nvr,dim);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_swap_symbols_for_dobldobl_witness_set
+ ( PyObject *self, PyObject *args )
+{
+   int fail,nvr,dim;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"ii",&nvr,&dim)) return NULL;
+   fail = swap_symbols_for_dobldobl_witness_set(nvr,dim);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_swap_symbols_for_quaddobl_witness_set
+ ( PyObject *self, PyObject *args )
+{
+   int fail,nvr,dim;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"ii",&nvr,&dim)) return NULL;
+   fail = swap_symbols_for_quaddobl_witness_set(nvr,dim);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_swap_symbols_for_standard_Laurent_witness_set
+ ( PyObject *self, PyObject *args )
+{
+   int fail,nvr,dim;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"ii",&nvr,&dim)) return NULL;
+   fail = swap_symbols_for_standard_Laurent_witness_set(nvr,dim);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_swap_symbols_for_dobldobl_Laurent_witness_set
+ ( PyObject *self, PyObject *args )
+{
+   int fail,nvr,dim;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"ii",&nvr,&dim)) return NULL;
+   fail = swap_symbols_for_dobldobl_Laurent_witness_set(nvr,dim);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_swap_symbols_for_quaddobl_Laurent_witness_set
+ ( PyObject *self, PyObject *args )
+{
+   int fail,nvr,dim;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"ii",&nvr,&dim)) return NULL;
+   fail = swap_symbols_for_quaddobl_Laurent_witness_set(nvr,dim);
+
+   return Py_BuildValue("i",fail);
+}
+
 static PyObject *py2c_standard_cascade_homotopy
  ( PyObject *self, PyObject *args )
 {
@@ -4750,6 +6211,42 @@ static PyObject *py2c_quaddobl_cascade_homotopy
    return Py_BuildValue("i",fail);
 }
 
+static PyObject *py2c_standard_Laurent_cascade_homotopy
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;
+   fail = create_standard_Laurent_cascade_homotopy();
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_dobldobl_Laurent_cascade_homotopy
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;
+   fail = create_dobldobl_Laurent_cascade_homotopy();
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_quaddobl_Laurent_cascade_homotopy
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;
+   fail = create_quaddobl_Laurent_cascade_homotopy();
+
+   return Py_BuildValue("i",fail);
+}
+
 static PyObject *py2c_factor_set_standard_to_mute
  ( PyObject *self, PyObject *args )
 {
@@ -4757,7 +6254,7 @@ static PyObject *py2c_factor_set_standard_to_mute
 
    initialize();
    if(!PyArg_ParseTuple(args,"")) return NULL;
-   fail = set_state_to_silent();
+   fail = set_standard_state_to_silent();
 
    return Py_BuildValue("i",fail);
 }
@@ -4878,7 +6375,7 @@ static PyObject *py2c_factor_initialize_standard_sampler
 
    initialize();
    if(!PyArg_ParseTuple(args,"i",&k)) return NULL;
-   fail = initialize_sampler(k);
+   fail = initialize_standard_sampler(k);
 
    return Py_BuildValue("i",fail);
 }
@@ -4907,6 +6404,42 @@ static PyObject *py2c_factor_initialize_quaddobl_sampler
    return Py_BuildValue("i",fail);
 }
 
+static PyObject *py2c_factor_initialize_standard_Laurent_sampler
+ ( PyObject *self, PyObject *args )
+{
+   int k,fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"i",&k)) return NULL;
+   fail = initialize_standard_Laurent_sampler(k);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_factor_initialize_dobldobl_Laurent_sampler
+ ( PyObject *self, PyObject *args )
+{
+   int k,fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"i",&k)) return NULL;
+   fail = initialize_dobldobl_Laurent_sampler(k);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_factor_initialize_quaddobl_Laurent_sampler
+ ( PyObject *self, PyObject *args )
+{
+   int k,fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"i",&k)) return NULL;
+   fail = initialize_quaddobl_Laurent_sampler(k);
+
+   return Py_BuildValue("i",fail);
+}
+
 static PyObject *py2c_factor_initialize_standard_monodromy
  ( PyObject *self, PyObject *args )
 {
@@ -4914,7 +6447,7 @@ static PyObject *py2c_factor_initialize_standard_monodromy
 
    initialize();
    if(!PyArg_ParseTuple(args,"iii",&n,&d,&k)) return NULL;
-   fail = initialize_monodromy(n,d,k);
+   fail = initialize_standard_monodromy(n,d,k);
 
    return Py_BuildValue("i",fail);
 }
@@ -4951,7 +6484,7 @@ static PyObject *py2c_factor_standard_trace_grid_diagnostics
 
    initialize();
    if(!PyArg_ParseTuple(args,"")) return NULL;
-   fail = trace_grid_diagnostics(&err,&dis);
+   fail = standard_trace_grid_diagnostics(&err,&dis);
 
    return Py_BuildValue("(d,d)",err,dis);
 }
@@ -4989,7 +6522,7 @@ static PyObject *py2c_factor_store_standard_solutions
 
    initialize();
    if(!PyArg_ParseTuple(args,"")) return NULL;
-   fail = store_solutions();
+   fail = store_standard_solutions();
 
    return Py_BuildValue("i",fail);
 }
@@ -5025,7 +6558,7 @@ static PyObject *py2c_factor_restore_standard_solutions
 
    initialize();
    if(!PyArg_ParseTuple(args,"")) return NULL;
-   fail = restore_solutions();
+   fail = restore_standard_solutions();
 
    return Py_BuildValue("i",fail);
 }
@@ -5058,11 +6591,11 @@ static PyObject *py2c_factor_restore_quaddobl_solutions
 static PyObject *py2c_factor_standard_track_paths
  ( PyObject *self, PyObject *args )
 {
-   int fail;
+   int islaurent,fail;
 
    initialize();
-   if(!PyArg_ParseTuple(args,"")) return NULL;
-   fail = track_paths();
+   if(!PyArg_ParseTuple(args,"i",&islaurent)) return NULL;
+   fail = standard_track_paths(islaurent);
 
    return Py_BuildValue("i",fail);
 }
@@ -5070,11 +6603,11 @@ static PyObject *py2c_factor_standard_track_paths
 static PyObject *py2c_factor_dobldobl_track_paths
  ( PyObject *self, PyObject *args )
 {
-   int fail;
+   int islaurent,fail;
 
    initialize();
-   if(!PyArg_ParseTuple(args,"")) return NULL;
-   fail = dobldobl_track_paths();
+   if(!PyArg_ParseTuple(args,"i",&islaurent)) return NULL;
+   fail = dobldobl_track_paths(islaurent);
 
    return Py_BuildValue("i",fail);
 }
@@ -5082,11 +6615,11 @@ static PyObject *py2c_factor_dobldobl_track_paths
 static PyObject *py2c_factor_quaddobl_track_paths
  ( PyObject *self, PyObject *args )
 {
-   int fail;
+   int islaurent,fail;
 
    initialize();
-   if(!PyArg_ParseTuple(args,"")) return NULL;
-   fail = quaddobl_track_paths();
+   if(!PyArg_ParseTuple(args,"i",&islaurent)) return NULL;
+   fail = quaddobl_track_paths(islaurent);
 
    return Py_BuildValue("i",fail);
 }
@@ -5098,7 +6631,7 @@ static PyObject *py2c_factor_swap_standard_slices
 
    initialize();
    if(!PyArg_ParseTuple(args,"")) return NULL;
-   fail = swap_slices();
+   fail = swap_standard_slices();
 
    return Py_BuildValue("i",fail);
 }
@@ -5134,7 +6667,7 @@ static PyObject *py2c_factor_new_standard_slices
 
    initialize();
    if(!PyArg_ParseTuple(args,"ii",&k,&n)) return NULL;
-   fail = new_slices(k,n);
+   fail = new_standard_slices(k,n);
 
    return Py_BuildValue("i",fail);
 }
@@ -5178,7 +6711,7 @@ static PyObject *py2c_factor_set_standard_trace_slice
    else
       r[0] = +1.0;
 
-   fail = assign_coefficient_of_slice(0,0,r);
+   fail = assign_standard_coefficient_of_slice(0,0,r);
 
    return Py_BuildValue("i",fail);
 }
@@ -5296,7 +6829,7 @@ static PyObject *py2c_factor_permutation_after_standard_loop
       int i,permutation[d];
       char s[d*10];
 
-      fail = permutation_after_loop(d,permutation);
+      fail = permutation_after_standard_loop(d,permutation);
    /* printf("the permutation :");
       for(i=0; i<d; i++) printf(" %d",permutation[i]);
       printf("\n"); */
@@ -5381,7 +6914,7 @@ static PyObject *py2c_factor_update_standard_decomposition
       for(i=0; i<nb; i++) printf(" %d",perm[i]);
       printf("\n"); */
 
-      fail = update_decomposition(d,perm,nf,&done);
+      fail = update_standard_decomposition(d,perm,nf,&done);
    /* printf("number of factors : %d -> %d\n",nf[0],nf[1]); */
    }
    return Py_BuildValue("i",done);
@@ -5451,7 +6984,7 @@ static PyObject *py2c_factor_number_of_standard_components
    initialize();
    if(!PyArg_ParseTuple(args,"")) return NULL;
 
-   fail = number_of_irreducible_factors(&nf);
+   fail = number_of_standard_factors(&nf);
 
    return Py_BuildValue("i",nf);
 }
@@ -5495,7 +7028,7 @@ static PyObject *py2c_factor_witness_points_of_standard_component
       int w[totdeg];
       char s[10*totdeg];
 
-      fail = witness_points_of_irreducible_factor(k,&deg,w);
+      fail = witness_points_of_standard_factor(k,&deg,w);
 
       nb = list2str(deg,w,s);
       result = (char*)calloc(nb,sizeof(char));
@@ -5565,7 +7098,7 @@ static PyObject *py2c_factor_standard_trace_sum_difference
       for(i=0; i<nb; i++) printf(" %d",witset[i]);
       printf("\n"); */
 
-      fail = trace_sum_difference(nb,witset,&tsd);
+      fail = standard_trace_sum_difference(nb,witset,&tsd);
    /* printf("trace sum difference : %.3e\n",tsd); */
    }
    return Py_BuildValue("d",tsd);
@@ -5620,18 +7153,19 @@ static PyObject *py2c_factor_quaddobl_trace_sum_difference
 static PyObject *py2c_witset_standard_membertest
  ( PyObject *self, PyObject *args )
 {
-   int v,n,d,m,fail,onp,ins;
+   int v,n,d,m,fail,onp,ins,nbtasks=0;
    double r,h;
    char *p;
 
    initialize();
-   if(!PyArg_ParseTuple(args,"iiiidds",&v,&n,&d,&m,&r,&h,&p)) return NULL;
+   if(!PyArg_ParseTuple(args,"iiiiidds",&v,&nbtasks,&n,&d,&m,&r,&h,&p))
+      return NULL;
    {
       const int dim = 2*n;
       double tpt[dim];
 
       str2dbllist(dim,p,tpt);
-      fail = standard_homotopy_membership_test(v,n,d,r,h,tpt,&onp,&ins);
+      fail = standard_homotopy_membership_test(v,n,d,r,h,tpt,&onp,&ins,nbtasks);
    }
    return Py_BuildValue("(i,i,i)",fail,onp,ins);
 }
@@ -5639,18 +7173,19 @@ static PyObject *py2c_witset_standard_membertest
 static PyObject *py2c_witset_dobldobl_membertest
  ( PyObject *self, PyObject *args )
 {
-   int v,n,d,m,fail,onp,ins;
+   int v,n,d,m,fail,onp,ins,nbtasks=0;
    double r,h;
    char *p;
 
    initialize();
-   if(!PyArg_ParseTuple(args,"iiiidds",&v,&n,&d,&m,&r,&h,&p)) return NULL;
+   if(!PyArg_ParseTuple(args,"iiiiidds",&v,&nbtasks,&n,&d,&m,&r,&h,&p))
+      return NULL;
    {
       const int dim = 4*n;
       double tpt[dim];
 
       str2dbllist(dim,p,tpt);
-      fail = dobldobl_homotopy_membership_test(v,n,d,r,h,tpt,&onp,&ins);
+      fail = dobldobl_homotopy_membership_test(v,n,d,r,h,tpt,&onp,&ins,nbtasks);
    }
    return Py_BuildValue("(i,i,i)",fail,onp,ins);
 }
@@ -5658,19 +7193,174 @@ static PyObject *py2c_witset_dobldobl_membertest
 static PyObject *py2c_witset_quaddobl_membertest
  ( PyObject *self, PyObject *args )
 {
-   int v,n,d,m,fail,onp,ins;
+   int v,n,d,m,fail,onp,ins,nbtasks=0;
    double r,h;
    char *p;
 
    initialize();
-   if(!PyArg_ParseTuple(args,"iiiidds",&v,&n,&d,&m,&r,&h,&p)) return NULL;
+   if(!PyArg_ParseTuple(args,"iiiiidds",&v,&nbtasks,&n,&d,&m,&r,&h,&p))
+      return NULL;
    {
       const int dim = 8*n;
       double tpt[dim];
 
       str2dbllist(dim,p,tpt);
-      fail = quaddobl_homotopy_membership_test(v,n,d,r,h,tpt,&onp,&ins);
+      fail = quaddobl_homotopy_membership_test(v,n,d,r,h,tpt,&onp,&ins,nbtasks);
    }
+   return Py_BuildValue("(i,i,i)",fail,onp,ins);
+}
+
+
+static PyObject *py2c_witset_standard_Laurent_membertest
+ ( PyObject *self, PyObject *args )
+{
+   int v,n,d,m,fail,onp,ins,nbtasks=0;
+   double r,h;
+   char *p;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"iiiiidds",&v,&nbtasks,&n,&d,&m,&r,&h,&p))
+      return NULL;
+   {
+      const int dim = 2*n;
+      double tpt[dim];
+
+      str2dbllist(dim,p,tpt);
+      fail = standard_Laurent_homotopy_membership_test
+                (v,n,d,r,h,tpt,&onp,&ins,nbtasks);
+   }
+   return Py_BuildValue("(i,i,i)",fail,onp,ins);
+}
+
+static PyObject *py2c_witset_dobldobl_Laurent_membertest
+ ( PyObject *self, PyObject *args )
+{
+   int v,n,d,m,fail,onp,ins,nbtasks=0;
+   double r,h;
+   char *p;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"iiiiidds",&v,&nbtasks,&n,&d,&m,&r,&h,&p))
+      return NULL;
+   {
+      const int dim = 4*n;
+      double tpt[dim];
+
+      str2dbllist(dim,p,tpt);
+      fail = dobldobl_Laurent_homotopy_membership_test
+                (v,n,d,r,h,tpt,&onp,&ins,nbtasks);
+   }
+   return Py_BuildValue("(i,i,i)",fail,onp,ins);
+}
+
+static PyObject *py2c_witset_quaddobl_Laurent_membertest
+ ( PyObject *self, PyObject *args )
+{
+   int v,n,d,m,fail,onp,ins,nbtasks=0;
+   double r,h;
+   char *p;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"iiiiidds",&v,&nbtasks,&n,&d,&m,&r,&h,&p))
+      return NULL;
+   {
+      const int dim = 8*n;
+      double tpt[dim];
+
+      str2dbllist(dim,p,tpt);
+      fail = quaddobl_Laurent_homotopy_membership_test
+                (v,n,d,r,h,tpt,&onp,&ins,nbtasks);
+   }
+   return Py_BuildValue("(i,i,i)",fail,onp,ins);
+}
+
+static PyObject *py2c_witset_standard_ismember
+ ( PyObject *self, PyObject *args )
+{
+   int v,n,d,m,fail,onp,ins,nbtasks=0;
+   double r,h;
+   char *p;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"iiiiidds",&v,&nbtasks,&n,&d,&m,&r,&h,&p))
+      return NULL;
+   fail = standard_homotopy_ismember(v,n,d,m,p,r,h,&onp,&ins,nbtasks);
+
+   return Py_BuildValue("(i,i,i)",fail,onp,ins);
+}
+
+static PyObject *py2c_witset_dobldobl_ismember
+ ( PyObject *self, PyObject *args )
+{
+   int v,n,d,m,fail,onp,ins,nbtasks=0;
+   double r,h;
+   char *p;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"iiiiidds",&v,&nbtasks,&n,&d,&m,&r,&h,&p))
+      return NULL;
+   fail = dobldobl_homotopy_ismember(v,n,d,m,p,r,h,&onp,&ins,nbtasks);
+
+   return Py_BuildValue("(i,i,i)",fail,onp,ins);
+}
+
+static PyObject *py2c_witset_quaddobl_ismember
+ ( PyObject *self, PyObject *args )
+{
+   int v,n,d,m,fail,onp,ins,nbtasks=0;
+   double r,h;
+   char *p;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"iiiiidds",&v,&nbtasks,&n,&d,&m,&r,&h,&p))
+      return NULL;
+   fail = quaddobl_homotopy_ismember(v,n,d,m,p,r,h,&onp,&ins,nbtasks);
+
+   return Py_BuildValue("(i,i,i)",fail,onp,ins);
+}
+
+static PyObject *py2c_witset_standard_Laurent_ismember
+ ( PyObject *self, PyObject *args )
+{
+   int v,n,d,m,fail,onp,ins,nbtasks=0;
+   double r,h;
+   char *p;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"iiiiidds",&v,&nbtasks,&n,&d,&m,&r,&h,&p))
+      return NULL;
+   fail = standard_Laurent_homotopy_ismember(v,n,d,m,p,r,h,&onp,&ins,nbtasks);
+
+   return Py_BuildValue("(i,i,i)",fail,onp,ins);
+}
+
+static PyObject *py2c_witset_dobldobl_Laurent_ismember
+ ( PyObject *self, PyObject *args )
+{
+   int v,n,d,m,fail,onp,ins,nbtasks=0;
+   double r,h;
+   char *p;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"iiiiidds",&v,&nbtasks,&n,&d,&m,&r,&h,&p))
+      return NULL;
+   fail = dobldobl_Laurent_homotopy_ismember(v,n,d,m,p,r,h,&onp,&ins,nbtasks);
+
+   return Py_BuildValue("(i,i,i)",fail,onp,ins);
+}
+
+static PyObject *py2c_witset_quaddobl_Laurent_ismember
+ ( PyObject *self, PyObject *args )
+{
+   int v,n,d,m,fail,onp,ins,nbtasks=0;
+   double r,h;
+   char *p;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"iiiiidds",&v,&nbtasks,&n,&d,&m,&r,&h,&p))
+      return NULL;
+   fail = quaddobl_Laurent_homotopy_ismember(v,n,d,m,p,r,h,&onp,&ins,nbtasks);
+
    return Py_BuildValue("(i,i,i)",fail,onp,ins);
 }
 
@@ -5709,6 +7399,45 @@ static PyObject *py2c_quaddobl_witset_of_hypersurface
    initialize();
    if(!PyArg_ParseTuple(args,"iis",&nv,&nc,&p)) return NULL;
    fail = quaddobl_witset_of_hypersurface(nv,nc,p);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_standard_witset_of_Laurent_hypersurface
+ ( PyObject *self, PyObject *args )
+{
+   int fail,nv,nc;
+   char *p;   
+                 
+   initialize();
+   if(!PyArg_ParseTuple(args,"iis",&nv,&nc,&p)) return NULL;
+   fail = standard_witset_of_Laurent_hypersurface(nv,nc,p);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_dobldobl_witset_of_Laurent_hypersurface
+ ( PyObject *self, PyObject *args )
+{
+   int fail,nv,nc;
+   char *p;   
+                 
+   initialize();
+   if(!PyArg_ParseTuple(args,"iis",&nv,&nc,&p)) return NULL;
+   fail = dobldobl_witset_of_Laurent_hypersurface(nv,nc,p);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_quaddobl_witset_of_Laurent_hypersurface
+ ( PyObject *self, PyObject *args )
+{
+   int fail,nv,nc;
+   char *p;   
+                 
+   initialize();
+   if(!PyArg_ParseTuple(args,"iis",&nv,&nc,&p)) return NULL;
+   fail = quaddobl_witset_of_Laurent_hypersurface(nv,nc,p);
 
    return Py_BuildValue("i",fail);
 }
@@ -5849,6 +7578,200 @@ static PyObject *py2c_quaddobl_collapse_diagonal
    return Py_BuildValue("i",fail);
 }
 
+/* The wrapping of functions with prototypes in witsols.h starts here. */
+
+static PyObject *py2c_standard_polysys_solve
+ ( PyObject *self, PyObject *args )
+{
+   int fail,nbtasks,topdim,filter,factor,verbose;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"iiiii",
+      &nbtasks,&topdim,&filter,&factor,&verbose)) return NULL;
+   fail = standard_polysys_solve(nbtasks,topdim,filter,factor,verbose);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_standard_laursys_solve
+ ( PyObject *self, PyObject *args )
+{
+   int fail,nbtasks,topdim,filter,factor,verbose;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"iiiii",
+      &nbtasks,&topdim,&filter,&factor,&verbose)) return NULL;
+   fail = standard_laursys_solve(nbtasks,topdim,filter,factor,verbose);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_dobldobl_polysys_solve
+ ( PyObject *self, PyObject *args )
+{
+   int fail,nbtasks,topdim,filter,factor,verbose;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"iiiii",
+      &nbtasks,&topdim,&filter,&factor,&verbose)) return NULL;
+   fail = dobldobl_polysys_solve(nbtasks,topdim,filter,factor,verbose);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_dobldobl_laursys_solve
+ ( PyObject *self, PyObject *args )
+{
+   int fail,nbtasks,topdim,filter,factor,verbose;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"iiiii",
+      &nbtasks,&topdim,&filter,&factor,&verbose)) return NULL;
+   fail = dobldobl_laursys_solve(nbtasks,topdim,filter,factor,verbose);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_quaddobl_polysys_solve
+ ( PyObject *self, PyObject *args )
+{
+   int fail,nbtasks,topdim,filter,factor,verbose;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"iiiii",
+      &nbtasks,&topdim,&filter,&factor,&verbose)) return NULL;
+   fail = quaddobl_polysys_solve(nbtasks,topdim,filter,factor,verbose);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_quaddobl_laursys_solve
+ ( PyObject *self, PyObject *args )
+{
+   int fail,nbtasks,topdim,filter,factor,verbose;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"iiiii",
+      &nbtasks,&topdim,&filter,&factor,&verbose)) return NULL;
+   fail = quaddobl_laursys_solve(nbtasks,topdim,filter,factor,verbose);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_copy_standard_polysys_witset
+ ( PyObject *self, PyObject *args )
+{
+   int fail,dim;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"i",&dim)) return NULL;
+
+   fail = copy_standard_polysys_witset(dim);
+              
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_copy_standard_laursys_witset
+ ( PyObject *self, PyObject *args )
+{
+   int fail,dim;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"i",&dim)) return NULL;
+
+   fail = copy_standard_laursys_witset(dim);
+              
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_copy_dobldobl_polysys_witset
+ ( PyObject *self, PyObject *args )
+{
+   int fail,dim;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"i",&dim)) return NULL;
+
+   fail = copy_dobldobl_polysys_witset(dim);
+              
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_copy_dobldobl_laursys_witset
+ ( PyObject *self, PyObject *args )
+{
+   int fail,dim;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"i",&dim)) return NULL;
+
+   fail = copy_dobldobl_laursys_witset(dim);
+              
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_copy_quaddobl_polysys_witset
+ ( PyObject *self, PyObject *args )
+{
+   int fail,dim;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"i",&dim)) return NULL;
+
+   fail = copy_quaddobl_polysys_witset(dim);
+              
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_copy_quaddobl_laursys_witset
+ ( PyObject *self, PyObject *args )
+{
+   int fail,dim;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"i",&dim)) return NULL;
+
+   fail = copy_quaddobl_laursys_witset(dim);
+              
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_clear_standard_witsols
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+   fail = clear_standard_witsols();
+              
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_clear_dobldobl_witsols
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+   fail = clear_dobldobl_witsols();
+              
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_clear_quaddobl_witsols
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+   fail = clear_quaddobl_witsols();
+              
+   return Py_BuildValue("i",fail);
+}
+
 /* The wrapping of functions with prototypes in schubert.h starts here. */
 
 static PyObject *py2c_schubert_pieri_count
@@ -5903,15 +7826,20 @@ static PyObject *py2c_schubert_resolve_conditions
 static PyObject *py2c_schubert_standard_littlewood_richardson_homotopies
  ( PyObject *self, PyObject *args )
 {
-   int i,n,k,nbc,nc,fail,r,vrb,vrf,szn;
+   int i,n,k,nbc,nc,fail,r,vrb,vrf,mrp,sqr,szn;
    char *cond;
    char *name;
 
    initialize();
-   if(!PyArg_ParseTuple
-         (args,"iiiisiiis",&n,&k,&nbc,&nc,&cond,&vrb,&vrf,&szn,&name))
+   if(!PyArg_ParseTuple(args,"iiiisiiiiis",
+       &n,&k,&nbc,&nc,&cond,&vrb,&vrf,&mrp,&sqr,&szn,&name))
       return NULL;
 /*
+   printf("the value of szn : %d\n", szn);
+   printf("the value of vrb : %d\n", vrb);
+   printf("the value of vrf : %d\n", vrf);
+   printf("the value of mrp : %d\n", mrp);
+   printf("the value of sqr : %d\n", sqr);
    printf("name of the output file : %s\n", name);
    printf("the number of characters : %d\n", nc);
    printf("the conditions : %s\n", cond);
@@ -5940,7 +7868,7 @@ static PyObject *py2c_schubert_standard_littlewood_richardson_homotopies
       double fg[fgsize];
       char stfg[fgsize*24+2];
       fail = standard_Littlewood_Richardson_homotopies
-               (n,k,nbc,cds,vrb,vrf,szn,name,&r,fg);
+               (n,k,nbc,cds,vrb,vrf,mrp,sqr,szn,name,&r,fg);
       stfg[0] = '[';
       idx = 1;
       for(i=0; i<fgsize; i++)
@@ -5959,13 +7887,13 @@ static PyObject *py2c_schubert_standard_littlewood_richardson_homotopies
 static PyObject *py2c_schubert_dobldobl_littlewood_richardson_homotopies
  ( PyObject *self, PyObject *args )
 {
-   int i,n,k,nbc,nc,fail,r,vrb,vrf,szn;
+   int i,n,k,nbc,nc,fail,r,vrb,vrf,mrp,sqr,szn;
    char *cond;
    char *name;
 
    initialize();
-   if(!PyArg_ParseTuple
-         (args,"iiiisiiis",&n,&k,&nbc,&nc,&cond,&vrb,&vrf,&szn,&name))
+   if(!PyArg_ParseTuple(args,"iiiisiiiiis",
+       &n,&k,&nbc,&nc,&cond,&vrb,&vrf,&mrp,&sqr,&szn,&name))
       return NULL;
 /*
    printf("name of the output file : %s\n", name);
@@ -5996,7 +7924,7 @@ static PyObject *py2c_schubert_dobldobl_littlewood_richardson_homotopies
       double fg[fgsize];
       char stfg[fgsize*24+2];
       fail = dobldobl_Littlewood_Richardson_homotopies
-               (n,k,nbc,cds,vrb,vrf,szn,name,&r,fg);
+               (n,k,nbc,cds,vrb,vrf,mrp,sqr,szn,name,&r,fg);
       stfg[0] = '[';
       idx = 1;
       for(i=0; i<fgsize; i++)
@@ -6015,13 +7943,13 @@ static PyObject *py2c_schubert_dobldobl_littlewood_richardson_homotopies
 static PyObject *py2c_schubert_quaddobl_littlewood_richardson_homotopies
  ( PyObject *self, PyObject *args )
 {
-   int i,n,k,nbc,nc,fail,r,vrb,vrf,szn;
+   int i,n,k,nbc,nc,fail,r,vrb,vrf,mrp,sqr,szn;
    char *cond;
    char *name;
 
    initialize();
-   if(!PyArg_ParseTuple
-         (args,"iiiisiiis",&n,&k,&nbc,&nc,&cond,&vrb,&vrf,&szn,&name))
+   if(!PyArg_ParseTuple(args,"iiiisiiiiis",
+       &n,&k,&nbc,&nc,&cond,&vrb,&vrf,&mrp,&sqr,&szn,&name))
       return NULL;
 /*
    printf("name of the output file : %s\n", name);
@@ -6052,7 +7980,7 @@ static PyObject *py2c_schubert_quaddobl_littlewood_richardson_homotopies
       double fg[fgsize];
       char stfg[fgsize*24+2];
       fail = quaddobl_Littlewood_Richardson_homotopies
-               (n,k,nbc,cds,vrb,vrf,szn,name,&r,fg);
+               (n,k,nbc,cds,vrb,vrf,mrp,sqr,szn,name,&r,fg);
       stfg[0] = '[';
       idx = 1;
       for(i=0; i<fgsize; i++)
@@ -6261,16 +8189,1128 @@ static PyObject *py2c_mapcon_exponents_of_map
    return result;
 }
 
-/* The wrapping of the functions with prototypes in next_track.h starts. */
+/* The wrapping of functions with prototypes in series.h starts below. */
+
+static PyObject *py2c_standard_Newton_series ( PyObject *self, PyObject *args )
+{
+   int idx,maxdeg,nbr,vrb,fail;
+   initialize();
+   if(!PyArg_ParseTuple(args,"iiii",&idx,&maxdeg,&nbr,&vrb)) return NULL;   
+   fail = standard_Newton_series(idx,maxdeg,nbr,vrb);
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_dobldobl_Newton_series ( PyObject *self, PyObject *args )
+{
+   int idx,maxdeg,nbr,vrb,fail;
+   initialize();
+   if(!PyArg_ParseTuple(args,"iiii",&idx,&maxdeg,&nbr,&vrb)) return NULL;   
+   fail = dobldobl_Newton_series(idx,maxdeg,nbr,vrb);
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_quaddobl_Newton_series ( PyObject *self, PyObject *args )
+{
+   int idx,maxdeg,nbr,vrb,fail;
+   initialize();
+   if(!PyArg_ParseTuple(args,"iiii",&idx,&maxdeg,&nbr,&vrb)) return NULL;   
+   fail = quaddobl_Newton_series(idx,maxdeg,nbr,vrb);
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_standard_Newton_power_series
+ ( PyObject *self, PyObject *args )
+{
+   int idx,maxdeg,nbr,vrb,fail;
+   initialize();
+   if(!PyArg_ParseTuple(args,"iiii",&idx,&maxdeg,&nbr,&vrb)) return NULL;   
+   fail = standard_Newton_power_series(idx,maxdeg,nbr,vrb);
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_dobldobl_Newton_power_series
+ ( PyObject *self, PyObject *args )
+{
+   int idx,maxdeg,nbr,vrb,fail;
+   initialize();
+   if(!PyArg_ParseTuple(args,"iiii",&idx,&maxdeg,&nbr,&vrb)) return NULL;   
+   fail = dobldobl_Newton_power_series(idx,maxdeg,nbr,vrb);
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_quaddobl_Newton_power_series
+ ( PyObject *self, PyObject *args )
+{
+   int idx,maxdeg,nbr,vrb,fail;
+   initialize();
+   if(!PyArg_ParseTuple(args,"iii",&idx,&maxdeg,&nbr,&vrb)) return NULL;   
+   fail = quaddobl_Newton_power_series(idx,maxdeg,nbr,vrb);
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_standard_Pade_approximant
+ ( PyObject *self, PyObject *args )
+{
+   int idx,numdeg,dendeg,nbr,vrb,fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"iiiii",&idx,&numdeg,&dendeg,&nbr,&vrb))
+      return NULL;   
+
+   fail = standard_Pade_approximant(idx,numdeg,dendeg,nbr,vrb);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_dobldobl_Pade_approximant
+ ( PyObject *self, PyObject *args )
+{
+   int idx,numdeg,dendeg,nbr,vrb,fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"iiiii",&idx,&numdeg,&dendeg,&nbr,&vrb))
+      return NULL;   
+
+   fail = dobldobl_Pade_approximant(idx,numdeg,dendeg,nbr,vrb);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_quaddobl_Pade_approximant
+ ( PyObject *self, PyObject *args )
+{
+   int idx,numdeg,dendeg,nbr,vrb,fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"iiiii",&idx,&numdeg,&dendeg,&nbr,&vrb))
+      return NULL;   
+
+   fail = quaddobl_Pade_approximant(idx,numdeg,dendeg,nbr,vrb);
+
+   return Py_BuildValue("i",fail);
+}
+
+/* The wrapping of Pade continuation starts here. */
+
+static PyObject *py2c_padcon_set_default_parameters
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;
+   fail = padcon_set_default_parameters();
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_padcon_clear_parameters
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;
+   fail = padcon_clear_parameters();
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_padcon_get_homotopy_continuation_parameter
+ ( PyObject *self, PyObject *args )
+{
+   int fail,idx;
+   double val[2];
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"i",&idx)) return NULL;
+   fail = padcon_get_homotopy_continuation_parameter(idx,val);
+
+   if(idx == 1)
+      return Py_BuildValue("(d,d)", val[0], val[1]);
+   else if((idx == 2) || (idx == 3) || (idx == 11) || (idx == 12))
+   {
+      int parval = (int) val[0];
+      return Py_BuildValue("i",parval);
+   }
+   else
+      return Py_BuildValue("d",val[0]);
+}
+
+static PyObject *py2c_padcon_set_homotopy_continuation_gamma
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+   double val[2];
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"dd",&val[0],&val[1])) return NULL;
+   fail = padcon_set_homotopy_continuation_parameter(1,val);
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_padcon_set_homotopy_continuation_parameter
+ ( PyObject *self, PyObject *args )
+{
+   int fail,idx;
+   double val;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"id",&idx,&val)) return NULL;
+   fail = padcon_set_homotopy_continuation_parameter(idx,&val);
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_padcon_standard_track
+ ( PyObject *self, PyObject *args )
+{
+   int nbc,fail,localfile,verbose,mhom,nvr,*idz;
+   char *name;
+   char *stridz;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"isiiiis",
+      &nbc,&name,&localfile,&verbose,&mhom,&nvr,&stridz)) return NULL;
+
+   if(mhom == 1)
+      padcon_standard_projective_transformation();
+   else if(mhom > 1)
+   {
+      int ic = itemcount(stridz);
+      idz = (int*)calloc(ic,sizeof(int));
+      str2intlist(ic,stridz,idz);
+      if(verbose > 0)
+      {
+         printf("mhom : %d", mhom);
+         printf(" partition :");
+         for(int k=0; k<nvr; k++) printf(" %d", idz[k]);
+         printf("\n");
+      }
+      padcon_standard_multi_projective_transformation(nvr,mhom,idz);
+   }
+   fail = padcon_standard_track(nbc,name,localfile,verbose,mhom,nvr,idz);
+   if(mhom == 1)
+      fail = solcon_standard_one_affinization();
+   else if(mhom > 1)
+      fail = solcon_standard_multi_affinization(nvr,mhom,idz);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_padcon_dobldobl_track
+ ( PyObject *self, PyObject *args )
+{
+   int nbc,fail,localfile,verbose,mhom,nvr,*idz;
+   char *name;
+   char *stridz;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"isiiiis",
+      &nbc,&name,&localfile,&verbose,&mhom,&nvr,&stridz)) return NULL;
+
+   if(mhom == 1)
+      padcon_dobldobl_projective_transformation();
+   else if(mhom > 1)
+   {
+      int ic = itemcount(stridz);
+      idz = (int*)calloc(ic,sizeof(int));
+      str2intlist(ic,stridz,idz);
+      if(verbose > 0)
+      {
+         printf("mhom : %d", mhom);
+         printf(" partition :");
+         for(int k=0; k<nvr; k++) printf(" %d", idz[k]);
+         printf("\n");
+      }
+      padcon_dobldobl_multi_projective_transformation(nvr,mhom,idz);
+   }
+   fail = padcon_dobldobl_track(nbc,name,localfile,verbose,mhom,nvr,idz);
+   if(mhom == 1)
+      fail = solcon_dobldobl_one_affinization();
+   else if(mhom > 1)
+      fail = solcon_dobldobl_multi_affinization(nvr,mhom,idz);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_padcon_quaddobl_track
+ ( PyObject *self, PyObject *args )
+{
+   int nbc,fail,localfile,verbose,mhom,nvr,*idz;
+   char *name;
+   char *stridz;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"isiiiis",
+      &nbc,&name,&localfile,&verbose,&mhom,&nvr,&stridz)) return NULL;
+
+   if(mhom == 1)
+      padcon_quaddobl_projective_transformation();
+   else if(mhom > 1)
+   {
+      int ic = itemcount(stridz);
+      idz = (int*)calloc(ic,sizeof(int));
+      str2intlist(ic,stridz,idz);
+      if(verbose > 0)
+      {
+         printf("mhom : %d", mhom);
+         printf(" partition :");
+         for(int k=0; k<nvr; k++) printf(" %d", idz[k]);
+         printf("\n");
+      }
+      padcon_quaddobl_multi_projective_transformation(nvr,mhom,idz);
+   }
+   fail = padcon_quaddobl_track(nbc,name,localfile,verbose,mhom,nvr,idz);
+   if(mhom == 1)
+      fail = solcon_quaddobl_one_affinization();
+   else if(mhom > 1)
+      fail = solcon_quaddobl_multi_affinization(nvr,mhom,idz);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_padcon_standard_initialize_homotopy
+ ( PyObject *self, PyObject *args )
+{
+   int fail,verbose,homogeneous;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"ii",&verbose,&homogeneous)) return NULL;
+   fail = padcon_standard_initialize_homotopy(verbose,homogeneous);
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_padcon_dobldobl_initialize_homotopy
+ ( PyObject *self, PyObject *args )
+{
+   int fail,verbose,homogeneous;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"ii",&verbose,&homogeneous)) return NULL;
+   fail = padcon_dobldobl_initialize_homotopy(verbose,homogeneous);
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_padcon_quaddobl_initialize_homotopy
+ ( PyObject *self, PyObject *args )
+{
+   int fail,verbose,homogeneous;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"ii",&verbose,&homogeneous)) return NULL;
+   fail = padcon_quaddobl_initialize_homotopy(verbose,homogeneous);
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_padcon_standard_initialize_parameter_homotopy
+ ( PyObject *self, PyObject *args )
+{
+   int fail,index,verbose;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"ii",&index,&verbose)) return NULL;
+   fail = padcon_standard_initialize_parameter_homotopy(index,verbose);
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_padcon_dobldobl_initialize_parameter_homotopy
+ ( PyObject *self, PyObject *args )
+{
+   int fail,index,verbose;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"ii",&index,&verbose)) return NULL;
+   fail = padcon_dobldobl_initialize_parameter_homotopy(index,verbose);
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_padcon_quaddobl_initialize_parameter_homotopy
+ ( PyObject *self, PyObject *args )
+{
+   int fail,index,verbose;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"ii",&index,&verbose)) return NULL;
+   fail = padcon_quaddobl_initialize_parameter_homotopy(index,verbose);
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_padcon_initialize_standard_solution
+ ( PyObject *self, PyObject *args )
+{
+   int fail,index,verbose;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"ii",&index,&verbose)) return NULL;
+   fail = padcon_initialize_standard_solution(index,verbose);
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_padcon_initialize_dobldobl_solution
+ ( PyObject *self, PyObject *args )
+{
+   int fail,index,verbose;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"ii",&index,&verbose)) return NULL;
+   fail = padcon_initialize_dobldobl_solution(index,verbose);
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_padcon_initialize_quaddobl_solution
+ ( PyObject *self, PyObject *args )
+{
+   int fail,index,verbose;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"ii",&index,&verbose)) return NULL;
+   fail = padcon_initialize_quaddobl_solution(index,verbose);
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_padcon_standard_predict_correct
+ ( PyObject *self, PyObject *args )
+{
+   int fail,precorfail,verbose;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"i",&verbose)) return NULL;
+   fail = padcon_standard_predict_correct(&precorfail,verbose);
+   return Py_BuildValue("i",precorfail);
+}
+
+static PyObject *py2c_padcon_dobldobl_predict_correct
+ ( PyObject *self, PyObject *args )
+{
+   int fail,precorfail,verbose;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"i",&verbose)) return NULL;
+   fail = padcon_dobldobl_predict_correct(&precorfail,verbose);
+   return Py_BuildValue("i",precorfail);
+}
+
+static PyObject *py2c_padcon_quaddobl_predict_correct
+ ( PyObject *self, PyObject *args )
+{
+   int fail,precorfail,verbose;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"i",&verbose)) return NULL;
+   fail = padcon_quaddobl_predict_correct(&precorfail,verbose);
+   return Py_BuildValue("i",precorfail);
+}
+
+static PyObject *py2c_padcon_get_standard_solution
+ ( PyObject *self, PyObject *args )
+{
+   int fail,index,verbose;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"ii",&index,&verbose)) return NULL;
+   fail = padcon_get_standard_solution(index,verbose);
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_padcon_get_dobldobl_solution
+ ( PyObject *self, PyObject *args )
+{
+   int fail,index,verbose;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"ii",&index,&verbose)) return NULL;
+   fail = padcon_get_dobldobl_solution(index,verbose);
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_padcon_get_quaddobl_solution
+ ( PyObject *self, PyObject *args )
+{
+   int fail,index,verbose;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"ii",&index,&verbose)) return NULL;
+   fail = padcon_get_quaddobl_solution(index,verbose);
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_padcon_standard_pole_radius
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+   double frp;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+   fail = padcon_get_standard_pole_radius(&frp);
+
+   return Py_BuildValue("d",frp);
+}
+
+static PyObject *py2c_padcon_dobldobl_pole_radius
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+   double frp;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+   fail = padcon_get_dobldobl_pole_radius(&frp);
+
+   return Py_BuildValue("d",frp);
+}
+
+static PyObject *py2c_padcon_quaddobl_pole_radius
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+   double frp;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+   fail = padcon_get_quaddobl_pole_radius(&frp);
+
+   return Py_BuildValue("d",frp);
+}
+
+static PyObject *py2c_padcon_standard_closest_pole
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+   double repole,impole;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+   fail = padcon_get_standard_closest_pole(&repole,&impole);
+
+   return Py_BuildValue("(d,d)",repole,impole);
+}
+
+static PyObject *py2c_padcon_dobldobl_closest_pole
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+   double repole,impole;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+   fail = padcon_get_dobldobl_closest_pole(&repole,&impole);
+
+   return Py_BuildValue("(d,d)",repole,impole);
+}
+
+static PyObject *py2c_padcon_quaddobl_closest_pole
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+   double repole,impole;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+   fail = padcon_get_quaddobl_closest_pole(&repole,&impole);
+
+   return Py_BuildValue("(d,d)",repole,impole);
+}
+
+static PyObject *py2c_padcon_standard_t_value
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+   double tval;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+   fail = padcon_get_standard_t_value(&tval);
+
+   return Py_BuildValue("d",tval);
+}
+
+static PyObject *py2c_padcon_dobldobl_t_value
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+   double tval;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+   fail = padcon_get_dobldobl_t_value(&tval);
+
+   return Py_BuildValue("d",tval);
+}
+
+static PyObject *py2c_padcon_quaddobl_t_value
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+   double tval;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+   fail = padcon_get_quaddobl_t_value(&tval);
+
+   return Py_BuildValue("d",tval);
+}
+
+static PyObject *py2c_padcon_standard_step_size
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+   double step;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+   fail = padcon_get_standard_step_size(&step);
+
+   return Py_BuildValue("d",step);
+}
+
+static PyObject *py2c_padcon_dobldobl_step_size
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+   double step;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+   fail = padcon_get_dobldobl_step_size(&step);
+
+   return Py_BuildValue("d",step);
+}
+
+static PyObject *py2c_padcon_quaddobl_step_size
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+   double step;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+   fail = padcon_get_quaddobl_step_size(&step);
+
+   return Py_BuildValue("d",step);
+}
+
+static PyObject *py2c_padcon_standard_series_step
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+   double step;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+   fail = padcon_get_standard_series_step(&step);
+
+   return Py_BuildValue("d",step);
+}
+
+static PyObject *py2c_padcon_dobldobl_series_step
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+   double step;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+   fail = padcon_get_dobldobl_series_step(&step);
+
+   return Py_BuildValue("d",step);
+}
+
+static PyObject *py2c_padcon_quaddobl_series_step
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+   double step;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+   fail = padcon_get_quaddobl_series_step(&step);
+
+   return Py_BuildValue("d",step);
+}
+
+static PyObject *py2c_padcon_standard_pole_step
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+   double step;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+   fail = padcon_get_standard_pole_step(&step);
+
+   return Py_BuildValue("d",step);
+}
+
+static PyObject *py2c_padcon_dobldobl_pole_step
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+   double step;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+   fail = padcon_get_dobldobl_pole_step(&step);
+
+   return Py_BuildValue("d",step);
+}
+
+static PyObject *py2c_padcon_quaddobl_pole_step
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+   double step;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+   fail = padcon_get_quaddobl_pole_step(&step);
+
+   return Py_BuildValue("d",step);
+}
+
+static PyObject *py2c_padcon_standard_estimated_distance
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+   double step;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+   fail = padcon_get_standard_estimated_distance(&step);
+
+   return Py_BuildValue("d",step);
+}
+
+static PyObject *py2c_padcon_dobldobl_estimated_distance
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+   double step;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+   fail = padcon_get_dobldobl_estimated_distance(&step);
+
+   return Py_BuildValue("d",step);
+}
+
+static PyObject *py2c_padcon_quaddobl_estimated_distance
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+   double step;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+   fail = padcon_get_quaddobl_estimated_distance(&step);
+
+   return Py_BuildValue("d",step);
+}
+
+static PyObject *py2c_padcon_standard_hessian_step
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+   double step;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+   fail = padcon_get_standard_hessian_step(&step);
+
+   return Py_BuildValue("d",step);
+}
+
+static PyObject *py2c_padcon_dobldobl_hessian_step
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+   double step;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+   fail = padcon_get_dobldobl_hessian_step(&step);
+
+   return Py_BuildValue("d",step);
+}
+
+static PyObject *py2c_padcon_quaddobl_hessian_step
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+   double step;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+   fail = padcon_get_quaddobl_hessian_step(&step);
+
+   return Py_BuildValue("d",step);
+}
+
+static PyObject *py2c_padcon_standard_series_coefficient
+ ( PyObject *self, PyObject *args )
+{
+   int fail,lead,idx,vrb;
+   double cre,cim;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"iii",&lead,&idx,&vrb)) return NULL;
+   fail = padcon_get_standard_series_coefficient(lead,idx,vrb,&cre,&cim);
+
+   return Py_BuildValue("(d,d)",cre,cim);
+}
+
+static PyObject *py2c_padcon_dobldobl_series_coefficient
+ ( PyObject *self, PyObject *args )
+{
+   int fail,lead,idx,vrb;
+   double cre,cim;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"iii",&lead,&idx,&vrb)) return NULL;
+   fail = padcon_get_dobldobl_series_coefficient(lead,idx,vrb,&cre,&cim);
+
+   return Py_BuildValue("(d,d)",cre,cim);
+}
+
+static PyObject *py2c_padcon_quaddobl_series_coefficient
+ ( PyObject *self, PyObject *args )
+{
+   int fail,lead,idx,vrb;
+   double cre,cim;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"iii",&lead,&idx,&vrb)) return NULL;
+   fail = padcon_get_quaddobl_series_coefficient(lead,idx,vrb,&cre,&cim);
+
+   return Py_BuildValue("(d,d)",cre,cim);
+}
+
+static PyObject *py2c_padcon_standard_numerator_coefficient
+ ( PyObject *self, PyObject *args )
+{
+   int fail,lead,idx,vrb;
+   double cre,cim;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"iii",&lead,&idx,&vrb)) return NULL;
+   fail = padcon_get_standard_numerator_coefficient(lead,idx,vrb,&cre,&cim);
+
+   return Py_BuildValue("(d,d)",cre,cim);
+}
+
+static PyObject *py2c_padcon_dobldobl_numerator_coefficient
+ ( PyObject *self, PyObject *args )
+{
+   int fail,lead,idx,vrb;
+   double cre,cim;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"iii",&lead,&idx,&vrb)) return NULL;
+   fail = padcon_get_dobldobl_numerator_coefficient(lead,idx,vrb,&cre,&cim);
+
+   return Py_BuildValue("(d,d)",cre,cim);
+}
+
+static PyObject *py2c_padcon_quaddobl_numerator_coefficient
+ ( PyObject *self, PyObject *args )
+{
+   int fail,lead,idx,vrb;
+   double cre,cim;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"iii",&lead,&idx,&vrb)) return NULL;
+   fail = padcon_get_quaddobl_numerator_coefficient(lead,idx,vrb,&cre,&cim);
+
+   return Py_BuildValue("(d,d)",cre,cim);
+}
+
+static PyObject *py2c_padcon_standard_denominator_coefficient
+ ( PyObject *self, PyObject *args )
+{
+   int fail,lead,idx,vrb;
+   double cre,cim;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"iii",&lead,&idx,&vrb)) return NULL;
+   fail = padcon_get_standard_denominator_coefficient(lead,idx,vrb,&cre,&cim);
+
+   return Py_BuildValue("(d,d)",cre,cim);
+}
+
+static PyObject *py2c_padcon_dobldobl_denominator_coefficient
+ ( PyObject *self, PyObject *args )
+{
+   int fail,lead,idx,vrb;
+   double cre,cim;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"iii",&lead,&idx,&vrb)) return NULL;
+   fail = padcon_get_dobldobl_denominator_coefficient(lead,idx,vrb,&cre,&cim);
+
+   return Py_BuildValue("(d,d)",cre,cim);
+}
+
+static PyObject *py2c_padcon_quaddobl_denominator_coefficient
+ ( PyObject *self, PyObject *args )
+{
+   int fail,lead,idx,vrb;
+   double cre,cim;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"iii",&lead,&idx,&vrb)) return NULL;
+   fail = padcon_get_quaddobl_denominator_coefficient(lead,idx,vrb,&cre,&cim);
+
+   return Py_BuildValue("(d,d)",cre,cim);
+}
+
+static PyObject *py2c_padcon_standard_pole ( PyObject *self, PyObject *args )
+{
+   int fail,lead,idx,vrb;
+   double cre,cim;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"iii",&lead,&idx,&vrb)) return NULL;
+   fail = padcon_get_standard_pole(lead,idx,vrb,&cre,&cim);
+
+   return Py_BuildValue("(d,d)",cre,cim);
+}
+
+static PyObject *py2c_padcon_dobldobl_pole ( PyObject *self, PyObject *args )
+{
+   int fail,lead,idx,vrb;
+   double cre,cim;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"iii",&lead,&idx,&vrb)) return NULL;
+   fail = padcon_get_dobldobl_pole(lead,idx,vrb,&cre,&cim);
+
+   return Py_BuildValue("(d,d)",cre,cim);
+}
+
+static PyObject *py2c_padcon_quaddobl_pole ( PyObject *self, PyObject *args )
+{
+   int fail,lead,idx,vrb;
+   double cre,cim;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"iii",&lead,&idx,&vrb)) return NULL;
+   fail = padcon_get_quaddobl_pole(lead,idx,vrb,&cre,&cim);
+
+   return Py_BuildValue("(d,d)",cre,cim);
+}
+
+static PyObject *py2c_padcon_clear_standard_data
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+   fail = padcon_clear_standard_data();
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_padcon_clear_dobldobl_data
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+   fail = padcon_clear_dobldobl_data();
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_padcon_clear_quaddobl_data
+ ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+   fail = padcon_clear_quaddobl_data();
+   return Py_BuildValue("i",fail);
+}
+
+/* The wrapping of functions with prototypes in syspool.h starts below. */
+
+static PyObject *py2c_syspool_standard_init ( PyObject *self, PyObject *args )
+{
+   int fail,nbr;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"i",&nbr)) return NULL;   
+   fail = syspool_standard_initialize(nbr);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_syspool_dobldobl_init ( PyObject *self, PyObject *args )
+{
+   int fail,nbr;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"i",&nbr)) return NULL;   
+   fail = syspool_dobldobl_initialize(nbr);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_syspool_quaddobl_init ( PyObject *self, PyObject *args )
+{
+   int fail,nbr;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"i",&nbr)) return NULL;   
+   fail = syspool_quaddobl_initialize(nbr);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_syspool_standard_size ( PyObject *self, PyObject *args )
+{
+   int fail,nbr;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+   fail = syspool_standard_size(&nbr);
+              
+   return Py_BuildValue("i",nbr);
+}
+
+static PyObject *py2c_syspool_dobldobl_size ( PyObject *self, PyObject *args )
+{
+   int fail,nbr;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+   fail = syspool_dobldobl_size(&nbr);
+              
+   return Py_BuildValue("i",nbr);
+}
+
+static PyObject *py2c_syspool_quaddobl_size ( PyObject *self, PyObject *args )
+{
+   int fail,nbr;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+   fail = syspool_quaddobl_size(&nbr);
+              
+   return Py_BuildValue("i",nbr);
+}
+
+static PyObject *py2c_syspool_standard_create
+ ( PyObject *self, PyObject *args )
+{
+   int fail,idx;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"i",&idx)) return NULL;
+   fail = syspool_standard_create(idx);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_syspool_dobldobl_create
+ ( PyObject *self, PyObject *args )
+{
+   int fail,idx;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"i",&idx)) return NULL;
+   fail = syspool_dobldobl_create(idx);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_syspool_quaddobl_create
+ ( PyObject *self, PyObject *args )
+{
+   int fail,idx;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"i",&idx)) return NULL;
+   fail = syspool_quaddobl_create(idx);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_syspool_copy_to_standard_container
+ ( PyObject *self, PyObject *args )
+{
+   int fail,idx;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"i",&idx)) return NULL;
+   fail = syspool_copy_to_standard_container(idx);
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_syspool_copy_to_dobldobl_container
+ ( PyObject *self, PyObject *args )
+{
+   int fail,idx;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"i",&idx)) return NULL;
+   fail = syspool_copy_to_dobldobl_container(idx);
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_syspool_copy_to_quaddobl_container
+ ( PyObject *self, PyObject *args )
+{
+   int fail,idx;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"i",&idx)) return NULL;
+   fail = syspool_copy_to_quaddobl_container(idx);
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_syspool_standard_clear ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+   fail = syspool_standard_clear();
+              
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_syspool_dobldobl_clear ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+   fail = syspool_dobldobl_clear();
+              
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_syspool_quaddobl_clear ( PyObject *self, PyObject *args )
+{
+   int fail;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"")) return NULL;   
+   fail = syspool_quaddobl_clear();
+              
+   return Py_BuildValue("i",fail);
+}
+
+/* The wrapping of functions with prototypes in next_track.h starts below. */
 
 static PyObject *py2c_initialize_standard_homotopy
  ( PyObject *self, PyObject *args )
 {
    int fail,fixed;
+   double regamma,imgamma;
 
    initialize();
-   if(!PyArg_ParseTuple(args,"i",&fixed)) return NULL;
-   fail = initialize_standard_homotopy(fixed);
+   if(!PyArg_ParseTuple(args,"idd",&fixed,&regamma,&imgamma)) return NULL;
+   fail = initialize_standard_homotopy(fixed,regamma,imgamma);
    return Py_BuildValue("i",fail);
 }
 
@@ -6278,10 +9318,11 @@ static PyObject *py2c_initialize_dobldobl_homotopy
  ( PyObject *self, PyObject *args )
 {
    int fail,fixed;
+   double regamma,imgamma;
 
    initialize();
-   if(!PyArg_ParseTuple(args,"i",&fixed)) return NULL;
-   fail = initialize_dobldobl_homotopy(fixed);
+   if(!PyArg_ParseTuple(args,"idd",&fixed,&regamma,&imgamma)) return NULL;
+   fail = initialize_dobldobl_homotopy(fixed,regamma,imgamma);
    return Py_BuildValue("i",fail);
 }
 
@@ -6289,10 +9330,11 @@ static PyObject *py2c_initialize_quaddobl_homotopy
  ( PyObject *self, PyObject *args )
 {
    int fail,fixed;
+   double regamma,imgamma;
 
    initialize();
-   if(!PyArg_ParseTuple(args,"i",&fixed)) return NULL;
-   fail = initialize_quaddobl_homotopy(fixed);
+   if(!PyArg_ParseTuple(args,"idd",&fixed,&regamma,&imgamma)) return NULL;
+   fail = initialize_quaddobl_homotopy(fixed,regamma,imgamma);
    return Py_BuildValue("i",fail);
 }
 
@@ -6498,8 +9540,274 @@ static PyObject *py2c_clear_varbprec_tracker
    return Py_BuildValue("i",fail);
 }
 
+/* The wrapping of Newton's method and path trackers with the evaluation
+ * done by algorithmic differentiation in lib2path.h, starts here. */
+
+// For the separate compilation of lib2path, extern declarations are needed.
+
+extern int standard_ade_newton ( int verbose );
+extern int standard_ade_onepath
+ ( int verbose, double regamma, double imgamma );
+extern int standard_ade_manypaths
+ ( int verbose, double regamma, double imgamma );
+
+extern int dobldobl_ade_newton ( int verbose );
+extern int dobldobl_ade_onepath
+ ( int verbose, double regamma, double imgamma );
+extern int dobldobl_ade_manypaths
+ ( int verbose, double regamma, double imgamma );
+
+extern int quaddobl_ade_newton ( int verbose );
+extern int quaddobl_ade_onepath
+ ( int verbose, double regamma, double imgamma );
+extern int quaddobl_ade_manypaths
+ ( int verbose, double regamma, double imgamma );
+
+static PyObject *py2c_ade_newton_d ( PyObject *self, PyObject *args )
+{
+   int fail,verbose;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"i",&verbose)) return NULL;
+   fail = standard_ade_newton(verbose);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_ade_newton_dd ( PyObject *self, PyObject *args )
+{
+   int fail,verbose;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"i",&verbose)) return NULL;
+   fail = dobldobl_ade_newton(verbose);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_ade_newton_qd ( PyObject *self, PyObject *args )
+{
+   int fail,verbose;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"i",&verbose)) return NULL;
+   fail = quaddobl_ade_newton(verbose);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_ade_onepath_d ( PyObject *self, PyObject *args )
+{
+   int fail,verbose;
+   double reg,img;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"idd",&verbose,&reg,&img)) return NULL;
+   fail = standard_ade_onepath(verbose,reg,img);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_ade_onepath_dd ( PyObject *self, PyObject *args )
+{
+   int fail,verbose;
+   double reg,img;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"idd",&verbose,&reg,&img)) return NULL;
+   fail = dobldobl_ade_onepath(verbose,reg,img);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_ade_onepath_qd ( PyObject *self, PyObject *args )
+{
+   int fail,verbose;
+   double reg,img;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"idd",&verbose,&reg,&img)) return NULL;
+   fail = quaddobl_ade_onepath(verbose,reg,img);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_ade_manypaths_d ( PyObject *self, PyObject *args )
+{
+   int fail,verbose;
+   double reg,img;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"idd",&verbose,&reg,&img)) return NULL;
+   fail = standard_ade_manypaths(verbose,reg,img);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_ade_manypaths_dd ( PyObject *self, PyObject *args )
+{
+   int fail,verbose;
+   double reg,img;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"idd",&verbose,&reg,&img)) return NULL;
+   fail = dobldobl_ade_manypaths(verbose,reg,img);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_ade_manypaths_qd ( PyObject *self, PyObject *args )
+{
+   int fail,verbose;
+   double reg,img;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"idd",&verbose,&reg,&img)) return NULL;
+   fail = quaddobl_ade_manypaths(verbose,reg,img);
+
+   return Py_BuildValue("i",fail);
+}
+
+/* For the parameter tuning we need the default path parameters,
+ * provided by the lib2path function below,
+ * see lib2path.h for its specification. */
+
+extern int get_default_path_parameters
+ ( int precision, int* max_step, int* n_predictor,
+   double* step_increase, double* step_decrease,
+   double* max_delta_t, double* max_delta_t_end, double* min_delta_t,
+   double* err_max_res, double* err_max_delta_x, double* err_max_first_delta_x,
+   int* max_it, double* err_min_round_off,
+   int* max_it_refine, double* err_min_round_off_refine );
+
+static PyObject *py2c_get_default_path_parameters
+ ( PyObject *self, PyObject *args )
+{
+   int fail,precision,max_step,n_predictor,max_it,max_it_refine;
+   double step_increase,step_decrease;
+   double max_delta_t,max_delta_t_end,min_delta_t;
+   double err_max_res,err_max_delta_x,err_max_first_delta_x;
+   double err_min_round_off,err_min_round_off_refine;
+ 
+   initialize();
+   if(!PyArg_ParseTuple(args,"i",&precision)) return NULL;
+   fail = get_default_path_parameters(precision,&max_step,&n_predictor,
+      &step_increase,&step_decrease,&max_delta_t,&max_delta_t_end,&min_delta_t,
+      &err_max_res,&err_max_delta_x,&err_max_first_delta_x,
+      &max_it,&err_min_round_off,&max_it_refine,&err_min_round_off_refine);
+
+   return Py_BuildValue("(i,i,d,d,d,d,d,d,d,d,i,d,i,d)",
+      max_step,n_predictor,step_increase,
+      step_decrease,max_delta_t,max_delta_t_end,min_delta_t,err_max_res,
+      err_max_delta_x,err_max_first_delta_x,max_it,err_min_round_off,
+      max_it_refine,err_min_round_off_refine);
+}
+
+// for separate compilation, extern declarations are needed, as below
+
+extern int standard_ademanypaths_with_parameters
+ ( int verbose, double regamma, double imgamma,
+   int max_step, int n_predictor,
+   double step_increase, double step_decrease,
+   double max_delta_t, double max_delta_t_end, double min_delta_t,
+   double err_max_res, double err_max_delta_x, double err_max_first_delta_x,
+   int max_it, double err_min_round_off,
+   int max_it_refine, double err_min_round_off_refine );
+
+extern int dobldobl_ademanypaths_with_parameters
+ ( int verbose, double regamma, double imgamma,
+   int max_step, int n_predictor,
+   double step_increase, double step_decrease,
+   double max_delta_t, double max_delta_t_end, double min_delta_t,
+   double err_max_res, double err_max_delta_x, double err_max_first_delta_x,
+   int max_it, double err_min_round_off,
+   int max_it_refine, double err_min_round_off_refine );
+
+extern int quaddobl_ademanypaths_with_parameters
+ ( int verbose, double regamma, double imgamma,
+   int max_step, int n_predictor,
+   double step_increase, double step_decrease,
+   double max_delta_t, double max_delta_t_end, double min_delta_t,
+   double err_max_res, double err_max_delta_x, double err_max_first_delta_x,
+   int max_it, double err_min_round_off,
+   int max_it_refine, double err_min_round_off_refine );
+
+static PyObject *py2c_ade_manypaths_d_pars ( PyObject *self, PyObject *args )
+{
+   int fail,verbose,max_step,n_predictor,max_it,max_it_refine;
+   double reg,img,step_increase,step_decrease;
+   double max_delta_t,max_delta_t_end,min_delta_t;
+   double err_max_res,err_max_delta_x,err_max_first_delta_x;
+   double err_min_round_off,err_min_round_off_refine;
+
+   initialize();
+   if(!PyArg_ParseTuple(args,"iddiiddddddddidid",&verbose,&reg,&img,
+      &max_step,&n_predictor,&step_increase,&step_decrease,
+      &max_delta_t,&max_delta_t_end,&min_delta_t,&err_max_res,
+      &err_max_delta_x,&err_max_first_delta_x,&max_it,&err_min_round_off,
+      &max_it_refine,&err_min_round_off_refine)) return NULL;
+
+   fail = standard_ademanypaths_with_parameters(verbose,reg,img,
+      max_step,n_predictor,step_increase,step_decrease,
+      max_delta_t,max_delta_t_end,min_delta_t,err_max_res,
+      err_max_delta_x,err_max_first_delta_x,max_it,err_min_round_off,
+      max_it_refine,err_min_round_off_refine);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_ade_manypaths_dd_pars ( PyObject *self, PyObject *args )
+{
+   int fail,verbose,max_step,n_predictor,max_it,max_it_refine;
+   double reg,img,step_increase,step_decrease;
+   double max_delta_t,max_delta_t_end,min_delta_t;
+   double err_max_res,err_max_delta_x,err_max_first_delta_x;
+   double err_min_round_off,err_min_round_off_refine;
+ 
+   initialize();
+   if(!PyArg_ParseTuple(args,"iddiiddddddddidid",&verbose,&reg,&img,
+      &max_step,&n_predictor,&step_increase,&step_decrease,
+      &max_delta_t,&max_delta_t_end,&min_delta_t,&err_max_res,
+      &err_max_delta_x,&err_max_first_delta_x,&max_it,&err_min_round_off,
+      &max_it_refine,&err_min_round_off_refine)) return NULL;
+
+   fail = dobldobl_ademanypaths_with_parameters(verbose,reg,img,
+      max_step,n_predictor,step_increase,step_decrease,
+      max_delta_t,max_delta_t_end,min_delta_t,err_max_res,
+      err_max_delta_x,err_max_first_delta_x,max_it,err_min_round_off,
+      max_it_refine,err_min_round_off_refine);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_ade_manypaths_qd_pars ( PyObject *self, PyObject *args )
+{
+   int fail,verbose,max_step,n_predictor,max_it,max_it_refine;
+   double reg,img,step_increase,step_decrease;
+   double max_delta_t,max_delta_t_end,min_delta_t;
+   double err_max_res,err_max_delta_x,err_max_first_delta_x;
+   double err_min_round_off,err_min_round_off_refine;
+ 
+   initialize();
+   if(!PyArg_ParseTuple(args,"iddiiddddddddidid",&verbose,&reg,&img,
+      &max_step,&n_predictor,&step_increase,&step_decrease,
+      &max_delta_t,&max_delta_t_end,&min_delta_t,&err_max_res,
+      &err_max_delta_x,&err_max_first_delta_x,&max_it,&err_min_round_off,
+      &max_it_refine,&err_min_round_off_refine)) return NULL;
+
+   fail = quaddobl_ademanypaths_with_parameters(verbose,reg,img,
+      max_step,n_predictor,step_increase,step_decrease,
+      max_delta_t,max_delta_t_end,min_delta_t,err_max_res,
+      err_max_delta_x,err_max_first_delta_x,max_it,err_min_round_off,
+      max_it_refine,err_min_round_off_refine);
+
+   return Py_BuildValue("i",fail);
+}
+
 static PyMethodDef phcpy2c_methods[] = 
 {
+   {"py2c_corecount", py2c_corecount, METH_VARARGS,
+    "Returns the number of cores available for multithreading."},
    {"py2c_PHCpack_version_string", py2c_PHCpack_version_string, METH_VARARGS,
     "Returns the version string of PHCpack.\n The version string is 40 characters long."},
    {"py2c_set_seed", py2c_set_seed, METH_VARARGS, 
@@ -6562,6 +9870,42 @@ static PyMethodDef phcpy2c_methods[] =
    {"py2c_write_quaddobl_start_system",
      py2c_write_quaddobl_start_system, METH_VARARGS,
     "Writes the start system as stored in quad double precision\n to screen or to the defined output file."},
+   {"py2c_read_standard_start_Laurent_system",
+     py2c_read_standard_start_Laurent_system, METH_VARARGS,
+    "Prompts the user for a file name and reads the start system from file,\n in standard double precision.\n If available on file, also its solutions will be read and stored."}, 
+   {"py2c_write_standard_start_Laurent_system",
+     py2c_write_standard_start_Laurent_system, METH_VARARGS,
+    "Writes the start Laurent system in standard double precision."},
+   {"py2c_read_standard_target_Laurent_system",
+     py2c_read_standard_target_Laurent_system, METH_VARARGS,
+    "Prompts the user for a file name and reads the target system from file,\n in standard double precision.\n If available on file, also its solutions will be read and stored."},
+   {"py2c_write_standard_target_Laurent_system",
+     py2c_write_standard_target_Laurent_system, METH_VARARGS,
+    "Writes the target Laurent system in standard double precision."},
+   {"py2c_read_dobldobl_start_Laurent_system",
+     py2c_read_dobldobl_start_Laurent_system, METH_VARARGS,
+    "Prompts the user for a file name and reads the start system from file,\n in double double precision.\n If available on file, also its solutions will be read and stored."},
+   {"py2c_write_dobldobl_start_Laurent_system",
+     py2c_write_dobldobl_start_Laurent_system, METH_VARARGS,
+    "Writes the start Laurent system in double double precision."},
+   {"py2c_read_dobldobl_target_Laurent_system",
+     py2c_read_dobldobl_target_Laurent_system, METH_VARARGS,
+    "Prompts the user for a file name and reads the target system from file,\n in double double precision.\n If available on file, also its solutions will be read and stored."},
+   {"py2c_write_dobldobl_target_Laurent_system",
+     py2c_write_dobldobl_target_Laurent_system, METH_VARARGS,
+    "Writes the target Laurent system in double double precision."},
+   {"py2c_read_quaddobl_start_Laurent_system",
+     py2c_read_quaddobl_start_Laurent_system, METH_VARARGS,
+    "Prompts the user for a file name and reads the start system from file,\n in quad double precision.\n If available on file, also its solutions will be read and stored."},
+   {"py2c_write_quaddobl_start_Laurent_system",
+     py2c_write_quaddobl_start_Laurent_system, METH_VARARGS,
+    "Writes the start Laurent system in quad double precision."},
+   {"py2c_read_quaddobl_target_Laurent_system",
+     py2c_read_quaddobl_target_Laurent_system, METH_VARARGS,
+    "Prompts the user for a file name and reads the target system from file,\n in quad double precision.\n If available on file, also its solutions will be read and stored."},
+   {"py2c_write_quaddobl_target_Laurent_system",
+     py2c_write_quaddobl_target_Laurent_system, METH_VARARGS,
+    "Writes the target Laurent system in quad double precision."},
    {"py2c_write_start_solutions", py2c_write_start_solutions, METH_VARARGS,
     "Writes the start solutions in standard double precision either to\n the screen (standard output) or to the defined output file.\n On return is the failure code, which is zero if all is well."},
    {"py2c_copy_standard_target_system_to_container",
@@ -6612,6 +9956,42 @@ static PyMethodDef phcpy2c_methods[] =
    {"py2c_copy_multprec_container_to_start_system",
      py2c_copy_multprec_container_to_start_system, METH_VARARGS,
     "Copies the system in the container for systems with coefficients\n in arbitrary multiprecision to the start system."},
+   {"py2c_copy_standard_Laurent_container_to_start_system",
+     py2c_copy_standard_Laurent_container_to_start_system, METH_VARARGS,
+    "Copies the Laurent system in standard double precision\n from the container to the start system."},
+   {"py2c_copy_dobldobl_Laurent_container_to_start_system",
+     py2c_copy_dobldobl_Laurent_container_to_start_system, METH_VARARGS,
+    "Copies the Laurent system in double double precision\n from the container to the start system."},
+   {"py2c_copy_quaddobl_Laurent_container_to_start_system",
+     py2c_copy_quaddobl_Laurent_container_to_start_system, METH_VARARGS,
+    "Copies the Laurent system in quad double precision\n from the container to the start system."},
+   {"py2c_copy_standard_Laurent_container_to_target_system",
+     py2c_copy_standard_Laurent_container_to_target_system, METH_VARARGS,
+    "Copies the Laurent system in standard double precision\n from the container to the target system."},
+   {"py2c_copy_dobldobl_Laurent_container_to_target_system",
+     py2c_copy_dobldobl_Laurent_container_to_target_system, METH_VARARGS,
+    "Copies the Laurent system in double double precision\n from the container to the target system."},
+   {"py2c_copy_quaddobl_Laurent_container_to_target_system",
+     py2c_copy_quaddobl_Laurent_container_to_target_system, METH_VARARGS,
+    "Copies the Laurent system in quad double precision\n from the container to the target system."},
+   {"py2c_copy_standard_Laurent_start_system_to_container",
+     py2c_copy_standard_Laurent_start_system_to_container, METH_VARARGS,
+    "Copies the start Laurent system in standard double precision\n to the systems container for Laurent systems."},
+   {"py2c_copy_dobldobl_Laurent_start_system_to_container",
+     py2c_copy_dobldobl_Laurent_start_system_to_container, METH_VARARGS,
+    "Copies the start Laurent system in double double precision\n to the systems container for Laurent systems."},
+   {"py2c_copy_quaddobl_Laurent_start_system_to_container",
+     py2c_copy_quaddobl_Laurent_start_system_to_container, METH_VARARGS,
+    "Copies the start Laurent system in quad double precision\n to the systems container for Laurent systems."},
+   {"py2c_copy_standard_Laurent_target_system_to_container",
+     py2c_copy_standard_Laurent_target_system_to_container, METH_VARARGS,
+    "Copies the target Laurent system in standard double precision\n to the systems container for Laurent systems."},
+   {"py2c_copy_dobldobl_Laurent_target_system_to_container",
+     py2c_copy_dobldobl_Laurent_target_system_to_container, METH_VARARGS,
+    "Copies the target Laurent system in double double precision\n to the systems container for Laurent systems."},
+   {"py2c_copy_quaddobl_Laurent_target_system_to_container",
+     py2c_copy_quaddobl_Laurent_target_system_to_container, METH_VARARGS,
+    "Copies the target Laurent system in quad double precision\n to the systems container for Laurent systems."},
    {"py2c_create_standard_homotopy", py2c_create_standard_homotopy,
      METH_VARARGS,
     "Initializes the data for a homotopy in standard double precision.\n The failure code is returned, which is zero when all goes well."},
@@ -6674,6 +10054,39 @@ static PyMethodDef phcpy2c_methods[] =
    {"py2c_solve_by_multprec_homotopy_continuation",
      py2c_solve_by_multprec_homotopy_continuation, METH_VARARGS, 
     "Tracks the paths defined by the homotopy in arbitrary multiprecision.\n On input is one integer: the number of decimal places in the precision.\n On return is the failure code, which is zero when all went well."},
+   {"py2c_solve_by_standard_Laurent_homotopy_continuation",
+     py2c_solve_by_standard_Laurent_homotopy_continuation, METH_VARARGS,
+    "Tracks the paths defined by the homotopy in standard double precision\n to solve a Laurent system stored in the systems container,\n starting at the solutions of a stored Laurent start system.\n On input is one integer: the number of tasks for path tracking.\n If that input number is zero, then no multitasking is applied.\n On return is the failure code, which is zero when all went well."},
+   {"py2c_solve_by_dobldobl_Laurent_homotopy_continuation",
+     py2c_solve_by_dobldobl_Laurent_homotopy_continuation, METH_VARARGS,
+    "Tracks the paths defined by the homotopy in double double precision\n to solve a Laurent system stored in the systems container,\n starting at the solutions of a stored Laurent start system.\n On input is one integer: the number of tasks for path tracking.\n If that input number is zero, then no multitasking is applied.\n On return is the failure code, which is zero when all went well."},
+   {"py2c_solve_by_quaddobl_Laurent_homotopy_continuation",
+     py2c_solve_by_quaddobl_Laurent_homotopy_continuation, METH_VARARGS,
+    "Tracks the paths defined by the homotopy in quad double precision\n to solve a Laurent system stored in the systems container,\n starting at the solutions of a stored Laurent start system.\n On input is one integer: the number of tasks for path tracking.\n If that input number is zero, then no multitasking is applied.\n On return is the failure code, which is zero when all went well."},
+   {"py2c_clear_standard_operations_data",
+     py2c_clear_standard_operations_data, METH_VARARGS,
+    "Deallocates the data used by solve_by_standard_homotopy_continuation."},
+   {"py2c_clear_dobldobl_operations_data",
+     py2c_clear_dobldobl_operations_data, METH_VARARGS,
+    "Deallocates the data used by solve_by_dobldobl_homotopy_continuation."},
+   {"py2c_clear_quaddobl_operations_data",
+     py2c_clear_quaddobl_operations_data, METH_VARARGS,
+    "Deallocates the data used by solve_by_quaddobl_homotopy_continuation."},
+   {"py2c_clear_standard_Laurent_data",
+     py2c_clear_standard_Laurent_data, METH_VARARGS,
+    "Deallocates data used to solve Laurent systems by homotopy continuation\n in standard double precision."},
+   {"py2c_clear_dobldobl_Laurent_data",
+     py2c_clear_dobldobl_Laurent_data, METH_VARARGS,
+    "Deallocates data used to solve Laurent systems by homotopy continuation\n in double double precision."},
+   {"py2c_clear_quaddobl_Laurent_data",
+     py2c_clear_quaddobl_Laurent_data, METH_VARARGS,
+    "Deallocates data used to solve Laurent systems by homotopy continuation\n in quad double precision."},
+   {"py2c_standard_crude_tracker", py2c_standard_crude_tracker, METH_VARARGS,
+    "A crude tracker appends the end point of a path directly to\n the solutions container, without refinement or postprocessing.\n Tracking happens in standard double precision.\n On entry is the verbose parameter which is 1 or 0.\n If 1, then the solution vectors are written to screen, otherwise\n the crude tracker stays mute.\n On return is the failure code, which is zero when all went well.\n The requirement is that\n the target system, start system, and start solutions in standard\n double precision have been initialized in the containers."},
+   {"py2c_dobldobl_crude_tracker", py2c_dobldobl_crude_tracker, METH_VARARGS,
+    "A crude tracker appends the end point of a path directly to\n the solutions container, without refinement or postprocessing.\n Tracking happens in double double precision.\n On entry is the verbose parameter which is 1 or 0.\n If 1, then the solution vectors are written to screen, otherwise\n the crude tracker stays mute.\n On return is the failure code, which is zero when all went well.\n The requirement is that\n the target system, start system, and start solutions in double\n double precision have been initialized in the containers."},
+   {"py2c_quaddobl_crude_tracker", py2c_quaddobl_crude_tracker, METH_VARARGS,
+    "A crude tracker appends the end point of a path directly to\n the solutions container, without refinement or postprocessing.\n Tracking happens in quad double precision.\n On entry is the verbose parameter which is 1 or 0.\n If 1, then the solution vectors are written to screen, otherwise\n the crude tracker stays mute.\n On return is the failure code, which is zero when all went well.\n The requirement is that\n the target system, start system, and start solutions in quad\n double precision have been initialized in the containers."},
    {"py2c_copy_standard_target_solutions_to_container",
      py2c_copy_standard_target_solutions_to_container, METH_VARARGS,
     "Copies the target solutions in standard double precision to the\n container for solutions in standard double precision."},
@@ -6722,7 +10135,7 @@ static PyMethodDef phcpy2c_methods[] =
    {"py2c_copy_multprec_container_to_start_solutions",
      py2c_copy_multprec_container_to_start_solutions, METH_VARARGS,
     "Copies the solutions in arbitrary multiprecision from the\n container to the start solutions in arbitrary multiprecision."},
-   {"py2c_solve_system", py2c_solve_system, METH_VARARGS,
+   {"py2c_solve_standard_system", py2c_solve_standard_system, METH_VARARGS,
     "Calls the blackbox solver on the system stored in the container for\n systems with coefficients in standard double precision.\n One integer is expected on input: the number of tasks.\n If that number is zero, then no multitasking is applied.\n On return, the container for solutions in standard double precision\n contains the solutions to the system in the standard systems container."},
    {"py2c_scan_for_symbols", py2c_scan_for_symbols, METH_VARARGS,
     "Given on input are two arguments: a number and a string.\n The string holds the string representation of a polynomial system,\n where each polynomial is terminated by a semi colon.\n The first argument on input is the number of characters in the string.\n On return is the number of symbols used as variables in the system.\n This function helps to determine whether a system is square or not."},
@@ -6730,7 +10143,8 @@ static PyMethodDef phcpy2c_methods[] =
     "Calls the blackbox solver on the system stored in the container for\n systems with coefficients in double double precision.\n One integer is expected on input: the number of tasks.\n If that number is zero, then no multitasking is applied.\n On return, the container for solutions in double double precision\n contains the solutions to the system in the dobldobl systems container."},
    {"py2c_solve_quaddobl_system", py2c_solve_quaddobl_system, METH_VARARGS,
     "Calls the blackbox solver on the system stored in the container for\n systems with coefficients in quad double precision.\n One integer is expected on input: the number of tasks.\n If that number is zero, then no multitasking is applied.\n On return, the container for solutions in quad double precision\n contains the solutions to the system in the quaddobl systems container."},
-   {"py2c_solve_Laurent_system", py2c_solve_Laurent_system, METH_VARARGS,
+   {"py2c_solve_standard_Laurent_system",
+     py2c_solve_standard_Laurent_system, METH_VARARGS,
     "Calls the blackbox solver on the system stored in the container for\n Laurent systems with coefficients in standard double precision.\n Two integers are expected on input:\n 1) a boolean flag silent: if 1, then no intermediate output about\n the root counts is printed, if 0, then the solver is verbose; and \n 2) the number of tasks: if 0, then no multitasking is applied,\n otherwise as many tasks as the number will run.\n On return, the container for solutions in standard double precision\n contains the solutions to the system in the standard Laurent systems\n container."},
    {"py2c_solve_dobldobl_Laurent_system",
      py2c_solve_dobldobl_Laurent_system, METH_VARARGS,
@@ -6739,13 +10153,15 @@ static PyMethodDef phcpy2c_methods[] =
      py2c_solve_quaddobl_Laurent_system, METH_VARARGS,
     "Calls the blackbox solver on the system stored in the container for\n Laurent systems with coefficients in quad double precision.\n Two integers are expected on input:\n 1) a boolean flag silent: if 1, then no intermediate output about\n the root counts is printed, if 0, then the solver is verbose; and \n 2) the number of tasks: if 0, then no multitasking is applied,\n otherwise as many tasks as the number will run.\n On return, the container for solutions in quad double precision\n contains the solutions to the system in the quad double Laurent systems\n container."},
    {"py2c_mixed_volume", py2c_mixed_volume, METH_VARARGS,
-    "Computes the mixed volume, and the stable mixed volume as well if\n the input parameter equals 1.  On return is the mixed volume, or\n a tuple with the mixed volume and the stable mixed volume."},
+    "Computes the mixed volume, and the stable mixed volume as well if\n the input parameter equals 1.  On return is the mixed volume, or\n a tuple with the mixed volume and the stable mixed volume.\n A regular mixed-cell configuration is in the cells container."},
+   {"py2c_mixed_volume_by_demics", py2c_mixed_volume_by_demics, METH_VARARGS,
+    "Calls DEMiCs to compute the mixed volume of the system in the\n standard systems container.  If the standard systems container\n is empty, then the system in the standard Laurent systems\n container is taken as input.\n The integer in mv on return equals the mixed volume.\n The regular mixed-cell configuration is in the cells container.\n The above is for the case if the input parameter equals 0.\n If the input parameter equals 1, then on return is a tuple,\n which contains the mixed volume and the stable mixed volume."},
    {"py2c_standard_deflate", py2c_standard_deflate, METH_VARARGS,
-    "Applies deflation in standard double precision to the system and\n the solutions stored in the containers.\n On return is the failure code, which equals zero if all went well."},
+    "Applies deflation in standard double precision to the system and\n the solutions stored in the containers.\n There are five input parameters, two integers and three floats:\n (1) maxitr : the maximum number of iterations per root,\n (2) maxdef : the maximum number of deflations per root,\n (3) tolerr : tolerance on the forward error on each root,\n (4) tolres : tolerance on the backward error on each root,\n (5) tolres : tolerance on the numerical rank of the Jacobian matrices.\n On return is the failure code, which equals zero if all went well."},
    {"py2c_dobldobl_deflate", py2c_dobldobl_deflate, METH_VARARGS,
-    "Applies deflation in double double precision to the system and\n the solutions stored in the containers.\n On return is the failure code, which equals zero if all went well."},
+    "Applies deflation in double double precision to the system and\n the solutions stored in the containers.\n There are five input parameters, two integers and three floats:\n (1) maxitr : the maximum number of iterations per root,\n (2) maxdef : the maximum number of deflations per root,\n (3) tolerr : tolerance on the forward error on each root,\n (4) tolres : tolerance on the backward error on each root,\n (5) tolres : tolerance on the numerical rank of the Jacobian matrices.\n On return is the failure code, which equals zero if all went well."},
    {"py2c_quaddobl_deflate", py2c_quaddobl_deflate, METH_VARARGS,
-    "Applies deflation in quad double precision to the system and\n the solutions stored in the containers.\n On return is the failure code, which equals zero if all went well."},
+    "Applies deflation in quad double precision to the system and\n the solutions stored in the containers.\n (1) maxitr : the maximum number of iterations per root,\n (2) maxdef : the maximum number of deflations per root,\n (3) tolerr : tolerance on the forward error on each root,\n (4) tolres : tolerance on the backward error on each root,\n (5) tolres : tolerance on the numerical rank of the Jacobian matrices.\n On return is the failure code, which equals zero if all went well."},
    {"py2c_standard_Newton_step", py2c_standard_Newton_step, METH_VARARGS,
     "Applies one Newton step in standard double precision to the system in\n the standard systems container and to the solutions in the container.\n On return is the failure code, which equals zero if all went well."},
    {"py2c_dobldobl_Newton_step", py2c_dobldobl_Newton_step, METH_VARARGS,
@@ -6827,7 +10243,13 @@ static PyMethodDef phcpy2c_methods[] =
      py2c_syscon_read_multprec_Laurent_system, METH_VARARGS,
     "Interactive procedure to read a Laurent polynomial system with\n coefficients in arbitrary multiprecision.  The one input parameter is\n an integer, the number of decimal places in the working precision.\n The system will be placed in the multprec Laurent systems container.\n The failure code is returned, which equals zero if all went well."},
    {"py2c_syscon_random_system", py2c_syscon_random_system, METH_VARARGS,
-    "Places in the systems container a random polynomial system\n with coefficients in standard double precision.\n There are four integers as input parameters:\n 1) n, the number of polynomials and variables;\n 2) m, the number of monomials per equation;\n 3) d, the largest degree of each monomial;\n 4) c, the type of coefficient: 0 if on the complex unit circle,\n 1, if all coefficients are one, 2, if all coefficients are\n random floats in [-1,+1]."}, 
+    "Places in the systems container a random polynomial system\n with coefficients in standard double precision.\n There are five integers as input parameters:\n 1) n, the number of polynomials and variables;\n 2) m, the number of monomials per equation;\n 3) d, the largest degree of each monomial;\n 4) c, the type of coefficient: 0 if on the complex unit circle,\n 1, if all coefficients are one, 2, if all coefficients are\n random floats in [-1,+1];\n 5) neq, the number of polynomials in the system."}, 
+   {"py2c_syscon_dobldobl_random_system",
+     py2c_syscon_dobldobl_random_system, METH_VARARGS,
+    "Places in the systems container a random polynomial system\n with coefficients in double double precision.\n There are five integers as input parameters:\n 1) n, the number of polynomials and variables;\n 2) m, the number of monomials per equation;\n 3) d, the largest degree of each monomial;\n 4) c, the type of coefficient: 0 if on the complex unit circle,\n 1, if all coefficients are one, 2, if all coefficients are\n random floats in [-1,+1];\n 5) neq, the number of polynomials in the system."}, 
+   {"py2c_syscon_quaddobl_random_system",
+     py2c_syscon_quaddobl_random_system, METH_VARARGS,
+    "Places in the systems container a random polynomial system\n with coefficients in quad double precision.\n There are five integers as input parameters:\n 1) n, the number of polynomials and variables;\n 2) m, the number of monomials per equation;\n 3) d, the largest degree of each monomial;\n 4) c, the type of coefficient: 0 if on the complex unit circle,\n 1, if all coefficients are one, 2, if all coefficients are\n random floats in [-1,+1];\n 5) neq, the number of polynomials in the system."}, 
    {"py2c_syscon_write_standard_system",
      py2c_syscon_write_standard_system, METH_VARARGS,
     "Writes the polynomial system with standard double precision coefficients\n that is stored in the container."},
@@ -6901,6 +10323,15 @@ static PyMethodDef phcpy2c_methods[] =
    {"py2c_solcon_read_multprec_solutions", py2c_solcon_read_multprec_solutions,
      METH_VARARGS,
     "Interactive function to read the solutions into the container,\n in arbitrary multiprecision.\n Returns the failure code, which is zero when all went well."},
+   {"py2c_solcon_read_standard_solutions_from_file",
+     py2c_solcon_read_standard_solutions_from_file, METH_VARARGS,
+    "The two input arguments are a number and a string:\n 1) The number equals the number of characters in the string.\n 2) The string given on input is the name of a file which contains\n a solution list to be parsed in standard double precision.\n Solutions are read from file and stored in the container for\n double precision solutions.\n The failure code is returned, which is zero if all went well."},
+   {"py2c_solcon_read_dobldobl_solutions_from_file",
+     py2c_solcon_read_dobldobl_solutions_from_file, METH_VARARGS,
+    "The two input arguments are a number and a string:\n 1) The number equals the number of characters in the string.\n 2) The string given on input is the name of a file which contains\n a solution list to be parsed in double double precision.\n Solutions are read from file and stored in the container for\n double double precision solutions.\n The failure code is returned, which is zero if all went well."},
+   {"py2c_solcon_read_quaddobl_solutions_from_file",
+     py2c_solcon_read_quaddobl_solutions_from_file, METH_VARARGS,
+    "The two input arguments are a number and a string:\n 1) The number equals the number of characters in the string.\n 2) The string given on input is the name of a file which contains\n a solution list to be parsed in quad double precision.\n Solutions are read from file and stored in the container for\n quad double precision solutions.\n The failure code is returned, which is zero if all went well."},
    {"py2c_solcon_write_standard_solutions",
      py2c_solcon_write_standard_solutions, METH_VARARGS,
     "Writes the solutions in standard double precision to screen.\n Returns the failure code, which equals zero when all went well."},
@@ -7066,6 +10497,51 @@ static PyMethodDef phcpy2c_methods[] =
    {"py2c_syscon_quaddobl_drop_variable_by_name",
      py2c_syscon_quaddobl_drop_variable_by_name, METH_VARARGS,
     "Replaces the system in the quad double precision container\n with the same system that have that variable dropped\n corresponding to the name in the string s of nc characters long.\n The function has two input parameters, an integer and a string:\n 1) nc, the number of characters in the string with the name;\n 2) s, a string that holds the name of the variable.\n On return is the failure code, which equals zero if all went well."},
+   {"py2c_syscon_standard_Laurent_drop_variable_by_index",
+     py2c_syscon_standard_Laurent_drop_variable_by_index, METH_VARARGS,
+    "Replaces the Laurent system in the standard double precision container\n with the same Laurent system that has its k-th variable dropped.\n The index k of the vaiable is given as an input parameter.\n On return is the failure code, which equals zero if all went well."},
+   {"py2c_syscon_standard_Laurent_drop_variable_by_name",
+     py2c_syscon_standard_Laurent_drop_variable_by_name, METH_VARARGS,
+    "Replaces the Laurent system in the standard double precision container\n with the same Laurent system that have that variable dropped\n corresponding to the name in the string s of nc characters long.\n The function has two input parameters, an integer and a string:\n 1) nc, the number of characters in the string with the name;\n 2) s, a string that holds the name of the variable.\n On return is the failure code, which equals zero if all went well."},
+   {"py2c_syscon_dobldobl_Laurent_drop_variable_by_index",
+     py2c_syscon_dobldobl_Laurent_drop_variable_by_index, METH_VARARGS,
+    "Replaces the Laurent system in the double double precision container\n with the same Laurent system that has its k-th variable dropped.\n The index k of the vaiable is given as an input parameter.\n On return is the failure code, which equals zero if all went well."},
+   {"py2c_syscon_dobldobl_Laurent_drop_variable_by_name",
+     py2c_syscon_dobldobl_Laurent_drop_variable_by_name, METH_VARARGS,
+    "Replaces the Laurent system in the double double precision container\n with the same Laurent system that have that variable dropped\n corresponding to the name in the string s of nc characters long.\n The function has two input parameters, an integer and a string:\n 1) nc, the number of characters in the string with the name;\n 2) s, a string that holds the name of the variable.\n On return is the failure code, which equals zero if all went well."},
+   {"py2c_syscon_quaddobl_Laurent_drop_variable_by_index",
+     py2c_syscon_quaddobl_Laurent_drop_variable_by_index, METH_VARARGS,
+    "Replaces the Laurent system in the quad double precision container\n with the same Laurent system that has its k-th variable dropped.\n The index k of the vaiable is given as an input parameter.\n On return is the failure code, which equals zero if all went well."},
+   {"py2c_syscon_quaddobl_Laurent_drop_variable_by_name",
+     py2c_syscon_quaddobl_Laurent_drop_variable_by_name, METH_VARARGS,
+    "Replaces the Laurent system in the quad double precision container\n with the same Laurent system that have that variable dropped\n corresponding to the name in the string s of nc characters long.\n The function has two input parameters, an integer and a string:\n 1) nc, the number of characters in the string with the name;\n 2) s, a string that holds the name of the variable.\n On return is the failure code, which equals zero if all went well."},
+   {"py2c_syscon_standard_one_homogenization",
+     py2c_syscon_standard_one_homogenization, METH_VARARGS,
+    "Replaces the system in the standard double precision container\n with its transformation in 1-homogeneous coordinates.\n There is one integer on input.\n If 0, then a random linear equation is added,\n otherwise, the linear equation z0 - 1 = 0 is added,\n where z0 is the extra homogeneous coordinate."},
+   {"py2c_syscon_dobldobl_one_homogenization",
+     py2c_syscon_dobldobl_one_homogenization, METH_VARARGS,
+    "Replaces the system in the double double precision container\n with its transformation in 1-homogeneous coordinates.\n There is one integer on input.\n If 0, then a random linear equation is added,\n otherwise, the linear equation z0 - 1 = 0 is added,\n where z0 is the extra homogeneous coordinate."},
+   {"py2c_syscon_quaddobl_one_homogenization",
+     py2c_syscon_quaddobl_one_homogenization, METH_VARARGS,
+    "Replaces the system in the quad double precision container\n with its transformation in 1-homogeneous coordinates.\n There is one integer on input.\n If 0, then a random linear equation is added,\n otherwise, the linear equation z0 - 1 = 0 is added,\n where z0 is the extra homogeneous coordinate."},
+   {"py2c_syscon_add_symbol",
+     py2c_syscon_add_symbol, METH_VARARGS,
+    "Adds a symbol to the table, with name given in the string,\n where the number of characters in the name equals the first\n integer argument.  The second input parameter is the string.\n This symbol represents the last variable added in the homogeneous\n coordinate transformation."},
+   {"py2c_syscon_standard_one_affinization",
+     py2c_syscon_standard_one_affinization, METH_VARARGS,
+    "Replaces the system in the standard double precision container\n by its transformation to affine coordinates, substituting the\n value of the last coordinate by one and removing the last equation."},
+   {"py2c_syscon_dobldobl_one_affinization",
+     py2c_syscon_dobldobl_one_affinization, METH_VARARGS,
+    "Replaces the system in the double double precision container\n by its transformation to affine coordinates, substituting the\n value of the last coordinate by one and removing the last equation."},
+   {"py2c_syscon_quaddobl_one_affinization",
+     py2c_syscon_quaddobl_one_affinization, METH_VARARGS,
+    "Replaces the system in the quad double precision container\n by its transformation to affine coordinates, substituting the\n value of the last coordinate by one and removing the last equation."},
+   {"py2c_tabform_store_standard_tableau",
+     py2c_tabform_store_standard_tableau, METH_VARARGS,
+    "On input is the tableau form of a polynomial system, given by\n 1) the number of equations as an integer,\n 2) the number of equations as an integer,\n 3) the number of characters in the 4-th string input,\n 4) the number of terms in each polynomial, given as a string,\n the string representation of a list of integers,\n 5) the number of characters in the 6-th string input,\n 6) the coefficients of all terms, given as a string,\n the string representation of a list of doubles,\n each pair of consecutive doubles represents a complex coefficient,\n 7) the number of characters in the 7-th string input,\n 8) the exponents of all terms, given as a string,\n the string representation of a list of integers.\n The tableau form is parsed and the container for systems with\n standard double precision coefficients is initialized."},
+   {"py2c_tabform_load_standard_tableau",
+     py2c_tabform_load_standard_tableau, METH_VARARGS,
+    "Returns a 5-tuple with the tableau form of the system with\n standard double precision coefficients in the container.\n The five items in the returned tuple are\n 1) the number of equations as an integer,\n 2) the number of equations as an integer,\n 3) the number of terms in each polynomial, given as a string,\n the string representation of a list of integers,\n 4) the coefficients of all terms, given as a string,\n the string representation of a list of doubles,\n each pair of consecutive doubles represents a complex coefficient,\n 5) the exponents of all terms, given as a string,\n the string representation of a list of integers."},
    {"py2c_solcon_length_standard_solution_string",
      py2c_solcon_length_standard_solution_string,
      METH_VARARGS,
@@ -7183,6 +10659,24 @@ static PyMethodDef phcpy2c_methods[] =
    {"py2c_solcon_quaddobl_drop_coordinate_by_name",
      py2c_solcon_quaddobl_drop_coordinate_by_name, METH_VARARGS,
     "Replaces the solutions in the quad double precision container\n with the same solutions that have their coordinate dropped\n corresponding to the name in the string s of nc characters long.\n There are two input parameters, an integer and a string:\n 1) nc, the number of characters in the string with the name;\n 2) s, the string with the name of the variable.\n On return is the failure code, which equals zero if all went well."},
+   {"py2c_solcon_standard_one_homogenization",
+     py2c_solcon_standard_one_homogenization, METH_VARARGS,
+    "Add one extra coordinate one to every solution in the container\n for solutions in standard double precision."},
+   {"py2c_solcon_dobldobl_one_homogenization",
+     py2c_solcon_dobldobl_one_homogenization, METH_VARARGS,
+    "Add one extra coordinate one to every solution in the container\n for solutions in double double precision."},
+   {"py2c_solcon_quaddobl_one_homogenization",
+     py2c_solcon_quaddobl_one_homogenization, METH_VARARGS,
+    "Add one extra coordinate one to every solution in the container\n for solutions in double double precision."},
+   {"py2c_solcon_standard_one_affinization",
+     py2c_solcon_standard_one_affinization, METH_VARARGS,
+    "Divides every coordinate by the last coordinate of every solution\n in the container for solutions in standard double precision."},
+   {"py2c_solcon_dobldobl_one_affinization",
+     py2c_solcon_dobldobl_one_affinization, METH_VARARGS,
+    "Divides every coordinate by the last coordinate of every solution\n in the container for solutions in double double precision."},
+   {"py2c_solcon_quaddobl_one_affinization",
+     py2c_solcon_quaddobl_one_affinization, METH_VARARGS,
+    "Divides every coordinate by the last coordinate of every solution\n in the container for solutions in quad double precision."},
    {"py2c_product_supporting_set_structure",
      py2c_product_supporting_set_structure, METH_VARARGS,
     "Builds a supporting set structure for the system stored in the\n container with coefficients in standard double precision."},
@@ -7239,6 +10733,14 @@ static PyMethodDef phcpy2c_methods[] =
     "Returns the mixed volume of the supports stored in the cell container."},
    {"py2c_celcon_number_of_cells", py2c_celcon_number_of_cells,
     METH_VARARGS, "returns the number of cells in the cell container"},
+   {"py2c_celcon_is_stable", py2c_celcon_is_stable,
+    METH_VARARGS, "returns 1 if stable mixed cells were stored, 0 otherwise"},
+   {"py2c_celcon_number_of_original_cells",
+     py2c_celcon_number_of_original_cells,
+    METH_VARARGS, "returns the number of original cells in the cell container"},
+   {"py2c_celcon_number_of_stable_cells",
+     py2c_celcon_number_of_stable_cells,
+    METH_VARARGS, "returns the number of stable cells in the cell container"},
    {"py2c_celcon_standard_random_coefficient_system",
      py2c_celcon_standard_random_coefficient_system, METH_VARARGS,
     "Based on the lifted supports stored in the container,\n a random coefficient system with coefficients in standard double\n precision is stored in the cell container."},
@@ -7275,6 +10777,15 @@ static PyMethodDef phcpy2c_methods[] =
    {"py2c_celcon_solve_quaddobl_start_system",
      py2c_celcon_solve_quaddobl_start_system, METH_VARARGS, 
     "Solves the start system corresponding to the k-th mixed cell,\n using quad double precision arithmetic.\n The precondition for this function is that the creation of\n the polyhedral homotopy in quad double precision ended well.\n On return is the number of solution found, which must equal\n the mixed volume of the k-th mixed cell."},
+   {"py2c_celcon_solve_stable_standard_start_system",
+     py2c_celcon_solve_stable_standard_start_system, METH_VARARGS, 
+    "Solves the start system corresponding to the k-th stable mixed cell,\n using standard double precision arithmetic.\n The precondition for this function is that the creation of\n the polyhedral homotopy in standard double precision ended well.\n On return is the number of solution found, which must equal\n the mixed volume of the k-th stable mixed cell."},
+   {"py2c_celcon_solve_stable_dobldobl_start_system",
+     py2c_celcon_solve_stable_dobldobl_start_system, METH_VARARGS, 
+    "Solves the start system corresponding to the k-th stable mixed cell,\n using double double precision arithmetic.\n The precondition for this function is that the creation of\n the polyhedral homotopy in double double precision ended well.\n On return is the number of solution found, which must equal\n the mixed volume of the k-th stable mixed cell."},
+   {"py2c_celcon_solve_stable_quaddobl_start_system",
+     py2c_celcon_solve_stable_quaddobl_start_system, METH_VARARGS, 
+    "Solves the start system corresponding to the k-th stable mixed cell,\n using quad double precision arithmetic.\n The precondition for this function is that the creation of\n the polyhedral homotopy in quad double precision ended well.\n On return is the number of solution found, which must equal\n the mixed volume of the k-th stable mixed cell."},
    {"py2c_celcon_track_standard_solution_path",
      py2c_celcon_track_standard_solution_path, METH_VARARGS, 
     "Tracks a solution path starting at the i-th solution of the k-th cell,\n using standard double precision arithmetic.\n The precondition for this function is that the start system defined\n by the k-th mixed cell is solved in standard double precision.\n There are three input parameters:\n 1) k, the index to a mixed cell in the cell container;\n 2) i, the index to a solution path defined by that mixed cell;\n 3) otp, the level for intermediate output during path tracking.\n A target solution corresponding to the k-th cell is added on return."},
@@ -7304,6 +10815,51 @@ static PyMethodDef phcpy2c_methods[] =
     "Permutes the systems in the container for polynomial and Laurent systems\n with quad double coefficients corresponding to the permutation\n used to compute the mixed-cell configuration.\n On return is the failure code, which equals zero if all went well."},
    {"py2c_celcon_clear_container", py2c_celcon_clear_container, METH_VARARGS,
     "Deallocates the data in the cell container."},
+   {"py2c_intcelcon_read_mixed_cell_configuration",
+     py2c_intcelcon_read_mixed_cell_configuration, METH_VARARGS,
+    "Reads a mixed-cell configuration"},
+   {"py2c_intcelcon_write_mixed_cell_configuration",
+     py2c_intcelcon_write_mixed_cell_configuration, METH_VARARGS,
+    "Writes the mixed-cell configuration to screen."},
+   {"py2c_intcelcon_number_of_cells",
+     py2c_intcelcon_number_of_cells, METH_VARARGS,
+    "Returns the number of cells in the mixed subdivision by integer lifting."},
+   {"py2c_intcelcon_type_of_mixture",
+     py2c_intcelcon_type_of_mixture, METH_VARARGS,
+    "Returns the type of mixture for the integer cells container."},
+   {"py2c_intcelcon_length_of_supports",
+     py2c_intcelcon_length_of_supports, METH_VARARGS,
+    "Returns the string representation of a list of lengths of each support."},
+   {"py2c_intcelcon_append_lifted_point",
+     py2c_intcelcon_append_lifted_point, METH_VARARGS,
+    "Appends a lifted point to the cells container.\n There are three input parameters:\n 1) the dimension of the point;\n 2) the index of the support to where to append to; and\n 3) the string representation of the lifted point.\n Returns the failure code, which equals zero when all went well."},
+   {"py2c_intcelcon_get_lifted_point",
+     py2c_intcelcon_get_lifted_point, METH_VARARGS,
+    "Returns the string representation of the coordinates of a lifted point."},
+   {"py2c_intcelcon_get_inner_normal",
+     py2c_intcelcon_get_inner_normal, METH_VARARGS,
+    "Given on input the dimension of the lifted points and the\n index of the mixed cell of interest, returns the string\n representation of the inner normal of the mixed cell."},
+   {"py2c_intcelcon_number_of_points_in_cell",
+     py2c_intcelcon_number_of_points_in_cell, METH_VARARGS,
+    "Given are two integer numbers: the index to a cell\n (starting the count at one) and the number of different supports.\n On return is the string representation of the number of points\n which span each component of the mixed cell."},
+   {"py2c_intcelcon_get_point_in_cell",
+     py2c_intcelcon_get_point_in_cell, METH_VARARGS,
+    "Returns the string representation of the n coordinates of\n the k-th point from the j-th list of the i-th cell.\n On input are the four integers: n, i, j, k, respectively\n the length of the lifted vectors in the supports,\n the index to a cell in the container,\n the index to a support of the i-th cell, and\n the index to a point in the j-th support of the i-th cell."},
+   {"py2c_intcelcon_mixed_volume",
+     py2c_intcelcon_mixed_volume, METH_VARARGS,
+    "Returns the mixed volume of a mixed cell."},
+   {"py2c_intcelcon_initialize_supports",
+     py2c_intcelcon_initialize_supports, METH_VARARGS,
+    "Initializes the supports with an integer valued lifting."},
+   {"py2c_intcelcon_set_type_of_mixture",
+     py2c_intcelcon_set_type_of_mixture, METH_VARARGS,
+    "Defines the type of mixture of the tuple of supports."},
+   {"py2c_intcelcon_make_subdivision",
+     py2c_intcelcon_make_subdivision, METH_VARARGS,
+    "Computes the cells in the regular subdivision induced by an integer\n valued lifting function."},
+   {"py2c_intcelcon_clear_mixed_cell_configuration",
+     py2c_intcelcon_clear_mixed_cell_configuration, METH_VARARGS,
+    "Deallocates the data in the integer cell container."},
    {"py2c_scale_standard_system", py2c_scale_standard_system, METH_VARARGS,
     "Applies scaling to the system in the standard systems container,\n with standard double precision arithmetic.  The system in the standard\n systems container is replaced by the scaled system.\n On entry is one integer, which should be either 0, 1, or 2:\n 0 for only scaling of the equations,\n 1 variable scaling without variability reduction,\n 2 variable scaling with variability reduction.\n On return is a tuple with the scaling coefficients (if mode > 0)\n and the estimated inverse condition number of the scaling problem."},
    {"py2c_scale_dobldobl_system", py2c_scale_dobldobl_system, METH_VARARGS,
@@ -7319,6 +10875,18 @@ static PyMethodDef phcpy2c_methods[] =
    {"py2c_scale_quaddobl_solutions",
      py2c_scale_quaddobl_solutions, METH_VARARGS,
     "Replaces the solutions in the quaddobl solutions container with\n the scaled solutions, scaled with quad double precision arithmetic,\n using the given scaling coefficients.\n On entry are two parameters: an integer and a string.\n The integer contains the number of elements in the list\n of scaling coefficients (doubles) stored in the string.\n The format of the string is the Python string representation\n of a list of doubles, i.e.: starting with [ and ending with ]."},
+   {"py2c_linear_reduce_standard_system",
+     py2c_linear_reduce_standard_system, METH_VARARGS,
+    "Applies linear reduction on the coefficient matrix of the system\n in the container for standard double precision.\n There is one integer parameter: whether to diagonalize or not."},
+   {"py2c_linear_reduce_dobldobl_system",
+     py2c_linear_reduce_dobldobl_system, METH_VARARGS,
+    "Applies linear reduction on the coefficient matrix of the system\n in the container for double double precision.\n There is one integer parameter: whether to diagonalize or not."},
+   {"py2c_linear_reduce_quaddobl_system",
+     py2c_linear_reduce_quaddobl_system, METH_VARARGS,
+    "Applies linear reduction on the coefficient matrix of the system\n in the container for quad double precision.\n There is one integer parameter: whether to diagonalize or not."},
+   {"py2c_nonlinear_reduce_standard_system",
+     py2c_nonlinear_reduce_standard_system, METH_VARARGS,
+    "Applies nonlinear reduction on the system in the container\n for standard double precision.\n Three integer numbers are expected on input:\n (1) the maximum number of equal degree replacements,\n (2) the maximum number of computed S-polynomials,\n (3) the maximum number of computed R-polynomials.\n The system in the standard container is replace by the reduced system.\n Three numbers are returned:\n (1) the number of equal degree replacements,\n (2) the number of computed S-polynomials,\n (3) the number of computed R-polynomials."},
    {"py2c_sweep_define_parameters_numerically",
      py2c_sweep_define_parameters_numerically, METH_VARARGS,
     "Defines the indices to the variables that serve as parameters\n numerically, that is: via integer indices.\n On entry are three integer numbers and a string.\n The string is a string representation of a Python list of integers,\n The three integers are the number of equations, the number of variables,\n and the number of parameters.  The number of variables m includes the\n number of parameters.  Then there should be as many as m indices in\n the list of integers to define which of the variables are parameters."},
@@ -7397,6 +10965,15 @@ static PyMethodDef phcpy2c_methods[] =
    {"py2c_sweep_quaddobl_real_run",
      py2c_sweep_quaddobl_real_run, METH_VARARGS, 
     "There are no input arguments to this routine.\n Starts a sweep with a natural parameter in a family of n equations\n in n+1 variables, where the last variable is the artificial parameter s\n that moves the one natural parameter from a start to target value.\n The last equation is of the form (1-s)*(A - v[0]) + s*(A - v[1]),\n where A is the natural parameter, going from the start value v[0]\n to the target value v[1].\n This family must be stored in the systems container in quad double\n precision and the corresponding start solutions in the quaddobl solutions\n container, where every solution has the value v[0] for the A variable.\n The sweep stops when s reaches the value v[1], or when a singularity\n is encountered on the path."},
+   {"py2c_standard_multiplicity_structure",
+     py2c_standard_multiplicity_structure, METH_VARARGS,
+    "Computes the multiplicity structure in standard double precision.\n Required is the presence of a polynomial system in the standard\n systems container and a solution in the standard solutions container.\n The input parameters are two integers and one double:\n order : the maximum differentiation order,\n verbose : 1 for verbose, 0 for silent, and\n tol : tolerance on the numerical rank.\n On return is a tuple: the multiplicity and the values\n of the Hilbert function."},
+   {"py2c_dobldobl_multiplicity_structure",
+     py2c_dobldobl_multiplicity_structure, METH_VARARGS,
+    "Computes the multiplicity structure in double double precision.\n Required is the presence of a polynomial system in the dobldobl\n systems container and a solution in the dobldobl solutions container.\n The input parameters are two integers and one double:\n order : the maximum differentiation order,\n verbose : 1 for verbose, 0 for silent, and\n tol : tolerance on the numerical rank.\n On return is a tuple: the multiplicity and the values\n of the Hilbert function."},
+   {"py2c_quaddobl_multiplicity_structure",
+     py2c_quaddobl_multiplicity_structure, METH_VARARGS,
+    "Computes the multiplicity structure in quad double precision.\n Required is the presence of a polynomial system in the quaddobl\n systems container and a solution in the quaddobl solutions container.\n The input parameters are two integers and one double:\n order : the maximum differentiation order,\n verbose : 1 for verbose, 0 for silent, and\n tol : tolerance on the numerical rank.\n On return is a tuple: the multiplicity and the values\n of the Hilbert function."},
    {"py2c_numbtrop_standard_initialize",
      py2c_numbtrop_standard_initialize, METH_VARARGS,
     "Initializes the numerical tropisms container,\n in standard double precision.  The input parameters are\n nbt : number of tropisms;\n dim : length_of_each tropism;\n wnd : winding numbers, as many as nbt;\n dir : nbt*dim doubles with the coordinates of the tropisms;\n err : errors on the tropisms, as many doubles as the value of nbt.\n The numbers in wnd, dir, and err must be given in one string,\n as the string representation of a list of doubles.\n On return is the failure code, which equals zero if all went well."},
@@ -7462,6 +11039,33 @@ static PyMethodDef phcpy2c_methods[] =
     "Replaces the system with coefficients in double double precision\n in the container with its embedding of dimension d.\n The dimension d is given as an integer parameter on input.\n On return is the failure code, which equals zero if all went well."},
    {"py2c_embed_quaddobl_system", py2c_embed_quaddobl_system, METH_VARARGS,
     "Replaces the system with coefficients in quad double precision\n in the container with its embedding of dimension d.\n The dimension d is given as an integer parameter on input.\n On return is the failure code, which equals zero if all went well."},
+   {"py2c_embed_standard_Laurent_system",
+     py2c_embed_standard_Laurent_system, METH_VARARGS,
+    "Replaces the Laurent system with coefficients in standard double\n precision in the container with its embedding of dimension d.\n The dimension d is given as an integer parameter on input.\n On return is the failure code, which equals zero if all went well."},
+   {"py2c_embed_dobldobl_Laurent_system",
+     py2c_embed_dobldobl_Laurent_system, METH_VARARGS,
+    "Replaces the Laurent system with coefficients in double double\n precision in the container with its embedding of dimension d.\n The dimension d is given as an integer parameter on input.\n On return is the failure code, which equals zero if all went well."},
+   {"py2c_embed_quaddobl_Laurent_system",
+     py2c_embed_quaddobl_Laurent_system, METH_VARARGS,
+    "Replaces the Laurent system with coefficients in quad double\n precision in the container with its embedding of dimension d.\n The dimension d is given as an integer parameter on input.\n On return is the failure code, which equals zero if all went well."},
+   {"py2c_swap_symbols_for_standard_witness_set",
+     py2c_swap_symbols_for_standard_witness_set, METH_VARARGS,
+    "Permutes the slack variables in the polynomial system with standard\n double precision coefficients and its corresponding solutions in the\n containers so the slack variables appear at the end.  On input are\n two integers: the total number of variables; and\n the number of slack variables, or the dimension of the set.\n This permutation is necessary to consider the system and solutions\n stored in containers as a witness set."},
+   {"py2c_swap_symbols_for_dobldobl_witness_set",
+     py2c_swap_symbols_for_dobldobl_witness_set, METH_VARARGS,
+    "Permutes the slack variables in the polynomial system with double\n double precision coefficients and its corresponding solutions in the\n containers so the slack variables appear at the end.  On input are\n two integers: the total number of variables; and\n the number of slack variables, or the dimension of the set.\n This permutation is necessary to consider the system and solutions\n stored in containers as a witness set."},
+   {"py2c_swap_symbols_for_quaddobl_witness_set",
+     py2c_swap_symbols_for_quaddobl_witness_set, METH_VARARGS,
+    "Permutes the slack variables in the polynomial system with quad\n double precision coefficients and its corresponding solutions in the\n containers so the slack variables appear at the end.  On input are\n two integers: the total number of variables; and\n the number of slack variables, or the dimension of the set.\n This permutation is necessary to consider the system and solutions\n stored in containers as a witness set."},
+   {"py2c_swap_symbols_for_standard_Laurent_witness_set",
+     py2c_swap_symbols_for_standard_Laurent_witness_set, METH_VARARGS,
+    "Permutes the slack variables in the Laurent system with standard\n double precision coefficients and its corresponding solutions in the\n containers so the slack variables appear at the end.  On input are\n two integers: the total number of variables; and\n the number of slack variables, or the dimension of the set.\n This permutation is necessary to consider the system and solutions\n stored in containers as a witness set."},
+   {"py2c_swap_symbols_for_dobldobl_Laurent_witness_set",
+     py2c_swap_symbols_for_dobldobl_Laurent_witness_set, METH_VARARGS,
+    "Permutes the slack variables in the Laurent system with double\n double precision coefficients and its corresponding solutions in the\n containers so the slack variables appear at the end.  On input are\n two integers: the total number of variables; and\n the number of slack variables, or the dimension of the set.\n This permutation is necessary to consider the system and solutions\n stored in containers as a witness set."},
+   {"py2c_swap_symbols_for_quaddobl_Laurent_witness_set",
+     py2c_swap_symbols_for_quaddobl_Laurent_witness_set, METH_VARARGS,
+    "Permutes the slack variables in the Laurent system with quad\n double precision coefficients and its corresponding solutions in the\n containers so the slack variables appear at the end.  On input are\n two integers: the total number of variables; and\n the number of slack variables, or the dimension of the set.\n This permutation is necessary to consider the system and solutions\n stored in containers as a witness set."},
    {"py2c_standard_cascade_homotopy", py2c_standard_cascade_homotopy,
      METH_VARARGS,
     "Creates a homotopy in standard double precision using the stored\n systems to go one level down the cascade, removing one slice.\n On return is the failure code, which equals zero if all went well."},
@@ -7471,6 +11075,15 @@ static PyMethodDef phcpy2c_methods[] =
    {"py2c_quaddobl_cascade_homotopy", py2c_quaddobl_cascade_homotopy,
      METH_VARARGS,
     "Creates a homotopy in quad double precision using the stored\n systems to go one level down the cascade, removing one slice.\n On return is the failure code, which equals zero if all went well."},
+   {"py2c_standard_Laurent_cascade_homotopy",
+     py2c_standard_Laurent_cascade_homotopy, METH_VARARGS,
+    "Creates a homotopy in standard double precision using the stored\n Laurent systems to go one level down the cascade, removing one slice.\n On return is the failure code, which equals zero if all went well."},
+   {"py2c_dobldobl_Laurent_cascade_homotopy",
+     py2c_dobldobl_Laurent_cascade_homotopy, METH_VARARGS,
+    " Creates a homotopy in double double precision using the stored\n Laurent systems to go one level down the cascade, removing one slice.\n On return is the failure code, which equals zero if all went well."},
+   {"py2c_quaddobl_Laurent_cascade_homotopy",
+     py2c_quaddobl_Laurent_cascade_homotopy, METH_VARARGS,
+    "Creates a homotopy in quad double precision using the stored\n Laurent systems to go one level down the cascade, removing one slice.\n On return is the failure code, which equals zero if all went well."},
    {"py2c_factor_set_standard_to_mute",
      py2c_factor_set_standard_to_mute, METH_VARARGS,
     "Sets the state of monodromy permutations in standard double\n precision to silent."},
@@ -7503,13 +11116,22 @@ static PyMethodDef phcpy2c_methods[] =
     "Assigns labels, replacing the multiplicity field of each solution\n in quad double precision stored in the container.\n On entry are two integers:\n 1) n, the number of coordinates of the solutions;\n 2) nbsols, the number of solutions in the container.\n On return is the failure code, which equals zero if all went well."},
    {"py2c_factor_initialize_standard_sampler",
      py2c_factor_initialize_standard_sampler, METH_VARARGS,
-    "Initializes the sampling machine with a witness set,\n in standard double precision.\n On entry is the dimension or the number of hyperplanes\n to slide the positive dimensional solution set."},
+    "Initializes the sampling machine with a witness set,\n defined by an ordinary polynomial system in standard double precision.\n The embedded system is taken from the polynomial systems container\n and the generic points from the solutions container.\n On entry is the dimension or the number of hyperplanes\n to slide the positive dimensional solution set."},
    {"py2c_factor_initialize_dobldobl_sampler",
      py2c_factor_initialize_dobldobl_sampler, METH_VARARGS,
-    "Initializes the sampling machine with a witness set,\n in double double precision.\n On entry is the dimension or the number of hyperplanes\n to slide the positive dimensional solution set."},
+    "Initializes the sampling machine with a witness set,\n defined by an ordinary polynomial system in double double precision.\n The embedded system is taken from the polynomial systems container\n and the generic points from the solutions container.\n On entry is the dimension or the number of hyperplanes\n to slide the positive dimensional solution set."},
    {"py2c_factor_initialize_quaddobl_sampler",
      py2c_factor_initialize_quaddobl_sampler, METH_VARARGS,
-    "Initializes the sampling machine with a witness set,\n in quad double precision.\n On entry is the dimension or the number of hyperplanes\n to slide the positive dimensional solution set."},
+    "Initializes the sampling machine with a witness set,\n defined by an ordinary polynomial system in quad double precision.\n The embedded system is taken from the polynomial systems container\n and the generic points from the solutions container.\n On entry is the dimension or the number of hyperplanes\n to slide the positive dimensional solution set."},
+   {"py2c_factor_initialize_standard_Laurent_sampler",
+     py2c_factor_initialize_standard_Laurent_sampler, METH_VARARGS,
+    "Initializes the sampling machine with a witness set,\n defined by a Laurent polynomial system in standard double precision.\n The embedded system is taken from the Laurent systems container\n and the generic points from the solutions container.\n On entry is the dimension or the number of hyperplanes\n to slide the positive dimensional solution set."},
+   {"py2c_factor_initialize_dobldobl_Laurent_sampler",
+     py2c_factor_initialize_dobldobl_Laurent_sampler, METH_VARARGS,
+    "Initializes the sampling machine with a witness set,\n defined by a Laurent polynomial system in double double precision.\n The embedded system is taken from the Laurent systems container\n and the generic points from the solutions container.\n On entry is the dimension or the number of hyperplanes\n to slide the positive dimensional solution set."},
+   {"py2c_factor_initialize_quaddobl_Laurent_sampler",
+     py2c_factor_initialize_quaddobl_Laurent_sampler, METH_VARARGS,
+    "Initializes the sampling machine with a witness set,\n defined by a Laurent polynomial system in quad double precision.\n The embedded system is taken from the Laurent systems container\n and the generic points from the solutions container.\n On entry is the dimension or the number of hyperplanes\n to slide the positive dimensional solution set."},
    {"py2c_factor_initialize_standard_monodromy",
      py2c_factor_initialize_standard_monodromy, METH_VARARGS,
     "Initializes the internal data structures for n loops,\n to factor a k-dimensional solution component of degree d,\n in standard double precision.\n There are three integers on input, in the following order:\n 1) n, the number of loops;\n 2) d, the degree of the solution set;\n 3) k, the dimensional of the solution set.\n On return is the failure code, which equals zero when all went well."},
@@ -7548,13 +11170,13 @@ static PyMethodDef phcpy2c_methods[] =
     "Restores the first initialized solutions, in quad double precision,\n from sampler to the container."},
    {"py2c_factor_standard_track_paths",
      py2c_factor_standard_track_paths, METH_VARARGS,
-    "Tracks as many paths as defined by witness set,\n in standard double precision.\n On return is the failure code, which is zero when all went well."},
+    "Tracks as many paths as defined by witness set,\n in standard double precision.\n On input is an integer, which must be 1 if the witness set is\n defined by a Laurent polynomial system.\n On return is the failure code, which is zero when all went well."},
    {"py2c_factor_dobldobl_track_paths",
      py2c_factor_dobldobl_track_paths, METH_VARARGS,
-    "Tracks as many paths as defined by witness set,\n in double double precision.\n On return is the failure code, which is zero when all went well."},
+    "Tracks as many paths as defined by witness set,\n in double double precision.\n On input is an integer, which must be 1 if the witness set is\n defined by a Laurent polynomial system.\n On return is the failure code, which is zero when all went well."},
    {"py2c_factor_quaddobl_track_paths",
      py2c_factor_quaddobl_track_paths, METH_VARARGS,
-    "Tracks as many paths as defined by witness set,\n in quad double precision.\n On return is the failure code, which is zero when all went well."},
+    "Tracks as many paths as defined by witness set,\n in quad double precision.\n On input is an integer, which must be 1 if the witness set is\n defined by a Laurent polynomial system.\n On return is the failure code, which is zero when all went well."},
    {"py2c_factor_swap_standard_slices",
      py2c_factor_swap_standard_slices, METH_VARARGS,
     "Swaps the current slices with new slices and takes new solutions\n as start to turn back, in standard double precision.\n On return is the failure code, which is zero when all went well."},
@@ -7638,22 +11260,58 @@ static PyMethodDef phcpy2c_methods[] =
     "Returns the difference between the actual sum at the samples\n defined by the labels to the generic points in the factor,\n and the trace sum, computed in quad double precision.\n On entry are three integer numbers and one string:\n 1) d, the number of points in the witness set;\n 2) k, the dimension of the solution set;\n 3) nc, the number of characters in the string;\n 4) ws, the string representing the labels of the witness set."},
    {"py2c_witset_standard_membertest",
      py2c_witset_standard_membertest, METH_VARARGS,
-    "Executes the homotopy membership test for a point to belong to\n a witness set in standard double precision.\n The containers in standard double precision must contain the\n embedded system and its corresponding solutions for the winess set\n of a positive dimensional solution set.\n On entry are the seven parameters, the first four are integers:\n 1) vrb, an integer flag (0 or 1) for the verbosity of the test,\n 2) nvr, the ambient dimension, number of coordinates of the point,\n 3) dim, the dimension of the witness set,\n 4) nbc, the number of characters in the string representing the point;\n the next two parameters are two doubles:\n 5) restol, tolerance on the residual for the valuation of the point,\n 6) homtol, tolerance on the homotopy membership test for the point;\n and the last parameter is a string:\n 7) tpt, the string representation of the point as a list with as\n many as 2*nvr doubles for the real and imaginary parts of the\n standard double precision coordinates of the test point.\n On return are three 0/1 integers, to be interpreted as booleans:\n 1) fail, the failure code of the procedure,\n 2) onsys, 0 if the evaluation test failed, 1 if success,\n 3) onset, 0 if not a member of the witness set, 1 if a member."},
+    "Executes the homotopy membership test for a point to belong to\n a witness set defined by an ordinary polynomial system\n in standard double precision.\n The containers in standard double precision must contain the embedded\n polynomial system and its corresponding solutions for the witness set\n of a positive dimensional solution set.\n On entry are the seven parameters, the first four are integers:\n 1) vrb, an integer flag (0 or 1) for the verbosity of the test,\n 2) nvr, the ambient dimension, number of coordinates of the point,\n 3) dim, the dimension of the witness set,\n 4) nbc, the number of characters in the string representing the point;\n the next two parameters are two doubles:\n 5) restol, tolerance on the residual for the valuation of the point,\n 6) homtol, tolerance on the homotopy membership test for the point;\n and the last parameter is a string:\n 7) tpt, the string representation of the point as a list with as\n many as 2*nvr doubles for the real and imaginary parts of the\n standard double precision coordinates of the test point.\n On return are three 0/1 integers, to be interpreted as booleans:\n 1) fail, the failure code of the procedure,\n 2) onsys, 0 if the evaluation test failed, 1 if success,\n 3) onset, 0 if not a member of the witness set, 1 if a member."},
    {"py2c_witset_dobldobl_membertest",
      py2c_witset_dobldobl_membertest, METH_VARARGS,
-    "Executes the homotopy membership test for a point to belong to\n a witness set in double double precision.\n The containers in double double precision must contain the\n embedded system and its corresponding solutions for the winess set\n of a positive dimensional solution set.\n On entry are the seven parameters, the first four are integers:\n 1) vrb, an integer flag (0 or 1) for the verbosity of the test,\n 2) nvr, the ambient dimension, number of coordinates of the point,\n 3) dim, the dimension of the witness set,\n 4) nbc, the number of characters in the string representing the point;\n the next two parameters are two doubles:\n 5) restol, tolerance on the residual for the valuation of the point,\n 6) homtol, tolerance on the homotopy membership test for the point;\n and the last parameter is a string:\n 7) tpt, the string representation of the point as a list with as\n many as 4*nvr doubles for the real and imaginary parts of the\n double double precision coordinates of the test point.\n On return are three 0/1 integers, to be interpreted as booleans:\n 1) fail, the failure code of the procedure,\n 2) onsys, 0 if the evaluation test failed, 1 if success,\n 3) onset, 0 if not a member of the witness set, 1 if a member."},
+    "Executes the homotopy membership test for a point to belong to\n a witness set defined by an ordinary polynomial system\n in double double precision.\n The containers in double double precision must contain the embedded\n polynomial system and its corresponding solutions for the witness set\n of a positive dimensional solution set.\n On entry are the seven parameters, the first four are integers:\n 1) vrb, an integer flag (0 or 1) for the verbosity of the test,\n 2) nvr, the ambient dimension, number of coordinates of the point,\n 3) dim, the dimension of the witness set,\n 4) nbc, the number of characters in the string representing the point;\n the next two parameters are two doubles:\n 5) restol, tolerance on the residual for the valuation of the point,\n 6) homtol, tolerance on the homotopy membership test for the point;\n and the last parameter is a string:\n 7) tpt, the string representation of the point as a list with as\n many as 4*nvr doubles for the real and imaginary parts of the\n double double precision coordinates of the test point.\n On return are three 0/1 integers, to be interpreted as booleans:\n 1) fail, the failure code of the procedure,\n 2) onsys, 0 if the evaluation test failed, 1 if success,\n 3) onset, 0 if not a member of the witness set, 1 if a member."},
    {"py2c_witset_quaddobl_membertest",
      py2c_witset_quaddobl_membertest, METH_VARARGS,
-    "Executes the homotopy membership test for a point to belong to\n a witness set in quad double precision.\n The containers in quad double precision must contain the\n embedded system and its corresponding solutions for the winess set\n of a positive dimensional solution set.\n On entry are the seven parameters, the first four are integers:\n 1) vrb, an integer flag (0 or 1) for the verbosity of the test,\n 2) nvr, the ambient dimension, number of coordinates of the point,\n 3) dim, the dimension of the witness set,\n 4) nbc, the number of characters in the string representing the point;\n the next two parameters are two doubles:\n 5) restol, tolerance on the residual for the valuation of the point,\n 6) homtol, tolerance on the homotopy membership test for the point;\n and the last parameter is a string:\n 7) tpt, the string representation of the point as a list with as\n many as 8*nvr doubles for the real and imaginary parts of the\n quad double precision coordinates of the test point.\n On return are three 0/1 integers, to be interpreted as booleans:\n 1) fail, the failure code of the procedure,\n 2) onsys, 0 if the evaluation test failed, 1 if success,\n 3) onset, 0 if not a member of the witness set, 1 if a member."},
-   {"py2c_standard_witset_of_hypersurface", py2c_standard_witset_of_hypersurface,
-     METH_VARARGS,
-    "Given in the string p of nc characters a polynomial in nv variables,\n terminated by a semicolon, the systems and solutions container\n in standard double precision on return contain a witness set for\n the hypersurface defined by p.\n On entry are two integers and one string, in the following order:\n 1) nv, the number of variables of the polynomials;\n 2) nc, the number of characters in the string p;\n 3) p, string representation of a polynomial, terminates with a semicolon.\n On return is the failure code, which equals zero if all went well."},
-   {"py2c_dobldobl_witset_of_hypersurface", py2c_dobldobl_witset_of_hypersurface,
-     METH_VARARGS,
-    "Given in the string p of nc characters a polynomial in nv variables,\n terminated by a semicolon, the systems and solutions container\n in double double precision on return contain a witness set for\n the hypersurface defined by p.\n On entry are two integers and one string, in the following order:\n 1) nv, the number of variables of the polynomials;\n 2) nc, the number of characters in the string p;\n 3) p, string representation of a polynomial, terminates with a semicolon.\n On return is the failure code, which equals zero if all went well."},
-   {"py2c_quaddobl_witset_of_hypersurface", py2c_quaddobl_witset_of_hypersurface,
-     METH_VARARGS,
-    "Given in the string p of nc characters a polynomial in nv variables,\n terminated by a semicolon, the systems and solutions container\n in quad double precision on return contain a witness set for\n the hypersurface defined by p.\n On entry are two integers and one string, in the following order:\n 1) nv, the number of variables of the polynomials;\n 2) nc, the number of characters in the string p;\n 3) p, string representation of a polynomial, terminates with a semicolon.\n On return is the failure code, which equals zero if all went well."},
+    "Executes the homotopy membership test for a point to belong to\n a witness set defined by an ordinary polynomial system\n in quad double precision.\n The containers in quad double precision must contain the embedded\n polynomial system and its corresponding solutions for the witness set\n of a positive dimensional solution set.\n On entry are the seven parameters, the first four are integers:\n 1) vrb, an integer flag (0 or 1) for the verbosity of the test,\n 2) nvr, the ambient dimension, number of coordinates of the point,\n 3) dim, the dimension of the witness set,\n 4) nbc, the number of characters in the string representing the point;\n the next two parameters are two doubles:\n 5) restol, tolerance on the residual for the valuation of the point,\n 6) homtol, tolerance on the homotopy membership test for the point;\n and the last parameter is a string:\n 7) tpt, the string representation of the point as a list with as\n many as 8*nvr doubles for the real and imaginary parts of the\n quad double precision coordinates of the test point.\n On return are three 0/1 integers, to be interpreted as booleans:\n 1) fail, the failure code of the procedure,\n 2) onsys, 0 if the evaluation test failed, 1 if success,\n 3) onset, 0 if not a member of the witness set, 1 if a member."},
+   {"py2c_witset_standard_Laurent_membertest",
+     py2c_witset_standard_Laurent_membertest, METH_VARARGS,
+    "Executes the homotopy membership test for a point to belong to\n a witness set defined by a Laurent polynomial system\n in standard double precision.\n The containers in standard double precision must contain the embedded\n Laurent system and its corresponding solutions for the witness set\n of a positive dimensional solution set.\n On entry are the seven parameters, the first four are integers:\n 1) vrb, an integer flag (0 or 1) for the verbosity of the test,\n 2) nvr, the ambient dimension, number of coordinates of the point,\n 3) dim, the dimension of the witness set,\n 4) nbc, the number of characters in the string representing the point;\n the next two parameters are two doubles:\n 5) restol, tolerance on the residual for the valuation of the point,\n 6) homtol, tolerance on the homotopy membership test for the point;\n and the last parameter is a string:\n 7) tpt, the string representation of the point as a list with as\n many as 2*nvr doubles for the real and imaginary parts of the\n standard double precision coordinates of the test point.\n On return are three 0/1 integers, to be interpreted as booleans:\n 1) fail, the failure code of the procedure,\n 2) onsys, 0 if the evaluation test failed, 1 if success,\n 3) onset, 0 if not a member of the witness set, 1 if a member."},
+   {"py2c_witset_dobldobl_Laurent_membertest",
+     py2c_witset_dobldobl_Laurent_membertest, METH_VARARGS,
+    "Executes the homotopy membership test for a point to belong to\n a witness set defined by a Laurent polynomial system\n in double double precision.\n The containers in double double precision must contain the embedded\n Laurent system and its corresponding solutions for the witness set\n of a positive dimensional solution set.\n On entry are the seven parameters, the first four are integers:\n 1) vrb, an integer flag (0 or 1) for the verbosity of the test,\n 2) nvr, the ambient dimension, number of coordinates of the point,\n 3) dim, the dimension of the witness set,\n 4) nbc, the number of characters in the string representing the point;\n the next two parameters are two doubles:\n 5) restol, tolerance on the residual for the valuation of the point,\n 6) homtol, tolerance on the homotopy membership test for the point;\n and the last parameter is a string:\n 7) tpt, the string representation of the point as a list with as\n many as 4*nvr doubles for the real and imaginary parts of the\n double double precision coordinates of the test point.\n On return are three 0/1 integers, to be interpreted as booleans:\n 1) fail, the failure code of the procedure,\n 2) onsys, 0 if the evaluation test failed, 1 if success,\n 3) onset, 0 if not a member of the witness set, 1 if a member."},
+   {"py2c_witset_quaddobl_Laurent_membertest",
+     py2c_witset_quaddobl_Laurent_membertest, METH_VARARGS,
+    "Executes the homotopy membership test for a point to belong to\n a witness set defined by a Laurent polynomial system\n in quad double precision.\n The containers in quad double precision must contain the embedded\n Laurent system and its corresponding solutions for the witness set\n of a positive dimensional solution set.\n On entry are the seven parameters, the first four are integers:\n 1) vrb, an integer flag (0 or 1) for the verbosity of the test,\n 2) nvr, the ambient dimension, number of coordinates of the point,\n 3) dim, the dimension of the witness set,\n 4) nbc, the number of characters in the string representing the point;\n the next two parameters are two doubles:\n 5) restol, tolerance on the residual for the valuation of the point,\n 6) homtol, tolerance on the homotopy membership test for the point;\n and the last parameter is a string:\n 7) tpt, the string representation of the point as a list with as\n many as 8*nvr doubles for the real and imaginary parts of the\n quad double precision coordinates of the test point.\n On return are three 0/1 integers, to be interpreted as booleans:\n 1) fail, the failure code of the procedure,\n 2) onsys, 0 if the evaluation test failed, 1 if success,\n 3) onset, 0 if not a member of the witness set, 1 if a member."},
+   {"py2c_witset_standard_ismember",
+     py2c_witset_standard_ismember, METH_VARARGS,
+    "Runs the homotopy membership test for a point to belong to a witness set\n defined by an ordinary polynomial system in standard double precision,\n where the test point is given as a string in PHCpack format.\n The containers in standard double precision must contain the\n embedded system and the corresponding generic points.\n On entry are seven parameters.  The first four are integers:\n 1) vrb, an integer flag (0 or 1) for the verbosity of the test,\n 2) nvr, the ambient dimension, number of coordinates of the point,\n 3) dim, the dimension of the witness set,\n 4) nbc, the number of characters in the string representing the point,\n the test point is represented as a solution string in symbolic format,\n including the symbols for the variables, before the coordinates;\n the next two parameters are two doubles:\n 5) restol, tolerance on the residual for the valuation of the point,\n 6) homtol, tolerance on the homotopy membership test for the point;\n and the last parameter is a string:\n 7) tpt, the string representation of a solution which contains\n the coordinates of the test point in symbolic format.\n On return are three 0/1 integers, to be interpreted as booleans:\n 1) fail, the failure code of the procedure,\n 2) onsys, 0 if the evaluation test failed, 1 if success,\n 3) onset, 0 if not a member of the witness set, 1 if a member."},
+   {"py2c_witset_dobldobl_ismember",
+     py2c_witset_dobldobl_ismember, METH_VARARGS,
+    "Runs the homotopy membership test for a point to belong to a witness set\n defined by an ordinary polynomial system in double double precision,\n where the test point is given as a string in PHCpack format.\n The containers in double double precision must contain the\n embedded system and the corresponding generic points.\n On entry are seven parameters.  The first four are integers:\n 1) vrb, an integer flag (0 or 1) for the verbosity of the test,\n 2) nvr, the ambient dimension, number of coordinates of the point,\n 3) dim, the dimension of the witness set,\n 4) nbc, the number of characters in the string representing the point,\n the test point is represented as a solution string in symbolic format,\n including the symbols for the variables, before the coordinates;\n the next two parameters are two doubles:\n 5) restol, tolerance on the residual for the valuation of the point,\n 6) homtol, tolerance on the homotopy membership test for the point;\n and the last parameter is a string:\n 7) tpt, the string representation of a solution which contains\n the coordinates of the test point in symbolic format.\n On return are three 0/1 integers, to be interpreted as booleans:\n 1) fail, the failure code of the procedure,\n 2) onsys, 0 if the evaluation test failed, 1 if success,\n 3) onset, 0 if not a member of the witness set, 1 if a member."},
+   {"py2c_witset_quaddobl_ismember",
+     py2c_witset_quaddobl_ismember, METH_VARARGS,
+    "Runs the homotopy membership test for a point to belong to a witness set\n defined by an ordinary polynomial system in quad double precision,\n where the test point is given as a string in PHCpack format.\n The containers in quad double precision must contain the\n embedded system and the corresponding generic points.\n On entry are seven parameters.  The first four are integers:\n 1) vrb, an integer flag (0 or 1) for the verbosity of the test,\n 2) nvr, the ambient dimension, number of coordinates of the point,\n 3) dim, the dimension of the witness set,\n 4) nbc, the number of characters in the string representing the point,\n the test point is represented as a solution string in symbolic format,\n including the symbols for the variables, before the coordinates;\n the next two parameters are two doubles:\n 5) restol, tolerance on the residual for the valuation of the point,\n 6) homtol, tolerance on the homotopy membership test for the point;\n and the last parameter is a string:\n 7) tpt, the string representation of a solution which contains\n the coordinates of the test point in symbolic format.\n On return are three 0/1 integers, to be interpreted as booleans:\n 1) fail, the failure code of the procedure,\n 2) onsys, 0 if the evaluation test failed, 1 if success,\n 3) onset, 0 if not a member of the witness set, 1 if a member."},
+   {"py2c_witset_standard_Laurent_ismember",
+     py2c_witset_standard_Laurent_ismember, METH_VARARGS,
+    "Runs the homotopy membership test for a point to belong to a witness set\n defined by a Laurent polynomial system in standard double precision,\n where the test point is given as a string in PHCpack format.\n The containers in standard double precision must contain the\n embedded Laurent system and the corresponding generic points.\n On entry are seven parameters.  The first four are integers:\n 1) vrb, an integer flag (0 or 1) for the verbosity of the test,\n 2) nvr, the ambient dimension, number of coordinates of the point,\n 3) dim, the dimension of the witness set,\n 4) nbc, the number of characters in the string representing the point,\n the test point is represented as a solution string in symbolic format,\n including the symbols for the variables, before the coordinates;\n the next two parameters are two doubles:\n 5) restol, tolerance on the residual for the valuation of the point,\n 6) homtol, tolerance on the homotopy membership test for the point;\n and the last parameter is a string:\n 7) tpt, the string representation of a solution which contains\n the coordinates of the test point in symbolic format.\n On return are three 0/1 integers, to be interpreted as booleans:\n 1) fail, the failure code of the procedure,\n 2) onsys, 0 if the evaluation test failed, 1 if success,\n 3) onset, 0 if not a member of the witness set, 1 if a member."},
+   {"py2c_witset_dobldobl_Laurent_ismember",
+     py2c_witset_dobldobl_Laurent_ismember, METH_VARARGS,
+    "Runs the homotopy membership test for a point to belong to a witness set\n defined by a Laurent polynomial system in double double precision,\n where the test point is given as a string in PHCpack format.\n The containers in double double precision must contain the\n embedded Laurent system and the corresponding generic points.\n On entry are seven parameters.  The first four are integers:\n 1) vrb, an integer flag (0 or 1) for the verbosity of the test,\n 2) nvr, the ambient dimension, number of coordinates of the point,\n 3) dim, the dimension of the witness set,\n 4) nbc, the number of characters in the string representing the point,\n the test point is represented as a solution string in symbolic format,\n including the symbols for the variables, before the coordinates;\n the next two parameters are two doubles:\n 5) restol, tolerance on the residual for the valuation of the point,\n 6) homtol, tolerance on the homotopy membership test for the point;\n and the last parameter is a string:\n 7) tpt, the string representation of a solution which contains\n the coordinates of the test point in symbolic format.\n On return are three 0/1 integers, to be interpreted as booleans:\n 1) fail, the failure code of the procedure,\n 2) onsys, 0 if the evaluation test failed, 1 if success,\n 3) onset, 0 if not a member of the witness set, 1 if a member."},
+   {"py2c_witset_quaddobl_Laurent_ismember",
+     py2c_witset_quaddobl_Laurent_ismember, METH_VARARGS,
+    "Runs the homotopy membership test for a point to belong to a witness set\n defined by a Laurent polynomial system in quad double precision,\n where the test point is given as a string in PHCpack format.\n The containers in quad double precision must contain the\n embedded Laurent system and the corresponding generic points.\n On entry are seven parameters.  The first four are integers:\n 1) vrb, an integer flag (0 or 1) for the verbosity of the test,\n 2) nvr, the ambient dimension, number of coordinates of the point,\n 3) dim, the dimension of the witness set,\n 4) nbc, the number of characters in the string representing the point,\n the test point is represented as a solution string in symbolic format,\n including the symbols for the variables, before the coordinates;\n the next two parameters are two doubles:\n 5) restol, tolerance on the residual for the valuation of the point,\n 6) homtol, tolerance on the homotopy membership test for the point;\n and the last parameter is a string:\n 7) tpt, the string representation of a solution which contains\n the coordinates of the test point in symbolic format.\n On return are three 0/1 integers, to be interpreted as booleans:\n 1) fail, the failure code of the procedure,\n 2) onsys, 0 if the evaluation test failed, 1 if success,\n 3) onset, 0 if not a member of the witness set, 1 if a member."},
+   {"py2c_standard_witset_of_hypersurface",
+     py2c_standard_witset_of_hypersurface, METH_VARARGS,
+    "Given in the string p of nc characters a polynomial in nv variables,\n terminated by a semicolon, the systems and solutions container\n in standard double precision on return contain a witness set for\n the hypersurface defined by the ordinary polynomial in p.\n On entry are two integers and one string, in the following order:\n 1) nv, the number of variables of the polynomials;\n 2) nc, the number of characters in the string p;\n 3) p, string representation of an ordinary polynomial in several\n variables, terminates with a semicolon.\n On return is the failure code, which equals zero if all went well."},
+   {"py2c_dobldobl_witset_of_hypersurface",
+     py2c_dobldobl_witset_of_hypersurface, METH_VARARGS,
+    "Given in the string p of nc characters a polynomial in nv variables,\n terminated by a semicolon, the systems and solutions container\n in double double precision on return contain a witness set for\n the hypersurface defined by the ordinary polynomial in p.\n On entry are two integers and one string, in the following order:\n 1) nv, the number of variables of the polynomials;\n 2) nc, the number of characters in the string p;\n 3) p, string representation of an ordinary polynomial in several\n variables, terminates with a semicolon.\n On return is the failure code, which equals zero if all went well."},
+   {"py2c_quaddobl_witset_of_hypersurface",
+     py2c_quaddobl_witset_of_hypersurface, METH_VARARGS,
+    "Given in the string p of nc characters a polynomial in nv variables,\n terminated by a semicolon, the systems and solutions container\n in quad double precision on return contain a witness set for\n the hypersurface defined by the ordinary polynomial in p.\n On entry are two integers and one string, in the following order:\n 1) nv, the number of variables of the polynomials;\n 2) nc, the number of characters in the string p;\n 3) p, string representation of an ordinary polynomial in several\n variables, terminates with a semicolon.\n On return is the failure code, which equals zero if all went well."},
+   {"py2c_standard_witset_of_Laurent_hypersurface",
+     py2c_standard_witset_of_Laurent_hypersurface, METH_VARARGS,
+    "Given in the string p of nc characters a polynomial in nv variables,\n terminated by a semicolon, the systems and solutions container\n in standard double precision on return contain a witness set for\n the hypersurface defined by the Laurent polynomial in p.\n On entry are two integers and one string, in the following order:\n 1) nv, the number of variables of the polynomials;\n 2) nc, the number of characters in the string p;\n 3) p, string representation of a Laurent polynomial in several\n variables, terminates with a semicolon.\n On return is the failure code, which equals zero if all went well."},
+   {"py2c_dobldobl_witset_of_Laurent_hypersurface",
+     py2c_dobldobl_witset_of_Laurent_hypersurface, METH_VARARGS,
+    "Given in the string p of nc characters a polynomial in nv variables,\n terminated by a semicolon, the systems and solutions container\n in double double precision on return contain a witness set for\n the hypersurface defined by the Laurent polynomial in p.\n On entry are two integers and one string, in the following order:\n 1) nv, the number of variables of the polynomials;\n 2) nc, the number of characters in the string p;\n 3) p, string representation of a Laurent polynomial in several\n variables, terminates with a semicolon.\n On return is the failure code, which equals zero if all went well."},
+   {"py2c_quaddobl_witset_of_Laurent_hypersurface",
+     py2c_quaddobl_witset_of_Laurent_hypersurface, METH_VARARGS,
+    "Given in the string p of nc characters a polynomial in nv variables,\n terminated by a semicolon, the systems and solutions container\n in quad double precision on return contain a witness set for\n the hypersurface defined by the Laurent polynomial in p.\n On entry are two integers and one string, in the following order:\n 1) nv, the number of variables of the polynomials;\n 2) nc, the number of characters in the string p;\n 3) p, string representation of a Laurent polynomial in several\n variables, terminates with a semicolon.\n On return is the failure code, which equals zero if all went well."},
    {"py2c_standard_diagonal_homotopy", py2c_standard_diagonal_homotopy,
      METH_VARARGS,
     "Creates a diagonal homotopy to intersect two solution sets of\n dimensions a and b respectively, where a >= b.\n The two input parameters are values for a and b.\n The systems stored as target and start system in the container,\n in standard double precision, define the witness sets for\n these two solution sets."},
@@ -7687,6 +11345,51 @@ static PyMethodDef phcpy2c_methods[] =
    {"py2c_quaddobl_collapse_diagonal",
      py2c_quaddobl_collapse_diagonal, METH_VARARGS,
     "Eliminates the extrinsic diagonal for the system and solutions\n in the containers for quad doubles.  On input are two integers:\n 1) k, the current number of slack variables in the embedding;\n 2) d, the number of slack variables to add to the final embedding.\n The system in the container has its diagonal eliminated and is\n embedded with k+d slack variables.  The solutions corresponding\n to this system are in the solutions container.\n On return is the failure code, which equals zero if all went well."},
+   {"py2c_standard_polysys_solve",
+     py2c_standard_polysys_solve, METH_VARARGS,
+    "Runs the cascades of homotopies on the polynomial system in\n the standard systems container.  Runs in standard double precision.\n On input are five integers :\n 1) nbtasks equals the number of tasks for multitasking,\n 2) topdim is the top dimension to start the homotopy cascades,\n 3) filter is a 0 or 1 flag to filter the witness supersets,\n 4) factor is a 0 or 1 flag to factor the witness sets,\n 5) verbose is a flag for intermediate output."},
+   {"py2c_standard_laursys_solve",
+     py2c_standard_laursys_solve, METH_VARARGS,
+    "Runs the cascades of homotopies on the Laurent polynomial system in\n the standard systems container.  Runs in standard double precision.\n On input are five integers :\n 1) nbtasks equals the number of tasks for multitasking,\n 2) topdim is the top dimension to start the homotopy cascades,\n 3) filter is a 0 or 1 flag to filter the witness supersets,\n 4) factor is a 0 or 1 flag to factor the witness sets,\n 5) verbose is a flag for intermediate output."},
+   {"py2c_dobldobl_polysys_solve",
+     py2c_dobldobl_polysys_solve, METH_VARARGS,
+    "Runs the cascades of homotopies on the polynomial system in\n the dobldobl systems container.  Runs in double double precision.\n On input are five integers :\n 1) nbtasks equals the number of tasks for multitasking,\n 2) topdim is the top dimension to start the homotopy cascades,\n 3) filter is a 0 or 1 flag to filter the witness supersets,\n 4) factor is a 0 or 1 flag to factor the witness sets,\n 5) verbose is a flag for intermediate output."},
+   {"py2c_dobldobl_laursys_solve",
+     py2c_dobldobl_laursys_solve, METH_VARARGS,
+    "Runs the cascades of homotopies on the Laurent polynomial system in\n the dobldobl systems container.  Runs in double double precision.\n On input are five integers :\n 1) nbtasks equals the number of tasks for multitasking,\n 2) topdim is the top dimension to start the homotopy cascades,\n 3) filter is a 0 or 1 flag to filter the witness supersets,\n 4) factor is a 0 or 1 flag to factor the witness sets,\n 5) verbose is a flag for intermediate output."},
+   {"py2c_quaddobl_polysys_solve",
+     py2c_quaddobl_polysys_solve, METH_VARARGS,
+    "Runs the cascades of homotopies on the polynomial system in\n the quaddobl systems container.  Runs in quad double precision.\n On input are five integers :\n 1) nbtasks equals the number of tasks for multitasking,\n 2) topdim is the top dimension to start the homotopy cascades,\n 3) filter is a 0 or 1 flag to filter the witness supersets,\n 4) factor is a 0 or 1 flag to factor the witness sets,\n 5) verbose is a flag for intermediate output."},
+   {"py2c_quaddobl_laursys_solve",
+     py2c_quaddobl_laursys_solve, METH_VARARGS,
+    "Runs the cascades of homotopies on the Laurent polynomial system in\n the quaddobl systems container.  Runs in quad double precision.\n On input are five integers :\n 1) nbtasks equals the number of tasks for multitasking,\n 2) topdim is the top dimension to start the homotopy cascades,\n 3) filter is a 0 or 1 flag to filter the witness supersets,\n 4) factor is a 0 or 1 flag to factor the witness sets,\n 5) verbose is a flag for intermediate output."},
+   {"py2c_copy_standard_polysys_witset",
+     py2c_copy_standard_polysys_witset, METH_VARARGS,
+    "There is one integer parameter dim on input,\n which represents the dimension of the witness set.\n Copies the witness set representation for a solution set\n of dimension dim into the systems and solutions container,\n in standard double precision.  REQUIRED :\n 1) py2c_standard_polysys_solve was executed successfully, and\n 2) dim is in the range 0..topdim."},
+   {"py2c_copy_standard_laursys_witset",
+     py2c_copy_standard_laursys_witset, METH_VARARGS,
+    "There is one integer parameter dim on input,\n which represents the dimension of the witness set.\n Copies the witness set representation for a solution set\n of dimension dim into the Laurent systems and solutions container,\n in standard double precision.  REQUIRED :\n 1) py2c_standard_laursys_solve was executed successfully, and\n 2) dim is in the range 0..topdim."},
+   {"py2c_copy_dobldobl_polysys_witset",
+     py2c_copy_dobldobl_polysys_witset, METH_VARARGS,
+    "There is one integer parameter dim on input,\n which represents the dimension of the witness set.\n Copies the witness set representation for a solution set\n of dimension dim into the systems and solutions container,\n in double double precision.  REQUIRED :\n 1) py2c_dobldobl_polysys_solve was executed successfully, and\n 2) dim is in the range 0..topdim."},
+   {"py2c_copy_dobldobl_laursys_witset",
+     py2c_copy_dobldobl_laursys_witset, METH_VARARGS,
+    "There is one integer parameter dim on input,\n which represents the dimension of the witness set.\n Copies the witness set representation for a solution set\n of dimension dim into the Laurent systems and solutions container,\n in double double precision.  REQUIRED :\n 1) py2c_dobldobl_laursys_solve was executed successfully, and\n 2) dim is in the range 0..topdim."},
+    {"py2c_copy_quaddobl_polysys_witset",
+      py2c_copy_quaddobl_polysys_witset, METH_VARARGS,
+     "There is one integer parameter dim on input,\n which represents the dimension of the witness set.\n Copies the witness set representation for a solution set\n of dimension dim into the systems and solutions container,\n in quad double precision.  REQUIRED :\n 1) py2c_quaddobl_polysys_solve was executed successfully, and\n 2) dim is in the range 0..topdim."},
+    {"py2c_copy_quaddobl_laursys_witset",
+      py2c_copy_quaddobl_laursys_witset, METH_VARARGS,
+     "There is one integer parameter dim on input,\n which represents the dimension of the witness set.\n Copies the witness set representation for a solution set\n of dimension dim into the Laurent systems and solutions container,\n in quad double precision.  REQUIRED :\n 1) py2c_quaddobl_laursys_solve was executed successfully, and\n 2) dim is in the range 0..topdim."},
+   {"py2c_clear_standard_witsols",
+     py2c_clear_standard_witsols, METH_VARARGS,
+    "Clears the witness solutions in standard double precision."},
+   {"py2c_clear_dobldobl_witsols",
+     py2c_clear_dobldobl_witsols, METH_VARARGS,
+    "Clears the witness solutions in double double precision."},
+   {"py2c_clear_quaddobl_witsols",
+     py2c_clear_quaddobl_witsols, METH_VARARGS,
+    "Clears the witness solutions in quad double precision."},
    {"py2c_schubert_pieri_count", py2c_schubert_pieri_count, METH_VARARGS,
     "Returns the number of p-plane producing curves of degree q\n that meet m*p + q*(m+p) given general m-planes.\n On input are three integer numbers:\n 1) m, the dimension of the input planes;\n 2) p, the dimension of the output planes; and\n 3) q, the degree of the curve that produces p-planes.\n The dimension of the ambient space of this Pieri problem is m+p."},
    {"py2c_schubert_resolve_conditions", py2c_schubert_resolve_conditions,
@@ -7694,13 +11397,13 @@ static PyMethodDef phcpy2c_methods[] =
     "Resolves a general Schubert intersection condition in n-space\n for k-planes subject to conditions defined by brackers.\n On return is the root count, the number of k-planes that satisfy\n the intersection conditions imposed by the brackets for general flags.\n On entry are five integers and one string:\n 1) n, the ambient dimension, where the k-planes live;\n 2) k, the dimension of the solution planes;\n 3) c, the number of intersection conditions;\n 4) nc, the number of characters in the string brackets;\n 5) brackets is a string representation of c brackets, where the numbers\n in each bracket are separated by spaces;\n 6) the flag verbose: when 0, no intermediate output is written,\n when 1, then the resolution is dispayed on screen."},
    {"py2c_schubert_standard_littlewood_richardson_homotopies",
      py2c_schubert_standard_littlewood_richardson_homotopies, METH_VARARGS,
-    "Runs the Littlewood-Richardson homotopies to resolve a number of\n general Schubert intersection conditions on k-planes in n-space,\n in standard double precision.\n The polynomial system that was solved is in the container for\n systems with coefficients in standard double precision and the\n corresponding solutions are in the standard solutions container.\n On entry are six integers and two strings, in the following order:\n 1) n, the ambient dimension, where the k-planes live;\n 2) k, the dimension of the solution planes;\n 3) c,the number of intersection conditions;\n 4) nc, the number of characters in the string brackets;\n 5) brackets is a string representation of c brackets, where the numbers\n in each bracket are separated by spaces;\n 6) the flag verbose: when 0, no intermediate output is written,\n when 1, then the resolution is dispayed on screen;\n 7) the flag verify: when 0, no diagnostic verification is done,\n when 1, then diagnostic verification is written to file;\n 8) nbchar, the number of characters in the string filename;\n 9) filename is the name of the output file.\n The function returns a tuple of an integer and a string:\n 0) r is the formal root count as the number of k-planes\n for conditions imposed by the brackets for general flags;\n 1) flags, a string with the coefficients of the general flags."},
+    "Runs the Littlewood-Richardson homotopies to resolve a number of\n general Schubert intersection conditions on k-planes in n-space,\n in standard double precision.\n The polynomial system that was solved is in the container for\n systems with coefficients in standard double precision and the\n corresponding solutions are in the standard solutions container.\n On entry are seven integers and two strings, in the following order:\n 1) n, the ambient dimension, where the k-planes live;\n 2) k, the dimension of the solution planes;\n 3) c,the number of intersection conditions;\n 4) nc, the number of characters in the string brackets;\n 5) brackets is a string representation of c brackets, where the numbers\n in each bracket are separated by spaces;\n 6) the flag verbose: if 0, then no intermediate output is written,\n when 1, then the resolution is dispayed on screen;\n 7) the flag verify: if 0, then diagnostic verification is done,\n if 1, then diagnostic verification is written to file;\n 8) the flag minrep: if 0, then all minors are used in the system,\n if 1, then a minimal representation of the problem is used;\n 9) the flag tosquare: if 0, then Gauss-Newton path trackers run,\n if 1, then the overdetermined systems are squared;\n 10) nbchar, the number of characters in the string filename;\n 11) filename is the name of the output file.\n The function returns a tuple of an integer and a string:\n 0) r is the formal root count as the number of k-planes\n for conditions imposed by the brackets for general flags;\n 1) flags, a string with the coefficients of the general flags."},
    {"py2c_schubert_dobldobl_littlewood_richardson_homotopies",
      py2c_schubert_dobldobl_littlewood_richardson_homotopies, METH_VARARGS,
-    "Runs the Littlewood-Richardson homotopies to resolve a number of\n general Schubert intersection conditions on k-planes in n-space,\n in double double precision.\n The polynomial system that was solved is in the container for\n systems with coefficients in double double precision and the\n corresponding solutions are in the dobldobl solutions container.\n On entry are six integers and two strings, in the following order:\n 1) n, the ambient dimension, where the k-planes live;\n 2) k, the dimension of the solution planes;\n 3) c,the number of intersection conditions;\n 4) nc, the number of characters in the string brackets;\n 5) brackets is a string representation of c brackets, where the numbers\n in each bracket are separated by spaces;\n 6) the flag verbose: when 0, no intermediate output is written,\n when 1, then the resolution is dispayed on screen;\n 7) the flag verify: when 0, no diagnostic verification is done,\n when 1, then diagnostic verification is written to file;\n 8) nbchar, the number of characters in the string filename;\n 9) filename is the name of the output file.\n The function returns a tuple of an integer and a string:\n 0) r is the formal root count as the number of k-planes\n for conditions imposed by the brackets for general flags;\n 1) flags, a string with the coefficients of the general flags."},
+    "Runs the Littlewood-Richardson homotopies to resolve a number of\n general Schubert intersection conditions on k-planes in n-space,\n in double double precision.\n The polynomial system that was solved is in the container for\n systems with coefficients in double double precision and the\n corresponding solutions are in the dobldobl solutions container.\n On entry are seven integers and two strings, in the following order:\n 1) n, the ambient dimension, where the k-planes live;\n 2) k, the dimension of the solution planes;\n 3) c,the number of intersection conditions;\n 4) nc, the number of characters in the string brackets;\n 5) brackets is a string representation of c brackets, where the numbers\n in each bracket are separated by spaces;\n 6) the flag verbose: if 0, then no intermediate output is written,\n when 1, then the resolution is dispayed on screen;\n 7) the flag verify: if 0, then no diagnostic verification is done,\n if 1, then diagnostic verification is written to file;\n 8) the flag minrep: if 0, then all minors are used in the system,\n if 1, then a minimal representation of the problem is used;\n 9) the flag tosquare: if 0, then Gauss-Newton path trackers run,\n if 1, then the overdetermined systems are squared;\n 10) nbchar, the number of characters in the string filename;\n 11) filename is the name of the output file.\n The function returns a tuple of an integer and a string:\n 0) r is the formal root count as the number of k-planes\n for conditions imposed by the brackets for general flags;\n 1) flags, a string with the coefficients of the general flags."},
    {"py2c_schubert_quaddobl_littlewood_richardson_homotopies",
      py2c_schubert_quaddobl_littlewood_richardson_homotopies, METH_VARARGS,
-    "Runs the Littlewood-Richardson homotopies to resolve a number of\n general Schubert intersection conditions on k-planes in n-space,\n in quad double precision.\n The polynomial system that was solved is in the container for\n systems with coefficients in quad double precision and the\n corresponding solutions are in the quaddobl solutions container.\n On entry are six integers and two strings, in the following order:\n 1) n, the ambient dimension, where the k-planes live;\n 2) k, the dimension of the solution planes;\n 3) c,the number of intersection conditions;\n 4) nc, the number of characters in the string brackets;\n 5) brackets is a string representation of c brackets, where the numbers\n in each bracket are separated by spaces;\n 6) the flag verbose: when 0, no intermediate output is written,\n when 1, then the resolution is dispayed on screen;\n 7) the flag verify: when 0, no diagnostic verification is done,\n when 1, then diagnostic verification is written to file;\n 8) nbchar, the number of characters in the string filename;\n 9) filename is the name of the output file.\n The function returns a tuple of an integer and a string:\n 0) r is the formal root count as the number of k-planes\n for conditions imposed by the brackets for general flags;\n 1) flags, a string with the coefficients of the general flags."},
+    "Runs the Littlewood-Richardson homotopies to resolve a number of\n general Schubert intersection conditions on k-planes in n-space,\n in quad double precision.\n The polynomial system that was solved is in the container for\n systems with coefficients in quad double precision and the\n corresponding solutions are in the quaddobl solutions container.\n On entry are seven integers and two strings, in the following order:\n 1) n, the ambient dimension, where the k-planes live;\n 2) k, the dimension of the solution planes;\n 3) c,the number of intersection conditions;\n 4) nc, the number of characters in the string brackets;\n 5) brackets is a string representation of c brackets, where the numbers\n in each bracket are separated by spaces;\n 6) the flag verbose: if 0, then no intermediate output is written,\n if 1, then the resolution is dispayed on screen;\n 7) the flag verify: if 0, then no diagnostic verification is done,\n if 1, then diagnostic verification is written to file;\n 8) the flag minrep: if 0, then all minors are used in the system,\n if 1, then a minimal representation of the problem is used;\n 9) the flag tosquare: if 0, then Gauss-Newton path trackers run,\n if 1, then the overdetermined systems are squared;\n 10) nbchar, the number of characters in the string filename;\n 11) filename is the name of the output file.\n The function returns a tuple of an integer and a string:\n 0) r is the formal root count as the number of k-planes\n for conditions imposed by the brackets for general flags;\n 1) flags, a string with the coefficients of the general flags."},
    {"py2c_schubert_localization_poset", py2c_schubert_localization_poset,
      METH_VARARGS,
     "Returns the string representation of the localization poset for the\n Pieri root count for m, p, and q.  The input parameters are the\n integer values for m, p, and q:\n 1) m, the dimension of the input planes;\n 2) p, the dimension of the output planes;\n 3) q, the degree of the curves that produce p-planes."},
@@ -7729,15 +11432,258 @@ static PyMethodDef phcpy2c_methods[] =
     "Returns the coefficients of a monomial map stored in the container.\n On entry are three parameters:\n 1) the dimension of the map;\n 2) the index of the map in all maps of that dimension;\n 3) the number of variables.\n On return is a Python list of complex doubles."},
    {"py2c_mapcon_exponents_of_map", py2c_mapcon_exponents_of_map, METH_VARARGS,
     "Returns the exponents of a monomial map stored in the container.\n On entry are three parameters:\n 1) the dimension of the map;\n 2) the index of the map in all maps of that dimension;\n 3) the number of variables.\n On return is a Python list of integers."},
+   {"py2c_standard_Newton_series", py2c_standard_Newton_series, METH_VARARGS,
+    "Given in the systems container a polynomial system with coefficients\n in standard double precision, and in the solutions container the\n leading coefficients of the power series, this function runs Newton's\n method to compute power series solutions of the system in the container,\n in standard double precision.  There are four integers on input:\n 1) the index of the series parameter;\n 2) the maximal degree of the series;\n 3) the number of Newton steps to be done on each solution;\n 4) a 0/1-flag to indicate whether additional diagnostic output needs\n to be written to screen.\n The solution series are stored in the standard systems pool.\n On return is the failure code, which equals zero if all went well."},
+   {"py2c_dobldobl_Newton_series", py2c_dobldobl_Newton_series, METH_VARARGS,
+    "Given in the systems container a polynomial system with coefficients\n in standard double precision, and in the solutions container the\n leading coefficients of the power series, this function runs Newton's\n method to compute power series solutions of the system in the container,\n in double double precision.  There are four integers on input:\n 1) the index of the series parameter;\n 2) the maximal degree of the series;\n 3) the number of Newton steps to be done on each solution;\n 4) a 0/1-flag to indicate whether additional diagnostic output needs\n to be written to screen.\n The solution series are stored in the dobldobl systems pool.\n On return is the failure code, which equals zero if all went well."},
+   {"py2c_quaddobl_Newton_series", py2c_quaddobl_Newton_series, METH_VARARGS,
+    "Given in the systems container a polynomial system with coefficients\n in standard double precision, and in the solutions container the\n leading coefficients of the power series, this function runs Newton's\n method to compute power series solutions of the system in the container,\n in quad double precision.  There are four integers on input:\n 1) the index of the series parameter;\n 2) the maximal degree of the series;\n 3) the number of Newton steps to be done on each solution;\n 4) a 0/1-flag to indicate whether additional diagnostic output needs\n to be written to screen.\n The solution series are stored in the quaddobl systems pool.\n On return is the failure code, which equals zero if all went well."},
+   {"py2c_standard_Newton_power_series",
+     py2c_standard_Newton_power_series, METH_VARARGS,
+    "Given in the systems container a polynomial system with coefficients\n in standard double precision, and in the standard systems pool the\n leading terms of the power series, this function runs Newton's\n method to compute power series solutions of the system in the container,\n in standard double precision.  There are four integers on input:\n 1) the index of the series parameter;\n 2) the maximal degree of the series;\n 3) the number of Newton steps to be done on each solution;\n 4) a 0/1-flag to indicate whether additional diagnostic output needs\n to be written to screen.\n The solution series are stored in the standard systems pool.\n On return is the failure code, which equals zero if all went well."},
+   {"py2c_dobldobl_Newton_power_series",
+     py2c_dobldobl_Newton_power_series, METH_VARARGS,
+    "Given in the systems container a polynomial system with coefficients\n in standard double precision, and in the dobldobl systems pool the\n leading terms of the power series, this function runs Newton's\n method to compute power series solutions of the system in the container,\n in double double precision.  There are four integers on input:\n 1) the index of the series parameter;\n 2) the maximal degree of the series;\n 3) the number of Newton steps to be done on each solution;\n 4) a 0/1-flag to indicate whether additional diagnostic output needs\n to be written to screen.\n The solution series are stored in the dobldobl systems pool.\n On return is the failure code, which equals zero if all went well."},
+   {"py2c_quaddobl_Newton_power_series",
+     py2c_quaddobl_Newton_power_series, METH_VARARGS,
+    "Given in the systems container a polynomial system with coefficients\n in standard double precision, and in the quaddobl systems pool the\n leading terms of the power series, this function runs Newton's\n method to compute power series solutions of the system in the container,\n in quad double precision.  There are four integers on input:\n 1) the index of the series parameter;\n 2) the maximal degree of the series;\n 3) the number of Newton steps to be done on each solution;\n 4) a 0/1-flag to indicate whether additional diagnostic output needs\n to be written to screen.\n The solution series are store in the quaddobl systems pool.\n On return is the failure code, which equals zero if all went well."},
+   {"py2c_standard_Pade_approximant",
+     py2c_standard_Pade_approximant, METH_VARARGS,
+    "Given in the systems container a polynomial system with coefficients\n in standard double precision, and in the solutions container the\n leading coefficients of the power series, this function runs Newton's\n method to compute power series solutions of the system in the container,\n in standard double precision, followed by the construction of the\n Pade approximants, for each solution. There are five integers on input:\n 1) the index of the series parameter;\n 2) the degree of the numerator of the Pade approximant;\n 3) the degree of the denominator of the Pade approximant;\n 4) the number of Newton steps to be done on each solution;\n 5) a 0/1-flag to indicate whether additional diagnostic output needs\n to be written to screen.\n The Pade approximants are stored in the standard systems pool,\n numerators in the odd indexed entries and denominators in the entries\n with even index in each system.\n On return is the failure code, which equals zero if all went well."},
+   {"py2c_dobldobl_Pade_approximant",
+     py2c_dobldobl_Pade_approximant, METH_VARARGS,
+    "Given in the systems container a polynomial system with coefficients\n in double double precision, and in the solutions container the\n leading coefficients of the power series, this function runs Newton's\n method to compute power series solutions of the system in the container,\n in double double precision, followed by the construction of the\n Pade approximants, for each solution. There are five integers on input:\n 1) the index of the series parameter;\n 2) the degree of the numerator of the Pade approximant;\n 3) the degree of the denominator of the Pade approximant;\n 4) the number of Newton steps to be done on each solution;\n 5) a 0/1-flag to indicate whether additional diagnostic output needs\n to be written to screen.\n The Pade approximants are stored in the dobldobl systems pool,\n numerators in the odd indexed entries and denominators in the entries\n with even index in each system.\n On return is the failure code, which equals zero if all went well."},
+   {"py2c_quaddobl_Pade_approximant",
+     py2c_quaddobl_Pade_approximant, METH_VARARGS,
+    "Given in the systems container a polynomial system with coefficients\n in quad double precision, and in the solutions container the\n leading coefficients of the power series, this function runs Newton's\n method to compute power series solutions of the system in the container,\n in quad double precision, followed by the construction of the\n Pade approximants, for each solution. There are five integers on input:\n 1) the index of the series parameter;\n 2) the degree of the numerator of the Pade approximant;\n 3) the degree of the denominator of the Pade approximant;\n 4) the number of Newton steps to be done on each solution;\n 5) a 0/1-flag to indicate whether additional diagnostic output needs\n to be written to screen.\n The Pade approximants are stored in the quaddobl systems pool,\n numerators in the odd indexed entries and denominators in the entries\n with even index in each system.\n On return is the failure code, which equals zero if all went well."},
+   {"py2c_padcon_set_default_parameters",
+     py2c_padcon_set_default_parameters, METH_VARARGS,
+    "Sets the default values of the homotopy continuation parameters."},
+   {"py2c_padcon_clear_parameters",
+     py2c_padcon_clear_parameters, METH_VARARGS,
+    "Deallocates the allocated space for the parameters."},
+   {"py2c_padcon_get_homotopy_continuation_parameter",
+     py2c_padcon_get_homotopy_continuation_parameter, METH_VARARGS,
+    "Returns the value of the k-th continuation parameter,\n if k ranges between 1 and 13.  The integer k is given on entry."},
+   {"py2c_padcon_set_homotopy_continuation_gamma",
+     py2c_padcon_set_homotopy_continuation_gamma, METH_VARARGS,
+    "The gamma constant is the first homotopy continuation parameter.\n The gamma is a complex number and it should be given as two\n doubles, as its real and imaginary part respectively."},
+   {"py2c_padcon_set_homotopy_continuation_parameter",
+     py2c_padcon_set_homotopy_continuation_parameter, METH_VARARGS,
+    "Sets the value of the k-th continuation parameter to the given value.\n The first parameter k is an integer number between 2 and 13.\n The second parameter is the value of the k-th parameter,\n parsed as a floating point number."},
+   {"py2c_padcon_standard_track",
+     py2c_padcon_standard_track, METH_VARARGS,
+    "For the defined target, start system, and start solutions,\n launches the Pade continuation in standard double precision.\n Seven input parameters are expected:\n 1) the number of characters in the name of the output file;\n 2) a string which defines the name of the output file,\n if the string is empty, then no file is created;\n 3) a flag to indicate whether the output file is the defined output file\n (value 1 of the flag), or whether the file is local (value 0);\n 4) an integer for the verbose flag, if zero, then no extra\n information is written to file or screen;\n 5) an integer for the homogenization, if zero, tracking happens in\n affine space, if one, then tracking happens in 1-projective space,\n if m, for m > 1, then multihomogenization is applied;\n 6) an integer for the number of variables, 0 if the fifth parameter m\n is zero or one;\n 7) a string with the index representation for the partition of the\n set of variables, if the fifth parameter m is larger than one."},
+   {"py2c_padcon_dobldobl_track",
+     py2c_padcon_dobldobl_track, METH_VARARGS, 
+    "For the defined target, start system, and start solutions,\n launches the Pade continuation in double double precision.\n Seven input parameters are expected:\n 1) the number of characters in the name of the output file;\n 2) a string which defines the name of the output file,\n if the string is empty, then no file is created;\n 3) a flag to indicate whether the output file is the defined output file\n (value 1 of the flag), or whether the file is local (value 0);\n 4) an integer for the verbose flag, if zero, then no extra\n information is written to file or screen;\n 5) an integer for the homogenization, if zero, tracking happens in\n affine space, if one, then tracking happens in 1-projective space,\n if m, for m > 1, then multihomogenization is applied;\n 6) an integer for the number of variables, 0 if the fifth parameter m\n is zero or one;\n 7) a string with the index representation for the partition of the\n set of variables, if the fifth parameter m is larger than one."},
+   {"py2c_padcon_quaddobl_track",
+     py2c_padcon_quaddobl_track, METH_VARARGS,
+    "For the defined target, start system, and start solutions,\n launches the Pade continuation in quad double precision.\n Seven input parameters are expected:\n 1) the number of characters in the name of the output file;\n 2) a string which defines the name of the output file,\n if the string is empty, then no file is created;\n 3) a flag to indicate whether the output file is the defined output file\n (value 1 of the flag), or whether the file is local (value 0);\n 4) an integer for the verbose flag, if zero, then no extra\n information is written to file or screen;\n 5) an integer for the homogenization, if zero, tracking happens in\n affine space, if one, then tracking happens in 1-projective space,\n if m, for m > 1, then multihomogenization is applied;\n 6) an integer for the number of variables, 0 if the fifth parameter m\n is zero or one;\n 7) a string with the index representation for the partition of the\n set of variables, if the fifth parameter m is larger than one."},
+   {"py2c_padcon_standard_initialize_homotopy",
+     py2c_padcon_standard_initialize_homotopy, METH_VARARGS,
+    "For the defined target and start system,\n initializes the homotopy in standard double precision,\n for the step-by-step Pade continuation.\n On entry is one parameter, the verbose flag which is zero or one.\n If the verbose flag is 1, then extra output will be written."},
+   {"py2c_padcon_dobldobl_initialize_homotopy",
+     py2c_padcon_dobldobl_initialize_homotopy, METH_VARARGS,
+    "For the defined target and start system,\n initializes the homotopy in double double precision,\n for the step-by-step Pade continuation.\n On entry is one parameter, the verbose flag which is zero or one.\n If the verbose flag is 1, then extra output will be written."},
+   {"py2c_padcon_quaddobl_initialize_homotopy",
+     py2c_padcon_quaddobl_initialize_homotopy, METH_VARARGS,
+    "For the defined target and start system,\n initializes the homotopy in quad double precision,\n for the step-by-step Pade continuation.\n On entry is one parameter, the verbose flag which is zero or one.\n If the verbose flag is 1, then extra output will be written."},
+   {"py2c_padcon_standard_initialize_parameter_homotopy",
+     py2c_padcon_standard_initialize_parameter_homotopy, METH_VARARGS,
+    "On entry are two integers: 1) the index for the continuation\n parameter in the natural homotopy and 2) the verbose flag.\n With the system, defined as target system, and the index\n for the continuation parameter, initializes the homotopy in\n standard double precision for the step-by-step Pade continuation.\n If the verbose flag is 1, then extra output will be written."},
+   {"py2c_padcon_dobldobl_initialize_parameter_homotopy",
+     py2c_padcon_dobldobl_initialize_parameter_homotopy, METH_VARARGS,
+    "On entry are two integers: 1) the index for the continuation\n parameter in the natural homotopy and 2) the verbose flag.\n With the system, defined as target system, and the index\n for the continuation parameter, initializes the homotopy in\n double double precision for the step-by-step Pade continuation.\n If the verbose flag is 1, then extra output will be written."},
+   {"py2c_padcon_quaddobl_initialize_parameter_homotopy",
+     py2c_padcon_quaddobl_initialize_parameter_homotopy, METH_VARARGS,
+    "On entry are two integers: 1) the index for the continuation\n parameter in the natural homotopy and 2) the verbose flag.\n With the system, defined as target system, and the index\n for the continuation parameter, initializes the homotopy in\n quad double precision for the step-by-step Pade continuation.\n If the verbose flag is 1, then extra output will be written."},
+   {"py2c_padcon_initialize_standard_solution",
+     py2c_padcon_initialize_standard_solution, METH_VARARGS,
+    "Takes the solution with a given index in the solutions container in\n standard double precision and initializes the series-Pade tracker.\n On entry are two integers: 1) the index of the position of the solution\n in the container and 2) the verbose flag, which is zero or one.\n If the verbose flag is 1, then extra output will be written."},
+   {"py2c_padcon_initialize_dobldobl_solution",
+     py2c_padcon_initialize_dobldobl_solution, METH_VARARGS,
+    "Takes the solution with a given index in the solutions container in\n double double precision and initializes the series-Pade tracker.\n On entry are two integers: 1) the index of the position of the solution\n in the container and 2) the verbose flag, which is zero or one.\n If the verbose flag is 1, then extra output will be written."},
+   {"py2c_padcon_initialize_quaddobl_solution",
+     py2c_padcon_initialize_quaddobl_solution, METH_VARARGS,
+    "Takes the solution with a given index in the solutions container in\n quad double precision and initializes the series-Pade tracker.\n On entry are two integers: 1) the index of the position of the solution\n in the container and 2) the verbose flag, which is zero or one.\n If the verbose flag is 1, then extra output will be written."},
+   {"py2c_padcon_standard_predict_correct",
+     py2c_padcon_standard_predict_correct, METH_VARARGS,
+    "Executes one predict-correct step on the current solution and\n the defined homotopy in standard double precision.\n On entry is one integer, the verbose flag which is zero or one.\n On return is the failure code of the predict-correct step:\n if zero, then the required accuracies were met,\n otherwise, either the predict or the correct step failed.\n If the verbose flag is 1, then extra output will be written."},
+   {"py2c_padcon_dobldobl_predict_correct",
+     py2c_padcon_dobldobl_predict_correct, METH_VARARGS,
+    "Executes one predict-correct step on the current solution and\n the defined homotopy in double double precision.\n On entry is one integer, the verbose flag which is zero or one.\n On return is the failure code of the predict-correct step:\n if zero, then the required accuracies were met,\n otherwise, either the predict or the correct step failed.\n If the verbose flag is 1, then extra output will be written."},
+   {"py2c_padcon_quaddobl_predict_correct",
+     py2c_padcon_quaddobl_predict_correct, METH_VARARGS,
+    "Executes one predict-correct step on the current solution and\n the defined homotopy in quad double precision.\n On entry is one integer, the verbose flag which is zero or one.\n On return is the failure code of the predict-correct step:\n if zero, then the required accuracies were met,\n otherwise, either the predict or the correct step failed.\n If the verbose flag is 1, then extra output will be written."},
+   {"py2c_padcon_get_standard_solution",
+     py2c_padcon_get_standard_solution, METH_VARARGS,
+    "On entry are two integer parameters: 1) the index of the position of\n the solution and 2) the verbose flag, which is zero or one.\n Retrieves the current solution and places it at the given position\n in the solutions container in standard double precision.\n If the verbose flag is 1, then extra output will be written."},
+   {"py2c_padcon_get_dobldobl_solution",
+     py2c_padcon_get_dobldobl_solution, METH_VARARGS,
+    "On entry are two integer parameters: 1) the index of the position of\n the solution and 2) the verbose flag, which is zero or one.\n Retrieves the current solution and places it at the given position\n in the solutions container in double double precision.\n If the verbose flag is 1, then extra output will be written."},
+   {"py2c_padcon_get_quaddobl_solution",
+     py2c_padcon_get_quaddobl_solution, METH_VARARGS,
+    "On entry are two integer parameters: 1) the index of the position of\n the solution and 2) the verbose flag, which is zero or one.\n Retrieves the current solution and places it at the given position\n in the solutions container in quad double precision.\n If the verbose flag is 1, then extra output will be written."},
+   {"py2c_padcon_standard_pole_radius",
+     py2c_padcon_standard_pole_radius, METH_VARARGS,
+    "Returns the smallest pole radius computed\n by the predictor in standard double precision."},
+   {"py2c_padcon_dobldobl_pole_radius",
+     py2c_padcon_dobldobl_pole_radius, METH_VARARGS,
+    "Returns the smallest pole radius computed\n by the predictor in double double precision.\n The returned number is the high part of the double double number."},
+   {"py2c_padcon_quaddobl_pole_radius",
+     py2c_padcon_quaddobl_pole_radius, METH_VARARGS,
+    "Returns the smallest pole radius computed\n by the predictor in quad double precision.\n The returned number is the highest part of the quad double number."},
+   {"py2c_padcon_standard_closest_pole",
+     py2c_padcon_standard_closest_pole, METH_VARARGS,
+    "Returns the complex number representation of the closest pole,\n computed by the predictor in standard double precision.\n Results are meaningful only if the real part >= 0.0."},
+   {"py2c_padcon_dobldobl_closest_pole",
+     py2c_padcon_dobldobl_closest_pole, METH_VARARGS,
+    "Returns the complex number representation of the closest pole,\n computed by the predictor in double double precision.\n The returned numbers are the high parts of the double doubles.\n Results are meaningful only if the real part >= 0.0."},
+   {"py2c_padcon_quaddobl_closest_pole",
+     py2c_padcon_quaddobl_closest_pole, METH_VARARGS,
+    "Returns the complex number representation of the closest pole,\n computed by the predictor in quad double precision.\n The returned numbers are the highest parts of the quad doubles.\n Results are meaningful only if the real part >= 0.0."},
+   {"py2c_padcon_standard_t_value",
+     py2c_padcon_standard_t_value, METH_VARARGS,
+    "Returns the current t value of the path tracker\n which runs in standard double precision."},
+   {"py2c_padcon_dobldobl_t_value",
+     py2c_padcon_dobldobl_t_value, METH_VARARGS,
+    "Returns the current t value of the path tracker\n which runs in double double precision."},
+   {"py2c_padcon_quaddobl_t_value",
+     py2c_padcon_quaddobl_t_value, METH_VARARGS,
+    "Returns the current t value of the path tracker\n which runs in quad double precision."},
+   {"py2c_padcon_standard_step_size",
+     py2c_padcon_standard_step_size, METH_VARARGS,
+    "Returns the current step size of the path tracker\n which runs in standard double precision."},
+   {"py2c_padcon_dobldobl_step_size",
+     py2c_padcon_dobldobl_step_size, METH_VARARGS,
+    "Returns the current step size of the path tracker\n which runs in double double precision."},
+   {"py2c_padcon_quaddobl_step_size",
+     py2c_padcon_quaddobl_step_size, METH_VARARGS,
+    "Returns the current step size of the path tracker\n which runs in quad double precision."},
+   {"py2c_padcon_standard_series_step",
+     py2c_padcon_standard_series_step, METH_VARARGS,
+    "Returns the current series step size of the path tracker which runs in standard double precision."},
+   {"py2c_padcon_dobldobl_series_step",
+     py2c_padcon_dobldobl_series_step, METH_VARARGS,
+    "Returns the current series step size of the path tracker which runs in double double precision."},
+   {"py2c_padcon_quaddobl_series_step",
+     py2c_padcon_quaddobl_series_step, METH_VARARGS,
+    "Returns the current series step size of the path tracker which runs in quad double precision."},
+   {"py2c_padcon_standard_pole_step",
+     py2c_padcon_standard_pole_step, METH_VARARGS,
+    "Returns the current pole step size of the path tracker which runs in standard double precision."},
+   {"py2c_padcon_dobldobl_pole_step",
+     py2c_padcon_dobldobl_pole_step, METH_VARARGS,
+    "Returns the current pole step size of the path tracker which runs in double double precision."},
+   {"py2c_padcon_quaddobl_pole_step",
+     py2c_padcon_quaddobl_pole_step, METH_VARARGS,
+    "Returns the current pole step size of the path tracker which runs in quad double precision."},
+   {"py2c_padcon_standard_estimated_distance",
+     py2c_padcon_standard_estimated_distance, METH_VARARGS,
+    "Returns the estimated distance to the closest solution by the path tracker which runs in standard double precision."},
+   {"py2c_padcon_dobldobl_estimated_distance",
+     py2c_padcon_dobldobl_estimated_distance, METH_VARARGS,
+    "Returns the estimated distance to the closest solution by the path tracker which runs in double double precision."},
+   {"py2c_padcon_quaddobl_estimated_distance",
+     py2c_padcon_quaddobl_estimated_distance, METH_VARARGS,
+    "Returns the estimated distance to the closest solution by the path tracker which runs in quad double precision."},
+   {"py2c_padcon_standard_hessian_step",
+     py2c_padcon_standard_hessian_step, METH_VARARGS,
+    "Returns the current Hessian step size of the path tracker which runs in standard double precision."},
+   {"py2c_padcon_dobldobl_hessian_step",
+     py2c_padcon_dobldobl_hessian_step, METH_VARARGS,
+    "Returns the current Hessian step size of the path tracker which runs in double double precision."},
+   {"py2c_padcon_quaddobl_hessian_step",
+     py2c_padcon_quaddobl_hessian_step, METH_VARARGS,
+    "Returns the current Hessian step size of the path tracker which runs in quad double precision."},
+   {"py2c_padcon_standard_series_coefficient",
+     py2c_padcon_standard_series_coefficient, METH_VARARGS,
+    "Returns a tuple: the real and imaginary parts of the series\n coefficient of component with leadidx at position idx,\n of the series computed by the predictor in double precision.\n The integers leadidx and idx are two input parameters,\n the third input integer is the verbose flag."},
+   {"py2c_padcon_dobldobl_series_coefficient",
+     py2c_padcon_dobldobl_series_coefficient, METH_VARARGS,
+    "Returns a tuple: the real and imaginary parts of the series\n coefficient of component with leadidx at position idx, of the\n series computed by the predictor in double double precision.\n The doubles are the highest parts of the double doubles.\n The integers leadidx and idx are two input parameters,\n the third input integer is the verbose flag."},
+   {"py2c_padcon_quaddobl_series_coefficient",
+     py2c_padcon_quaddobl_series_coefficient, METH_VARARGS,
+    "Returns a tuple: the real and imaginary parts of the series\n coefficient of component with leadidx at position idx, of the\n series computed by the predictor in quad double precision.\n The doubles are the highest parts of the quad doubles.\n The integers leadidx and idx are two input parameters,\n the third input integer is the verbose flag."},
+   {"py2c_padcon_standard_numerator_coefficient",
+     py2c_padcon_standard_numerator_coefficient, METH_VARARGS,
+    "Returns a tuple: the real and imaginary parts of the\n coefficient of the numerator of the Pade approximant,\n at the component with leadidx at position idx,\n computed by the predictor in double precision.\n The integers leadidx and idx are two input parameters,\n the third input integer is the verbose flag."},
+   {"py2c_padcon_dobldobl_numerator_coefficient",
+     py2c_padcon_dobldobl_numerator_coefficient, METH_VARARGS,
+    "Returns a tuple: the real and imaginary parts of the\n coefficient of the numerator of the Pade approximant,\n at the component with leadidx at position idx,\n computed by the predictor in double double precision.\n The doubles are the highest parts of the double doubles.\n The integers leadidx and idx are two input parameters,\n the third input integer is the verbose flag."},
+   {"py2c_padcon_quaddobl_numerator_coefficient",
+     py2c_padcon_quaddobl_numerator_coefficient, METH_VARARGS,
+    "Returns a tuple: the real and imaginary parts of the series\n coefficient of the numerator of the Pade approximant,\n at the component with leadidx at position idx,\n computed by the predictor in quad double precision.\n The doubles are the highest parts of the quad doubles.\n The integers leadidx and idx are two input parameters,\n the third input integer is the verbose flag."},
+   {"py2c_padcon_standard_denominator_coefficient",
+     py2c_padcon_standard_denominator_coefficient, METH_VARARGS,
+    "Returns a tuple: the real and imaginary parts of the\n coefficient of the denominator of the Pade approximant,\n at the component with leadidx at position idx,\n computed by the predictor in double precision.\n The integers leadidx and idx are two input parameters,\n the third input integer is the verbose flag."},
+   {"py2c_padcon_dobldobl_denominator_coefficient",
+     py2c_padcon_dobldobl_denominator_coefficient, METH_VARARGS,
+    "Returns a tuple: the real and imaginary parts of the\n coefficient of the denominator of the Pade approximant,\n at the component with leadidx at position idx,\n computed by the predictor in double double precision.\n The doubles are the highest parts of the double doubles.\n The integers leadidx and idx are two input parameters,\n the third input integer is the verbose flag."},
+   {"py2c_padcon_quaddobl_denominator_coefficient",
+     py2c_padcon_quaddobl_denominator_coefficient, METH_VARARGS,
+    "Returns a tuple: the real and imaginary parts of the series\n coefficient of the denominator of the Pade approximant,\n at the component with leadidx at position idx,\n computed by the predictor in quad double precision.\n The doubles are the highest parts of the quad doubles.\n The integers leadidx and idx are two input parameters,\n the third input integer is the verbose flag."},
+   {"py2c_padcon_standard_pole", py2c_padcon_standard_pole, METH_VARARGS,
+    "Returns a tuple: the real and imaginary parts of the pole\n Pade approximant with leadidx at position poleidx,\n computed by the predictor in double precision.\n The integers leadidx and poleidx are two input parameters,\n the third input integer is the verbose flag."},
+   {"py2c_padcon_dobldobl_pole", py2c_padcon_dobldobl_pole, METH_VARARGS,
+    "Returns a tuple: the real and imaginary parts of the pole\n Pade approximant with leadidx at position poleidx,\n computed by the predictor in double double precision.\n The integers leadidx and poleidx are two input parameters,\n the third input integer is the verbose flag.\n The returned doubles are the highest parts of the double doubles."},
+   {"py2c_padcon_quaddobl_pole", py2c_padcon_quaddobl_pole, METH_VARARGS,
+    "Returns a tuple: the real and imaginary parts of the pole\n Pade approximant with leadidx at position poleidx,\n computed by the predictor in quad double precision.\n The integers leadidx and poleidx are two input parameters,\n the third input integer is the verbose flag.\n The returned doubles are the highest parts of the quad doubles."},
+   {"py2c_padcon_clear_standard_data",
+     py2c_padcon_clear_standard_data, METH_VARARGS,
+    "Deallocates data for the series-Pade tracker in double precision."},
+   {"py2c_padcon_clear_dobldobl_data",
+     py2c_padcon_clear_dobldobl_data, METH_VARARGS,
+    "Deallocates data for the series-Pade tracker in double double precision."},
+   {"py2c_padcon_clear_quaddobl_data",
+     py2c_padcon_clear_quaddobl_data, METH_VARARGS,
+    "Deallocates data for the series-Pade tracker in quad double precision."},
+   {"py2c_syspool_standard_init", py2c_syspool_standard_init, METH_VARARGS,
+    "Initializes the pool for systems in standard double precision."},
+   {"py2c_syspool_dobldobl_init", py2c_syspool_dobldobl_init, METH_VARARGS,
+    "Initializes the pool for systems in double double precision."},
+   {"py2c_syspool_quaddobl_init", py2c_syspool_quaddobl_init, METH_VARARGS,
+    "Initializes the pool for systems in quad double precision."},
+   {"py2c_syspool_standard_size", py2c_syspool_standard_size, METH_VARARGS,
+    "Returns the size of the pool for systems in standard double precision."},
+   {"py2c_syspool_dobldobl_size", py2c_syspool_dobldobl_size, METH_VARARGS,
+    "Returns the size of the pool for systems in double double precision."},
+   {"py2c_syspool_quaddobl_size", py2c_syspool_quaddobl_size, METH_VARARGS,
+    "Returns the size of the pool for systems in quad double precision."},
+   {"py2c_syspool_standard_create",
+     py2c_syspool_standard_create, METH_VARARGS,
+    "Defines the k-th system in the standard system pool,\n using the system in the standard container."},
+   {"py2c_syspool_dobldobl_create",
+     py2c_syspool_dobldobl_create, METH_VARARGS,
+    "Defines the k-th system in the dobldobl system pool,\n using the system in the dobldobl container."},
+   {"py2c_syspool_quaddobl_create",
+     py2c_syspool_quaddobl_create, METH_VARARGS,
+    "Defines the k-th system in the quaddobl system pool,\n using the system in the quaddobl container."},
+   {"py2c_syspool_copy_to_standard_container",
+     py2c_syspool_copy_to_standard_container, METH_VARARGS,
+    "Copies the k-th system in the pool for systems in standard double\n precision to the standard systems container.\n The value for k is given as an integer input parameter.\n On return is the failure code, which equals zero if all went well."},
+   {"py2c_syspool_copy_to_dobldobl_container",
+     py2c_syspool_copy_to_dobldobl_container, METH_VARARGS,
+    "Copies the k-th system in the pool for systems in double double\n precision to the dobldobl systems container.\n The value for k is given as an integer input parameter.\n On return is the failure code, which equals zero if all went well."},
+   {"py2c_syspool_copy_to_quaddobl_container",
+     py2c_syspool_copy_to_quaddobl_container, METH_VARARGS,
+    "Copies the k-th system in the pool for systems in quad double\n precision to the quaddobl systems container.\n The value for k is given as an integer input parameter.\n On return is the failure code, which equals zero if all went well."},
+   {"py2c_syspool_standard_clear", py2c_syspool_standard_clear, METH_VARARGS,
+    "Clears the pool for systems in standard double precision."},
+   {"py2c_syspool_dobldobl_clear", py2c_syspool_dobldobl_clear, METH_VARARGS,
+    "Clears the pool for systems in double double precision."},
+   {"py2c_syspool_quaddobl_clear", py2c_syspool_quaddobl_clear, METH_VARARGS,
+    "Clears the pool for systems in quad double precision."},
    {"py2c_initialize_standard_homotopy", py2c_initialize_standard_homotopy,
      METH_VARARGS,
-   "Initializes the homotopy to track a path with a generator,\n using standard double precision arithmetic.\n There is one integer number on input to be considered as a boolean,\n as an indicator whether a fixed gamma constant will be used.\n Before calling this routine the target and start system must\n be copied over from the standard systems container."},
+    "Initializes the homotopy to track a path with a generator,\n using standard double precision arithmetic.\n There is one integer number on input to be considered as a boolean,\n as an indicator whether a fixed gamma constant will be used.\n Before calling this routine the target and start system must\n be copied over from the standard systems container.\n The two other input parameters are two doubles: the real and imaginary part\n of the gamma constant.  If the integer parameter equals zero and if the two\n input doubles are not both zero, then the input gamma constant will be used,\n otherwise, if the two input doubles are zero and the first integer parameter\n is zero as well, then a random gamma constant will be generated."},
    {"py2c_initialize_dobldobl_homotopy", py2c_initialize_dobldobl_homotopy,
      METH_VARARGS,
-   "Initializes the homotopy to track a path with a generator,\n using double double precision arithmetic.\n There is one integer number on input to be considered as a boolean,\n as an indicator whether a fixed gamma constant will be used.\n Before calling this routine the target and start system must\n be copied over from the dobldobl systems container."},
+    "Initializes the homotopy to track a path with a generator,\n using double double precision arithmetic.\n There is one integer number on input to be considered as a boolean,\n as an indicator whether a fixed gamma constant will be used.\n Before calling this routine the target and start system must\n be copied over from the dobldobl systems container.\n The two other input parameters are two doubles: the real and imaginary part\n of the gamma constant.  If the integer parameter equals zero and if the two\n input doubles are not both zero, then the input gamma constant will be used,\n otherwise, if the two input doubles are zero and the first integer parameter\n is zero as well, then a random gamma constant will be generated."},
    {"py2c_initialize_quaddobl_homotopy", py2c_initialize_quaddobl_homotopy,
      METH_VARARGS,
-   "Initializes the homotopy to track a path with a generator,\n using quad double precision arithmetic.\n There is one integer number on input to be considered as a boolean,\n as an indicator whether a fixed gamma constant will be used.\n Before calling this routine the target and start system must\n be copied over from the quaddobl systems container."},
+    "Initializes the homotopy to track a path with a generator,\n using quad double precision arithmetic.\n There is one integer number on input to be considered as a boolean,\n as an indicator whether a fixed gamma constant will be used.\n Before calling this routine the target and start system must\n be copied over from the quaddobl systems container.\n The two other input parameters are two doubles: the real and imaginary part\n of the gamma constant.  If the integer parameter equals zero and if the two\n input doubles are not both zero, then the input gamma constant will be used,\n otherwise, if the two input doubles are zero and the first integer parameter\n is zero as well, then a random gamma constant will be generated."},
    {"py2c_initialize_multprec_homotopy", py2c_initialize_multprec_homotopy,
      METH_VARARGS,
     "Initializes the homotopy to track a path with a generator,\n using arbitrary multiprecision arithmetic.\n There is are two integer numbers on input:\n 1) one to be considered as a boolean,\n as an indicator whether a fixed gamma constant will be used; and\n 2) the number of decimal places in the working precision.\n Before calling this routine the target and start system must\n be copied over from the multprec systems container."},
@@ -7784,6 +11730,36 @@ static PyMethodDef phcpy2c_methods[] =
     "Deallocates data used in the arbitrary multiprecision tracker\n with a generator."},
    {"py2c_clear_varbprec_tracker", py2c_clear_varbprec_tracker, METH_VARARGS, 
     "Deallocates data used in the variable precision tracker\n with a generator."},
+   {"py2c_ade_newton_d", py2c_ade_newton_d, METH_VARARGS,
+    "Runs Newton's method with algorithmic differentation\n in double precision on the data in the systems and solutions container.\n The standard systems container must contain a valid polynomial system\n and the standard solutions container must hold a valid solution.\n On entry is the verbose flag, which equals zero if no output is wanted,\n or 1 if extra information should be written to screen.\n On return is the failure code, which equals zero if all went well."},
+   {"py2c_ade_onepath_d", py2c_ade_onepath_d, METH_VARARGS,
+    "Tracks one solution path with algorithmic differentation\n in double precision on the data in the systems and solutions container.\n The start and target systems must have been defined\n and the standard solutions container must holds valid solution.\n On entry is the verbose flag, which equals zero if no output is wanted,\n or 1 if extra information should be written to screen.\n On return is the failure code, which equals zero if all went well."},
+   {"py2c_ade_manypaths_d", py2c_ade_manypaths_d, METH_VARARGS,
+    "Tracks many solution paths with algorithmic differentation\n in double precision on the data in the systems and solutions container.\n The start and target systems must have been defined\n and the standard solutions container holds valid solutions.\n On entry is the verbose flag, which equals zero if no output is wanted,\n or 1 if extra information should be written to screen.\n On return is the failure code, which equals zero if all went well."},
+   {"py2c_ade_newton_dd", py2c_ade_newton_dd, METH_VARARGS,
+    "Runs Newton's method with algorithmic differentation\n in double double precision on the data in the systems and solutions container.\n The dobldobl systems container must contain a valid polynomial system\n and the dobldobl solutions container must hold a valid solution.\n On entry is the verbose flag, which equals zero if no output is wanted,\n or 1 if extra information should be written to screen.\n On return is the failure code, which equals zero if all went well."},
+   {"py2c_ade_onepath_dd", py2c_ade_onepath_dd, METH_VARARGS,
+    "Tracks one solution path with algorithmic differentation\n in double double precision on the data in the systems and solutions container.\n The start and target systems must have been defined\n and the dobldobl solutions container must holds valid solution.\n On entry is the verbose flag, which equals zero if no output is wanted,\n or 1 if extra information should be written to screen.\n On return is the failure code, which equals zero if all went well."},
+   {"py2c_ade_manypaths_dd", py2c_ade_manypaths_dd, METH_VARARGS,
+    "Tracks many solution paths with algorithmic differentation\n in double precision on the data in the systems and solutions container.\n The start and target systems must have been defined\n and the dobldobl solutions container holds valid solutions.\n On entry is the verbose flag, which equals zero if no output is wanted,\n or 1 if extra information should be written to screen.\n On return is the failure code, which equals zero if all went well."},
+   {"py2c_ade_newton_qd", py2c_ade_newton_qd, METH_VARARGS,
+    "Runs Newton's method with algorithmic differentation\n in quad double precision on the data in the systems and solutions container.\n The quaddobl systems container must contain a valid polynomial system\n and the quaddobl solutions container must hold a valid solution.\n On entry is the verbose flag, which equals zero if no output is wanted,\n or 1 if extra information should be written to screen.\n On return is the failure code, which equals zero if all went well."},
+   {"py2c_ade_onepath_qd", py2c_ade_onepath_qd, METH_VARARGS,
+    "Tracks one solution path with algorithmic differentation\n in quad double precision on the data in the systems and solutions container.\n The start and target systems must have been defined\n and the quaddobl solutions container must holds valid solution.\n On entry is the verbose flag, which equals zero if no output is wanted,\n or 1 if extra information should be written to screen.\n On return is the failure code, which equals zero if all went well."},
+   {"py2c_ade_manypaths_qd", py2c_ade_manypaths_qd, METH_VARARGS,
+    "Tracks many solution paths with algorithmic differentation\n in quad double precision on the data in the systems and solutions container.\n The start and target systems must have been defined\n and the quaddobl solutions container holds valid solutions.\n On entry is the verbose flag, which equals zero if no output is wanted,\n or 1 if extra information should be written to screen.\n On return is the failure code, which equals zero if all went well."},
+   {"py2c_get_default_path_parameters", 
+     py2c_get_default_path_parameters, METH_VARARGS, 
+    "Given the working precision (16, 32, or 64), returns the default values\n of the path parameters, for the path trackers with algorithmic differentiation."},
+   {"py2c_ade_manypaths_d_pars",
+     py2c_ade_manypaths_d_pars, METH_VARARGS,
+    "Tracks many solution paths with algorithmic differentation\n in double precision on the data in the systems and solutions container.\n The start and target systems must have been defined\n and the standard solutions container holds valid solutions.\n On entry is the verbose flag, which equals zero if no output is wanted,\n or 1 if extra information should be written to screen.\n Other input parameters are the real and imaginary parts of the gamma constant.\n Then, the 14 values of the path parameters has to be provided.\n On return is the failure code, which equals zero if all went well."},
+   {"py2c_ade_manypaths_dd_pars",
+     py2c_ade_manypaths_dd_pars, METH_VARARGS,
+    "Tracks many solution paths with algorithmic differentation\n in double double precision on the data in the systems and solutions container.\n The start and target systems must have been defined\n and the dobldobl solutions container holds valid solutions.\n On entry is the verbose flag, which equals zero if no output is wanted,\n or 1 if extra information should be written to screen.\n Other input parameters are the real and imaginary parts of the gamma constant.\n Then, the 14 values of the path parameters has to be provided.\n On return is the failure code, which equals zero if all went well."},
+   {"py2c_ade_manypaths_qd_pars",
+     py2c_ade_manypaths_qd_pars, METH_VARARGS,
+    "Tracks many solution paths with algorithmic differentation\n in quad double precision on the data in the systems and solutions container.\n The start and target systems must have been defined\n and the quaddobl solutions container holds valid solutions.\n On entry is the verbose flag, which equals zero if no output is wanted,\n or 1 if extra information should be written to screen.\n Other input parameters are the real and imaginary parts of the gamma constant.\n Then, the 14 values of the path parameters has to be provided.\n On return is the failure code, which equals zero if all went well."},
    {NULL, NULL, 0, NULL} 
 };
 

@@ -1,0 +1,299 @@
+Truncated power series with complex coefficients for PHCv2.4.76
+
+Similar to Taylor series approximations for general functions,
+we can approximate roots of polynomials in a parameter by series.
+
+The library is divided in three parts:
+(1) the basic arithmetic with truncated power series
+(2) vectors, matrices, and linear system solving
+(3) polynomials with coefficients as truncated power series
+
+In the first design, series are represented by a coefficient vector
+of fixed length, a length that is determined at compile time,
+and a variable which represents the degree of the series.
+While this design allows to treat series just as numbers,
+the degree of a series is limited to what was determined at compile time,
+which turns out to be too inflexible.
+In the second design, a type Link_to_Series was added with which the
+series vectors are instantiated.  The third design applies generics
+and defines series over any ring extended with division.
+
+------------------------------------------------------------------------------
+file name                          : short description
+------------------------------------------------------------------------------
+standard_truncated_series          : defines basic operations on power series
+ts_pstrunc                         : tests proof-of-concept power series
+binomial_coefficients              : export binomial() function
+ts_bincff                          : test on binomial coefficients
+------------------------------------------------------------------------------
+generic_dense_series               : series over any ring with division
+standard_complex_series            : series with standard complex coefficients
+dobldobl_complex_series            : series with dobldobl complex coefficients
+quaddobl_complex_series            : series with quaddobl complex coefficients
+standard_complex_series_io         : i/o for standard complex series
+dobldobl_complex_series_io         : i/o for double double complex series
+quaddobl_complex_series_io         : i/o for quad double complex series
+standard_complex_random_series     : generators for random standard series
+dobldobl_complex_random_series     : generators for random dobldobl series
+quaddobl_complex_random_series     : generators for random quaddobl series
+standard_complex_algebraic_series  : sqrt and n-th root of standard series
+dobldobl_complex_algebraic_series  : sqrt and n-th root of dobldobl series
+quaddobl_complex_algebraic_series  : sqrt and n-th root of quaddobl series
+standard_complex_series_norms      : conjugates and norms of standard series
+dobldobl_complex_series_norms      : conjugates and norms of dobldobl series
+quaddobl_complex_series_norms      : conjugates and norms of quaddobl series
+standard_complex_series_functions  : evaluate and shift standard series
+dobldobl_complex_series_functions  : evaluate and shift dobldobl series
+quaddobl_complex_series_functions  : evaluate and shift quaddobl series
+standard_complex_series_transforms : coefficient modulus transformations
+dobldobl_complex_series_transforms : dd coefficient modulus transformations
+quaddobl_complex_series_transforms : qd coefficient modulus transformations
+ts_cseries                         : test on 3rd version of series
+------------------------------------------------------------------------------
+standard_complex_series_ring       : ring of series in double precision
+standard_complex_series_ring_io    : i/o for standard series in the ring
+dobldobl_complex_series_ring       : ring of series in double double precision
+dobldobl_complex_series_ring_io    : i/o for dobldobl series in the ring
+quaddobl_complex_series_ring       : ring of series in quad double precision
+quaddobl_complex_series_ring_io    : i/o for quaddobl series in the ring
+standard_complex_series_vectors    : vectors of standard series
+dobldobl_complex_series_vectors    : vectors of dobldobl series
+quaddobl_complex_series_vectors    : vectors of quaddobl series
+standard_complex_series_vectors_io : i/o for vectors of standard series
+dobldobl_complex_series_vectors_io : i/o for vectors of dobldobl series
+quaddobl_complex_series_vectors_io : i/o for vectors of quaddobl series
+standard_complex_series_vecvecs    : vectors of vectors of standard series
+dobldobl_complex_series_vecvecs    : vectors of vectors of dobldobl series
+quaddobl_complex_series_vecvecs    : vectors of vectors of quaddobl series
+standard_complex_series_norms      : norms of vectors of standard series
+dobldobl_complex_series_norms      : norms of vectors of dobldobl series
+quaddobl_complex_series_norms      : norms of vectors of dobldobl series
+standard_complex_vector_series     : series with standard vector coefficients
+standard_complex_vector_series_io  : basic output of standard vector series
+dobldobl_complex_vector_series     : series with dobldobl vector coefficients
+dobldobl_complex_vector_series_io  : basic output of dobldobl vector series
+quaddobl_complex_vector_series     : series with quaddobl vector coefficients
+quaddobl_complex_vector_series_io  : basic output of quaddobl vector series
+standard_cseries_vector_norms      : norms of vectors of standard series
+dobldobl_cseries_vector_norms      : norms of vectors of dobldobl series
+quaddobl_cseries_vector_norms      : norms of vectors of quaddobl series
+standard_random_series_vectors     : random vectors of standard series
+dobldobl_random_series_vectors     : random vectors of dobldobl series
+quaddobl_random_series_vectors     : random vectors of quaddobl series
+ts_cservec                         : test on 3rd version of vector series
+standard_cseries_vector_functions  : evaluating vectors of standard series
+dobldobl_cseries_vector_functions  : evaluating vectors of dobldobl series
+quaddobl_cseries_vector_functions  : evaluating vectors of quaddobl series
+------------------------------------------------------------------------------
+standard_complex_series_matrices   : matrices of standard series
+dobldobl_complex_series_matrices   : matrices of dobldobl series
+quaddobl_complex_series_matrices   : matrices of quaddobl series
+standard_complex_matrix_series     : series with standard matrix coefficients
+dobldobl_complex_matrix_series     : series with dobldobl matrix coefficients
+quaddobl_complex_matrix_series     : series with quaddobl matrix coefficients
+standard_complex_matrix_series_io  : basic output of standard matrix series
+dobldobl_complex_matrix_series_io  : basic output of dobldobl matrix series
+quaddobl_complex_matrix_series_io  : basic output of quaddobl matrix series
+standard_random_series_matrices    : standard random matrices of series
+dobldobl_random_series_matrices    : dobldobl random matrices of series
+quaddobl_random_series_matrices    : quaddobl random matrices of series
+standard_series_linear_solvers     : standard LU solver on matrices of series
+dobldobl_series_linear_solvers     : dobldobl LU solver on matrices of series
+quaddobl_series_linear_solvers     : quaddobl LU solver on matrices of series
+standard_series_least_squares      : standard QR solver on matrices of series
+dobldobl_series_least_squares      : dobldobl QR solver on matrices of series
+quaddobl_series_least_squares      : quaddobl QR solver on matrices of series
+ts_csermat                         : test on 3rd version of matrices of series
+------------------------------------------------------------------------------
+standard_interpolating_series      : interpolation for standard series systems
+dobldobl_interpolating_series      : interpolation for dobldobl series systems
+quaddobl_interpolating_series      : interpolation for quaddobl series systems
+ts_cseritp                         : test on linear series interpolation
+------------------------------------------------------------------------------
+standard_echelon_forms             : echelon standard Hermite-Laurent systems
+dobldobl_echelon_forms             : echelon dobldobl Hermite-Laurent systems
+quaddobl_echelon_forms             : echelon quaddobl Hermite-Laurent systems
+ts_csersin                         : test on solving singular linear systems
+------------------------------------------------------------------------------
+standard_series_matrix_solvers     : linearization for standard series systems
+dobldobl_series_matrix_solvers     : linearization for dobldobl series systems
+quaddobl_series_matrix_solvers     : linearization for quaddobl series systems
+series_coefficient_vectors         : flatten data structure
+ts_cserlin                         : test on linearization
+ts_cserlin2                        : for flattened data structures
+ts_cserinv                         : test on inverting singular problems
+------------------------------------------------------------------------------
+standard_cseries_polynomials       : polynomials with series as coefficients
+standard_cseries_polynomials_io    : output of standard cseries polynomials
+standard_cseries_poly_functions    : evaluating standard cseries polynomials
+standard_cseries_poly_systems      : systems of standard cseries polynomials
+standard_cseries_poly_systems_io   : output of standard cseries poly systems
+standard_cseries_poly_sysfun       : evaluating standard series poly systems
+standard_cseries_jaco_matrices     : differentiating standard series systems
+dobldobl_cseries_polynomials       : polynomials with series as coefficients
+dobldobl_cseries_polynomials_io    : output of dobldobl cseries polynomials
+dobldobl_cseries_poly_functions    : evaluating dobldobl cseries polynomials
+dobldobl_cseries_poly_systems      : systems of dobldobl cseries polynomials
+dobldobl_cseries_poly_systems_io   : output of dobldobl cseries poly systems
+dobldobl_cseries_poly_sysfun       : evaluating dobldobl series poly systems
+dobldobl_cseries_jaco_matrices     : differentiating dobldobl series systems
+quaddobl_cseries_polynomials       : polynomials with series as coefficients
+quaddobl_cseries_polynomials_io    : output of quaddobl cseries polynomials
+quaddobl_cseries_poly_functions    : evaluating quaddobl cseries polynomials
+quaddobl_cseries_poly_systems      : systems of quaddobl cseries polynomials
+quaddobl_cseries_poly_systems_io   : output of quaddobl cseries poly systems
+quaddobl_cseries_poly_sysfun       : evaluating quaddobl series poly systems
+quaddobl_series_jaco_matrices      : differentiating quaddobl series systems
+complex_series_and_polynomials     : convertor functions
+complex_series_and_polynomials_io  : symbolic i/o of series
+standard_polynomial_cseries        : standard polynomial series
+dobldobl_polynomial_cseries        : dobldobl polynomial series
+quaddobl_polynomial_cseries        : quaddobl polynomial series
+ts_cserpol                         : test on series polynomials
+ts_csersys                         : test systems of series polynomials
+random_series_polynomials          : random polynomials with series coeff
+ts_sercffpol                       : test series coefficient-parameter eval
+------------------------------------------------------------------------------
+
+Below are the descriptions of the original design,
+with fixed maximal degree power series, written without generics.
+The second design allows for variable degree series,
+but available only in standard double precision, without generics.
+The code below will become obsolete at some later stage.
+
+------------------------------------------------------------------------------
+file name                         : short description
+------------------------------------------------------------------------------
+standard_dense_series2            : dense power series, standard coefficients
+standard_dense_series2_io         : basic input/output of standard series
+standard_algebraic_series2        : sqrt and n-th root of standard series
+standard_dense_series_norms2      : norms, normalization of standard series
+random_series_generators          : generators for random series
+ts_series2                        : test on 2nd design of series
+------------------------------------------------------------------------------
+standard_dense_series2_ring       : the ring of standard power series
+standard_dense_series2_ring_io    : i/o operations for ring elements
+standard_dense_series2_vectors    : vectors of standard power series
+standard_dense_series2_vectors_io : i/o of vectors of standard power series
+standard_dense_series2_vecvecs    : vector of vectors of standard series
+standard_dense_vector_series2     : series with standard vector coefficients
+standard_dense_vector_series2_io  : basic output of vector series
+random_series_vectors             : generators for vectors of random series
+standard_series_vector_norms2     : norms of vectors of standard series
+ts_servec2                        : test on vectors of standard series
+------------------------------------------------------------------------------
+standard_dense_series2_matrices   : matrices of standard double power series
+standard_dense_matrix_series2     : series with matrix coefficients
+standard_dense_matrix_series2_io  : i/o of standard matrix series
+standard_linear_series2_solvers   : LU factorization to solve linear system
+standard_least_squares_series2    : QR factorization to solve linear system
+random_dense_matrices             : random matrices of series
+ts_sermat2                        : test on matrices of standard series
+------------------------------------------------------------------------------
+standard_interpolating_series2    : interpolation for linear series systems
+ts_seritp2                        : test on linear series interpolation
+------------------------------------------------------------------------------
+standard_echelon_forms            : echelon form for Hermite-Laurent systems
+ts_sersin2                        : test on solving singular linear systems
+------------------------------------------------------------------------------
+standard_matrix_series2_solvers   : linearization for matrix series systems
+ts_serlin2                        : test on linearization
+------------------------------------------------------------------------------
+standard_dense_series            : dense power series, standard coefficients
+dobldobl_dense_series            : dense series in double double precision
+quaddobl_dense_series            : dense series in quad double precision
+standard_dense_series_io         : basic output of standard series
+dobldobl_dense_series_io         : basic output of dobldobl series
+quaddobl_dense_series_io         : basic output of quaddobl series
+standard_random_series           : series with standard random coefficients
+dobldobl_random_series           : series with dobldobl random coefficients
+quaddobl_random_series           : series with quaddobl random coefficients
+standard_algebraic_series        : sqrt and n-th root of standard series
+dobldobl_algebraic_series        : sqrt and n-th root of dobldobl series
+quaddobl_algebraic_series        : sqrt and n-th root of quaddobl series
+standard_dense_series_norms      : norms and normalizations of standard series
+dobldobl_dense_series_norms      : norms and normalizations of dobldobl series
+quaddobl_dense_series_norms      : norms and normalizations of quaddobl series
+standard_dense_series_ring       : the ring of standard power series
+standard_dense_series_ring_io    : i/o operations for ring elements
+dobldobl_dense_series_ring       : the ring of double double power series
+dobldobl_dense_series_ring_io    : i/o operations for ring elements
+quaddobl_dense_series_ring       : the ring of quad double power series
+quaddobl_dense_series_ring_io    : i/o operations for ring elements
+ts_series                        : basic test on truncated dense series
+------------------------------------------------------------------------------
+standard_dense_series_vectors    : vectors of double power series
+standard_dense_series_vectors_io : i/o for double power series vectors
+standard_dense_vector_series     : series with double vectors coefficients
+standard_dense_vector_series_io  : output for double vector series
+dobldobl_dense_series_vectors    : vectors of double double power series
+dobldobl_dense_series_vectors_io : i/o for double double power series vectors
+dobldobl_dense_vector_series     : series with double double vector coeffs
+dobldobl_dense_vector_series_io  : output for double double vector series
+quaddobl_dense_series_vectors    : vectors of quad double power series
+quaddobl_dense_series_vectors_io : i/o for quad double power series vectors
+quaddobl_dense_vector_series     : series with quad double vector coefficients
+quaddobl_dense_vector_series_io  : output for quad double vector series
+standard_dense_series_vecvecs    : vectors of vectors of standard power series
+dobldobl_dense_series_vecvecs    : vectors of vectors of dobldobl power series
+quaddobl_dense_series_vecvecs    : vectors of vectors of quaddobl power series
+standard_series_vector_norms     : standard double inner products and norms
+dobldobl_series_vector_norms     : double double inner products and norms
+quaddobl_series_vector_norms     : quad double inner products and norms
+standard_series_vector_functions : evaluating vectors of standard power series
+dobldobl_series_vector_functions : evaluating vectors of dobldobl power series
+quaddobl_series_vector_functions : evaluating vectors of quaddobl power series
+ts_servec                        : test on vectors of dense power series
+standard_dense_series_matrices   : matrices of standard double power series
+standard_dense_matrix_series     : series with double matrices as coefficients
+standard_dense_matrix_series_io  : basic output for double matrix series
+dobldobl_dense_series_matrices   : matrices of double double power series
+dobldobl_dense_matrix_series     : series with dobldobl matrices as coeffs
+dobldobl_dense_matrix_series_io  : basic output for double double matrix series
+quaddobl_dense_series_matrices   : matrices of quad double power series
+dobldobl_dense_matrix_series     : series with quaddobl matrices as coeffs
+dobldobl_dense_matrix_series_io  : basic output for quad double matrix series
+standard_linear_series_solvers   : lu factorization for standard linear systems
+dobldobl_linear_series_solvers   : lu factorization for dobldobl linear systems
+quaddobl_linear_series_solvers   : lu factorization for quaddobl linear systems
+standard_least_squares_series    : standard qr decomposition and least squares
+dobldobl_least_squares_series    : dobldobl qr decomposition and least squares
+quaddobl_least_squares_series    : quaddobl qr decomposition and least squares
+ts_sermat                        : test on matrices of dense power series
+standard_matrix_series_solvers   : linearization to solve a system of series
+dobldobl_matrix_series_solvers   : linearization in double double precision
+quaddobl_matrix_series_solvers   : linearization in quad double precision
+ts_serlin                        : test on matrix series solver
+standard_interpolating_series    : interpolation for linear series systems
+dobldobl_interpolating_series    : interpolating series with double doubles
+quaddobl_interpolating_series    : interpolating series with quad doubles
+random_matrix_series             : matrix series with random coefficients
+ts_seritp                        : test interpolation on linear series systems
+standard_echelon_forms           : echelon form for Hermite-Laurent systems
+dobldobl_echelon_forms           : double double echelon Hermite-Laurent forms
+quaddobl_echelon_forms           : quad double echelon Hermite-Laurent forms
+ts_sersin                        : test solving of singular matrix series
+------------------------------------------------------------------------------
+standard_series_polynomials      : polynomials with series as coefficients
+standard_series_poly_functions   : evaluating standard series polynomials
+standard_series_poly_systems     : systems of standard series polynomials
+standard_series_poly_sysfun      : evaluating systems of series polynomials
+dobldobl_series_polynomials      : polynomials with series as coefficients
+dobldobl_series_poly_functions   : evaluating dobldobl series polynomials
+dobldobl_series_poly_systems     : systems of dobldobl series polynomials
+dobldobl_series_poly_sysfun      : evaluating systems of series polynomials
+quaddobl_series_polynomials      : polynomials with series as coefficients
+quaddobl_series_poly_functions   : evaluating quaddobl series polynomials
+quaddobl_series_poly_systems     : systems of quaddobl series polynomials
+quaddobl_series_poly_sysfun      : evaluating systems of series polynomials
+standard_series_jaco_matrices    : differentiating standard series systems
+dobldobl_series_jaco_matrices    : differentiating dobldobl series systems
+quaddobl_series_jaco_matrices    : differentiating quaddobl series systems
+series_and_polynomials           : convertor functions
+series_and_polynomials_io        : symbolic i/o of series
+standard_polynomial_series       : series with polynomials for coefficients
+dobldobl_polynomial_series       : double double precision polynomial series
+quaddobl_polynomial_series       : quad double precision polynomial series
+ts_serpol                        : test on series polynomials
+ts_sersys                        : test systems of series polynomials
+------------------------------------------------------------------------------

@@ -1,9 +1,5 @@
-with Standard_Natural_Numbers;          use Standard_Natural_Numbers;
-with Standard_Natural_Numbers_io;       use Standard_Natural_Numbers_io;
 with Double_Double_Numbers;             use Double_Double_Numbers;
 with Double_Double_Numbers_io;          use Double_Double_Numbers_io;
-with DoblDobl_Complex_Numbers;          use DoblDobl_Complex_Numbers;
-with Symbol_Table,Symbol_Table_io;
 with Write_Factors;                     use Write_Factors;
 with DoblDobl_Polynomial_Convertors;    use DoblDobl_Polynomial_Convertors;
 with Multprec_Complex_Polynomials;
@@ -27,13 +23,9 @@ package body DoblDobl_Complex_Polynomials_io is
     Multprec_Complex_Polynomials.Clear(mp);
   end get;
 
--- AUXILIARIES FOR OUTPUT ROUTINES :
+-- THE OUTPUT OPERATIONS :
 
   procedure Write_Number ( file : in file_type; c : in Complex_Number ) is
-
-  -- DESCRIPTION :
-  --   Writes the double double complex number to file
-  --   in the format ( real_part(c) + imag_part(c)*I ).
 
     re : constant double_double := REAL_PART(c);
     im : constant double_double := IMAG_PART(c);
@@ -84,10 +76,15 @@ package body DoblDobl_Complex_Polynomials_io is
     -- DESCRIPTION : 
     --   Writes a term to file.
 
+      sumtdg : natural32 := 0;
+
     begin
       new_line(file);
       Write_Number(file,t.cf);
-      if Sum(t.dg) /= 0 then
+      for k in t.dg'range loop
+        sumtdg := sumtdg + t.dg(k);
+      end loop;
+      if sumtdg /= 0 then -- if Sum(t.dg) /= 0 then
         for i in t.dg'range loop
           if t.dg(i) > 0 then
             put(file,'*');
@@ -117,10 +114,15 @@ package body DoblDobl_Complex_Polynomials_io is
     -- DESCRIPTION : 
     --   Writes a term to file.
 
+      sumtdg : natural32 := 0;
+
     begin
       new_line(file);
       Write_Number(file,t.cf);
-      if Sum(t.dg) /= 0 then
+      for k in t.dg'range loop
+        sumtdg := sumtdg + t.dg(k);
+      end loop;
+      if sumtdg /= 0 then -- if Sum(t.dg) /= 0 then
         for i in t.dg'range loop
           if t.dg(i) > 0 then
             put(file,'*');

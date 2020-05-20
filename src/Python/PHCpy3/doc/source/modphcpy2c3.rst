@@ -2,7 +2,7 @@ the module phcpy.phcpy2c3
 =========================
 
 The Python scripts in the package phcpy call the wrappers
-for the C interface to PHCpack.  Below is the list of all
+for the C interface to the Ada code in PHCpack.  Below is the list of all
 functions exported by the shared object file phcpy2c3.so.
 The source code provides more detailed documentation.
 
@@ -11,9 +11,14 @@ design of the Python to C interface
 
 The design of phcpy depends on PHClib, a library of various
 collections of C functions, originally developed for message passing
-with the MPI library.  This design is sketched in the figure below:
+with the MPI library.  This design is sketched in :numref:`figdesign`.
 
-.. image:: ./figdesign.png
+.. _figdesign:
+
+.. figure:: ./figdesign.png
+    :align: center
+
+    The design of phcpy through the C interface to Ada code.
 
 PHClib interfaces to the Ada routines through one single
 Ada procedure ``use_c2phc.adb``.
@@ -29,9 +34,9 @@ the interface to PHCpack
 
 The module interface collects the functions that parse the string
 representations for polynomials and solutions to pass their data 
-through the C interface of PHCpack.  The reverse operations return
-the string representations for polynomials and solutions as stored
-internally in PHCpack.
+through the C interface to the Ada code of PHCpack.  
+The reverse operations return the string representations for polynomials 
+and solutions as stored internally in PHCpack.
 
 The functions exported by **phcpy.interface** concern the movement
 of data between Python and PHCpack.  The `store_` methods parse strings
@@ -127,21 +132,3 @@ then we can do the following:
 
 With these primitive operations in phcpy2c3 we can bypass the writing
 and the parsing to strings.
-
-functions in the module interface
----------------------------------
-
-.. automodule:: interface
-   :members:
-
-functions in the module phcpy2c3
---------------------------------
-
-The module ``phcpy2c3`` wraps the C functions in the C interface to PHCpack.
-The C interface to PHCpack was developed in the application of message passing
-(MPI) to run the path trackers on distributed memory multiprocessing computers.
-All functions documented below have their counterpart in C 
-that are therefore then also directly accessible from C programs.
-
-.. automodule:: phcpy2c3
-   :members:

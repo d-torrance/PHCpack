@@ -1,3 +1,104 @@
+Thu 29 Aug 2019 : updated drivers_for_schubert_induction.adb for compiler
+  warnings.
+
+Thu 13 Jun 2019 : added the verbose level option to mainenum.
+
+Thu 5 Jan 2017 : in drivers_for_schubert_induction, applied the root refiners
+  for double double and quad double precision.
+
+Wed 4 Jan 2017 : in drivers_for_schubert_induction, called the root refiners
+  on the end solutions.
+
+Mon 2 Jan 2017 : writing of the sequence of flags in the stack to file
+  in resolve_schubert_problems.adb.  A random flag should be orthogonal,
+  fixed this in setup_flag_homotopies.adb.
+
+Fri 30 Dec 2016 : added Append procedure to setup_flag_homotopies.
+  Refactored Is_Zone_A_Empty in checker_homotopies.
+  Added remove_one_variable procedures to recondition_swap_homotopies.
+  Position procedure added to checker_localization_patterns.
+  The recondition and scaling procedures in recondition_swap_homotopies
+  need more arguments, adjusted calls in moving_flag_continuation.adb.
+  Double double and quad double versions in recondition_swap_homotopies.
+  Silent and dd/qd versions in moving_flag_continuation.
+
+Thu 29 Dec 2016 : added reconditioning of solution vectors to
+  recondition_swap_homotopies, moved the test out of checker_homotopies.adb
+  and into moving_flag_continuation.adb, added a procedure to add an extra
+  symbol in setup_flag_homotopies.  The last equation in the reconditioned
+  homotopy must move, changed again also moving_flag_continuation.adb.
+  Added rescaling solutions to recondition_swap_homotopies.
+
+Wed 28 Dec 2016 : added helper function to checker_localization_patterns.
+  New package recondition_swap_homotopies, with a test in First_Swap_Plane
+  in checker_homotopies.adb.  Added the construction of a random linear
+  equation to recondition_swap_homotopies, tested in checker_homotopies.adb.
+
+Thu 22 Dec 2016 : made progress in the bug fix in checker_homotopies.adb.
+  Applied the patch to the other procedures in checker_homotopies.adb
+  which define the first swap plane.
+
+Wed 21 Dec 2016 : fixed spelling error in checker_homotopies.ads and
+  added extra print statement for debugging in checker_homotopies.adb.
+  Improved Rank definition in checker_localization_patterns.adb.
+
+Wed 30 Nov 2016 : added nt parameter in call to resolve in ts_lrhom.adb.
+
+Wed 2 Nov 2016 : to resolve_schubert_problems, added multitasking,
+  with adjusted calls in the drivers_for_schubert_induction.adb.
+  Prompted for the number of tasks in driver_for_schubert_induction.adb.
+
+Tue 1 Nov 2016 : upgraded moving_flag_continuation to use multitasking,
+  added stubs to checker_poset_deformations.adb.  Then replaced the stubs
+  in checker_poset_deformations and placed stubs in the package bodies
+  drivers_for_schubert_induction.adb and resolve_schubert_problems.adb.
+
+Sun 30 Oct 2016 : added multitasking to wrapped_path_trackers.
+
+Mon 24 Oct 2016 : fixed call to Resolve in ts_lrhom.adb to include the
+  option of squaring overdetermined homotopies.
+
+Fri 21 Oct 2016 : fixed Flag_Conditions in moving_flag_homotopies.adb,
+  which caused a crash in the Cheater's homotopy.
+  Added the moved_flag to the setting up of cheater's homotopy in
+  moving_flag_homotopies.adb
+
+Thu 20 Oct 2016 : renamed menu option in mainenum.adb and added checks on
+  the brackers in drivers_for_schubert_induction.
+  Added extra output to drivers_for_schubert_induction.adb to isolated the
+  crash when running the Cheater's homotopy.
+
+Tue 18 Oct 2016 : removed some unnecessary with clauses from
+  moving_flag_continuation.adb.
+
+Mon 17 Oct 2016 : reshuffled with/use clauses in moving_flag_homotopies.
+  Fixed type error in moving_flag_continuation.adb.
+
+Thu 26 May 2016 : refactored code in wrapped_path_trackers.adb.
+
+Fri 20 May 2016 : refactored computation of the solved system into
+  separate functions in drivers_for_schubert_induction.
+  Added silent root count to resolve_schubert_problems.
+
+Thu 19 May 2016 : added question in drivers_for_schubert_induction.adb
+  to ask whether to square the overdetermined homotopies, this also then
+  changed its specification and the packages resolve_schubert_problems
+  and checker_poset_deformations.  Used the boolean flag in the trackers
+  in moving_flag_continuation, called in checker_poset_deformations.adb.
+  Bug fix in moving_flag_continuation.adb, update in the writing to file
+  in drivers_for_schubert_induction.adb.
+
+Wed 18 May 2016 : improved documentation of moving_flag_homotopies.ads
+  and the output in moving_flag_continuation.adb.  Added root refinement
+  on the original overdetermined problem in moving_flag_continuation.adb.
+  Added extra flag to trackers in moving_flag_continuation to indicate
+  whether overdetermined homotopies need squaring or not.
+
+Tue 17 May 2016 : prepared wrapped_path_trackers.adb for overdetermined
+  homotopies.
+
+Wed 11 May 2016 : in wrapped_path_trackers.adb numbered exception handlers.
+
 Mon 29 Feb 2016 : updated in wrapped_path_trackers for changes in 
   {dobldobl,quaddobl}_incfix_continuation.adb.
 

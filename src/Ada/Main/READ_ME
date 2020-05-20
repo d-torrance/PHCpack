@@ -1,4 +1,4 @@
-Main interactive drivers and dispatcher for the software package PHCv2.4.14
+Main interactive drivers and top level procedure in PHCv2.4.76
 
 New in release 2.1 in this directory is the conversion between symbolic 
 and tableau formats, plus the interface of the solutions in Maple format.
@@ -15,12 +15,12 @@ Quad double arithmetic was introduced in v2.3.55.  The blackbox solver
 phc -b was extended in v2.3.68 with new tools for binomial systems,
 and updated with an irreducible decomposition for binomial systems.
 
-The are four parts in this library :
+The are several parts in this library :
 
-1. Separate drivers
-2. Main drivers and black-box solver
+1. separate drivers
+2. main drivers and black-box solver
 3. PHCpack as server package and how to use it
-4. The main dispatcher
+4. the top level procedure
 
 -------------------------------------------------------------------------------
 file name                    : short description
@@ -31,17 +31,26 @@ driver_for_root_refining     : calls the root refiners
 -------------------------------------------------------------------------------
 greeting_banners             : defines banners to welcome the user
 ts_greet                     : prints the PHCpack version string
+-------------------------------------------------------------------------------
+root_counters_output         : writes root counts to file and to string
 black_box_root_counters      : performs several root counts
+ts_blkroco                   : tests black box root counters output
 bablroco                     : calls the black-box root counter
 mainroco                     : calls interactive root-counting driver
+-------------------------------------------------------------------------------
 maintrack                    : jumpstart path tracking
 mainvali                     : menu-driver for validating the results
 bablvali                     : black-box version of validation
 mainphc                      : the main program running in full mode
+black_box_solver_cases       : utilities and special cases for the solvers
 black_box_solvers            : to be called by bablphc
 bablphc                      : black-box version of the program
 bablphc2                     : black-box solving in double double precision
 bablphc4                     : black-box solving in quad double precision
+greetings_and_conclusions    : defines greetings and conclusions in phc -B
+compsolve                    : numerical irreducible decomposition in phc -B
+compsolve2                   : defines phc -B2, in double double precision
+compsolve4                   : defines phc -B4, in quad double precision
 -------------------------------------------------------------------------------
 phcpack                      : PHC with main drivers according to 4 stages
 use_phc                      : an example of how to use phcpack
@@ -49,7 +58,11 @@ mainzip                      : strip output solutions into Maple format
 maindict                     : convert solutions into Python dictionary
 mainfeed                     : main driver for computing output feedback
 -------------------------------------------------------------------------------
-dispatch                     : scans options and arguments and calls drivers
+actions_and_options          : defines actions and options of phc
+ts_actopt                    : test on actions and options
+option_handlers              : handles the options for phc
+ts_opthand                   : test on the option handlers
+phctop                       : scans options and arguments and calls drivers
 -------------------------------------------------------------------------------
 
 The driver for root refinement are located at this level because symmetry

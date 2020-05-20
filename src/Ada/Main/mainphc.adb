@@ -5,10 +5,8 @@ with Timing_Package;                     use Timing_Package;
 with Time_Stamps;                        use Time_Stamps;
 with String_Splitters;
 with Standard_Natural_Numbers_io;        use Standard_Natural_Numbers_io;
-with Standard_Integer_Numbers;           use Standard_Integer_Numbers;
 with Standard_Integer_Numbers_io;        use Standard_Integer_Numbers_io;
 with Standard_Complex_Numbers;           use Standard_Complex_Numbers;
-with Standard_Random_Numbers;
 with Write_Seed_Number;
 with Standard_Complex_Vectors;           use Standard_Complex_Vectors;
 with Standard_Complex_Polynomials;       use Standard_Complex_Polynomials;
@@ -33,7 +31,9 @@ with Standard_BlackBox_Continuations;    use Standard_BlackBox_Continuations;
 with Greeting_Banners;
 --with Bye_Bye_Message;
 
-procedure mainphc ( nt : in natural32; infilename,outfilename : in string ) is
+procedure mainphc
+            ( nt : in natural32; infilename,outfilename : in string;
+              verbose : in integer32 := 0 ) is
 
   start_moment : constant Time := Clock;
   ended_moment : Time;
@@ -43,7 +43,7 @@ procedure mainphc ( nt : in natural32; infilename,outfilename : in string ) is
   -- DESCRIPTION :
   --   Displays an overview of all options on screen.
 
-    o : array(0..21) of string(1..65);
+    o : array(0..26) of string(1..65);
 
   begin
     put("Running full mode,");
@@ -53,27 +53,32 @@ procedure mainphc ( nt : in natural32; infilename,outfilename : in string ) is
     end if;
     put_line("  Note also the following options:");
     o(0) := "  phc -0 : random numbers with fixed seed for repeatable runs    ";
-    o(1) := "  phc -a : Solving polynomial systems equation-by-equation       ";
-    o(2) := "  phc -b : Batch or black-box processing                         ";
-    o(3) := "  phc -c : Irreducible decomposition for solution components     ";
-    o(4) := "  phc -d : Linear and nonlinear Reduction w.r.t. the total degree";
-    o(5) := "  phc -e : SAGBI/Pieri homotopies to intersect linear subspaces  ";
-    o(6) := "  phc -f : Factor pure dimensional solution set into irreducibles";
-    o(7) := "  phc -g : Checking whether an input system has the right syntax ";
-    o(8) := "  phc -k : realization of dynamic output feedback placing poles  ";
-    o(9) := "  phc -l : Witness Set for Hypersurface cutting with Random Line ";
-    o(10):= "  phc -m : Mixed-Volume Computation via lift+prune and MixedVol  ";
-    o(11):= "  phc -o : write order of symbols after parsing polynomial system";
-    o(12):= "  phc -p : Polynomial Continuation by a homotopy in one parameter";
-    o(13):= "  phc -q : Tracking Solution Paths with incremental read/write   ";
-    o(14):= "  phc -r : Root counting and Construction of start systems       ";
-    o(15):= "  phc -s : Equation and variable Scaling on system and solutions ";
-    o(16):= "  phc -t : Tasking for tracking paths using multiple threads     ";
-    o(17):= "  phc -v : Verification, refinement and purification of solutions";
-    o(18):= "  phc -w : Witness Set Intersection using Diagonal Homotopies    ";
-    o(19):= "  phc -x : convert solutions from PHCpack into Python dictionary ";
-    o(20):= "  phc -y : sample points from an algebraic set, given witness set";
-    o(21):= "  phc -z : strip phc output solution lists into Maple format     ";
+    o(1) := "  phc -a : solving polynomial systems equation-by-equation       ";
+    o(2) := "  phc -b : batch or black-box processing, the blackbox solver    ";
+    o(3) := "  phc -B : blackbox numerical irreducible decomposition solver   ";
+    o(4) := "  phc -c : irreducible decomposition for solution components     ";
+    o(5) := "  phc -d : linear and nonlinear reduction w.r.t. the total degree";
+    o(6) := "  phc -e : SAGBI/Pieri/Littlewood-Richardson homotopies          ";
+    o(7) := "  phc -f : factor pure dimensional solution set into irreducibles";
+    o(8) := "  phc -g : checking whether an input system has the right syntax ";
+    o(9) := "  phc -h : displays help, e.g.: phc -h -b or phc -b -h, or --help";
+    o(10):= "  phc -j : path tracking with algorithmic differentiation        ";
+    o(11):= "  phc -k : realization of dynamic output feedback placing poles  ";
+    o(12):= "  phc -l : witness set for hypersurface cutting with random line ";
+    o(13):= "  phc -m : mixed volumes via lift+prune, MixedVol, and DEMiCs    ";
+    o(14):= "  phc -o : write order of symbols after parsing polynomial system";
+    o(15):= "  phc -p : polynomial continuation by a homotopy in one parameter";
+    o(16):= "  phc -q : tracking solution paths with incremental read/write   ";
+    o(17):= "  phc -r : root counting and construction of start systems       ";
+    o(18):= "  phc -s : equation and variable scaling on system and solutions ";
+    o(19):= "  phc -t : tasking for tracking paths using multiple threads     ";
+    o(20):= "  phc -u : power series, Pade approximants for path tracking     ";
+    o(21):= "  phc -v : verification, refinement and purification of solutions";
+    o(22):= "  phc -V : in verbose mode, at some given verbose level          ";
+    o(23):= "  phc -w : witness set intersection using diagonal homotopies    ";
+    o(24):= "  phc -x : convert solutions from PHCpack into Python dictionary ";
+    o(25):= "  phc -y : sample points from an algebraic set, given witness set";
+    o(26):= "  phc -z : strip phc output solution lists into Maple format     ";
     for i in o'range loop
       put_line(o(i));
     end loop;
@@ -84,7 +89,8 @@ procedure mainphc ( nt : in natural32; infilename,outfilename : in string ) is
 
   procedure Main_Polynomial_Solver 
               ( file : in file_type; p : in Poly_Sys;
-                ls : in String_Splitters.Link_to_Array_of_Strings ) is
+                ls : in String_Splitters.Link_to_Array_of_Strings;
+                vrb : in integer32 := 0 ) is
 
   -- DESCRIPTION :
   --   This is the main interactive solver for polynomial systems,
@@ -101,37 +107,45 @@ procedure mainphc ( nt : in natural32; infilename,outfilename : in string ) is
     proj : boolean;
 
   begin
+    if vrb > 0
+     then put_line("-> in mainphc.Main_Polynomial_Solver ...");
+    end if;
     Copy(p,scalp);
-    Driver_for_Scaling(file,scalp,basis,scalvec);
-    Driver_for_Reduction(file,scalp,roco,true);
+    Driver_for_Scaling(file,scalp,basis,scalvec,vrb-1);
+    Driver_for_Reduction(file,scalp,roco,true,vrb-1);
     Copy(scalp,projp);
-    Driver_for_Root_Counts(file,projp,q,true,sols,roco);
+    Driver_for_Root_Counts(file,nt,projp,q,true,sols,roco,vrb-1);
     if Length_Of(sols) > 0 then
-      Driver_for_Homotopy_Construction(file,ls,projp,q,sols,target,deci);
+      Driver_for_Homotopy_Construction(file,ls,projp,q,sols,target,deci,vrb-1);
       proj := (Number_of_Unknowns(p(p'first)) > natural32(p'last));
       if Head_Of(sols).t /= Create(0.0)
        then Set_Continuation_Parameter(sols,Create(0.0));
       end if;
       if deci <= 16 then
-        Driver_for_Standard_Continuation(file,sols,proj,target=>target);
-        Driver_for_Root_Refining(file,scalp,p,basis,scalvec,sols);
+        Driver_for_Standard_Continuation
+          (file,sols,proj,target=>target,verbose=>vrb-1);
+        Driver_for_Root_Refining(file,scalp,p,basis,scalvec,sols,vrb-1);
       elsif deci <= 32 then
         ddsols := DoblDobl_Complex_Solutions.Create(sols);
-        Driver_for_DoblDobl_Continuation(file,ddsols,target=>target);
+        Driver_for_DoblDobl_Continuation
+          (file,ddsols,target=>target,verbose=>vrb-1);
       elsif deci <= 64 then
         qdsols := QuadDobl_Complex_Solutions.Create(sols);
-        Driver_for_QuadDobl_Continuation(file,qdsols,target=>target);
+        Driver_for_QuadDobl_Continuation
+          (file,qdsols,target=>target,verbose=>vrb-1);
       else
         mpsols := Multprec_Complex_Solutions.Create(sols);
         size := Multprec_Floating_Numbers.Decimal_to_Size(deci);
         Multprec_Complex_Solutions.Set_Size(mpsols,size);
-        Driver_for_Multprec_Continuation(file,mpsols,proj,deci,target);
+        Driver_for_Multprec_Continuation
+          (file,mpsols,proj,deci,target,verbose=>vrb-1);
       end if;
     end if;
   end Main_Polynomial_Solver;
 
   procedure Main_Laurent_Solver 
-              ( file : in file_type; p : in Laur_Sys ) is
+              ( file : in file_type; p : in Laur_Sys;
+                vrb : in integer32 := 0 ) is
 
   -- DESCRIPTION :
   --   This is the main interactive solver for Laurent systems,
@@ -143,23 +157,27 @@ procedure mainphc ( nt : in natural32; infilename,outfilename : in string ) is
     poco : duration := 0.0;
 
   begin
+    if vrb > 0
+     then put_line("-> in mainphc.Main_Laurent_Solver ...");
+    end if;
     Copy(p,cp);
-    Driver_for_Root_Counts(file,cp,q,sols,roco);
+    Driver_for_Root_Counts(file,nt,cp,q,sols,roco,vrb-1);
     if Length_Of(sols) > 0 then
       if Head_Of(sols).t /= Create(0.0)
        then Set_Continuation_Parameter(sols,Create(0.0));
       end if;
       if nt = 0
-       then Black_Box_Polynomial_Continuation(file,cp,q,sols,poco);
+       then Black_Box_Polynomial_Continuation(file,cp,q,sols,poco,vrb-1);
        else Black_Box_Polynomial_Continuation
-              (file,integer32(nt),cp,q,sols,poco);
+              (file,integer32(nt),cp,q,sols,poco,vrb-1);
       end if;
     end if;
   end Main_Laurent_Solver;
 
   procedure Main_Dispatch 
               ( q : in Standard_Complex_Laur_Systems.Laur_Sys;
-                ls : in String_Splitters.Link_to_Array_of_Strings ) is
+                ls : in String_Splitters.Link_to_Array_of_Strings;
+                vrb : in integer32 := 0 ) is
 
    -- use Standard_Complex_Laur_Systems;
 
@@ -167,6 +185,9 @@ procedure mainphc ( nt : in natural32; infilename,outfilename : in string ) is
     outpt : file_type;
 
   begin
+    if vrb > 0
+     then put_line("-> in mainphc.Main_Dispatch ...");
+    end if;
     Create_Output_File(outpt,outfilename);
     put(outpt,q'last,1);
     new_line(outpt);
@@ -175,7 +196,7 @@ procedure mainphc ( nt : in natural32; infilename,outfilename : in string ) is
     end loop;
     if Standard_Laur_Poly_Convertors.Is_Genuine_Laurent(q) then
       tstart(timer);
-      Main_Laurent_Solver(outpt,q);
+      Main_Laurent_Solver(outpt,q,vrb-1);
       tstop(timer);
     else
       declare
@@ -184,7 +205,7 @@ procedure mainphc ( nt : in natural32; infilename,outfilename : in string ) is
           := Positive_Laurent_Polynomial_System(q);
       begin
         tstart(timer);
-        Main_Polynomial_Solver(outpt,p,ls);
+        Main_Polynomial_Solver(outpt,p,ls,vrb-1);
         tstop(timer);
       end;
     end if;
@@ -216,6 +237,10 @@ procedure mainphc ( nt : in natural32; infilename,outfilename : in string ) is
     use String_Splitters;
 
   begin
+    if verbose > 0 then
+      put("At verbose level "); put(verbose,1);
+      put_line(", in mainphc.String_Main ...");
+    end if;
     new_line;
     Display_Options;
     String_System_Readers.Read_System(inft,infilename,n,m,ls);
@@ -231,7 +256,7 @@ procedure mainphc ( nt : in natural32; infilename,outfilename : in string ) is
       q : constant Standard_Complex_Laur_Systems.Laur_Sys(1..integer32(n))
          := Standard_Complex_Laur_Strings.Parse(m,ls.all);
     begin
-      Main_Dispatch(q,ls);
+      Main_Dispatch(q,ls,verbose-1);
     end;
   end String_Main;
 

@@ -1,3 +1,124 @@
+Mon 27 Jan 2020 : updated ts_serwit because of shortening of the name
+  Convolution_Circuit into Circuit.
+
+Mon 6 Jan 2020 : updated ts_serwit for the removal of the package
+  linearized_series_coefficients.  Updated ts_serwit for the system
+  encapsulation of the convolution circuits.
+
+Sun 5 Jan 2020 : new test procedure ts_serwit on Newton's methods to 
+  compute power series with convolution circuits.
+
+Sat 7 Apr 2018 : removed code from homotopy_membership_filters to a new
+  package cascade_membership_filters, for filtering superwitness sets.
+
+Fri 30 Mar 2018 : updated mainfac for multitasking homotopy membership tests.
+  In homotopy_membership_filters, the multitasked versions must use
+  homtol instead of restol for their tolerance.
+
+Wed 28 Mar 2018 : new package homotopy_membership_target with code factored
+  out of homotopy_membership_tests, added make of target system in the test.
+  Bug fix in homotopy_membership_target.adb, forgotten offset.
+  Added multitasked versions to homotopy_membership_filters.
+
+Tue 27 Mar 2018 : new package random_test_points with code factored out
+  of ts_mbthom.adb.
+
+Sun 18 Mar 2018 : fixed ts_mbthom.adb for added parameter rcotol in the
+  homotopy membership tests filter.
+
+Sun 11 Mar 2018 : added tolerance on the inverse of the estimated condition
+  number to the tests in homotopy_membership_filters, to bypass the more
+  expensive homotopy membership test for obvious regular isolated solutions.
+
+Fri 29 Dec 2017 : fixed the formatting in the output of the solution lists 
+  in monodromy_homotopies_io.adb.
+
+Tue 26 Dec 2017 : in monodromy_homotopies.adb, the polynomial_type must be
+  set properly to laurent before making the grids for monodromy stop test.
+
+Mon 25 Dec 2017 : more fixes in monodromy_homotopies_io.adb,
+  fixed the counting of the factors.  In monodromy_component_breakup,
+  the top drivers do not depend on the polynomial system.  The removal
+  of a superfluous input parameter changed drivers_to_factor_components.adb,
+  ts_newfac.adb, and monodromy_homotopies.adb.
+  Removed the patch with copiedeqs from monodromy_homotopies.adb.
+
+Sun 24 Dec 2017 : if there are no factors, then nothing should be written,
+  fixed this in monodromy_homotopies_io.adb.
+
+Fri 22 Dec 2017 : fixed a bug in writing the generic points on the factors
+  in monodromy_homotopies_io.adb.  Added the writing of the isolated points
+  in the writing of the decomposition in monodromy_homotopies_io.adb.
+
+Wed 20 Dec 2017 : added more information to the writing of the factors and
+  decomposition in monodromy_homotopies_io.adb.
+
+Sat 21 Oct 2017 : fixed write_components in monodromy_homotopies_io.
+  Reversed the order of writing a decomposition in monodromy_homotopies_io.adb
+  starting at the top dimension.
+
+Thu 19 Oct 2017 : added the parameter on the maximum number of loops to
+  monodromy_component_breakup, which changed drivers_to_factor_components.adb,
+  monodromy_homotopies.adb, and ts_newfac.adb.  No generic points at a level
+  implies no witness_factor at that level, fixed monodromy_homotopies.adb.
+  Corrected filter counts in homotopy_membership_filters.adb.
+
+Tue 17 Oct 2017 : new package monodromy_homotopies_io to write the output
+  of phc -B.
+
+Sun 15 Oct 2017 : extended monodromy homotopies with versions for Laurent
+  systems and for double double precision.  First complete versions for
+  the procedures in monodromy_homotopies which do not write to file.
+
+Wed 11 Oct 2017 : provide code for a Factor in monodromy_homotopies.adb.
+
+Tue 10 Oct 2017 : new package monodromy_homotopies to encapsulate the
+  classification of the witness sets for an irreducible decomposition.
+
+Sun 8 Oct 2017 : added extra information in the verbose mode in the
+  homotopy_membership_filters.adb.
+
+Sat 7 Oct 2017 : fixed a bug in homotopy_membership_tests.adb, removed
+  debugging printing in homotopy_membership_filters.adb.
+  Timings are returned in the homotopy_membership_filters.
+  Added counters on the number of witness points in each stage of the
+  junk removal filtering in homotopy_membership_filters.
+
+Thu 5 Oct 2017 : extended homotopy_membership_filters with procedures which
+  write their output to file, tested by ts_mbthom.adb.  Added filters to
+  homotopy_membership_filters to remove junk points from witness supersets.
+  Added double double and quad double versions of the junk removal filters
+  to homotopy_membership_filters.  Fixed several bugs.
+
+Wed 4 Oct 2017 : new package homotopy_membership_filters, to split solutions
+  with a homotopy membership test, tested by ts_mbthom.adb
+
+Thu 13 Jul 2017 : moved code from mainfac.adb to witness_sets_io.
+  Updated drivers_to_breakup_solutions so the names of the input and
+  output files passed at the command line are taken into account.
+  In monodromy_component_breakup.adb, fixed the flag for Laurent systems,
+  tested by ts_newfac.  Extended drivers_to_breakup_solution so phc -f
+  now factors witness sets defined by Laurent polynomial systems.
+
+Wed 12 Jul 2017 : new package drivers_to_breakup_solutions with code
+  refactored from ts_combfac.adb and mainfac.adb.
+  Extended drivers_to_breakup_solutions and drivers_to_factor_components
+  with versions for Laurent sytems.  Extended monodromy_component_breakup
+  which implemented the stubs in drivers_to_factor_components.adb.
+
+Tue 11 Jul 2017 : updated ts_combfac.adb with test routines for the 
+  combinatorial factorization of witness sets defined by Laurent systems.
+
+Sun 9 Jul 2017 : refactored code in homotopy_membership_tests and extended
+  to Laurent systems, tested by ts_mbthom.  Fixed a bug in ts_mbthom.
+  Bug fix in homotopy_membership_tests.adb.
+
+Wed 28 Jun 2017 : added writing of seed and version number to mainfac.adb
+  for reproducible homotopy memberhip test and monodromy.
+
+Wed 10 Aug 2016 : made homotopy_membership_tests.adb completely silent if
+  the verbose variable is set to false.
+
 Fri 18 Mar 2016 : updated sensitivity_of_factorization.adb for change in
   driver to the continuation procedures.
 

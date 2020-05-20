@@ -5,7 +5,6 @@ with Standard_Floating_Numbers;         use Standard_Floating_Numbers;
 with Double_Double_Numbers;             use Double_Double_Numbers;
 with Quad_Double_Numbers;               use Quad_Double_Numbers;
 with Standard_Complex_Numbers;
-with Standard_Complex_Numbers_io;       use Standard_Complex_Numbers_io;
 with DoblDobl_Complex_Numbers;
 with QuadDobl_Complex_Numbers;
 with Standard_Natural_Vectors_io;       use Standard_Natural_Vectors_io;
@@ -2457,6 +2456,25 @@ package body Checker_Homotopies is
     end loop;
   end Initialize_Moving_Plane;
 
+  function Is_Zone_A_Empty
+             ( locmap : Standard_Natural_Matrices.Matrix;
+               p : Standard_Natural_Vectors.Vector;
+               r,s,dc : integer32 ) return boolean is
+
+    res : boolean := true;
+
+  begin
+    for i in p'range loop
+      if integer32(p(i)) < r then
+       -- if p'last+1-i > p'last-dc+1
+        if p'last+1-i > p'last-dc+1 and locmap(integer32(p(i)),s+1) = 2
+         then res := false; exit;
+        end if;
+      end if;
+    end loop;
+    return res;
+  end Is_Zone_A_Empty;
+
   procedure First_Swap_Plane
               ( x : in out Standard_Complex_Poly_Matrices.Matrix;
                 r,big_r,dc,s : in integer32;
@@ -2472,19 +2490,11 @@ package body Checker_Homotopies is
     piv : constant integer32
         := Checker_Localization_Patterns.Rank(locmap,r+1,s+1);
     t : Term;
-    empty_zone_A : boolean;
+    empty_zone_A : constant boolean := Is_Zone_A_Empty(locmap,p,r,s,dc);
 
   begin
     t.dg := new Standard_Natural_Vectors.Vector'(1..np1 => 0);
     t.cf := Create(1.0);
-    empty_zone_A := true;
-    for i in p'range loop
-      if integer32(p(i)) < r then
-        if p'last+1-i > p'last-dc+1
-         then empty_zone_A := false; exit;
-        end if;
-      end if;
-    end loop;
     if not empty_zone_A
      then t.dg(piv) := 1;   -- multiply by y(r+1,s+1)
     end if;
@@ -2563,19 +2573,11 @@ package body Checker_Homotopies is
     piv : constant integer32
         := Checker_Localization_Patterns.Rank(locmap,r+1,s+1);
     t : Term;
-    empty_zone_A : boolean;
+    empty_zone_A : constant boolean := Is_Zone_A_Empty(locmap,p,r,s,dc);
 
   begin
     t.dg := new Standard_Natural_Vectors.Vector'(1..np1 => 0);
     t.cf := Create(integer(1));
-    empty_zone_A := true;
-    for i in p'range loop
-      if integer32(p(i)) < r then
-        if p'last+1-i > p'last-dc+1
-         then empty_zone_A := false; exit;
-        end if;
-      end if;
-    end loop;
     if not empty_zone_A
      then t.dg(piv) := 1;   -- multiply by y(r+1,s+1)
     end if;
@@ -2654,19 +2656,11 @@ package body Checker_Homotopies is
     piv : constant integer32
         := Checker_Localization_Patterns.Rank(locmap,r+1,s+1);
     t : Term;
-    empty_zone_A : boolean;
+    empty_zone_A : constant boolean := Is_Zone_A_Empty(locmap,p,r,s,dc);
 
   begin
     t.dg := new Standard_Natural_Vectors.Vector'(1..np1 => 0);
     t.cf := Create(integer(1));
-    empty_zone_A := true;
-    for i in p'range loop
-      if integer32(p(i)) < r then
-        if p'last+1-i > p'last-dc+1
-         then empty_zone_A := false; exit;
-        end if;
-      end if;
-    end loop;
     if not empty_zone_A
      then t.dg(piv) := 1;   -- multiply by y(r+1,s+1)
     end if;
@@ -2746,7 +2740,8 @@ package body Checker_Homotopies is
     piv : constant integer32
         := Checker_Localization_Patterns.Rank(locmap,r+1,s+1);
     t : Term;
-    empty_zone_A : boolean;
+    empty_zone_A : constant boolean := Is_Zone_A_Empty(locmap,p,r,s,dc);
+    failed : boolean := false;
 
   begin
    -- put_line(file,"the localization map : "); put(file,locmap);
@@ -2754,14 +2749,6 @@ package body Checker_Homotopies is
     put(file,"np1 = "); put(file,np1,1); new_line(file);
     t.dg := new Standard_Natural_Vectors.Vector'(1..np1 => 0);
     t.cf := Create(1.0);
-    empty_zone_A := true;
-    for i in p'range loop
-      if integer32(p(i)) < r then
-        if p'last+1-i > p'last-dc+1
-         then empty_zone_A := false; exit;
-        end if;
-      end if;
-    end loop;
     if not empty_zone_A then
       put_line(file,"empty_zone_A is false");
       t.dg(piv) := 1;   -- multiply by y(r+1,s+1)
@@ -2779,11 +2766,13 @@ package body Checker_Homotopies is
     for i in p'range loop
       if integer32(p(i)) < r then      -- in zones A and B
         if p'last+1-i > p'last-dc+1 then    -- in zone A
-          if locmap(integer32(p(i)),s+1) = 2 then
-            ind := Checker_Localization_Patterns.Rank
-                     (locmap,integer32(p(i)),s+1);
+          if locmap(integer32(p(i)),s+1) = 2 then -- why was this s+1?
+         -- if locmap(integer32(p(i)),s) = 2 then -- it must be s+1!
+            ind := Checker_Localization_Patterns.Rank -- because we take
+                     (locmap,integer32(p(i)),s+1);    -- the variable at s+1
             t.dg(ind) := 1; t.dg(np1) := 1; t.cf := Create(-1.0);
-            x(integer32(p(i)),s) := Create(t);
+            x(integer32(p(i)),s) := Create(t); -- is this a bug ???
+           -- x(integer32(p(i)),s+1) := Create(t); -- assign to column s?
             t.dg(ind) := 0; t.dg(np1) := 0; t.cf := Create(1.0);
           end if;
         elsif p'last+1-i < p'last-r+1 then -- in zone B
@@ -2819,14 +2808,16 @@ package body Checker_Homotopies is
         end if;
       end if;
     end loop;
-    t.dg(piv) := 1;
-    x(r+1,s+1) := Create(t);    -- x(r+1,s+1)*m(r+1) for column s+1
-    t.dg(piv) := 0;
+   -- if locmap(r+1,s+1) = 2 then   -- only assign to free position!
+      t.dg(piv) := 1;
+      x(r+1,s+1) := Create(t);    -- x(r+1,s+1)*m(r+1) for column s+1
+      t.dg(piv) := 0;
+   -- end if;
     x(big_r,s+1) := Create(t);  -- m(R) in column s+1 
     for i in p'range loop
       if integer32(p(i)) /= r and integer32(p(i)) /= r+1
                               and integer32(p(i)) /= big_r then
-       -- if locmap(p(i),s+1) = 2 then
+        --if locmap(integer32(p(i)),s+1) = 2 then -- was guarded before!
           ind := Checker_Localization_Patterns.Rank
                    (locmap,integer32(p(i)),s+1);
         if ind in t.dg'range then
@@ -2844,10 +2835,17 @@ package body Checker_Homotopies is
           put(file," for p("); put(file,i,1); put(file,") = ");
           put(file,p(i),1); put(file," and s+1 = "); put(file,s+1,1);
           new_line(file);
+          failed := true;
         end if;
-       -- end if;
+        --end if; -- placed if again
       end if;
     end loop;
+   -- if failed then
+   --   put_line(file,"the localization map for failed indices :");
+   --   put(file,locmap);
+   -- end if;
+    put_line(file,"the localization map : "); put(file,locmap);
+    put_line(file,"the polynomial matrix of indeterminates :"); put(file,x);
     Clear(t);
   end First_Swap_Plane;
 
@@ -2867,7 +2865,7 @@ package body Checker_Homotopies is
     piv : constant integer32
         := Checker_Localization_Patterns.Rank(locmap,r+1,s+1);
     t : Term;
-    empty_zone_A : boolean;
+    empty_zone_A : constant boolean := Is_Zone_A_Empty(locmap,p,r,s,dc);
 
   begin
    -- put_line(file,"the localization map : "); put(file,locmap);
@@ -2875,14 +2873,6 @@ package body Checker_Homotopies is
     put(file,"np1 = "); put(file,np1,1); new_line(file);
     t.dg := new Standard_Natural_Vectors.Vector'(1..np1 => 0);
     t.cf := Create(integer(1));
-    empty_zone_A := true;
-    for i in p'range loop
-      if integer32(p(i)) < r then
-        if p'last+1-i > p'last-dc+1
-         then empty_zone_A := false; exit;
-        end if;
-      end if;
-    end loop;
     if not empty_zone_A then
       put_line(file,"empty_zone_A is false");
       t.dg(piv) := 1;   -- multiply by y(r+1,s+1)
@@ -2988,7 +2978,7 @@ package body Checker_Homotopies is
     piv : constant integer32
         := Checker_Localization_Patterns.Rank(locmap,r+1,s+1);
     t : Term;
-    empty_zone_A : boolean;
+    empty_zone_A : constant boolean := Is_Zone_A_Empty(locmap,p,r,s,dc);
 
   begin
    -- put_line(file,"the localization map : "); put(file,locmap);
@@ -2996,14 +2986,6 @@ package body Checker_Homotopies is
     put(file,"np1 = "); put(file,np1,1); new_line(file);
     t.dg := new Standard_Natural_Vectors.Vector'(1..np1 => 0);
     t.cf := Create(integer(1));
-    empty_zone_A := true;
-    for i in p'range loop
-      if integer32(p(i)) < r then
-        if p'last+1-i > p'last-dc+1
-         then empty_zone_A := false; exit;
-        end if;
-      end if;
-    end loop;
     if not empty_zone_A then
       put_line(file,"empty_zone_A is false");
       t.dg(piv) := 1;   -- multiply by y(r+1,s+1)

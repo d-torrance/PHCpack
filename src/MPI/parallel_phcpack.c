@@ -9,6 +9,7 @@
 #include "../Lib/phcpack.h"
 #include "../Lib/syscon.h"
 #include "../Lib/solcon.h"
+#include "../Lib/jump_track.h"
 #include "parallel_phcpack.h"
 
 #define v 0  /* verbose flag:
@@ -18,8 +19,7 @@
 
 void dimension_broadcast ( int myid, int *n )
 {
-   int fail,m,*b;
-   double *c;   
+   int fail,m;
 
    if(v>0) printf("Node %d has entered broadcast_dimension.\n", myid);
 
@@ -38,6 +38,90 @@ void dimension_broadcast ( int myid, int *n )
    }
 
    if(v>0) printf("Node %d is leaving broadcast_dimension.\n", myid);
+}
+
+void standard_dimensions_broadcast ( int myid, int *nbequ, int *nbvar )
+{
+   int fail,m;
+
+   if(v>0) printf("Node %d has entered dimensions_broadcast.\n", myid);
+
+   MPI_Bcast(nbequ,1,MPI_INT,0,MPI_COMM_WORLD);  
+   MPI_Bcast(nbvar,1,MPI_INT,0,MPI_COMM_WORLD);  
+
+   if(myid != 0)
+   {
+      if(v>0) 
+      {
+          printf("Node %d has the number of equations as %d.\n", myid, *nbequ);
+          printf("Node %d has the number of variables as %d.\n", myid, *nbvar);
+      }
+      /* initialize container */
+      fail = syscon_initialize_number_of_standard_polynomials(*nbequ);
+      if(v>0)
+      {  /* get dimension as test */
+         fail = syscon_number_of_standard_polynomials(&m);
+         printf("  and initialized container with dimension %d.\n", m);
+      }
+   }
+
+   if(v>0) printf("Node %d is leaving dimensions_broadcast.\n", myid);
+}
+
+void dobldobl_dimensions_broadcast ( int myid, int *nbequ, int *nbvar )
+{
+   int fail,m;
+
+   if(v>0) printf("Node %d has entered dimensions_broadcast.\n", myid);
+
+   MPI_Bcast(nbequ,1,MPI_INT,0,MPI_COMM_WORLD);  
+   MPI_Bcast(nbvar,1,MPI_INT,0,MPI_COMM_WORLD);  
+
+   if(myid != 0)
+   {
+      if(v>0) 
+      {
+          printf("Node %d has the number of equations as %d.\n", myid, *nbequ);
+          printf("Node %d has the number of variables as %d.\n", myid, *nbvar);
+      }
+      /* initialize container */
+      fail = syscon_initialize_number_of_dobldobl_polynomials(*nbequ);
+      if(v>0)
+      {  /* get dimension as test */
+         fail = syscon_number_of_dobldobl_polynomials(&m);
+         printf("  and initialized container with dimension %d.\n", m);
+      }
+   }
+
+   if(v>0) printf("Node %d is leaving dimensions_broadcast.\n", myid);
+}
+
+void quaddobl_dimensions_broadcast ( int myid, int *nbequ, int *nbvar )
+{
+   int fail,m;
+
+   if(v>0) printf("Node %d has entered dimensions_broadcast.\n", myid);
+
+   MPI_Bcast(nbequ,1,MPI_INT,0,MPI_COMM_WORLD);  
+   MPI_Bcast(nbvar,1,MPI_INT,0,MPI_COMM_WORLD);  
+
+   if(myid != 0)
+   {
+      if(v>0) 
+      {
+          printf("Node %d has the number of equations as %d.\n", myid, *nbequ);
+          printf("Node %d has the number of variables as %d.\n", myid, *nbvar);
+      }
+      /* initialize container */
+      fail = syscon_initialize_number_of_quaddobl_polynomials(*nbequ);
+      if(v>0)
+      {  /* get dimension as test */
+         fail = syscon_number_of_quaddobl_polynomials(&m);
+         printf("  and initialized container with dimension %d.\n", m);
+      }
+   }
+
+   if(v>0) printf("Node %d is leaving dimensions_broadcast.\n", myid);
 }
 
 void monomials_broadcast ( int myid, int n )
@@ -63,6 +147,64 @@ void monomials_broadcast ( int myid, int n )
          MPI_Bcast(cff,2,MPI_DOUBLE,0,MPI_COMM_WORLD); 
          MPI_Bcast(exp,n,MPI_INT,0,MPI_COMM_WORLD); 
          if(myid != 0) fail = syscon_add_standard_term(i,n,exp,cff);
+      }
+   }
+
+   if(v>0) printf("Node %d is about to leave monomials_broadcast.\n", myid);
+}
+
+void dobldobl_monomials_broadcast ( int myid, int n )
+{
+   double cff[4];
+   int i,j,exp[n],mm,fail;
+
+   if(v>0) printf("Node %d has entered monomials_broadcast.\n", myid);
+
+   for(i=1; i<=n; i++)
+   {
+      if(myid == 0)
+      {
+         fail = syscon_number_of_dobldobl_terms(i,&mm); /* get #monomials */
+         if(v>1) printf("Polynomial %d has %d monomials.\n",i,mm);
+      }
+
+      MPI_Bcast(&mm,1,MPI_INT,0,MPI_COMM_WORLD);
+
+      for(j=1; j<=mm; j++)    /* broadcast j-th term of i-th polynomial */
+      {
+         if(myid == 0) fail = syscon_retrieve_dobldobl_term(i,j,n,exp,cff); 
+         MPI_Bcast(cff,4,MPI_DOUBLE,0,MPI_COMM_WORLD); 
+         MPI_Bcast(exp,n,MPI_INT,0,MPI_COMM_WORLD); 
+         if(myid != 0) fail = syscon_add_dobldobl_term(i,n,exp,cff);
+      }
+   }
+
+   if(v>0) printf("Node %d is about to leave monomials_broadcast.\n", myid);
+}
+
+void quaddobl_monomials_broadcast ( int myid, int n )
+{
+   double cff[8];
+   int i,j,exp[n],mm,fail;
+
+   if(v>0) printf("Node %d has entered monomials_broadcast.\n", myid);
+
+   for(i=1; i<=n; i++)
+   {
+      if(myid == 0)
+      {
+         fail = syscon_number_of_quaddobl_terms(i,&mm); /* get #monomials */
+         if(v>1) printf("Polynomial %d has %d monomials.\n",i,mm);
+      }
+
+      MPI_Bcast(&mm,1,MPI_INT,0,MPI_COMM_WORLD);
+
+      for(j=1; j<=mm; j++)    /* broadcast j-th term of i-th polynomial */
+      {
+         if(myid == 0) fail = syscon_retrieve_quaddobl_term(i,j,n,exp,cff); 
+         MPI_Bcast(cff,8,MPI_DOUBLE,0,MPI_COMM_WORLD); 
+         MPI_Bcast(exp,n,MPI_INT,0,MPI_COMM_WORLD); 
+         if(myid != 0) fail = syscon_add_quaddobl_term(i,n,exp,cff);
       }
    }
 
@@ -247,23 +389,26 @@ void solutions_broadcast ( int myid, int nbsols, int n )
    if(myid == 0) printf("\n");
 }
 
-void solutions_distribute ( int myid, int nbsols, int n, int nprocs,
-                            int *solnum )
+void solutions_distribute
+ ( int myid, int nbsols, int n, int nprocs, int *solnum )
 {
-   int i,k,m,fail,dest;
-   double sol[2*n+5];
+   const int lensol = 2*n+5;
+   int i,k,m,fail,dest,idx;
+   double sol[lensol];
    MPI_Status status;
 
    if(myid == 0)
    {
+      fail = solcon_retrieve_next_standard_initialize();
       for(k=1; k<=nbsols; k++)
       {
          dest = k%(nprocs-1);
          if(dest == 0) dest=nprocs-1;    
-         fail = solcon_retrieve_standard_solution(n,k,&m,sol);
+         // fail = solcon_retrieve_standard_solution(n,k,&m,sol);
+         fail = solcon_retrieve_next_standard_solution(n,&idx,&m,sol);
          m = k;       /* multiplicity field labels solution ID */
          MPI_Send(&m,1,MPI_INT,dest,SEND_SMUL,MPI_COMM_WORLD);
-         MPI_Send(sol,2*n+5,MPI_DOUBLE,dest,SEND_SSOL,MPI_COMM_WORLD);
+         MPI_Send(sol,lensol,MPI_DOUBLE,dest,SEND_SSOL,MPI_COMM_WORLD);
          if(v>0) printf("Root sends solution %d to node %d.\n",k,dest);
       }
    }
@@ -274,18 +419,93 @@ void solutions_distribute ( int myid, int nbsols, int n, int nprocs,
       for(k=1; k<=*solnum; k++)
       {
          MPI_Recv(&m,1,MPI_INT,0,SEND_SMUL,MPI_COMM_WORLD,&status);
-         MPI_Recv(sol,2*n+5,MPI_DOUBLE,0,SEND_SSOL,MPI_COMM_WORLD,&status); 
+         MPI_Recv(sol,lensol,MPI_DOUBLE,0,SEND_SSOL,MPI_COMM_WORLD,&status); 
          fail = solcon_append_standard_solution(n,m,sol);
          if(v>0) printf("Node %d receives solution %d.\n",myid,m); 
       }
    }
 }
 
-void solutions_collect ( int myid, int nbsols, int n,
-                         int numprocs, int mysolnum )
+void dobldobl_solutions_distribute
+ ( int myid, int nbsols, int n, int nprocs, int *solnum, int verbose )
 {
+   const int lensol = 4*n+10;
+   int i,k,m,fail,dest,idx;
+   double sol[lensol];
+   MPI_Status status;
+
+   if(myid == 0)
+   {
+      fail = solcon_retrieve_next_dobldobl_initialize();
+      for(k=1; k<=nbsols; k++)
+      {
+         dest = k%(nprocs-1);
+         if(dest == 0) dest=nprocs-1;    
+         // fail = solcon_retrieve_dobldobl_solution(n,k,&m,sol);
+         fail = solcon_retrieve_next_dobldobl_solution(n,&idx,&m,sol);
+         m = k;       /* multiplicity field labels solution ID */
+         MPI_Send(&m,1,MPI_INT,dest,SEND_SMUL,MPI_COMM_WORLD);
+         MPI_Send(sol,lensol,MPI_DOUBLE,dest,SEND_SSOL,MPI_COMM_WORLD);
+         if(verbose>0) printf("Root sends solution %d to node %d.\n",k,dest);
+      }
+   }
+   else
+   {
+      *solnum = nbsols/(nprocs-1);
+      if(myid<=(nbsols%(nprocs-1))) *solnum = *solnum+1;
+      for(k=1; k<=*solnum; k++)
+      {
+         MPI_Recv(&m,1,MPI_INT,0,SEND_SMUL,MPI_COMM_WORLD,&status);
+         MPI_Recv(sol,lensol,MPI_DOUBLE,0,SEND_SSOL,MPI_COMM_WORLD,&status); 
+         fail = solcon_append_dobldobl_solution(n,m,sol);
+         if(verbose>0) printf("Node %d receives solution %d.\n",myid,m); 
+      }
+   }
+}
+
+void quaddobl_solutions_distribute
+ ( int myid, int nbsols, int n, int nprocs, int *solnum, int verbose )
+{
+   const int lensol = 8*n+20;
+   int i,k,m,fail,dest,idx;
+   double sol[lensol];
+   MPI_Status status;
+
+   if(myid == 0)
+   {
+      fail = solcon_retrieve_next_quaddobl_initialize();
+      for(k=1; k<=nbsols; k++)
+      {
+         dest = k%(nprocs-1);
+         if(dest == 0) dest=nprocs-1;    
+         // fail = solcon_retrieve_quaddobl_solution(n,k,&m,sol);
+         fail = solcon_retrieve_next_quaddobl_solution(n,&idx,&m,sol);
+         m = k;       /* multiplicity field labels solution ID */
+         MPI_Send(&m,1,MPI_INT,dest,SEND_SMUL,MPI_COMM_WORLD);
+         MPI_Send(sol,lensol,MPI_DOUBLE,dest,SEND_SSOL,MPI_COMM_WORLD);
+         if(verbose>0) printf("Root sends solution %d to node %d.\n",k,dest);
+      }
+   }
+   else
+   {
+      *solnum = nbsols/(nprocs-1);
+      if(myid<=(nbsols%(nprocs-1))) *solnum = *solnum+1;
+      for(k=1; k<=*solnum; k++)
+      {
+         MPI_Recv(&m,1,MPI_INT,0,SEND_SMUL,MPI_COMM_WORLD,&status);
+         MPI_Recv(sol,lensol,MPI_DOUBLE,0,SEND_SSOL,MPI_COMM_WORLD,&status); 
+         fail = solcon_append_quaddobl_solution(n,m,sol);
+         if(verbose>0) printf("Node %d receives solution %d.\n",myid,m); 
+      }
+   }
+}
+
+void solutions_collect
+ ( int myid, int nbsols, int n, int numprocs, int mysolnum )
+{
+   const int lensol = 2*n+6;
    int k,m,fail,dest;
-   double sol[2*n+6];  /* very important to send "m" along with "sol" */
+   double sol[lensol];  /* very important to send "m" along with "sol" */
    MPI_Status status;
 
    if(myid == 0) fail = solcon_clear_standard_solutions(); 
@@ -295,17 +515,17 @@ void solutions_collect ( int myid, int nbsols, int n,
       for(k=1; k<=mysolnum; k++)
       {
          fail = solcon_retrieve_standard_solution(n,k,&m,sol);
-         sol[2*n+5] = (double) m;  /* m is last entry of array sol */
-         MPI_Send(sol,2*n+6,MPI_DOUBLE,0,SEND_TSOL,MPI_COMM_WORLD);
+         sol[lensol-1] = (double) m;  /* m is last entry of array sol */
+         MPI_Send(sol,lensol,MPI_DOUBLE,0,SEND_TSOL,MPI_COMM_WORLD);
       }
    }
    else
    {
       for(k=1; k<=nbsols; k++)
       {
-         MPI_Recv(sol,2*n+6,MPI_DOUBLE,MPI_ANY_SOURCE,SEND_TSOL,
+         MPI_Recv(sol,lensol,MPI_DOUBLE,MPI_ANY_SOURCE,SEND_TSOL,
                   MPI_COMM_WORLD,&status);
-         m = (int) sol[2*n+5];
+         m = (int) sol[lensol-1];
          fail = solcon_append_standard_solution(n,m,sol);
       }
    }
@@ -313,10 +533,88 @@ void solutions_collect ( int myid, int nbsols, int n,
    if(v>1)
    {
       printf("After collect, node %d has in its container:\n",myid);
-      fail = solcon_write_solutions();
+      fail = solcon_write_standard_solutions();
    }
 
    if(myid != 0) fail = solcon_clear_standard_solutions();
+}
+
+void dobldobl_solutions_collect
+ ( int myid, int nbsols, int n, int numprocs, int mysolnum )
+{
+   const int lensol = 4*n+11;
+   int k,m,fail,dest;
+   double sol[lensol];  /* very important to send "m" along with "sol" */
+   MPI_Status status;
+
+   if(myid == 0) fail = solcon_clear_dobldobl_solutions(); 
+
+   if(myid != 0)
+   {
+      for(k=1; k<=mysolnum; k++)
+      {
+         fail = solcon_retrieve_dobldobl_solution(n,k,&m,sol);
+         sol[lensol-1] = (double) m;  /* m is last entry of array sol */
+         MPI_Send(sol,lensol,MPI_DOUBLE,0,SEND_TSOL,MPI_COMM_WORLD);
+      }
+   }
+   else
+   {
+      for(k=1; k<=nbsols; k++)
+      {
+         MPI_Recv(sol,lensol,MPI_DOUBLE,MPI_ANY_SOURCE,SEND_TSOL,
+                  MPI_COMM_WORLD,&status);
+         m = (int) sol[lensol-1];
+         fail = solcon_append_dobldobl_solution(n,m,sol);
+      }
+   }
+  
+   if(v>1)
+   {
+      printf("After collect, node %d has in its container:\n",myid);
+      fail = solcon_write_dobldobl_solutions();
+   }
+
+   if(myid != 0) fail = solcon_clear_dobldobl_solutions();
+}
+
+void quaddobl_solutions_collect
+ ( int myid, int nbsols, int n, int numprocs, int mysolnum )
+{
+   const int lensol = 8*n+21;
+   int k,m,fail,dest;
+   double sol[lensol];  /* very important to send "m" along with "sol" */
+   MPI_Status status;
+
+   if(myid == 0) fail = solcon_clear_quaddobl_solutions(); 
+
+   if(myid != 0)
+   {
+      for(k=1; k<=mysolnum; k++)
+      {
+         fail = solcon_retrieve_quaddobl_solution(n,k,&m,sol);
+         sol[lensol-1] = (double) m;  /* m is last entry of array sol */
+         MPI_Send(sol,lensol,MPI_DOUBLE,0,SEND_TSOL,MPI_COMM_WORLD);
+      }
+   }
+   else
+   {
+      for(k=1; k<=nbsols; k++)
+      {
+         MPI_Recv(sol,lensol,MPI_DOUBLE,MPI_ANY_SOURCE,SEND_TSOL,
+                  MPI_COMM_WORLD,&status);
+         m = (int) sol[lensol-1];
+         fail = solcon_append_quaddobl_solution(n,m,sol);
+      }
+   }
+  
+   if(v>1)
+   {
+      printf("After collect, node %d has in its container:\n",myid);
+      fail = solcon_write_quaddobl_solutions();
+   }
+
+   if(myid != 0) fail = solcon_clear_quaddobl_solutions();
 }
 
 void print_monomials ( void ) 

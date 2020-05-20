@@ -84,6 +84,29 @@ package Drivers_for_Schubert_Induction is
   -- ON RETURN :
   --   finsum   the final sum of solutions.
 
+  function Is_Valid_Bracket
+             ( n : natural32; b : Bracket;
+               verbose : boolean := true ) return boolean;
+
+  -- DESCRIPTION :
+  --   A bracket is valid if all its entries are in the range 1..n
+  --   and if its entries are strictly monotone increasing.
+  --   If verbose, then the offending bracket with the reason for
+  --   it not being valid are shown. 
+  --   Returns true if the bracket if valid, returns false otherwise.
+
+  function Is_Valid_Intersection_Condition
+             ( n : natural32; bm : Bracket_Monomial;
+               verbose : boolean := true ) return boolean;
+
+  -- DESCRIPTION :
+  --   A bracket monomial is a valid intersection condition if
+  --   (1) the entries in each bracket in bm lie between 1 and n; and
+  --   (2) the entries in each bracket are monotone increasing.  
+  --   If verbose, then error messages are written to screen.
+  --   Returns true if bm represents a valid intersection condition,
+  --   returns false otherwise.
+
   procedure Resolve_Intersection_Condition ( n : in natural32 );
 
   -- DESCRIPTION :
@@ -112,13 +135,49 @@ package Drivers_for_Schubert_Induction is
   --   rows     position of rows of white checkers;
   --   cols     position of columns of white checkers.
 
+  function Standard_System_Solved
+              ( n,k : integer32;
+                q,rows,cols : Standard_Natural_Vectors.Vector;
+                minrep : boolean;
+                cnds : Standard_Natural_VecVecs.Link_to_VecVec;
+                vfs : Standard_Complex_VecMats.VecMat ) 
+              return Standard_Complex_Poly_Systems.Link_to_Poly_Sys;
+  function DoblDobl_System_Solved
+              ( n,k : integer32;
+                q,rows,cols : Standard_Natural_Vectors.Vector;
+                minrep : boolean;
+                cnds : Standard_Natural_VecVecs.Link_to_VecVec;
+                vfs : DoblDobl_Complex_VecMats.VecMat ) 
+              return DoblDobl_Complex_Poly_Systems.Link_to_Poly_Sys;
+  function QuadDobl_System_Solved
+              ( n,k : integer32;
+                q,rows,cols : Standard_Natural_Vectors.Vector;
+                minrep : boolean;
+                cnds : Standard_Natural_VecVecs.Link_to_VecVec;
+                vfs : QuadDobl_Complex_VecMats.VecMat ) 
+              return QuadDobl_Complex_Poly_Systems.Link_to_Poly_Sys;
+
+  -- DESCRIPTION :
+  --   Returns the polynomial system solved for in standard double,
+  --   double double, or quad double precision.
+
+  -- ON ENTRY :
+  --   n        ambient dimension;
+  --   k        dimension of the solution planes;
+  --   q        permutation defines the location of the black checkers;
+  --   rows     row positions for white checkers
+  --   cols     columns of white checkers of resolved condition;
+  --   minrep   if an efficient problem was use to solve the problem;
+  --   cnds     conditions kept fixed during flag continuation;
+  --   vfs      fixed flags, vfs'range = cnds'range.
+
   procedure Write_Results
               ( file : in file_type; n,k : in integer32;
                 q,rows,cols : in Standard_Natural_Vectors.Vector;
                 minrep : in boolean;
                 cnds : in Standard_Natural_VecVecs.Link_to_VecVec;
                 vfs : in Standard_Complex_VecMats.VecMat;
-                sols : in Standard_Complex_Solutions.Solution_List;
+                sols : in out Standard_Complex_Solutions.Solution_List;
                 fsys : out Standard_Complex_Poly_Systems.Link_to_Poly_Sys );
   procedure Write_Results
               ( file : in file_type; n,k : in integer32;
@@ -126,7 +185,7 @@ package Drivers_for_Schubert_Induction is
                 minrep : in boolean;
                 cnds : in Standard_Natural_VecVecs.Link_to_VecVec;
                 vfs : in DoblDobl_Complex_VecMats.VecMat;
-                sols : in DoblDobl_Complex_Solutions.Solution_List;
+                sols : in out DoblDobl_Complex_Solutions.Solution_List;
                 fsys : out DoblDobl_Complex_Poly_Systems.Link_to_Poly_Sys );
   procedure Write_Results
               ( file : in file_type; n,k : in integer32;
@@ -134,7 +193,7 @@ package Drivers_for_Schubert_Induction is
                 minrep : in boolean;
                 cnds : in Standard_Natural_VecVecs.Link_to_VecVec;
                 vfs : in QuadDobl_Complex_VecMats.VecMat;
-                sols : in QuadDobl_Complex_Solutions.Solution_List;
+                sols : in out QuadDobl_Complex_Solutions.Solution_List;
                 fsys : out QuadDobl_Complex_Poly_Systems.Link_to_Poly_Sys );
 
   -- DESCRIPTION :
@@ -153,7 +212,8 @@ package Drivers_for_Schubert_Induction is
   --   sols     solution k-planes.
 
   -- ON RETURN :
-  --   fsys     the polynomial system representing the conditions.
+  --   fsys     the polynomial system representing the conditions;
+  --   sols     solutions after application of the root refiner.
 
   function Random_Flags
              ( n,m : integer32 ) return Standard_Complex_VecMats.VecMat;
@@ -213,7 +273,7 @@ package Drivers_for_Schubert_Induction is
   procedure Reporting_Moving_Flag_Continuation
               ( n,k : in integer32; tol : in double_float;
                 rows,cols : in Standard_Natural_Vectors.Vector;
-                verify,minrep : in boolean;
+                verify,minrep,tosqr : in boolean;
                 cnds : in Standard_Natural_VecVecs.Link_to_VecVec );
 
   -- DESCRIPTION :
@@ -229,13 +289,14 @@ package Drivers_for_Schubert_Induction is
   --   cols     columns of white checkers of resolved condition;
   --   verify   flag to indicate whether diagnostic verification is needed;
   --   minrep   if an efficient problem formulation is to be used;
+  --   tosqr    flag to square the overdetermined homotopies;
   --   cnds     conditions kept fixed during flag continuation.
 
   procedure Reporting_Moving_Flag_Continuation
               ( file : in file_type;
                 n,k : in integer32; tol : in double_float;
                 rows,cols : in Standard_Natural_Vectors.Vector;
-                verify,minrep : in boolean;
+                verify,minrep,tosqr : in boolean;
                 cnds : in Standard_Natural_VecVecs.Link_to_VecVec );
 
   -- DESCRIPTION :
@@ -252,13 +313,14 @@ package Drivers_for_Schubert_Induction is
   --   cols     columns of white checkers of resolved condition;
   --   verify   flag to indicate if diagnostic verification is needed;
   --   minrep   if an efficient problem formulation is to be used;
+  --   tosqr    flag to square the overdetermined homotopies;
   --   cnds     conditions kept fixed during flag continuation.
 
   procedure Reporting_Moving_Flag_Continuation
               ( file : in file_type; tune : in boolean;
                 n,k : in integer32; tol : in double_float;
                 rows,cols : in Standard_Natural_Vectors.Vector;
-                verify,minrep : in boolean;
+                verify,minrep,tosqr : in boolean;
                 cnds : in Standard_Natural_VecVecs.Link_to_VecVec;
                 sols : out Standard_Complex_Solutions.Solution_list;
                 fsys : out Standard_Complex_Poly_Systems.Link_to_Poly_Sys;
@@ -279,6 +341,7 @@ package Drivers_for_Schubert_Induction is
   --   cols     columns of white checkers of resolved condition;
   --   verify   flag to indicate whether diagnostic verification is needed;
   --   minrep   if an efficient problem formulation is to be used;
+  --   tosqr    flag to square the overdetermined homotopies;
   --   cnds     conditions kept fixed during flag continuation.
 
   -- ON RETURN :

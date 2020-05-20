@@ -9,16 +9,10 @@ phcpy Documentation Contents
 ============================
 
 .. toctree::
-   :maxdepth: 2
+   :maxdepth: 3
 
    welcome
-   blackbox
-   pathtrack
-   posdimsols
-   examfams
-   numschub
-   newtopes
-   phcbwulf
-   modphcpy2c2
-   about
+   usecases
+   userman
+   refman
    indices

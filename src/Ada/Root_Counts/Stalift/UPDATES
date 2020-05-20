@@ -1,3 +1,73 @@
+Fri 14 Jun 2019 : added verbose level to floating_polyhedral_continuation,
+  and some debugging messages to stable_polyhedral_continuation.adb.
+  Updated drivers_for_mixedvol_algorithm.adb so phc -m also writes the
+  solutions with zero coordinates to the output file.
+
+Sat 8 Jun 2019 : updated {integer,floating,dobldobl,quaddobl}_polyhedral_
+  continuation.adb for compiler warnings.
+
+Fri 7 Jun 2019 : added the verbose level to the procdures in
+  stable_polyhedral_continuation, updated drivers_for_mixedvol_algorithm.adb.
+
+Thu 6 Jun 2019 : added the verbose level to the top 6 driver procedures in
+  drivers_for_mixedvol_algorithm and then added the verbose level to all
+  main procedures in drivers_for_mixedvol_algorithm.
+
+Tue 4 Jun 2019 : removed superfluous arguments from procedures in
+  stable_polyhedral_continuation.
+
+Thu 31 May 2018 : added new blackbox to drivers_for_demics_algorithm to
+  compute the stable mixed volume with DEMiCs.
+
+Wed 30 May 2018 : for stable mixed volumes, the start system needs be based
+  on the original supports, without artificial origins, fixed this in
+  drivers_for_demics_algorithm which now computes the solutions which
+  zero coordinate values correctly.  Added versions for ordinary polynomial
+  systems to drivers_for_demics_algorithm.
+
+Tue 29 May 2018 : changes in drivers_for_demics_algorithm for solving a
+  random coefficient system after stable mixed volume computation.
+  Added drivers for poly continuation to drivers_for_demics_algorithm.adb.
+
+Mon 28 May 2018 : extended main driver in drivers_for_demics_algorithm with
+  an extra parameter to pass the number of tasks.
+  Updated drivers_for_demics_algorithm so the pipelined polyhedral homotopies
+  are accessible from within phc -m.  For ordinary polynomial systems, added
+  the computation of the lifting bound to compute the stable mixed volume,
+  in drivers_for_demics_algorithm, so the stable mixed volume can now also
+  be computed with demics.
+
+Sun 20 May 2018 : added application of polyhedral homotopies to the
+  drivers_for_demics_algorithm.
+
+Sat 19 May 2018 : ask for monitoring in drivers_for_demics_algorithm.adb.
+
+Tue 15 May 2018 : added blackbox demics call in drivers_for_demics_algorithm,
+  tested by the new test procedure ts_demics.
+
+Mon 14 May 2018 : new package drivers_for_demics_algorithm to call DEMiCs.
+  Exposed the prompting for file in drivers_for_static_lifting.ads,
+  applied in drivers_for_demics_algorithm.adb to write the cells to file.
+
+Fri 23 Mar 2018 : to induced_permutations, added functions to remove the
+  artificial origins from a lists of lifted supports.
+  Fixed error in induced_permutations.ads.
+
+Mon 10 Oct 2016 : new test function ts_userlift.adb to isolate to application
+  of user defined integer lifting for a regular mixed-cell configuration.
+
+Thu 6 Oct 2016 : added a function to integer_lifting_utilities to extract the
+  supports from a mixed-cell configuration.
+
+Sun 11 Sep 2016 : added silent versions to drivers_for_static_lifting,
+  of the drivers to compute and refine the mixed cell configuration.
+
+Sat 10 Sep 2016 : moved a procedure from the body to the specification in
+  drivers_for_static_lifting.
+
+Tue 10 May 2016 : fixed stable_polyhedral_continuation.adb to track paths
+  defined by semi-mixed stable cells.  Also fixed for dd/qd arithmetic.
+  
 Fri 11 Dec 2015 : added drivers to the pipelined polyhedral trackers to
   drivers_for_mixedvol_algorithm.adb.
 

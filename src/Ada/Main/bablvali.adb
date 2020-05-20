@@ -1,116 +1,71 @@
 with text_io;                            use text_io;
 with Standard_Natural_Numbers;           use Standard_Natural_Numbers;
-with Standard_Natural_Numbers_io;        use Standard_Natural_Numbers_io;
-with Standard_Integer_Numbers;           use Standard_Integer_Numbers;
 with Standard_Integer_Numbers_io;        use Standard_Integer_Numbers_io;
-with Timing_Package;                     use Timing_Package;
 with Communications_with_User;           use Communications_with_User;
-with File_Scanning;                      use File_Scanning;
-with Standard_Floating_Numbers;          use Standard_Floating_Numbers;
-with Standard_Floating_Numbers_io;       use Standard_Floating_Numbers_io;
+with Standard_Complex_Laurentials;
 with Standard_Complex_Poly_Systems;      use Standard_Complex_Poly_Systems;
-with Standard_Complex_Poly_Systems_io;   use Standard_Complex_Poly_Systems_io;
+with Standard_Complex_Laur_Systems;      use Standard_Complex_Laur_Systems;
+with Standard_Complex_Laur_Systems_io;   use Standard_Complex_Laur_Systems_io;
+with Standard_Laur_Poly_Convertors;
 with Standard_Complex_Solutions;         use Standard_Complex_Solutions;
-with Standard_Complex_Solutions_io;      use Standard_Complex_Solutions_io;
-with Standard_Root_Refiners;             use Standard_Root_Refiners;
+with Black_Box_Root_Refiners;
+with Prompt_for_Systems;
+with Prompt_for_Solutions;
 
-procedure bablvali ( infilename,outfilename : in string ) is
+procedure bablvali ( infilename,outfilename : in string;
+                     verbose : in integer32 := 0 ) is
 
-  lp : Link_to_Poly_Sys;
-  sysonfile : boolean;
+  procedure Refine ( file : in out file_type; lp : in Link_to_Laur_Sys;
+                     sysonfile : in boolean ) is
 
-  procedure Read_System ( file : in out file_type; filename : in string ) is
+  -- DESCRIPTION :
+  --   Calls the root refiner on the system lp,
+  --   reading the solutions from file if sysonfile.
+
+    outfile : file_type;
+    sols : Solution_List;
+    nbvar : constant natural32
+          := Standard_Complex_Laurentials.Number_of_Unknowns(lp(lp'first));
+
   begin
-    if filename /= "" then
-      Open(file,in_file,filename);
-      get(file,lp);
-      sysonfile := true;
-    else
-      sysonfile := false;
+    Create_Output_File(outfile,outfilename);
+    if lp'last = integer32(nbvar)
+     then put(outfile,natural32(lp'last),lp.all);
+     else put(outfile,natural32(lp'last),nbvar,lp.all);
     end if;
-  exception
-    when others => put_line("Something is wrong with argument file...");
-                   sysonfile := false;
-                   lp := null; return;
-  end Read_System;
-
-  procedure Refine_Roots
-               ( file : in file_type; sols : in out Solution_List ) is
-
-    epsxa,epsfa : constant double_float := 1.0E-8;
-    tolsing : constant double_float := 1.0E-8;
-    maxit : constant natural32 := 3;
-    numb : natural32 := 0;
-    deflate : boolean := false;
-    refsols : Solution_List;
-    timer : Timing_Widget;
-
-  begin
-    new_line(file);
-    put_line(file,"ROOT REFINING PARAMETERS");
-    put(file,"  tolerance for error on the root : ");
-    put(file,epsxa,2,3,3); new_line(file);
-    put(file,"  tolerance for residual          : ");
-    put(file,epsfa,2,3,3); new_line(file);
-    put(file,"  tolerance for singular roots    : ");
-    put(file,tolsing,2,3,3); new_line(file);
-    put(file,"  maximum number of iterations    : ");
-    put(file,maxit,2); new_line(file);
-    tstart(timer);
-    Reporting_Root_Refiner
-      (file,lp.all,sols,refsols,epsxa,epsfa,tolsing,numb,maxit,deflate,false);
-    tstop(timer);
-    new_line(file);
-    put_line(file,"THE SOLUTIONS :");
-    put(file,Length_Of(refsols),natural32(Head_Of(refsols).n),refsols);
-    new_line(file);
-    print_times(file,timer,"Root refining");
-  end Refine_Roots;
+    Prompt_for_Solutions.Read_Solutions(file,sysonfile,sols);
+    if Standard_Laur_Poly_Convertors.Is_Genuine_Laurent(lp.all) then
+      Black_Box_Root_Refiners.Refine_Roots(outfile,lp.all,sols);
+    else
+      declare
+        use Standard_Laur_Poly_Convertors;
+        p : constant Poly_Sys(lp'range)
+          := Positive_Laurent_Polynomial_System(lp.all);
+      begin
+        Black_Box_Root_Refiners.Refine_Roots(outfile,p,sols);
+      end;
+    end if;
+  end Refine;
 
   procedure Main is
 
-    infile,outfile : file_type;
-    ans : character;
-    sols : Solution_List;
-    n : integer32 := 0;
-    found : boolean;
+  -- DESCRIPTION :
+  --   Reads the system, the solutions,
+  --   and then calls the black box root refiner.
+
+    infile : file_type;
+    sysonfile : boolean;
+    lp : Link_to_Laur_Sys := null;
 
   begin
-    Read_System(infile,infilename);
-    if lp = null then
-      new_line;
-      put("Is the system on file ? (y/n) ");
-      Ask_Yes_or_No(ans);
-      if ans = 'y' then
-        put_line("Reading the name of the input file.");
-        Read_Name_and_Open_File(infile);
-        get(infile,lp);
-        sysonfile := true;
-      else
-        put("Give the dimension : "); get(n);
-        lp := new Poly_Sys(1..n);
-        put("Give "); put(n,1); put(" "); put(n,1); 
-        put_line("-variate polynomials :");
-        get(natural32(n),lp.all);
-        skip_line;
-        sysonfile := false;
-      end if;
+    if verbose > 0 then
+      put("At verbose level "); put(verbose,1);
+      put_line(", in bablvali.Main ...");
     end if;
-    Create_Output_File(outfile,outfilename);
-    put(outfile,natural32(lp'last),lp.all);
-    if sysonfile then
-      Scan_and_Skip(infile,"THE SOLUTIONS",found);
-      if found
-       then get(infile,sols);
-      end if;
-      Close(infile);
-    else
-      found := false;
+    Prompt_for_Systems.Read_System(infile,infilename,lp,sysonfile);
+    if lp /= null
+     then Refine(infile,lp,sysonfile);
     end if;
-    if not found
-     then new_line; Read(sols);
-    end if;
-    Refine_Roots(outfile,sols);
   end Main;
 
 begin

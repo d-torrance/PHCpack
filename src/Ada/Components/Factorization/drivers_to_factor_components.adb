@@ -11,10 +11,13 @@ with Standard_Complex_VecVecs;
 with Multprec_Complex_Poly_Systems;
 with Witness_Sets,Witness_Sets_io;       use Witness_Sets,Witness_Sets_io;
 with Sampling_Machine;
+with Sampling_Laurent_Machine;
 with Sample_Point_Lists;                 use Sample_Point_Lists;
 with DoblDobl_Sampling_Machine;
+with DoblDobl_Sampling_Laurent_Machine;
 with DoblDobl_Sample_Lists;              use DoblDobl_Sample_Lists;
 with QuadDobl_Sampling_Machine;
+with QuadDobl_Sampling_Laurent_Machine;
 with QuadDobl_Sample_Lists;              use QuadDobl_Sample_Lists;
 with Irreducible_Components;             use Irreducible_Components;
 with Irreducible_Component_Lists;        use Irreducible_Component_Lists;
@@ -132,6 +135,7 @@ package body Drivers_to_Factor_Components is
 
   begin
     Call_Monodromy_Breakup(file,p,sols,dim,f);
+    Standard_Natural_VecVecs.Deep_Clear(f);
   end Call_Monodromy_Breakup;
 
   procedure Call_Monodromy_Breakup
@@ -144,6 +148,7 @@ package body Drivers_to_Factor_Components is
 
   begin
     Call_Monodromy_Breakup(file,p,sols,dim,f);
+    Standard_Natural_VecVecs.Deep_Clear(f);
   end Call_Monodromy_Breakup;
 
   procedure Call_Monodromy_Breakup
@@ -156,6 +161,46 @@ package body Drivers_to_Factor_Components is
 
   begin
     Call_Monodromy_Breakup(file,p,sols,dim,f);
+    Standard_Natural_VecVecs.Deep_Clear(f);
+  end Call_Monodromy_Breakup;
+
+  procedure Call_Monodromy_Breakup
+              ( file : in file_type;
+                p : in Standard_Complex_Laur_Systems.Laur_Sys;
+                sols : in Standard_Complex_Solutions.Solution_List;
+                dim : in natural32 ) is
+
+    f : Standard_Natural_VecVecs.Link_to_VecVec;
+
+  begin
+    Call_Monodromy_Breakup(file,p,sols,dim,f);
+    Standard_Natural_VecVecs.Deep_Clear(f);
+  end Call_Monodromy_Breakup;
+
+  procedure Call_Monodromy_Breakup
+              ( file : in file_type;
+                p : in DoblDobl_Complex_Laur_Systems.Laur_Sys;
+                sols : in DoblDobl_Complex_Solutions.Solution_List;
+                dim : in natural32 ) is
+
+    f : Standard_Natural_VecVecs.Link_to_VecVec;
+
+  begin
+    Call_Monodromy_Breakup(file,p,sols,dim,f);
+    Standard_Natural_VecVecs.Deep_Clear(f);
+  end Call_Monodromy_Breakup;
+
+  procedure Call_Monodromy_Breakup
+              ( file : in file_type;
+                p : in QuadDobl_Complex_Laur_Systems.Laur_Sys;
+                sols : in QuadDobl_Complex_Solutions.Solution_List;
+                dim : in natural32 ) is
+
+    f : Standard_Natural_VecVecs.Link_to_VecVec;
+
+  begin
+    Call_Monodromy_Breakup(file,p,sols,dim,f);
+    Standard_Natural_VecVecs.Deep_Clear(f);
   end Call_Monodromy_Breakup;
 
   procedure Call_Monodromy_Breakup
@@ -165,6 +210,7 @@ package body Drivers_to_Factor_Components is
                 dim : in natural32;
                 f : out Standard_Natural_VecVecs.Link_to_VecVec ) is
 
+    nbl : constant natural32 := 20;
     grid : Array_of_Standard_Sample_Lists(0..2);
 
   begin
@@ -177,7 +223,7 @@ package body Drivers_to_Factor_Components is
     put_line("See the output file for results...");
     new_line;
     grid := Create(file,p,sols,dim);
-    Factor(file,p,dim,grid,f);
+    Factor(file,dim,nbl,grid,f);
     Sampling_Machine.Clear;
   end Call_Monodromy_Breakup;
 
@@ -188,6 +234,7 @@ package body Drivers_to_Factor_Components is
                 dim : in natural32;
                 f : out Standard_Natural_VecVecs.Link_to_VecVec ) is
 
+    nbl : constant natural32 := 20;
     grid : Array_of_DoblDobl_Sample_Lists(0..2);
 
   begin
@@ -200,7 +247,7 @@ package body Drivers_to_Factor_Components is
     put_line("See the output file for results...");
     new_line;
     grid := Create(file,p,sols,dim);
-    Factor(file,p,dim,grid,f);
+    Factor(file,dim,nbl,grid,f);
     DoblDobl_Sampling_Machine.Clear;
   end Call_Monodromy_Breakup;
 
@@ -211,6 +258,7 @@ package body Drivers_to_Factor_Components is
                 dim : in natural32;
                 f : out Standard_Natural_VecVecs.Link_to_VecVec ) is
 
+    nbl : constant natural32 := 20;
     grid : Array_of_QuadDobl_Sample_Lists(0..2);
 
   begin
@@ -223,8 +271,80 @@ package body Drivers_to_Factor_Components is
     put_line("See the output file for results...");
     new_line;
     grid := Create(file,p,sols,dim);
-    Factor(file,p,dim,grid,f);
+    Factor(file,dim,nbl,grid,f);
     QuadDobl_Sampling_Machine.Clear;
+  end Call_Monodromy_Breakup;
+
+  procedure Call_Monodromy_Breakup
+              ( file : in file_type;
+                p : in Standard_Complex_Laur_Systems.Laur_Sys;
+                sols : in Standard_Complex_Solutions.Solution_List;
+                dim : in natural32;
+                f : out Standard_Natural_VecVecs.Link_to_VecVec ) is
+
+    nbl : constant natural32 := 20;
+    grid : Array_of_Standard_Sample_Lists(0..2);
+
+  begin
+    Sampling_Laurent_Machine.Initialize(p);
+   -- Sampling_Machine.Default_Tune_Sampler(0);
+    new_line;
+    Sampling_Laurent_Machine.Interactive_Tune_Sampler(file);
+    Sampling_Laurent_Machine.Default_Tune_Refiner;
+    new_line;
+    put_line("See the output file for results...");
+    new_line;
+    grid := Create(file,p,sols,dim);
+    Laurent_Factor(file,dim,nbl,grid,f);
+    Sampling_Laurent_Machine.Clear;
+  end Call_Monodromy_Breakup;
+
+  procedure Call_Monodromy_Breakup
+              ( file : in file_type;
+                p : in DoblDobl_Complex_Laur_Systems.Laur_Sys;
+                sols : in DoblDobl_Complex_Solutions.Solution_List;
+                dim : in natural32;
+                f : out Standard_Natural_VecVecs.Link_to_VecVec ) is
+
+    nbl : constant natural32 := 20;
+    grid : Array_of_DoblDobl_Sample_Lists(0..2);
+
+  begin
+    DoblDobl_Sampling_Laurent_Machine.Initialize(p);
+   -- DoblDobl_Sampling_Machine.Default_Tune_Sampler(0);
+    new_line;
+    DoblDobl_Sampling_Laurent_Machine.Interactive_Tune_Sampler(file);
+    DoblDobl_Sampling_Laurent_Machine.Default_Tune_Refiner;
+    new_line;
+    put_line("See the output file for results...");
+    new_line;
+    grid := Create(file,p,sols,dim);
+    Laurent_Factor(file,dim,nbl,grid,f);
+    DoblDobl_Sampling_Laurent_Machine.Clear;
+  end Call_Monodromy_Breakup;
+
+  procedure Call_Monodromy_Breakup
+              ( file : in file_type;
+                p : in QuadDobl_Complex_Laur_Systems.Laur_Sys;
+                sols : in QuadDobl_Complex_Solutions.Solution_List;
+                dim : in natural32;
+                f : out Standard_Natural_VecVecs.Link_to_VecVec ) is
+
+    grid : Array_of_QuadDobl_Sample_Lists(0..2);
+    nbl : constant natural32 := 20;
+
+  begin
+    QuadDobl_Sampling_Laurent_Machine.Initialize(p);
+   -- DoblDobl_Sampling_Machine.Default_Tune_Sampler(0);
+    new_line;
+    QuadDobl_Sampling_Laurent_Machine.Interactive_Tune_Sampler(file);
+    QuadDobl_Sampling_Laurent_Machine.Default_Tune_Refiner;
+    new_line;
+    put_line("See the output file for results...");
+    new_line;
+    grid := Create(file,p,sols,dim);
+    Laurent_Factor(file,dim,nbl,grid,f);
+    QuadDobl_Sampling_Laurent_Machine.Clear;
   end Call_Monodromy_Breakup;
 
   function Last_Element ( sps : Standard_Sample_List )

@@ -1,4 +1,4 @@
-The public distribution for PHCpack version 2.4.14 contains
+The public distribution for PHCpack version 2.4.76 contains
 
   Ada        Ada sources
   bin        binary versions of phc
@@ -20,6 +20,8 @@ The public distribution for PHCpack version 2.4.14 contains
 
 This code is distributed under the GNU GENERAL PUBLIC LICENSE,
 see the file COPYING.txt for version 3 of this license.
+The documentation (in restructured text developed with Sphinx) is licensed
+under a Creative Commons Attribution-Share Alike 3.0 License.
 
 The date of the latest major release 2.3 was Independence Day 2005 (4 July).
 Since then, releases occurred frequently, applying agile software development.
@@ -27,6 +29,68 @@ For each release, a single one line description gives a title to the release.
 While 2.4 could be viewed as another major release, marking it as 2.4.00
 simply continues the process of frequent releases.
 
+release 2.4.76 on 2020-04-29 : multitasked Newton-Fabry-Pade-Hesse trackers
+release 2.4.75 on 2020-01-28 : preliminary multitasked Newton on power series
+release 2.4.74 on 2019-10-21 : phc -c writes again the _sw files
+release 2.4.73 on 2019-10-03 : bug fix in phc -b for nonsquare systems 
+release 2.4.72 on 2019-09-01 : phc -u supports m-homogeneous coordinates
+release 2.4.71 on 2019-08-13 : phc -u supports 1-homogeneous coordinates
+release 2.4.70 on 2019-07-25 : removed series step from phc -u
+release 2.4.69 on 2019-07-05 : improved phc -u with better output
+release 2.4.68 on 2019-06-21 : option phc -V to trace procedure calls
+release 2.4.67 on 2019-05-17 : bug fixes for extra iterations for phc -u
+release 2.4.66 on 2019-03-29 : improved phc -u, -t, full windows 10 version
+release 2.4.65 on 2019-02-28 : improved phc -u for high degrees
+release 2.4.64 on 2019-01-21 : basic parallel series-Pade continuation
+release 2.4.63 on 2018-12-28 : improved phc -u, new AD library
+release 2.4.62 on 2018-12-10 : module curves in phcpy for Pade predictors
+release 2.4.61 on 2018-11-29 : phc -u offers a robust path tracker
+release 2.4.60 on 2018-11-11 : phc -u no longer fixed degree of the series
+release 2.4.59 on 2018-10-14 : fixed memory leak in phc -j
+release 2.4.58 on 2018-09-27 : bug fix for stable mixed volume in phc -b
+release 2.4.57 on 2018-08-31 : improved phc -B and many other bug fixes
+release 2.4.56 on 2018-08-14 : fixed error with GNAT Community 2018 compiler
+release 2.4.55 on 2018-06-02 : pipelined polyhedral homotopies with DEMiCs
+release 2.4.54 on 2018-05-18 : phc -m gives access to DEMiCs
+release 2.4.53 on 2018-05-01 : basic command line interface to DEMiCs
+release 2.4.52 on 2018-04-10 : multitasked homotopy membership tests in phc -B
+release 2.4.51 on 2018-03-26 : pipelined polyhedral continuation in phc -b|B
+release 2.4.50 on 2018-03-13 : faster phc -B by faster membership test
+release 2.4.49 on 2018-03-05 : phc -r computes set structures bound faster
+release 2.4.48 on 2017-12-30 : improved phc -B as another blackbox solver
+release 2.4.47 on 2017-10-17 : phc -B factors, bug fixed in phcpy
+release 2.4.46 on 2017-09-28 : option -B gives access to cascade homotopies
+release 2.4.45 on 2017-09-12 : root counters output string for phcpy
+release 2.4.44 on 2017-09-05 : code snippets for Jupyter/SageMath kernel
+release 2.4.43 on 2017-08-20 : bug fix in phc -p for dd/qd precision
+release 2.4.42 on 2017-08-13 : phcpy has numerical irreducible decomposition
+release 2.4.41 on 2017-07-31 : phc -l,l2,l3 accept Laurent polynomials
+release 2.4.40 on 2017-07-18 : monodromy for Laurent system witness sets
+release 2.4.39 on 2017-07-05 : improved support for Laurent systems
+release 2.4.38 on 2017-06-07 : preliminary Pade approximant methods
+release 2.4.37 on 2017-05-17 : check on maximum power in phc -j
+release 2.4.36 on 2017-02-19 : tuning and quality control added to phc -j
+release 2.4.35 on 2017-02-07 : new option phc -j for path trackers with AD
+release 2.4.34 on 2017-01-31 : templated code for path tracking on host
+release 2.4.33 on 2017-01-05 : reference manual, GNAT independent phcpy
+release 2.4.32 on 2016-12-30 : recondition swap homotopies, reference manual
+release 2.4.31 on 2016-12-20 : better Newton on power series in phc -u
+release 2.4.30 on 2016-11-30 : improved interface to Pieri homotopies
+release 2.4.29 on 2016-11-20 : multitasked option in phc -e LR-homotopies
+release 2.4.28 on 2016-10-31 : improved Littlewood-Richardson homotopies
+release 2.4.27 on 2016-10-16 : phc -u has Newton-Puiseux for regular curves
+release 2.4.26 on 2016-09-20 : check in phc -r on square system
+release 2.4.25 on 2016-08-31 : another use case for phcpy and better docs
+release 2.4.24 on 2016-08-13 : improved documentation with phcpy use cases
+release 2.4.23 on 2016-07-31 : improved phc -u with linearization
+release 2.4.22 on 2016-07-22 : fixed phc -k, linearization for power series
+release 2.4.21 on 2016-07-01 : phc -u computes power series solutions
+release 2.4.20 on 2016-06-15 : new phc --help, better documentation
+release 2.4.19 on 2016-06-03 : minor improvements, mostly for phcpy.dashboard
+release 2.4.18 on 2016-05-26 : bug fix in cascade of homotopies
+release 2.4.17 on 2016-05-21 : Gauss-Newton path trackers for LR homotopies
+release 2.4.16 on 2016-05-11 : bug fix for stable semi-mixed cells, --version
+release 2.4.15 on 2016-04-30 : phc -c combines option -t for multitasking
 release 2.4.14 on 2016-03-25 : phc -v handles overdetermined systems better
 release 2.4.13 on 2016-03-18 : phc -p handles overdetermined homotopies
 release 2.4.12 on 2016-02-19 : fix parsing ()**2, checkin in phcpy.solver.solve 

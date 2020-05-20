@@ -870,6 +870,42 @@ package body Resolve_Schubert_Problems is
   end Transform_Start_Solutions;
 
   procedure Connect_Checker_Posets_to_Count
+              ( pl : in Poset_List; nd : in Poset_Node ) is
+
+    procedure Connect_Parent ( node : in Link_to_Poset_Node ) is
+
+    -- DESCRIPTION :
+    --   Connects the leaf of the parent given on input in node.
+
+      child : constant Checker_Posets.Poset := nd.ps;
+      childnode : constant Checker_Posets.Link_to_Node
+                := child.white(child.white'first);
+      childconds : constant Standard_Natural_Vectors.Vector
+                 := childnode.rows;     -- root
+      gamenode : Checker_Posets.Link_to_Node
+               := node.ps.white(node.ps.white'last);
+      parentconds : constant Standard_Natural_Vectors.Vector
+                  := node.ps.white(node.ps.white'last).cols; -- leaf
+
+      use Checker_Posets;
+
+    begin
+      loop
+        if Standard_Natural_Vectors.Equal(gamenode.cols,childconds) then
+          Add(gamenode.coeff,childnode.coeff);
+        end if;
+        exit when (gamenode.next_sibling = null);
+        gamenode := gamenode.next_sibling;
+      end loop;
+    end Connect_Parent;
+    procedure Connect_Parents is
+      new Intersection_Posets.Enumerate_Parents(Connect_Parent);
+
+  begin
+    Connect_Parents(pl,nd);
+  end Connect_Checker_Posets_to_Count;
+
+  procedure Connect_Checker_Posets_to_Count
               ( file : in file_type;
                 pl : in Poset_List; nd : in Poset_Node ) is
 
@@ -912,13 +948,13 @@ package body Resolve_Schubert_Problems is
   end Connect_Checker_Posets_to_Count;
 
   procedure Connect_Checker_Posets_to_Track
-              ( file : in file_type; n,k,level : in integer32;
+              ( file : in file_type; n,k,level,nt : in integer32;
                 tol : in double_float;
                 pl : in Poset_List;
                 snd : in Standard_Solution_Posets.Link_to_Solution_Node;
                 tmfo : in Standard_Complex_Matrices.Link_to_Matrix;
                 sps : in out Standard_Solution_Posets.Solution_Poset;
-                verify,minrep : in boolean;
+                verify,minrep,tosqr : in boolean;
                 conds : in Standard_Natural_VecVecs.VecVec;
                 flags : in Standard_Complex_VecMats.VecMat ) is
 
@@ -995,7 +1031,7 @@ package body Resolve_Schubert_Problems is
             put(file,"number of flags = ");
             put(file,nbflags,1); put_line(file,".");
             Track_All_Paths_in_Poset
-              (file,n,k,node.ps,childconds,verify,minrep,
+              (file,n,k,nt,node.ps,childconds,verify,minrep,tosqr,
                conds(conds'last-nbflags+1..conds'last),
                flags(flags'last-nbflags+1..flags'last),tol,startsols,sols);
             Push(sols,parent_snd.sols);
@@ -1021,13 +1057,13 @@ package body Resolve_Schubert_Problems is
   end Connect_Checker_Posets_to_Track;
 
   procedure Connect_Checker_Posets_to_Track
-              ( file : in file_type; n,k,level : in integer32;
+              ( file : in file_type; n,k,level,nt : in integer32;
                 tol : in double_float;
                 pl : in Poset_List;
                 snd : in DoblDobl_Solution_Posets.Link_to_Solution_Node;
                 tmfo : in DoblDobl_Complex_Matrices.Link_to_Matrix;
                 sps : in out DoblDobl_Solution_Posets.Solution_Poset;
-                verify,minrep : in boolean;
+                verify,minrep,tosqr : in boolean;
                 conds : in Standard_Natural_VecVecs.VecVec;
                 flags : in DoblDobl_Complex_VecMats.VecMat ) is
 
@@ -1104,7 +1140,7 @@ package body Resolve_Schubert_Problems is
             put(file,"number of flags = ");
             put(file,nbflags,1); put_line(file,".");
             Track_All_Paths_in_Poset
-              (file,n,k,node.ps,childconds,verify,minrep,
+              (file,n,k,nt,node.ps,childconds,verify,minrep,tosqr,
                conds(conds'last-nbflags+1..conds'last),
                flags(flags'last-nbflags+1..flags'last),tol,startsols,sols);
             Push(sols,parent_snd.sols);
@@ -1130,13 +1166,13 @@ package body Resolve_Schubert_Problems is
   end Connect_Checker_Posets_to_Track;
 
   procedure Connect_Checker_Posets_to_Track
-              ( file : in file_type; n,k,level : in integer32;
+              ( file : in file_type; n,k,level,nt : in integer32;
                 tol : in double_float;
                 pl : in Poset_List;
                 snd : in QuadDobl_Solution_Posets.Link_to_Solution_Node;
                 tmfo : in QuadDobl_Complex_Matrices.Link_to_Matrix;
                 sps : in out QuadDobl_Solution_Posets.Solution_Poset;
-                verify,minrep : in boolean;
+                verify,minrep,tosqr : in boolean;
                 conds : in Standard_Natural_VecVecs.VecVec;
                 flags : in QuadDobl_Complex_VecMats.VecMat ) is
 
@@ -1213,7 +1249,7 @@ package body Resolve_Schubert_Problems is
             put(file,"number of flags = ");
             put(file,nbflags,1); put_line(file,".");
             Track_All_Paths_in_Poset
-              (file,n,k,node.ps,childconds,verify,minrep,
+              (file,n,k,nt,node.ps,childconds,verify,minrep,tosqr,
                conds(conds'last-nbflags+1..conds'last),
                flags(flags'last-nbflags+1..flags'last),tol,startsols,sols);
             Push(sols,parent_snd.sols);
@@ -1239,12 +1275,12 @@ package body Resolve_Schubert_Problems is
   end Connect_Checker_Posets_to_Track;
 
   procedure Connect_Checker_Posets_to_Track
-              ( n,k,level : in integer32; tol : in double_float;
+              ( n,k,level,nt : in integer32; tol : in double_float;
                 pl : in Poset_List;
                 snd : in Standard_Solution_Posets.Link_to_Solution_Node;
                 tmfo : in Standard_Complex_Matrices.Link_to_Matrix;
                 sps : in out Standard_Solution_Posets.Solution_Poset;
-                minrep : in boolean;
+                minrep,tosqr : in boolean;
                 conds : in Standard_Natural_VecVecs.VecVec;
                 flags : in Standard_Complex_VecMats.VecMat ) is
 
@@ -1297,7 +1333,7 @@ package body Resolve_Schubert_Problems is
             nbflags : constant integer32 := sps.m - level;
           begin
             Track_All_Paths_in_Poset
-              (n,k,node.ps,childconds,minrep,
+              (n,k,nt,node.ps,childconds,minrep,tosqr,
                conds(conds'last-nbflags+1..conds'last),
                flags(flags'last-nbflags+1..flags'last),tol,startsols,sols);
             Push(sols,parent_snd.sols);
@@ -1316,12 +1352,12 @@ package body Resolve_Schubert_Problems is
   end Connect_Checker_Posets_to_Track;
 
   procedure Connect_Checker_Posets_to_Track
-              ( n,k,level : in integer32; tol : in double_float;
+              ( n,k,level,nt : in integer32; tol : in double_float;
                 pl : in Poset_List;
                 snd : in DoblDobl_Solution_Posets.Link_to_Solution_Node;
                 tmfo : in DoblDobl_Complex_Matrices.Link_to_Matrix;
                 sps : in out DoblDobl_Solution_Posets.Solution_Poset;
-                minrep : in boolean;
+                minrep,tosqr : in boolean;
                 conds : in Standard_Natural_VecVecs.VecVec;
                 flags : in DoblDobl_Complex_VecMats.VecMat ) is
 
@@ -1374,7 +1410,7 @@ package body Resolve_Schubert_Problems is
             nbflags : constant integer32 := sps.m - level;
           begin
             Track_All_Paths_in_Poset
-              (n,k,node.ps,childconds,minrep,
+              (n,k,nt,node.ps,childconds,minrep,tosqr,
                conds(conds'last-nbflags+1..conds'last),
                flags(flags'last-nbflags+1..flags'last),tol,startsols,sols);
             Push(sols,parent_snd.sols);
@@ -1393,12 +1429,12 @@ package body Resolve_Schubert_Problems is
   end Connect_Checker_Posets_to_Track;
 
   procedure Connect_Checker_Posets_to_Track
-              ( n,k,level : in integer32; tol : in double_float;
+              ( n,k,level,nt : in integer32; tol : in double_float;
                 pl : in Poset_List;
                 snd : in QuadDobl_Solution_Posets.Link_to_Solution_Node;
                 tmfo : in QuadDobl_Complex_Matrices.Link_to_Matrix;
                 sps : in out QuadDobl_Solution_Posets.Solution_Poset;
-                minrep : in boolean;
+                minrep,tosqr : in boolean;
                 conds : in Standard_Natural_VecVecs.VecVec;
                 flags : in QuadDobl_Complex_VecMats.VecMat ) is
 
@@ -1451,7 +1487,7 @@ package body Resolve_Schubert_Problems is
             nbflags : constant integer32 := sps.m - level;
           begin
             Track_All_Paths_in_Poset
-              (n,k,node.ps,childconds,minrep,
+              (n,k,nt,node.ps,childconds,minrep,tosqr,
                conds(conds'last-nbflags+1..conds'last),
                flags(flags'last-nbflags+1..flags'last),tol,startsols,sols);
             Push(sols,parent_snd.sols);
@@ -1468,6 +1504,32 @@ package body Resolve_Schubert_Problems is
   begin
     Connect_Parents(pl,nd.all);
   end Connect_Checker_Posets_to_Track;
+
+  procedure Count_Roots
+              ( ips : in out Intersection_Poset;
+                roco : out Natural_Number ) is
+   
+    tmp : Poset_List;
+    lpn : Link_to_Poset_Node;
+
+  begin
+    Initialize_Leaves(ips.nodes(ips.m));
+    for i in 1..ips.m-1 loop
+      Initialize_Nodes(ips.nodes(i));
+    end loop;
+    for i in reverse 1..ips.m loop
+      tmp := ips.nodes(i);
+      for j in 1..Length_Of(ips.nodes(i)) loop
+        lpn := Head_Of(tmp);
+        Checker_Posets.Add_from_Leaves_to_Root(lpn.ps);
+        if i > 1 then
+          Connect_Checker_Posets_to_Count(ips.nodes(i-1),lpn.all);
+        end if;
+        tmp := Tail_Of(tmp);
+      end loop;
+    end loop;
+    Copy(lpn.ps.white(lpn.ps.white'first).coeff,roco);
+  end Count_Roots;
 
   procedure Count_Roots
               ( file : in file_type; ips : in out Intersection_Poset;
@@ -1507,10 +1569,10 @@ package body Resolve_Schubert_Problems is
 
   procedure Resolve
               ( file : in file_type; extopt,repcon : in boolean;
-                n,k : in integer32; tol : in double_float;
+                n,k,nt : in integer32; tol : in double_float;
                 ips : in out Intersection_Poset;
                 sps : in out Standard_Solution_Posets.Solution_Poset;
-                verify,minrep : in boolean;
+                verify,minrep,tosqr : in boolean;
                 conds : in Standard_Natural_VecVecs.VecVec;
                 flags : in Standard_Complex_VecMats.VecMat;
                 sols : out Standard_Complex_Solutions.Solution_List ) is
@@ -1539,6 +1601,16 @@ package body Resolve_Schubert_Problems is
          flags(flags'last..flags'last),sps.nodes(sps.m),residual);
     elsif flags'last > 1 then
       Flag_Transformations.Create(n,flags,stack,sqA,sqinvA,sqT);
+      put_line(file,"Successively transformed a sequence of flags ...");
+      put_line(file,"The stack of flags :");
+      for i in stack'range loop
+        put(file,"the stack at level "); put(file,i,1);
+        put_line(file," :");
+        for k in stack(i)'range loop
+          put(file,"matrix "); put(file,k,1); put_line(file,":");
+          put(file,stack(i)(k).all);
+        end loop;
+      end loop;
       workf := stack(index);
       Initialize_Solution_Nodes
         (file,n,k,conds(conds'last..conds'last),
@@ -1567,21 +1639,22 @@ package body Resolve_Schubert_Problems is
           if extopt or repcon then
             if i = 2 then -- use the original flags
               Connect_Checker_Posets_to_Track
-                (file,n,k,i-1,tol,ips.nodes(i-1),snd,trans,sps,
-                 verify,minrep,conds,flags);
+                (file,n,k,i-1,nt,tol,ips.nodes(i-1),snd,trans,sps,
+                 verify,minrep,tosqr,conds,flags);
             else
               Connect_Checker_Posets_to_Track
-                (file,n,k,i-1,tol,ips.nodes(i-1),snd,trans,sps,
-                 verify,minrep,conds,workf.all);
+                (file,n,k,i-1,nt,tol,ips.nodes(i-1),snd,trans,sps,
+                 verify,minrep,tosqr,conds,workf.all);
             end if;
           else
             if i = 2 then -- use the original flags
               Connect_Checker_Posets_to_Track
-                (n,k,i-1,tol,ips.nodes(i-1),snd,trans,sps,minrep,conds,flags);
+                (n,k,i-1,nt,tol,ips.nodes(i-1),snd,trans,sps,
+                 minrep,tosqr,conds,flags);
             else
               Connect_Checker_Posets_to_Track
-                (n,k,i-1,tol,ips.nodes(i-1),snd,trans,sps,
-                 minrep,conds,workf.all);
+                (n,k,i-1,nt,tol,ips.nodes(i-1),snd,trans,sps,
+                 minrep,tosqr,conds,workf.all);
             end if;
           end if;
         end if;
@@ -1605,10 +1678,10 @@ package body Resolve_Schubert_Problems is
 
   procedure Resolve
               ( file : in file_type; extopt,repcon : in boolean;
-                n,k : in integer32; tol : in double_float;
+                n,k,nt : in integer32; tol : in double_float;
                 ips : in out Intersection_Poset;
                 sps : in out DoblDobl_Solution_Posets.Solution_Poset;
-                verify,minrep : in boolean;
+                verify,minrep,tosqr : in boolean;
                 conds : in Standard_Natural_VecVecs.VecVec;
                 flags : in DoblDobl_Complex_VecMats.VecMat;
                 sols : out DoblDobl_Complex_Solutions.Solution_List ) is
@@ -1665,21 +1738,22 @@ package body Resolve_Schubert_Problems is
           if extopt or repcon then
             if i = 2 then -- use the original flags
               Connect_Checker_Posets_to_Track
-                (file,n,k,i-1,tol,ips.nodes(i-1),snd,trans,sps,
-                 verify,minrep,conds,flags);
+                (file,n,k,i-1,nt,tol,ips.nodes(i-1),snd,trans,sps,
+                 verify,minrep,tosqr,conds,flags);
             else
               Connect_Checker_Posets_to_Track
-                (file,n,k,i-1,tol,ips.nodes(i-1),snd,trans,sps,
-                 verify,minrep,conds,workf.all);
+                (file,n,k,i-1,nt,tol,ips.nodes(i-1),snd,trans,sps,
+                 verify,minrep,tosqr,conds,workf.all);
             end if;
           else
             if i = 2 then -- use the original flags
               Connect_Checker_Posets_to_Track
-                (n,k,i-1,tol,ips.nodes(i-1),snd,trans,sps,minrep,conds,flags);
+                (n,k,i-1,nt,tol,ips.nodes(i-1),snd,trans,sps,
+                 minrep,tosqr,conds,flags);
             else
               Connect_Checker_Posets_to_Track
-                (n,k,i-1,tol,ips.nodes(i-1),snd,trans,sps,
-                 minrep,conds,workf.all);
+                (n,k,i-1,nt,tol,ips.nodes(i-1),snd,trans,sps,
+                 minrep,tosqr,conds,workf.all);
             end if;
           end if;
         end if;
@@ -1703,10 +1777,10 @@ package body Resolve_Schubert_Problems is
 
   procedure Resolve
               ( file : in file_type; extopt,repcon : in boolean;
-                n,k : in integer32; tol : in double_float;
+                n,k,nt : in integer32; tol : in double_float;
                 ips : in out Intersection_Poset;
                 sps : in out QuadDobl_Solution_Posets.Solution_Poset;
-                verify,minrep : in boolean;
+                verify,minrep,tosqr : in boolean;
                 conds : in Standard_Natural_VecVecs.VecVec;
                 flags : in QuadDobl_Complex_VecMats.VecMat;
                 sols : out QuadDobl_Complex_Solutions.Solution_List ) is
@@ -1763,21 +1837,22 @@ package body Resolve_Schubert_Problems is
           if extopt or repcon then
             if i = 2 then -- use the original flags
               Connect_Checker_Posets_to_Track
-                (file,n,k,i-1,tol,ips.nodes(i-1),snd,trans,sps,
-                 verify,minrep,conds,flags);
+                (file,n,k,i-1,nt,tol,ips.nodes(i-1),snd,trans,sps,
+                 verify,minrep,tosqr,conds,flags);
             else
               Connect_Checker_Posets_to_Track
-                (file,n,k,i-1,tol,ips.nodes(i-1),snd,trans,sps,
-                 verify,minrep,conds,workf.all);
+                (file,n,k,i-1,nt,tol,ips.nodes(i-1),snd,trans,sps,
+                 verify,minrep,tosqr,conds,workf.all);
             end if;
           else
             if i = 2 then -- use the original flags
               Connect_Checker_Posets_to_Track
-                (n,k,i-1,tol,ips.nodes(i-1),snd,trans,sps,minrep,conds,flags);
+                (n,k,i-1,nt,tol,ips.nodes(i-1),snd,trans,sps,
+                 minrep,tosqr,conds,flags);
             else
               Connect_Checker_Posets_to_Track
-                (n,k,i-1,tol,ips.nodes(i-1),snd,trans,sps,
-                 minrep,conds,workf.all);
+                (n,k,i-1,nt,tol,ips.nodes(i-1),snd,trans,sps,
+                 minrep,tosqr,conds,workf.all);
             end if;
           end if;
         end if;
@@ -1800,10 +1875,10 @@ package body Resolve_Schubert_Problems is
   end Resolve;
 
   procedure Resolve
-              ( n,k : in integer32; tol : in double_float;
+              ( n,k,nt : in integer32; tol : in double_float;
                 ips : in out Intersection_Poset;
                 sps : in out Standard_Solution_Posets.Solution_Poset;
-                minrep : in boolean;
+                minrep,tosqr : in boolean;
                 conds : in Standard_Natural_VecVecs.VecVec;
                 flags : in Standard_Complex_VecMats.VecMat;
                 sols : out Standard_Complex_Solutions.Solution_List ) is
@@ -1848,11 +1923,12 @@ package body Resolve_Schubert_Problems is
         if i > 1 then
           if i = 2 then -- use the original flags
             Connect_Checker_Posets_to_Track
-              (n,k,i-1,tol,ips.nodes(i-1),snd,trans,sps,minrep,conds,flags);
+              (n,k,i-1,nt,tol,ips.nodes(i-1),snd,trans,sps,
+               minrep,tosqr,conds,flags);
           else
             Connect_Checker_Posets_to_Track
-              (n,k,i-1,tol,ips.nodes(i-1),snd,trans,sps,
-               minrep,conds,workf.all);
+              (n,k,i-1,nt,tol,ips.nodes(i-1),snd,trans,sps,
+               minrep,tosqr,conds,workf.all);
           end if;
         end if;
         tmp := Tail_Of(tmp);
@@ -1871,10 +1947,10 @@ package body Resolve_Schubert_Problems is
   end Resolve;
 
   procedure Resolve
-              ( n,k : in integer32; tol : in double_float;
+              ( n,k,nt : in integer32; tol : in double_float;
                 ips : in out Intersection_Poset;
                 sps : in out DoblDobl_Solution_Posets.Solution_Poset;
-                minrep : in boolean;
+                minrep,tosqr : in boolean;
                 conds : in Standard_Natural_VecVecs.VecVec;
                 flags : in DoblDobl_Complex_VecMats.VecMat;
                 sols : out DoblDobl_Complex_Solutions.Solution_List ) is
@@ -1919,11 +1995,12 @@ package body Resolve_Schubert_Problems is
         if i > 1 then
           if i = 2 then -- use the original flags
             Connect_Checker_Posets_to_Track
-              (n,k,i-1,tol,ips.nodes(i-1),snd,trans,sps,minrep,conds,flags);
+              (n,k,i-1,nt,tol,ips.nodes(i-1),snd,trans,sps,
+               minrep,tosqr,conds,flags);
           else
             Connect_Checker_Posets_to_Track
-              (n,k,i-1,tol,ips.nodes(i-1),snd,trans,sps,
-               minrep,conds,workf.all);
+              (n,k,i-1,nt,tol,ips.nodes(i-1),snd,trans,sps,
+               minrep,tosqr,conds,workf.all);
           end if;
         end if;
         tmp := Tail_Of(tmp);
@@ -1942,10 +2019,10 @@ package body Resolve_Schubert_Problems is
   end Resolve;
 
   procedure Resolve
-              ( n,k : in integer32; tol : in double_float;
+              ( n,k,nt : in integer32; tol : in double_float;
                 ips : in out Intersection_Poset;
                 sps : in out QuadDobl_Solution_Posets.Solution_Poset;
-                minrep : in boolean;
+                minrep,tosqr : in boolean;
                 conds : in Standard_Natural_VecVecs.VecVec;
                 flags : in QuadDobl_Complex_VecMats.VecMat;
                 sols : out QuadDobl_Complex_Solutions.Solution_List ) is
@@ -1990,11 +2067,12 @@ package body Resolve_Schubert_Problems is
         if i > 1 then
           if i = 2 then -- use the original flags
             Connect_Checker_Posets_to_Track
-              (n,k,i-1,tol,ips.nodes(i-1),snd,trans,sps,minrep,conds,flags);
+              (n,k,i-1,nt,tol,ips.nodes(i-1),snd,trans,sps,
+               minrep,tosqr,conds,flags);
           else
             Connect_Checker_Posets_to_Track
-              (n,k,i-1,tol,ips.nodes(i-1),snd,trans,sps,
-               minrep,conds,workf.all);
+              (n,k,i-1,nt,tol,ips.nodes(i-1),snd,trans,sps,
+               minrep,tosqr,conds,workf.all);
           end if;
         end if;
         tmp := Tail_Of(tmp);

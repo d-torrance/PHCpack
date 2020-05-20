@@ -1,3 +1,444 @@
+Thu 3 Oct 2019 : update in padcon.c for an out of bound index.
+
+Sat 7 Sep 2019 : added functions to solcon, tested by lib_solcon to read
+  solutions from a file with given name, and added the corresponding
+  functions to the C extension code phcpy2c.h, phcpy2c2.c, phcpy2c3.c.
+
+Wed 4 Sep 2019 : fixed application of strcat() in padcon.c, when adding
+  the m extra symbols for the multi-homogeneous coordinates.
+
+Sun 1 Sep 2019 : added affine transformation to phcpy2c2.c and phcpy2c3.c
+  after the Pade continuation.
+
+Sat 31 Aug 2019 : extended phcpy2c2.c and phcpy2c3.c with the projective
+  and multi-projective transformations.
+
+Fri 30 Aug 2019 : moved code from lib_padcon into padcon, to make the
+  multi-homogenization work in phcpy2c3.c.
+
+Sat 24 Aug 2019 : added passing of index representation of the partition
+  to phcpy2c.h, phcpy2c2.c, and phcpy2c3.c.
+
+Fri 23 Aug 2019 : updated padcon.c for a C++ compiler error and updated
+  phcpy2c2.c and phcpy2c3.c for the extra m-homogenization parameters.
+
+Thu 22 Aug 2019 : moved prompt for homogenization and multi-homogenization
+  functions from lib_padcon into padcon.  Changed return type from int to
+  void in the function to define the partition in padcon, updated lib_padcon.
+  Moved functions to add the symbols to denote the homogeneous variables
+  from lib_padcon into the padcon function library.
+
+Wed 21 Aug 2019 : added the multi-homogenization parameters to the track
+  functions in padcon, with updated calls in lib_padcon.
+  Minor update in padcon.c, applied multi-projective and affine
+  transformations in lib_padcon.
+
+Tue 20 Aug 2019 : added prompting for multi-homogeneous partition in the
+  flow of the path tracker in double precision in lib_padcon.c.
+  Added multi-homogenization functions to syscon and solcon.
+
+Mon 19 Aug 2019 : added function to define the partition of the variables
+  to padcon, tested by lib_padcon.
+
+Tue 13 Aug 2019 : in lib_padcon, fixed bug with showing of denominator Pade
+  coefficients, removed the series step size.  Adjusted calls to initialize
+  the step-by-step Pade tracker in padcon.  To lib_padcon, added functions 
+  to show the current solution.  Bug fix in padcon.c, adjustments in 
+  lib_padcon.c so tracking in projective coordinates works.
+  Updated phcpy2c.h, phcpy2c2.c, and phcpy2c3.c for the Python module.
+  Bug fix in phcpy2c2.c with initialization of quaddobl homotopy.
+
+Sun 11 Aug 2019 : added default values for the extra flags in the track with
+  Pade continuation in phcpy2c2.c and phcpy2c3.c.
+  Added functions to phcpy2.h, phcpy2c2.c, and phcpy2c3.c for the
+  homogenization and affinization of systems and solutions.
+
+Sat 10 Aug 2019 : added to syscon functions to transform to affine coordinates.
+  Updated lib_padcon so the system and solutions in affine coordinates are
+  written at the end of the output file.  Updated padcon and lib_padcon for
+  the extra flag to indicate whether the file is a local variable or not.
+
+Fri 9 Aug 2019 : added to solcon functions to transform to affine coordinates.
+
+Thu 8 Aug 2019 : to syscon, added a function to add a symbol to the table.
+  Updated padcon and lib_padcon for the homogeneous coordinates.
+
+Wed 7 Aug 2019 : added functions to syscon and solcon for 1-homogeneous
+  coordinate transformations, added prompt for homogenization in lib_padcon.
+  Updated the tuning of the homotopy continuation parameters in padcon for the
+  elimination of the sbeta parameter.  Made similar updates in phcpy2.h,
+  phcpy2c2.c and phcpy2c3.c for the Python extension module.
+
+Sat 27 Jul 2019 : added functions to syscon to generate random polynomial
+  systems in double double and quad double precision.
+  Updated phcpy2c.h, phcpy2c2.c, and phcpy2c3.c with the new functions to
+  generate random polynomial systems with double doubles and quad doubles.
+
+Fri 26 Jul 2019 : extended syscon.h, syscon.c, lib_syscon.c for generation
+  of random systems that are not square.  Extended likewise phcpy2c.h,
+  phcpy2c2.c, and phcpy2c3.c, with an extra parameter.
+
+Mon 15 Jul 2019 : copied definition of load_standard_tableau into phcpy2c2.c.
+
+Sat 13 Jul 2019 : added function to retrieve the dimensions of the tableau
+  to tabform, tested by lib_tabform, and added to phcpy2c.h, phcpy2c3.c.
+  Updated phcpy2c3.c so load_standard_tableau returns the coefficients and 
+  exponents in their string representation.
+
+Fri 12 Jul 2019 : added print statements to phcpy2c3.c for debugging.
+  Fixed bug in phcpy2c3.c, added verbose flag to phcpy2c.h, and updated
+  phcpy2c2.c as well.  Fixed bug in phcpy2c2.c for include and xpc name.
+
+Wed 10 Jul 2019 : added functions to the C code to define the Python extension
+  module, updating the files phcpy2c.h, phcpy2c2.c, and phcpy2c3.c.
+
+Tue 9 Jul 2019 : added function to tabform to pass the tableau form to
+  the systems container, called in lib_tabform.  Add function in tabform,
+  tested in lib_tabform.c to define the system in the container with data
+  given in tableau form.
+
+Mon 8 Jul 2019 : new tabform.h and tabform.c with functions to make the
+  tableau form of a system, with code from lib_tabform.c.
+
+Sun 7 Jul 2019 : improved lib_syscon.c for systems with different number
+  of equations and number of variables.  Improved lib_tabform.c for general
+  systems with different number of equations and variables, refactored code
+  into separate functions.
+
+Sat 6 Jul 2019 : new test program lib_tabform.c, to develop the tableau form
+  of a polynomial system as an alternative to the symbolic representation.
+  Added function to allocate and define coefficients and exponents of
+  tableau form in lib_tabform.c.
+
+Thu 4 Jul 2019 : updated padcon, lib_padcon, for the showing of different
+  step sizes, updates in phcpy2c.h, phcpy2c2.c, phcpy2c3.c for name change.
+  Added 12 functions to phcpy2c.h, phcpy2c2.c, and phcpy2c3.c to report
+  the various different step sizes.
+
+Tue 25 Jun 2019 : modified padcon, phcpy2c.h, phcpy2c2.c, phcpy2c3.c for
+  the tuning of the multiplication factor for the curvature step control.
+
+Tue 18 Jun 2019 : extended celcon, phcpy2c.h, phcpy2c2.c, phcpy2c3.c with
+  function to solve start system corresponding to stable cells.
+
+Mon 17 Jun 2019 : added the return of the fail value in a couple of functions
+  in padcon.c and syspool.c.
+
+Sun 16 Jun 2019 : added new functions to query the stable mixed cells to
+  celcon and phcpy2c.h, phcpy2c2.c, and phcpy2c3.c.
+
+Sat 11 May 2019 : fixed bug in phcpy2c2.c in py2c_witset_standard_ismember,
+  one too few input integer declared.
+
+Thu 28 Mar 2019 : added the real and imaginary parts of the gamma parameter
+  to initialize the homotopy in next_track, in phcpy2c.h, phcpy2c2.c, and
+  phcpy2c3.c to improve the Python first step-by-step tracker.
+
+Wed 27 Mar 2019 : added the function py2c_corecount to phcpy2c.h,
+  phcpy2c2.c and phcpy2c3.c to export the number of cores to the Python user.
+  Added the gamma parameter in the initialization of the homotopy
+  in next_track.h, next_track.c, tested in lib_nxtsol.c.
+
+Sun 20 Jan 2019 : extra jobs in solcon, modifications in lib_padcon.c.
+  Extra jobs in padcon to initialize natural parameter homotopy for
+  a step-by-step Pade continuation, tested by lib_padcon.
+  Added the functions to phcpy2c.h, phcpy2c2.c, and phcpy2c3.c.
+
+Tue 8 Jan 2019 : moved the tuning of the homotopy continuation parameters
+  from lib_padcon.c into padcon.h and padcon.c.  Added function to padcon
+  to write the homotopy continuation parameters to the defined output file.
+
+Mon 7 Jan 2019 : added two functions to jump_track to read a target system
+  without solutions in double double and quad double precision.
+
+Fri 28 Dec 2018 : added functions to padcon and phcpy2c to retrieve the
+  poles one after the other, tested by lib_padcon.
+
+Thu 27 Dec 2018 : extended phcpy2c.h, phcpy2c2.c, and phcpy2c3.c with
+  functions to return the pole radius and the closest pole.
+  Added functions to return the t value and the step size to padcon,
+  tested by lib_padcon and wrapped in phcpy2c.h, phcpy2c2.c, phcpy2c3.c.
+  Added function to padcon to retrieve series and Pade coefficients.
+  Tests on the retrieval of the coefficients added to lib_padcon.
+
+Wed 26 Dec 2018 : better outer loop in the step-by-step tracking in
+  lib_padcon.c.  Added functions in padcon to get the pole radius and
+  the closest pole, tested in lib_padcon.
+
+Tue 25 Dec 2018 : improved the descriptions in padcon.h, added the new
+  functions to phcpy2c.h, phcpy2c2.c, and phcpy2c3.c.
+  Wrapped the deallocation functions for the series-pade trackers in
+  padcon, phcpy2c.h, phcpy2c2.c, and phcpy2c3.c.
+
+Mon 24 Dec 2018 : extended padcon and the test lib_padcon with functions
+  for a step-by-step run of the series-Pade trackers.
+
+Tue 4 Dec 2018 : added verbose flag to the track functions in padcon,
+  and prompted user for verbosity in lib_padcon.  Added int returns
+  to padcon, for consistency with other functions, changed lib_padcon.
+  Extended phcpy2c.h, phcpy2c2.c, and phcpy2c3.c, with Pade continuation.
+
+Mon 3 Dec 2018 : extended the C test function to Pade continuation.
+
+Sun 2 Dec 2018 : added functions to padcon.h and padcon.c to launch the
+  Pade continuation.
+
+Sat 1 Dec 2018 : updated padcon.h and padcon.c with more functions to tune
+  the homotopy continuation parameters, tested by lib_padcon.c.
+
+Fri 30 Nov 2018 : new padcon.h, padcon.c, and lib_padcon.c to run
+  Pade continuations.  Added a call to use_c2phc in padcon.c.
+
+Fri 9 Nov 2018 : added the maximal degree bound to series, lib_series,
+  and phcpy2c.h, phcpy2c2.c, phcpy2c3.c.
+
+Fri 24 Aug 2018 : added functions to witsols, to copy the witness sets
+  into the system and solution containers, tested by lib_witsols.c.
+  Added the functions to phcpy2c.h, phcpy2c2.c, and phcpy2c3.c.
+
+Thu 23 Aug 2018 : added wrappers to the solvers defined in witsols,
+  to phcpy2c.h, phcpy2c2.c, and phcpy2c3.c.
+
+Wed 22 Aug 2018 : new witsols.h, witsols.c, and lib_witsols.c to compute
+  a numerical irreducible decomposition.  For use_c2phc4c, adjusted
+  celcon, intcelcon, syscon, solcon, phcpack, product, scalers, reducers,
+  multiplicity, jump_track, next_track, witset, sweep, series, unisolvers,
+  syspool, numbtrop, giftwrappers, mapcon, schubert.
+  Extend lib_witsols.c with extra tests.
+
+Thu 31 May 2018 : added the function stable_mixed_volume_by_demics to phcpack.
+  Extended a function in phcpy2c.h, phcpy2c2.c, and phcpy2c3.c to compute
+  the stable mixed volume with demics.
+
+Tue 15 May 2018 : added the function mixed_volume_by_demics to phcpack,
+  tested by lib_celcon.  Updated phcpy2c.h, phcpy2c2.c, and phcpy2c3.c
+  with the addition of the function py2c_mixed_volume_by_demics.
+
+Sun 29 Apr 2018 : completed phcpy2c2.c for the multiplicity structure
+  in double double and quad double precision.  Completed phcpy2c3.c too.
+
+Fri 27 Apr 2018 : added Python wrappers to the multiplicity structure
+  updating phcpy2c.h, phcpy2c2.c, and phcpy2c3.c.
+
+Thu 26 Apr 2018 : new multiplicity.h, multiplicity.c, and lib_multip.c to 
+  define and test the C interface to the computation of the multiplicity. 
+  Move the "int k" out of the "for(int k" in lib_multip.c for a purer C.
+
+Tue 10 Apr 2018 : in witset.c, adjusted number of entries in the dims
+  arrays for the extra parameter, the number of tasks.
+
+Thu 5 Apr 2018 : updated witset.c and lib_member.c to give access to the
+  multitasked homotopy membership tests.  Modified phcpy2c2.c and phcpy2c3.c
+  to parse the number of tasks from the input arguments in the functions
+  that run the homotopy membership tests.
+
+Mon 2 Apr 2018 : added the number of tasks to the membership tests in
+  witset.h, witset.c, with default zero value in lib_member.c,
+  phcpy2c2.c and phcpy2c3.c.
+
+Sat 23 Sep 2017 : added nonlinear reduction to reducers.h, reducers.c,
+  tested by lib_reduce.c.  Updated phcpy2c.h, phcpy2c2, and phcpy2c3.c
+  with a wrapper to the new nonlinear reduce function.
+  Fixed addressing in the retrieval of the arguments in nonlinear reduction
+  in phcpy2c2.c and phcpy2c3.c.
+
+Tue 19 Sep 2017 : added call to the linear reduction in phcpy2c.h, phcpy2c2.c,
+  and phcpy2c3.c.  Functions added to reducers.h, reducers.c, lib_reduce.c,
+  phcpy2c.h, phcpy2c2.c, and phcpy2c3.c for double doubles and quad doubles.
+  Fixed a type error in the precision menu for lib_scale.c.
+
+Sun 17 Sep 2017 : reducers.c calls the linear reduction, tested by lib_reduce.
+
+Fri 15 Sep 2017 : new reducers.h and reducers.c, with test in lib_reduce.c.
+
+Sun 10 Sep 2017 : fixed the placement of end of string symbols in phcpack.c,
+  returned the root counter output strings in phcpy2c.c and phcpy2c3.c.
+
+Sat 9 Sep 2017 : added two parameters to the blackbox solvers in phcpack.h,
+  phcpack.c, which modified phc_solve.c, phcpy2c.h, phcpy2c2.c and phcpy2c3.c.
+  Updated phcpack.c with the collection of the root counter output strings
+  returned by the blackbox solvers, tested by phc_solve.c.
+
+Wed 9 Aug 2017 : bug fixed in witset.c, in the return of values after
+  the call to the interface homotopy_ismember functions.
+
+Sun 6 Aug 2017 : added functions to syscon, phcpy2c.h, phcpy2c2, and 
+  phcpy2c3.c to drop a variable from a Laurent polynomial system.
+
+Sat 5 Aug 2017 : extended witset, phcpy2c.h, phcpy2c2.c, and phcpy2c3.c with
+  functions to run the homotopy membership test on a test point given as a
+  solution string, in double double and quad double precision, and also for
+  witness sets defined by Laurent polynomial systems.
+
+Fri 4 Aug 2017 : used the job code in witset.c for the homotopy ismember test.
+  Added function prototype to phcpy2c.h and its definition in phcpy2c2.c,
+  for the homotopy ismember test with the test point in a symbolic string.
+
+Thu 3 Aug 2017 : added a prototype and a shell of a function definition to
+  apply the homotopy membership test with the test point represented as a
+  symbolic solution string.
+
+Tue 1 Aug 2017 : added six functions to witset to swap the symbols for the 
+  slack variables to the end for witness set processing.  Added these six
+  functions to phcpy2c.h, phcpy2c2.c, and phcpy2c3.c.
+
+Sun 30 Jul 2017 : added functions to witset to make a witness set for
+  hypersurfaces defined by Laurent polynomials.  Added the three new functions
+  to phcpy2c.h, phcpy2c2.c, and phcpy2c3.c, for the Python interface.
+
+Mon 24 Jul 2017 : added functions to witset to define diagonal homotopies
+  for Laurent polynomial systems.
+
+Fri 14 Jul 2017 : started modification in lib_factor.c to accept Laurent
+  polynomial systems.  Normalized names of functions in witset,
+  which changed lib_factor.c.  This also changed phcpy2c2.c and phcpy2c3.c.
+  Extended witset with copying of witness sets from the samplers to the
+  Laurent systems containers, lib_factor.c works for Laurent systems!
+  In phcpy2c.h, phcpy2c2.c, and phcpy2c3.c, modified the track_paths
+  functions to take into account the islaurent flag.
+
+Thu 13 Jul 2017 : added an initializer of the samplers for witness sets
+  defined by the Laurent systems to witset and phcpy2c.h, phcpy2c2.c,
+  and phcpy2c3.c.
+
+Mon 10 Jul 2017 : extended witset with homotopy membership tests for
+  witness sets defined by Laurent polynomial systems.
+  Added functions to witset to read witness sets defined by Laurent systems.
+  Extended lib_member.c to run the Laurent homotopy membership test.
+  To phcpy2c.h, phcpy2c2.c, and phcpy2c3.c added functions to run a
+  homotopy membership test on witness sets defined by Laurent systems.
+
+Fri 7 Jul 2017 : updated witset.h with definitions of the Laurent cascade
+  homotopies.  To phcpack, added functions to define Laurent homotopies.
+
+Thu 6 Jul 2017 : added functions for the construction of cascade homotopies
+  of Laurent systems in phcpy2c.h, phcpy2c2.c, and phcpy2c3.c.
+
+Wed 5 Jul 2017 : provided the stubs in witset.c for the definition of the
+  cascade homotopies for Laurent systems in standard double, double double,
+  and quad double precision.  Extra space in documentation of the crude
+  trackers removed in phcpy2c2.c and phcpy2c3.c.
+
+Tue 4 Jul 2017 : extended phcpy2c.h, phcpy2c2.c, and phcpy2c3.c to run
+  a coefficient parameter homotopy on Laurent systems interactively.
+  Added functions to phcpack.h and phcpack.c to copy Laurent systems
+  from and into the containers.  Added corresponding wrappers to
+  phcpy2c.h, phcpy2c2.c, and phcpy2c3.c.
+
+Mon 3 Jul 2017 : to phcpack.h and phcpack.c, added functions to solve a
+  Laurent system by homotopy continuation, tested by lib_poco.c.
+  Added write_target_solution for solving Laurent systems with doubles.
+
+Sun 2 Jul 2017 : extended phcpack.h and phcpack.c with the 15 jobs to read,       write the systems in Laurent homotopies and to clear the data.
+
+Fri 30 Jun 2017 : exported the deallocation procedures to phcpy2c.h,
+  phcpy2c2.c, and phcpy2c3.c, of the PHCpack_Operations package.
+
+Thu 29 Jun 2017 : extended witset with function to embed Laurent systems.
+  Extended phcpy2c.h, phcpy2c2.c, and phcpy2c3.c with function to embed
+  Laurent systems.
+
+Sat 10 Jun 2017 : extended jump_track with functions to access the crude
+  path trackers, tested in lib_track.  Extended phcpy2c.h, phcpy2c2.c,
+  and phcpy2c3.c with functions for the Python extension module.
+
+Sat 3 Jun 2017 : fixed a newline in phcpy2c2.c and prepared phcpy2c3.c
+  for the python 3 extension module.
+
+Fri 2 Jun 2017 : prepared phcpy2c.h and phcpy2c2.c for the python 2 extension.
+
+Wed 21 May 2017 : provided wrapper functions for Pade approximants in
+  series.h, series.c, called in lib_series.c.  Connected the wrappers
+  in series.c to the calls to the use_c2phc function, added the query
+  of the systems pool functions to lib_series.c.
+
+Tue 21 Mar 2017 : added silent option to the blackbox solvers in phcpack,
+  normalized names, and adjusted phc_solve.c with the extra parameters.
+  Normalized the names in phcpy2c.h, phcpy2c2.c, and phcpy2c3.c,
+  taking into account the silent option in the blackbox solvers.
+
+Sun 19 Feb 2017 : extended phcpy2c.h, phcpy2c2.c and phcpy2c3.c with
+  functions to call the AD path trackers with values of the path parameters.
+
+Sat 18 Feb 2017 : extended phcpy2c.h, phcpy2c2.c, and phcpy2c3.c with a
+  function to get the default values for the path parameters.
+
+Fri 3 Feb 2017 : added the _ade_ routines to phcpy2c.h and phcpy2c3.c
+  for double double and quad double precision; also to phcpy2c2.c.
+
+Thu 2 Feb 2017 : extended phcpy2c.h and phcpy2c3.c with the ade methods
+  in standard double precision.  Also updated phcpy2c2.c for python2.
+
+Mon 19 Dec 2016 : added five functions to syspool, and added those functions
+  also the definition of the C extension module for phcpy.
+  Extended syspool and phcpy2c once more with the function to store a system
+  in the pool, for double, double double, and quad double precision.
+  Bug fix in the table of phcpy2c3.c.
+
+Sun 18 Dec 2016 : fixed syspool.h and syspool.c for compilation with g++.
+  Added three functions to series, to start Newton's method on power
+  series, starting at more than just a constant term.
+  Extended the C interface module phcpy2c.h, phcpy2c2.c, and phcpy2c3.c
+  to extend phcpy with three new functions.
+
+Sun 16 Oct 2016 : made interface to intcelcon_number_of_points_in_cell simpler
+  in intcelcon, adjusted phcpy2c.h, phcpy2c2.c and phcpy2c3.c.
+  Added intcelcon_get_point_in_cell to phcpy2c.h, defined in the
+  functions in phcpy2c2.c and phcpy2c3.c.
+
+Sat 15 Oct 2016 : more functions added to phcpy2c.h and phcpy2c?.c.
+  Fixed bug in intcelcon_length_of_supports.  
+  Bug fix in intcelcon_number_of_cells in both phcpy2c2.c and phcpy2c3.c.
+
+Fri 14 Oct 2016 : defined interface functions in phcpy2c2.c and phcpy2c3.c.
+
+Thu 13 Oct 2016 : fixed documentation of *length_of_supports in
+  celcon.h and intcelcon.h.  Fixed bug in intcelcon.c and tested
+  storing and retrieval of lifted points in lib_celcon.c.
+  Added make_subdivision() to intcelcon, tested by lib_celcon.
+  Stubs to wrap intcelcon in phcpy2c.h, phcpy2c2.c, and phcpy2c3.c.
+
+Wed 12 Oct 2016 : updates in intcelcon, tested by lib_celcon.
+
+Tue 11 Oct 2016 : new collection of functions in intcelcon to interface with
+  the containers of regular cells induced by an integer lifting function.
+
+Fri 9 Sep 2016 : completed uniform consistent renaming in celcon,
+  with the proper changes in lib_celcon, lib_celphc, and phcpy2c?.c.
+
+Thu 8 Sep 2016 : made naming of function calls in celcon more uniform,
+  which caused changes in lib_celcon, lib_celphc, phcpy2c2.c and phcpy2c3.c.
+
+Wed 7 Sep 2016 : to celcon, added functions to copy the start solutions from
+  the cell container to the solutions container.
+
+Tue 6 Sep 2016 : added solving of start system to lib_celphc.c.
+
+Mon 5 Sep 2016 : modified lib_celphc.c with prompts to hit enter to continue.
+
+Fri 1 Jul 2016 : added functions to get the size of the pools in syspool,
+  for use in lib_series.  Added 9 functions to phcpy2.h, phcpy2c2.c, and
+  phcpy2c3.c for the Python interface.  Added forgotten declaration for
+  syspool_quaddobl_size() to syspool.h.
+
+Thu 30 Jun 2016 : new library series, tested by lib_series.
+  Added function to syspool as needed by lib_series.
+
+Sat 21 May 2016 : fixed bug in lib_lrhom.c for setting the precision.
+
+Fri 20 May 2016 : updates in interface schubert, which changed lib_lrhom.c,
+  phcpy2.h, phcpy2c2.c, and phcpy2c3.c.  Improved C interface recognizes
+  the minrep and tosquare options, with silent LR homotopies run.
+  Bug fixed in schubert.c and added extra diagnostic comments in phcpy2c2.c,
+  made similar changes to phcpy2c3.c.
+
+Mon 28 Mar 2016 : updated the documentation strings to the deflation functions
+  in phcpy2c2.c and phcpy2c3.c.
+
+Sat 26 Mar 2016 : added parameters to the deflate function in phcpack,
+  with modifications in lib_newton.c.  Updated phcpy2c.h, phcpy2c2.c,
+  and phcpy2c3.c with new function calls to the deflate functions.
+
 Tue 16 Feb 2016 : to phcpy2c.h added function to scan for the symbols in the
   string representation of a system, coded in phcpy2c2.c and phcpy2c3.c.
 

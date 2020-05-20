@@ -8,11 +8,11 @@
 #include <gqd_type.h>
 #include "DefineType.h"
 
-
-template<class T>
+template<class realD>
 void GPU_evaldiff
- ( int BS, int dim, int NM, int NV, int deg, int r, int mode, int m,
-   int ncoefs, char *pos_arr_h_char, char *exp_arr_h_char, complex<T> *x_h,
-   complex<T> *c_h, complex<T> *factors_h, complex<T> *polvalues_h );
+ ( int BS, int dim, int NM, int NV, int deg, int r, int m,
+   int ncoefs, char *pos_arr_h_char, char *exp_arr_h_char,
+   complexD<realD> *x_h, complexD<realD> *c_h,
+   complexD<realD> *factors_h, complexD<realD> *polvalues_h );
 
 #endif

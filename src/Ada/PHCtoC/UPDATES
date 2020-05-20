@@ -1,3 +1,60 @@
+Tue 26 Nov 2019 : moved the algorithmic_diffeval_trackers to Main_full
+  and copied a restricted version to Main_noqd.
+
+Fri 25 Oct 2019 : new directories Main_full and Main_noqd with the full
+  and the restricted version of mainadep.adb, to enable compilation of phc
+  with the QD library installed.
+
+Sat 27 Oct 2018 : as a temporary patch, in algorithmic_diffeval_trackers.adb,
+  switched to multitasked root refiners for very large solution solutions.
+
+Tue 16 May 2017 : new package maximum_power_degrees to check whether simple
+  algorithmic circuits will do to evaluate and differentiate,
+  used in algorithmic_diffeval_trackers.adb.
+
+Wed 15 Feb 2017 : in the default values in path_parameters.ads, lowered
+  the number of Newton steps at the end and lowered the default tolerance
+  on the corrector update.
+
+Tue 14 Feb 2017 : to algorithmic_diffeval_trackers.adb, added statement
+  that no more input is expected, just before the path tracking.
+  In path_parameters.ads, tightened the default value for the tolerance
+  on the residual, from 1.0e-2 to 1.0e-5.  Increased max number of steps.
+
+Sun 12 Feb 2017 : extended algorithmic_diffeval_trackers.adb with the calls
+  to the C code with the full list of tuned parameters.
+  Added root refiners with condition tables at the end of the manytrack
+  in algorithmic_diffeval_trackers.
+
+Sat 11 Feb 2017 : new package path_parameters to define a tune the
+  parameters for the path trackers in the path library, tested by ts_pathpars.
+  Extended wrappers in algorithmic_diffeval_trackers with the parameters.
+
+Mon 6 Feb 2017 : added output to file in algorithmic_diffeval_trackers.adb.
+
+Sun 5 Feb 2017 : new mainadep.ads and mainadep.adb to call the path trackers
+  with algorithmic differentiation.
+
+Wed 1 Feb 2017 : new package algorithmic_diffeval_trackers with code from
+  ts_ademanypaths.adb.
+
+Tue 31 Jan 2017 : ts_ademanypaths.adb is a new test procedure to call the
+  path tracking functions in lib2path, extended with a test on Newton's
+  method and the tracking of one path.
+
+Mon 30 Jan 2017 : new ademanypaths.h and ademanypaths.cpp which uses the
+  templated code.  Added dobldobl and quaddobl versions to ademanypaths.h
+  and ademanypaths.cpp.
+
+Thu 17 Jan 2017 : new ts_gpu2norm.adb, which collects the test code from
+  ts_gpu2norm_d, ts_gpu2norm_dd, and ts_gpu2norm_qd.  This new ts_gpu2norm
+  builds to one executable program for the three levels of precision.
+
+Mon 16 Jan 2017 : new ts_cpu2norm.adb, with the code from the three separate
+  test programs for double, double double, and quad double precision.
+
+Sun 8 Jan 2017 : added timers to ts_adepath_{d,dd,qd}.adb.
+
 Mon 14 Dec 2015 : name changes in solcon changed {ade,gpu}newton_d.cpp,
   {ada,gpu}onepath_d.cpp, and {ade,gpu}manypaths_d.cpp.
 

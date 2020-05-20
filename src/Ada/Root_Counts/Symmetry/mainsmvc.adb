@@ -2,7 +2,7 @@ with Ada.Calendar;                       use Ada.Calendar;
 with text_io;                            use text_io;
 with Communications_with_User;           use Communications_with_User;
 with Time_Stamps;                        use Time_Stamps;
-with Standard_Integer_Numbers;           use Standard_Integer_Numbers;
+with Standard_Integer_Numbers_io;        use Standard_Integer_Numbers_io;
 with Standard_Floating_Numbers;          use Standard_Floating_Numbers;
 with Standard_Complex_Poly_Systems;      use Standard_Complex_Poly_Systems;
 with Standard_Complex_Laur_Systems;
@@ -21,10 +21,12 @@ with Drivers_for_Static_Lifting;         use Drivers_for_Static_Lifting;
 with Drivers_for_Dynamic_Lifting;        use Drivers_for_Dynamic_Lifting;
 with Drivers_for_Symmetric_Lifting;      use Drivers_for_Symmetric_Lifting;
 with Drivers_for_MixedVol_Algorithm;     use Drivers_for_MixedVol_Algorithm;
+with Drivers_for_DEMiCs_Algorithm;       use Drivers_for_DEMiCs_Algorithm;
 with Write_Seed_Number;
 with Greeting_Banners;
 
-procedure mainsmvc ( nt : in natural32; infilename,outfilename : in string ) is
+procedure mainsmvc ( nt : in natural32; infilename,outfilename : in string;
+                     verbose : in integer32 := 0 ) is
 
   start_moment : constant Time := Clock;
   ended_moment : Time;
@@ -69,9 +71,11 @@ procedure mainsmvc ( nt : in natural32; infilename,outfilename : in string ) is
       put_line
           ("  3. Symmetric lifting  : points in same orbit get same lifting.");
       put_line("  4. MixedVol Algorithm : a faster mixed volume computation.");
-      put("Type 0, 1, 2, 3, or 4 to select,"
+      put_line
+          ("  5. DEMiCs Algorithm   : dynamic enumeration for mixed cells.");
+      put("Type 0, 1, 2, 3, 4, or 5 to select,"
                 & " eventually preceded by i for info : ");
-      Ask_Alternative(choice,"01234",'i');
+      Ask_Alternative(choice,"012345",'i');
       exit when choice(1) /= 'i';
       new_line;
       case choice(2) is
@@ -110,7 +114,15 @@ procedure mainsmvc ( nt : in natural32; infilename,outfilename : in string ) is
              if ans = 'y'
               then choice(1) := '4';
              end if;
-        when others => put_line("No information available.");
+        when '5'
+          => DEMiCs_Algorithm_Info; new_line;
+             put("Do you want to run the DEMiCs Algorithm ? (y/n) ");
+             Ask_Yes_or_No(ans);
+             if ans = 'y'
+              then choice(1) := '5';
+             end if;
+        when others
+          => put_line("No information available.");
       end case;
       exit when choice(1) /= 'i';
     end loop;
@@ -119,13 +131,15 @@ procedure mainsmvc ( nt : in natural32; infilename,outfilename : in string ) is
       when '2'    => return 2;
       when '3'    => return 3;
       when '4'    => return 4;
+      when '5'    => return 5;
       when others => return 0;
     end case;
   end Lifting_Strategy;
 
   procedure Call_MixedVol
                ( file : in file_type;
-                 lq : in Standard_Complex_Laur_Systems.Link_to_Laur_Sys ) is
+                 lq : in Standard_Complex_Laur_Systems.Link_to_Laur_Sys;
+                 v : in integer32 := 0 ) is
 
   -- DESCRIPTION :
   --   Asks for the precision and then calls the MixedVol driver.
@@ -141,6 +155,9 @@ procedure mainsmvc ( nt : in natural32; infilename,outfilename : in string ) is
     nostart : boolean;
   
   begin
+    if v > 0
+     then put_line("-> in mainsmvc.Call_MixedVol ...");
+    end if;
     new_line;
     put_line("MENU for precision to compute random coefficient system :");
     put_line("  0. do not solve a random coefficient system;");
@@ -154,23 +171,24 @@ procedure mainsmvc ( nt : in natural32; infilename,outfilename : in string ) is
       when '0' | '1' =>
         Driver_for_MixedVol_Algorithm
           (file,integer32(nt),lq.all,true,nostart,
-           d_qq,d_qsols,d_qsols0,mv,smv,tmv);
+           d_qq,d_qsols,d_qsols0,mv,smv,tmv,verbose=>v-1);
       when '2' =>
         dd_p := Standard_Laur_Sys_to_DoblDobl_Complex(lq.all);
         Driver_for_MixedVol_Algorithm
           (file,integer32(nt),dd_p,true,nostart,
-           dd_qq,dd_qsols,dd_qsols0,mv,smv,tmv);
+           dd_qq,dd_qsols,dd_qsols0,mv,smv,tmv,verbose=>v-1);
       when '3' =>
         qd_p := Standard_Laur_Sys_to_QuadDobl_Complex(lq.all);
         Driver_for_MixedVol_Algorithm
           (file,integer32(nt),qd_p,true,nostart,
-           qd_qq,qd_qsols,qd_qsols0,mv,smv,tmv);
+           qd_qq,qd_qsols,qd_qsols0,mv,smv,tmv,verbose=>v-1);
       when others => null;
     end case;
   end Call_MixedVol;
 
   procedure Ask_and_Dispatch_Lifting_Strategy 
-              ( lq : in Standard_Complex_Laur_Systems.Link_to_Laur_Sys ) is
+              ( lq : in Standard_Complex_Laur_Systems.Link_to_Laur_Sys;
+                v : in integer32 := 0 ) is
 
   -- DESCRIPTION :
   --   Opens file for output and asks for the lifting strategy,
@@ -185,24 +203,38 @@ procedure mainsmvc ( nt : in natural32; infilename,outfilename : in string ) is
     deflate : boolean := false;
 
   begin
+    if v > 0
+     then put_line("-> in mainsmvc.Ask_and_Dispatch_Lifting_Strategy ...");
+    end if;
     Create_Output_File(outft,outfilename);
     put(outft,natural32(lq'last),lq.all);
     strategy := Lifting_Strategy;
     new_line(outft);
     case strategy is
-      when 0 => put_line(outft,"STATIC LIFTING");
-                Driver_for_Mixed_Volume_Computation
-                  (outft,integer32(nt),lq.all,true,qq,qsols,qsols0,mv,smv,tmv);
-      when 1 => put_line(outft,"IMPLICIT LIFTING");
-                Driver_for_Mixture_Bezout_BKK(outft,lq.all,true,qq,qsols,mv);
-      when 2 => put_line(outft,"DYNAMIC LIFTING");
-                Driver_for_Dynamic_Mixed_Volume_Computation
-                  (outft,lq.all,true,qq,qsols,mv);
-      when 3 => put_line(outft,"SYMMETRIC LIFTING"); 
-                Driver_for_Symmetric_Mixed_Volume_Computation
-                  (outft,lq.all,true,qq,qsols,mv);
-      when 4 => put_line(outft,"MixedVol Algorithm to compute mixed volume");
-                Call_MixedVol(outft,lq);
+      when 0 =>
+        put_line(outft,"Static lifting applies lift-and-prune algorithms");
+        Driver_for_Mixed_Volume_Computation
+          (outft,integer32(nt),lq.all,true,qq,qsols,qsols0,mv,smv,tmv);
+      when 1 =>
+        put_line(outft,
+          "Implicit lifting applies a recursive formula for the mixed volume");
+        Driver_for_Mixture_Bezout_BKK(outft,lq.all,true,qq,qsols,mv);
+      when 2 =>
+        put_line
+          (outft,"Dynamic lifting to place points in a regular subdivsion");
+        Driver_for_Dynamic_Mixed_Volume_Computation
+          (outft,lq.all,true,qq,qsols,mv);
+      when 3 =>
+        put_line(outft,"Symmetric lifting to exploit permutation symmetry"); 
+        Driver_for_Symmetric_Mixed_Volume_Computation
+          (outft,lq.all,true,qq,qsols,mv);
+      when 4 =>
+        put_line(outft,"MixedVol Algorithm to compute the mixed volume");
+        Call_MixedVol(outft,lq,v);
+      when 5 =>
+        put_line(outft,
+          "DEMiCs Algorithm applies dynamic enumeration for all mixed cells");
+        Driver_for_DEMiCs_Algorithm(outft,integer32(nt),lq.all);
       when others => null;
     end case;
     if Standard_Complex_Solutions.Length_Of(qsols) > 0 then
@@ -230,15 +262,23 @@ procedure mainsmvc ( nt : in natural32; infilename,outfilename : in string ) is
 
   procedure Main is
 
+  -- DESCRIPTION :
+  --   Reads the system as a Laurent polynomial system,
+  --   prompts the user with the menu for the lifting strategy.
+
     use Standard_Complex_Laur_Systems;
     lq : Link_to_Laur_Sys := null;
 
   begin
+    if verbose > 0 then
+      put("At verbose level "); put(verbose,1);
+      put_line(", in mainsmvc.Main ...");
+    end if;
     Read_System(infilename,lq);
     if lq = null
      then new_line; get(lq);
     end if;
-    Ask_and_Dispatch_Lifting_Strategy(lq);
+    Ask_and_Dispatch_Lifting_Strategy(lq,verbose-1);
   end Main;
 
 begin

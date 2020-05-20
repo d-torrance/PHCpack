@@ -13,6 +13,8 @@ with QuadDobl_Complex_Vector_Norms;     use QuadDobl_Complex_Vector_Norms;
 with QuadDobl_Complex_VecVecs;
 with QuadDobl_Complex_Polynomials_io;   use QuadDobl_Complex_Polynomials_io;
 with QuadDobl_Complex_Poly_Functions;   use QuadDobl_Complex_Poly_Functions;
+with QuadDobl_Laur_Poly_Convertors;
+with QuadDobl_Poly_Laur_Convertors;
 with QuadDobl_Embed_Polynomials;        use QuadDobl_Embed_Polynomials;
 with QuadDobl_Plane_Representations;    use QuadDobl_Plane_Representations;
 with Planes_and_Polynomials;            use Planes_and_Polynomials;
@@ -24,8 +26,12 @@ with QuadDobl_Hypersurface_Witsets_io;  use QuadDobl_Hypersurface_Witsets_io;
 package body QuadDobl_Hypersurface_Witdrivers is
 
   function Embedded_System 
-               ( n : in integer32; p : in Poly; b,v,t : in Vector )
+               ( n : in integer32;
+                 p : in QuadDobl_Complex_Polynomials.Poly;
+                 b,v,t : in Vector )
                return Poly_Sys is
+
+    use QuadDobl_Complex_Polynomials;
 
     dim : constant integer32 := 2*n-1;
     ep : constant Poly := Add_Embedding(p,natural32(n-1));
@@ -50,7 +56,9 @@ package body QuadDobl_Hypersurface_Witdrivers is
     return res;
   end Embedded_System;
 
-  procedure Call_Root_Finder ( p : in Poly ) is
+  procedure Call_Root_Finder ( p : in QuadDobl_Complex_Polynomials.Poly ) is
+
+    use QuadDobl_Complex_Polynomials;
 
     n : constant integer32 := integer32(Number_of_Unknowns(p));
     ep : constant Eval_Poly := Create(p);
@@ -98,8 +106,12 @@ package body QuadDobl_Hypersurface_Witdrivers is
   end Call_Root_Finder;
 
   procedure Call_Root_Finder
-               ( file : in file_type; p : in Poly; output : in boolean;
+               ( file : in file_type;
+                 p : in QuadDobl_Complex_Polynomials.Poly;
+                 output : in boolean;
                  eps : in quad_double; fail : out boolean ) is
+
+    use QuadDobl_Complex_Polynomials;
 
     n : constant integer32 := integer32(Number_of_Unknowns(p));
     ep : constant Eval_Poly := Create(p);
@@ -136,8 +148,11 @@ package body QuadDobl_Hypersurface_Witdrivers is
   end Call_Root_Finder;
 
   procedure Silent_Root_Finder
-               ( p : in Poly; eps : in quad_double; fail : out boolean;
+               ( p : in QuadDobl_Complex_Polynomials.Poly;
+                 eps : in quad_double; fail : out boolean;
                  e : out Link_to_Poly_Sys; esols : out Solution_List ) is
+
+    use QuadDobl_Complex_Polynomials;
 
     n : constant integer32 := integer32(Number_of_Unknowns(p));
     ep : constant Eval_Poly := Create(p);
@@ -158,6 +173,39 @@ package body QuadDobl_Hypersurface_Witdrivers is
     S_Root_Finder(natural32(d),eps,natural32(d)*10,fail,b,v,t,err,res,nrm);
     e := new Poly_Sys'(Embedded_System(n,p,b,v,t));
     esols := Embedded_Extrinsic_Solutions(n,b,v,t);
+  end Silent_Root_Finder;
+
+  procedure Silent_Root_Finder
+               ( p : in QuadDobl_Complex_Laurentials.Poly;
+                 eps : in quad_double; fail : out boolean;
+                 e : out Link_to_Laur_Sys; esols : out Solution_List ) is
+
+    n : constant natural32
+      := QuadDobl_Complex_Laurentials.Number_of_Unknowns(p);
+    q : QuadDobl_Complex_Polynomials.Poly;
+    eq : QuadDobl_Complex_Poly_Systems.Link_to_Poly_Sys;
+    laurent : constant boolean
+            := QuadDobl_Laur_Poly_Convertors.Is_Genuine_Laurent(p);
+
+  begin
+    if laurent then
+      q := QuadDobl_Laur_Poly_Convertors.Laurent_Polynomial_to_Polynomial(p);
+    else
+      q := QuadDobl_Laur_Poly_Convertors.Positive_Laurent_Polynomial(p);
+    end if;
+    Silent_Root_Finder(q,eps,fail,eq,esols);
+    declare
+      use QuadDobl_Poly_Laur_Convertors;
+      s : Laur_Sys(eq'range) := Polynomial_to_Laurent_System(eq.all);
+    begin
+      e := new Laur_Sys'(s);
+      if laurent then
+        QuadDobl_Complex_Laurentials.Clear(e(1));
+        e(1) := Witness_Sets.Add_Embedding(p,natural32(e'last)-n);
+      end if;
+    end;
+    QuadDobl_Complex_Polynomials.Clear(q);
+    Clear(eq);
   end Silent_Root_Finder;
 
 end QuadDobl_Hypersurface_Witdrivers;

@@ -1,4 +1,4 @@
-Multitasking linear algebra, evaluation and path tracking in PHCv2.4.13
+Multitasking linear algebra, evaluation and path tracking in PHCv2.4.76
 
 This directory is entirely new in release 2.3.45 of PHCpack.
 Tasks in Ada are mapped to kernel threads.
@@ -29,11 +29,21 @@ mixed volume computation.
 -------------------------------------------------------------------------------
 file name                         : short description
 -------------------------------------------------------------------------------
+corecount.c                       : to get the number of cores
+corecountwindows.c                : version of corecount for Windows
+number_of_cores                   : wraps the C function in corecount
+ts_corecount                      : prints the number of cores
+-------------------------------------------------------------------------------
 multitasking                      : exports generic task creation
 ts_tasking                        : basic test on task creation
 semaphore                         : lock to guard a critical section
 ts_mutex                          : basic test on mutual exclusion
 ts_jobs                           : dynamic job scheduler
+-------------------------------------------------------------------------------
+global_counter                    : stores a global counter
+sigint_handler                    : simple SIGINT handler
+sigint_counter                    : counter with handling of ctrl+c
+sigint_handler_test               : test on SIGINT handling (fosdem 2019)
 -------------------------------------------------------------------------------
 multitasking_matrix_x_vector      : matrix times vector with multitasking
 ts_mtmatvec                       : test multitasked matrix*vector
@@ -44,6 +54,7 @@ ts_mtlinsol                       : test multitasked linear system solving
 -------------------------------------------------------------------------------
 ts_mtsols                         : multitasking on solutions
 ts_mtstref                        : multitasking solution refinement
+multitasked_dd_qd_refiners        : multitasked refiners in dd/qd precision
 ts_mtddref                        : multitasking refiner with dd cmplx numbers
 ts_mtqdref                        : multitasking refiner with qd cmplx numbers
 ts_mtsharp                        : multitasking multiprecision refinement
@@ -65,8 +76,39 @@ multitasking_polyhedral_trackers  : multithreaded polyhedral continuation
 ts_mtvolcon                       : test on polyhedral path trackers
 mixed_labels_queue                : thread safe queue of labels to mixed cells
 pipelined_labeled_cells           : pipelined production of mixed cells
+pipelined_cell_trackers           : track all paths defined by one cell
 pipelined_polyhedral_trackers     : pipelining polyhedral continuation
 ts_mtmva                          : interlace cell production with processing
 multitasking_root_refiners        : root refinement by multiple tasks
 ts_mtverify                       : test on multitasked root refinement
+-------------------------------------------------------------------------------
+integer_permanents                : reference code for multitasking
+static_columns_queue              : thread safe queue of column indices
+multitasking_integer_permanents   : multitasked permanent computation
+ts_mtperm                         : test on multitasked permanent computation
+-------------------------------------------------------------------------------
+write_number_of_tasks             : write #tasks the end of a run
+-------------------------------------------------------------------------------
+multitasking_membership_tests     : multicore check if point on witness set
+ts_mtmbthom                       : develop multitasked homotopy membertest
+-------------------------------------------------------------------------------
+pipelined_cell_indices            : pipelined processing of cell indices
+pipelined_polyhedral_homotopies   : 2-stage pipeline for polyhedral homotopies
+ts_mtcelidx                       : test on pipelining cell indices
+-------------------------------------------------------------------------------
+multitasked_algodiff_convolutions : multitasked AD for power series
+ts_mtadcnv                        : test on multitasked AD for power series
+multitasked_series_linearization  : multitasked linearized series solver
+ts_mtserlin                       : develop multitasked matrix series solver
+multitasked_newton_convolutions   : multitasked Newton on power series
+ts_mtnewton                       : test on multitasked Newton on power series
+multitasked_hessian_convolutions  : multitasked Hessian criterion
+ts_mthessian                      : test on muttitasked SVD on the Hessians
+multitasked_pade_approximations   : multitasked rational approximations
+ts_mtratapp                       : test on multitasked rational approximations
+multitasked_shift_circuits        : multitasked shift of circuit coefficients
+ts_mtshiftcnv                     : test on multitasked shift of circuits
+-------------------------------------------------------------------------------
+multitasked_path_convolutions     : multitasked trackers with convolutions
+ts_mtpcscnv                       : test mt predictor-corrector-shift loops
 -------------------------------------------------------------------------------

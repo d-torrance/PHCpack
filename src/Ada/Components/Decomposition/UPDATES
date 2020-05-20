@@ -1,3 +1,280 @@
+Fri 11 Oct 2019 : added verbose level to maindeco and to running_cascades,
+  embeddings_and_cascades, and drivers_to_cascade_filtering.
+  Adding writing of superwitness sets, as _sw files to running_cascades.adb,
+  for standard double precision.  Extended extrinsic_diagonal_homotopies_io
+  with procedures to write witness sets for double doubles and quad doubles,
+  called in running_cascades.adb.
+
+Thu 29 Aug 2019 : removed superfluous with/use clauses from
+  drivers_to_cascade_filtering.adb and updated cascade_homotopies
+  and cascade_homotopy_filters.a* for compiler warnings.
+
+Wed 2 Jan 2019 : fixed compiler error in witness_generate_and_classify.adb,
+  for changed specifications in black_box_continuations.
+
+Thu 23 Aug 2018 : new package store_witness_solutions contains the definitions
+  of the Store procedures, used in ts_witsols.adb.  Isolated the computation
+  of a lower bound on the dimension of a solution set into a separate function
+  in the package embeddings_and_cascades.  Moved the output procedures from
+  ts_witsols.adb into a new package write_witness_solutions.
+
+Tue 21 Aug 2018 : indices to the irreducible factors in the decomposition
+  added as output parameter in the procedures with callback in
+  running_cascades and embeddings_and_cascades, tested by ts_witsols.
+  In running_cascades and embeddings_and_cascades, the procedures with
+  callback return the path counts and filter counts.
+  Added a procedure to path_counts_table, and tests in ts_witsols.
+  Remove a superfluous space in path_counts_table.adb.
+
+Mon 20 Aug 2018 : added the running of cascades with a callback procedure
+  to running_cascades, called in embeddings_and_cascades, with a better
+  documentation, and with the main test procedures in ts_witsols.adb.
+  Added callback procedures to cascade_homotopies, called in the
+  procedures in the package running_cascades.adb, tested by ts_witsols.adb.
+  Added callback procedures to cascade_{homotopy,membership}_filters,
+  called by the procedures in running_cascades.adb.
+
+Sun 19 Aug 2018 : added solution management to standard_witness_solutions,
+  copied to {dobldobl,quaddobl}_witness_solutions, tested by ts_witsols.adb.
+  Provided stubs for solvers with callback procedures in the package
+  embeddings_and_cascades, tested by ts_witsols.adb.
+  Top dimension 0 works for the solve with callback procedures in
+  embeddings_and_cascades.adb, tested by ts_witsols.adb.
+
+Sat 18 Aug 2018 : new package standard_witness_solutions to store the output
+  of running the cascades, tested by ts_witsols.adb.
+
+Wed 6 Jun 2018 : bug fix in cascade_homotopies.adb, topdim instead of lowdim
+  in running cascades with filename as string on input in double precision.
+
+Sat 7 Apr 2018 : in cascade_homotopy_steps.adb and cascade_homotopies.adb,
+  reverted Zero_Singular_Split_Filter back to Filter_and_Split_Solutions.
+  New package embeddings_and_cascades with code taken from the package
+  drivers_to_cascade_filtering.  Added file as argument to several
+  procedures in running_cascades.adb which write to file.
+  New package cascade_membership_filters, with code from the package
+  homotopy_membership_filters, called in cascade_homotopy_filters.
+  Added more filter procedures to cascade_membership_filters,
+  called in cascade_homotopy_filters.adb.
+
+Fri 6 Apr 2018 : added number of paths tracked before starting the cascade
+  with flush(file) in cascade_homotopy_steps.adb.
+  In cascade_homotopy_steps, added "tolsing" as parameter, and replaced
+  the Filter_and_Split_Solutions by the Zero_Singular_Split_Filter.
+  Did the same in cascade_homotopies.  Adjusted tolerances and added
+  tolsing argument in running_cascades.adb, cascade_homotopy_filters.adb,
+  and drivers_to_cascade_filtering.adb.
+  Because of the extra deflate parameter in the blackbox refiners,
+  updated cascade_homotopy_steps.adb, homotopy_cascade_filter.adb,
+  and drivers_to_witness_generate.adb.
+  As the deflate option was added to the blackbox solvers,
+  drivers_to_cascade_filtering.adb was updated.
+  Set the deflate option to false in cascade_homotopy_steps.adb
+  because deflate only after homotopy membership test!
+
+Fri 30 Mar 2018 : changed intrinsic_diagonal_continuation.adb for the
+  improved interface in standard_solution_filters.
+  Set default values for tolerances in running_cascades.adb.
+
+Thu 29 Mar 2018 : improved output in cascade_homotopy_steps.adb.
+
+Wed 28 Mar 2018 : added writing of elapsed wall clock time of the solving
+  of the top dimensional system in drivers_to_cascade_filtering.adb.
+  Updated running_cascades.adb, cascade_homotopy_filters, and
+  cascade_homotopies for better output to file.
+  Added multitasked membership filters to cascade_homotopy_filters.adb.
+
+Sun 11 Mar 2018 : added extra tolerance parameter on the inverse of the
+  estimated condition number in cascade_homotopy_filters, which also
+  modified the calls in running_cascades.adb.
+
+Sat 10 Mar 2018 : added flush(file) to drivers_to_cascade_filtering.adb,
+  to flush the buffers after calling the blackbox solver on the top system.
+
+Sat 30 Dec 2017 : in drivers_to_cascade_filtering.adb, run the cascades
+  only when the top dimension is strictly positive.
+
+Fri 29 Dec 2017 : if there are any isolated solutions, then the writing of
+  the decomposition in running_cascades.adb is followed by the writing of
+  the number of isolated solutions.
+
+Thu 28 Dec 2017 : added a write_decomposition procedure to path_counts_table,
+  called in running_cascades.adb.
+
+Wed 27 Dec 2017 : added the file name to procedures in running_cascades,
+  which changed drivers_to_cascade_filtering.adb.  Set the default value
+  for homtol to 1.0e-6 (instead of 1.0e-8) in running_cascades.adb.
+  Changed header in one of the tables defined in path_counts_table.adb.
+  Instead of the indices to the points in the decomposition,
+  the factor counts table in path_counts_table.adb writes the
+  degrees of the factors in the decomposition.
+
+Tue 26 Dec 2017 : in drivers_to_cascade_filtering.adb, updated the
+  embed and cascade procedures that write to file to call running_cascades.
+  In drivers_to_cascade_filtering.adb, in the Prompt_for_Top_Dimension,
+  replaced the "suggested top dimension" by "largest top dimension".
+  In running_cascades.adb, added the write_decomposition() in all procedures
+  for every precision and also for Laurent systems.
+
+Sat 23 Dec 2017 : added filter and factor flags to the embed and cascade
+  procedure in drivers_to_cascade_filtering.
+
+Sat 21 Oct 2017 : new package running_cascades with code refactored from
+  drivers_to_cascade_filtering.  Added procedures which write to file in
+  the package running_cascades.
+
+Fri 20 Oct 2017 : started filling the stubs in cascade_homotopy_filters.adb.
+
+Thu 19 Oct 2017 : added a prompting for the top dimension to check whether
+  the entered top dimension is within bounds in drivers_to_cascade_filtering.
+  Added better error messages to drivers_to_cascade_filtering.adb.
+  In cascade_homotopies.adb, halted the cascade early for underdertermined
+  inputs. Fixed crash in drivers_to_cascade_filtering.adb for linear systems.
+  Refactored procedures in drivers_to_cascade_filtering.
+  Added lower bound on the dimension as parameter in the procedures of the
+  cascade_homotopies and cascade_homotopy_filters, which changed the calls
+  in drivers_to_cascade_filtering.
+
+Tue 17 Oct 2017 : added monodromy_homotopies_io to the with list in
+  drivers_to_cascade_filtering.adb.
+
+Sun 15 Oct 2017 : in drivers_to_cascade_filtering, added the factor option
+  and calls to the witness_factor in the monodromy_homotopies.
+  Extended the package path_counts_table with a procedure to write the
+  factor counts in drivers_to_cascade_filtering.adb.
+  Updated drivers_to_cascade_filtering.adb with calls to witness_factor.
+
+Tue 10 Oct 2017 : fixed the range of the arrays of duration for the filtering
+  in drivers_to_cascade_filtering.adb for double double and quad doubles.
+  New procedure Witness_Factor in cascade_homotopy_filters.
+
+Mon 9 Oct 2017 : updated path_counts_table.adb so no constraint_error 
+  happens at empty levels.  Applied remove_imaginary_target to the solutions
+  computed with multitasking in cascade_homotopy_steps.adb and in
+  drivers_to_cascade_filtering.adb.  Removed debugging output from
+  the code in cascade_homotopies.adb.  Updated cascade_homotopy_steps.adb
+  and drivers_to_cascade_filtering.adb for dobldobl and quaddobl precision.
+
+Sun 8 Oct 2017 : added writing of the timing information to the procedures
+  which write to file in cascade_homotopies, added one procedure which
+  writes to file and also return the superwitness sets.
+  Fixed bug in cascade_homotopies.adb: must remove the last coordinate
+  in the solutions with zero slack variable after one continuation stage.
+  Added writing of the filter counters to drivers_to_cascade_filtering.adb
+  and updated the layout in path_counts_table.adb.
+
+Sat 7 Oct 2017 : Updated cascade_homotopy_filters with filter counts.
+  Added the writing of the times and filter counts to path_counts_table,
+  with updated calls in drivers_to_cascade_filtering.adb.
+  At the last level in the cascade in cascade_homotopy_steps, there is
+  no split filter any more, only a vanishing filter.
+
+Fri 6 Oct 2017 : new package cascade_homotopy_filters, to be called in the
+  drivers_to_cascade_filtering.adb.  Added calls to the filters in
+  cascade_homotopy_filters.adb, updated drivers_to_cascade_filtering.
+
+Tue 3 Oct 2017 : more complete versions for the silent procedures in
+  drivers_to_cascade_filtering.adb.  Added double double and quad double
+  versions to drivers_to_cascade_filtering.
+
+Mon 2 Oct 2017 : provided silent procedures in drivers_to_cascade_filtering.
+
+Sun 1 Oct 2017 : new packages cascade_homotopy_steps and cascade_homotopies_io
+  with code move out of cascade_homotopies.  In cascade_homotopy_steps, added
+  silent versions of running the continuation procedures.
+  Moved the splitting on the slack variable of the solutions from
+  cascade_homotopies.adb to cascade_homotopy_steps.
+  Added silent version of witness generate to cascade_homotopies.
+
+Sat 30 Sep 2017 : moved the array_of_duration out of the packages
+  homotopy_cascade_filter and witness_generate_and_classify.
+  New drivers_to_witness_generate to collect the code for the original
+  witness generate/classify method, moved out of drivers_to_cascade_filtering,
+  which changed maindeco.adb and ts_irdeco.adb.
+  Separated code out of drivers_to_cascade_filtering into a new package
+  cascade_homotopies.
+
+Fri 29 Sep 2017 : new package add_and_remove_embedding with code taken out
+  of drivers_to_cascade_filtering.  This changed the test ts_cascade.adb
+  and maindeco.adb.
+
+Wed 27 Sep 2017 : renaming of the variable k into topdim, to make the
+  drivers_to_cascade_filtering more readable.  Added counting of the
+  solutions after filtering to drivers_to_cascade_filtering.adb,
+  with the writing of a report at the end.  New package path_counts_table,
+  with the code for the updating a writing the path counts.
+
+Sun 23 Jul 2017 : improved specification of extrinsic_diagonal_continuation,
+  moving documentation of procedures from body to specification.
+
+Sat 22 Jul 2017 : fixed ts_cascade.adb for added parameters to the driver
+  procedures.  Splitted diagonal_homotopy_continuation into two new packages:
+  extrinsic_diagonal_continuation and intrinsic_diagonal_continuation.
+  This changed drivers_to_intersect_varieties.adb, maindeco.adb, and
+  ts_intdia.adb.
+
+Fri 21 Jul 2017 : completed the extension in extrinsic_diagonal_homotopies
+  for witness sets defined by Laurent systems.  Extended the writing of
+  witness sets for Laurent systems in extrinsic_diagonal_homotopies_io.
+
+Thu 20 Jul 2017 : in extrinsic_diagonal_homotopies, added the definition of
+  the first type of diagonal homotopy for Laurent polynomial systems.
+
+Wed 19 Jul 2017 : in the packages *_diagonal_polynomials, removed the global
+  use clause on the polynomials, to make room for Laurent polynomials.
+  Added operations on Laurent polynomials to standard_diagonal_polynomials;
+  and also to {dobldobl,quaddobl}_diagonal_polynomials.
+
+Thu 13 Jul 2017 : in maindeco.adb, used the proper create_output_file
+  from communications_with_user.
+
+Thu 29 Jun 2017 : added silent procedures to square_and_embed_systems to
+  square and embed Laurent polynomial systems.
+
+Tue 27 Jun 2017 : the embedding and running of cascade with option 0 in
+  phc -c now works for Laurent systems, and in several precisions,
+  thanks to an extended drivers_to_cascade_filtering.
+  To drivers_to_cascade_filtering.adb, adding writing of seed number and 
+  version number for reproducible runs of the cascades.
+
+Mon 26 Jun 2017 : modified drivers_to_cascade_filtering so phc -c uses
+  the file names passed at the command line with option 0.
+
+Sun 25 Jun 2017 : in maindeco.adb, passed the command line arguments for
+  the files to the drivers.  Extended drivers_to_cascade_filtering and
+  square_and_embed_systems with operations for Laurent systems.
+  Running a witness generate cascade on Laurent systems works in
+  drivers_to_cascade_filtering. 
+
+Sat 24 Jun 2017 : added operations to square_and_embed_systems for Laurent
+  systems, used in drivers_to_cascade_filtering.adb.
+
+Fri 23 Jun 2017 : maindeco.adb should pass the command line parameters
+  to the square and embed procedures in drivers_to_cascade_filtering.
+
+Wed 30 Nov 2016 : fixed ts_cascade, adding nt parameter.
+
+Tue 24 May 2016 : fixed bug in drivers_to_cascade_filtering.adb,
+  treating the case where nt = 0 separately.
+
+Thu 28 Apr 2016 : called blackbox solver with nt tasks in 
+  drivers_to_cascade_filtering.adb.
+
+Thu 14 Apr 2016 : added nt parameter in maindeco.adb to the driver routines
+  for the extrinsic diagonal cascade of homotopies.
+
+Sat 9 Apr 2016 : the interactive drivers have no need for nt, but the
+  witness generate procedures in the cascade can use multitasking.
+  Updated drivers_to_cascade_filtering, which changed maindeco.adb.
+
+Fri 8 Apr 2016 : added the number of tasks nt as parameter to the interactive
+  drivers in drivers_to_cascade_filtering.
+
+Thu 7 Apr 2016 : added number of tasks nt parameter to the main driver
+  to embed a system and run the cascade in drivers_to_cascade_filtering.
+
+Wed 6 Apr 2016 : added nt to maindeco to prepare for multitasking.
+
 Sat 27 Feb 2016 : changes in diagonal_homotopy_continuation.adb due to 
   extra argument in increment-and-fix continuation with standard doubles.
 

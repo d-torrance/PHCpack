@@ -5,14 +5,17 @@
 # swap the # symbol in the following lines to use makefile_windows
 # or to use makefile_mac on a Mac OS x computer
 
-# MAKEFILE = makefile_unix
-MAKEFILE = makefile_mac
+MAKEFILE = makefile_unix
+# MAKEFILE = makefile_mac
 # MAKEFILE = makefile_windows
 
 # the main executable is phc
 
 phc:
 	make -f $(MAKEFILE) phc
+
+phc_noqd:
+	make -f $(MAKEFILE) phc_noqd
 
 # for phcpy for Python 2.6 and 2.7, make phcpy2c2.so
 
@@ -36,7 +39,7 @@ phcpy2cpath_d.so:
 
 testall: test_system test_math_lib test_deformations \
          test_root_counts test_schubert test_components \
-         test_main test_ctophc test_lib test_tasking test_mpi
+         test_main test_ctophc test_phctoc test_lib test_tasking test_mpi
 
 # Test program to see if compiler works, "hello world" :
 
@@ -98,7 +101,7 @@ ts_threads:
 
 test_math_lib: test_numbers test_qd test_vectors test_matrices test_divisors \
                test_reduction test_polynomials test_functions test_supports \
-               test_circuits
+               test_circuits test_ad
 
 # Test programs for the library Math_Lib/Numbers :
 
@@ -150,6 +153,9 @@ ts_mpcst:
 
 ts_numbio:
 	make -f $(MAKEFILE) ts_numbio
+
+ts_isnan:
+	make -f $(MAKEFILE) ts_isnan
 
 # Test programs for Math_Lib/QD :
 
@@ -305,7 +311,7 @@ ts_vmplu:
 
 test_polynomials: ts_poly ts_laurpoly ts_laurlist ts_rpol ts_ddpol ts_qdpol \
                   ts_polmat ts_jaco ts_parse ts_subs ts_tabform ts_randpoly \
-                  ts_str2pol ts_termlist ts_rwspol ts_nbrvar
+                  ts_str2pol ts_termlist ts_rwspol ts_nbrvar ts_hessian
 
 ts_poly:
 	make -f $(MAKEFILE) ts_poly
@@ -355,6 +361,9 @@ ts_rwspol:
 ts_nbrvar:
 	make -f $(MAKEFILE) ts_nbrvar
 
+ts_hessian:
+	make -f $(MAKEFILE) ts_hessian
+
 # Test programs for Math_Lib/Functions :
 
 test_functions: ts_evaline ts_evalpoly ts_evalform ts_lineva \
@@ -387,7 +396,8 @@ ts_evddpol:
 # Test programs for Math_Lib/Circuits :
 
 test_circuits: ts_cffsup ts_speel ts_cycfun ts_speelsys ts_gradcirc \
-               ts_vmpeval ts_vmpdiff
+               ts_vmpeval ts_vmpdiff ts_speelser ts_speelcnv ts_fabry \
+               ts_evalcnv ts_hesscnv ts_jacocnv ts_shiftcnv
 
 ts_cffsup:
 	make -f $(MAKEFILE) ts_cffsup
@@ -409,6 +419,27 @@ ts_vmpeval:
 
 ts_vmpdiff:
 	make -f $(MAKEFILE) ts_vmpdiff
+
+ts_speelser:
+	make -f $(MAKEFILE) ts_speelser
+
+ts_speelcnv:
+	make -f $(MAKEFILE) ts_speelcnv
+
+ts_fabry:
+	make -f $(MAKEFILE) ts_fabry
+
+ts_evalcnv:
+	make -f $(MAKEFILE) ts_evalcnv
+
+ts_hesscnv:
+	make -f $(MAKEFILE) ts_hesscnv
+
+ts_jacocnv:
+	make -f $(MAKEFILE) ts_jacocnv
+
+ts_shiftcnv:
+	make -f $(MAKEFILE) ts_shiftcnv
 
 # Test programs for Math_Lib/Supports :
 
@@ -439,6 +470,115 @@ ts_fvector:
 ts_giftwrap:
 	make -f $(MAKEFILE) ts_giftwrap
 
+# Test programs for Math_Lib/Series :
+
+test_series: ts_pstrunc ts_bincff ts_series ts_series2 ts_cseries \
+             ts_servec ts_servec2 ts_cservec ts_sermat ts_sermat2 ts_csermat \
+             ts_seritp ts_seritp2 ts_cseritp ts_sersin ts_sersin2 ts_csersin \
+             ts_serlin ts_cserlin ts_cserlin ts_serinv ts_cserinv \
+             ts_serpol ts_cserpol ts_sersys ts_csersys ts_sercffpol \
+             ts_cserlin2
+
+ts_pstrunc:
+	make -f $(MAKEFILE) ts_pstrunc
+
+ts_bincff:
+	make -f $(MAKEFILE) ts_bincff
+
+ts_series:
+	make -f $(MAKEFILE) ts_series
+
+ts_series2:
+	make -f $(MAKEFILE) ts_series2
+
+ts_cseries:
+	make -f $(MAKEFILE) ts_cseries
+
+ts_servec:
+	make -f $(MAKEFILE) ts_servec
+
+ts_servec2:
+	make -f $(MAKEFILE) ts_servec2
+
+ts_cservec:
+	make -f $(MAKEFILE) ts_cservec
+
+ts_sermat:
+	make -f $(MAKEFILE) ts_sermat
+
+ts_sermat2:
+	make -f $(MAKEFILE) ts_sermat2
+
+ts_csermat:
+	make -f $(MAKEFILE) ts_csermat
+
+ts_seritp:
+	make -f $(MAKEFILE) ts_seritp
+
+ts_seritp2:
+	make -f $(MAKEFILE) ts_seritp2
+
+ts_cseritp:
+	make -f $(MAKEFILE) ts_cseritp
+
+ts_sersin:
+	make -f $(MAKEFILE) ts_sersin
+
+ts_sersin2:
+	make -f $(MAKEFILE) ts_sersin2
+
+ts_csersin:
+	make -f $(MAKEFILE) ts_csersin
+
+ts_serlin:
+	make -f $(MAKEFILE) ts_serlin
+
+ts_serlin2:
+	make -f $(MAKEFILE) ts_serlin2
+
+ts_cserlin:
+	make -f $(MAKEFILE) ts_cserlin
+
+ts_cserlin2:
+	make -f $(MAKEFILE) ts_cserlin2
+
+ts_serinv:
+	make -f $(MAKEFILE) ts_serinv
+
+ts_cserinv:
+	make -f $(MAKEFILE) ts_cserinv
+
+ts_serpol:
+	make -f $(MAKEFILE) ts_serpol
+
+ts_cserpol:
+	make -f $(MAKEFILE) ts_cserpol
+
+ts_sersys:
+	make -f $(MAKEFILE) ts_sersys
+
+ts_csersys:
+	make -f $(MAKEFILE) ts_csersys
+
+ts_sercffpol:
+	make -f $(MAKEFILE) ts_sercffpol
+
+# Test programs for the Math_Lib/AD library :
+
+test_ad: ts_monom ts_monvec ts_polvec ts_sys2vec
+
+ts_monom:
+	make -f $(MAKEFILE) ts_monom
+
+ts_monvec:
+	make -f $(MAKEFILE) ts_monvec
+
+ts_polvec:
+	make -f $(MAKEFILE) ts_polvec
+
+ts_sys2vec:
+	make -f $(MAKEFILE) ts_sys2vec
+
 # Test programs for the Deformations library :
 
 test_deformations: test_solutions test_homotopy test_newton test_curves \
@@ -448,7 +588,8 @@ test_deformations: test_solutions test_homotopy test_newton test_curves \
 
 test_solutions: ts_sols ts_ddsols ts_qdsols ts_solfilt ts_solar ts_solstr \
                 ts_mapsols_io ts_dicsols_io ts_grepsols ts_selsol \
-                ts_ptlists ts_quadpart ts_contab ts_quad ts_soldrop
+                ts_ptlists ts_quadpart ts_contab ts_quad ts_soldrop \
+                ts_trasols_io ts_mixres
 
 ts_sols:
 	make -f $(MAKEFILE) ts_sols
@@ -495,10 +636,17 @@ ts_soldrop:
 ts_ptlists:
 	make -f $(MAKEFILE) ts_ptlists
 
+ts_trasols_io:
+	make -f $(MAKEFILE) ts_trasols_io
+
+ts_mixres:
+	make -f $(MAKEFILE) ts_mixres
+
 # Test programs for the Deformations/Homotopy library :
 
 test_homotopy: ts_quad ts_drivscal ts_scal ts_drivred ts_homotopy \
-               ts_homline ts_linsol ts_qdhom ts_poldrop ts_evalhomt ts_vmphom
+               ts_homline ts_linsol ts_qdhom ts_poldrop ts_evalhomt ts_vmphom \
+               ts_scalplane ts_multproj ts_homcnv
 
 ts_drivscal:
 	make -f $(MAKEFILE) ts_drivscal
@@ -529,6 +677,15 @@ ts_evalhomt:
 
 ts_vmphom:
 	make -f $(MAKEFILE) ts_vmphom
+
+ts_scalplane:
+	make -f $(MAKEFILE) ts_scalplane
+
+ts_multproj:
+	make -f $(MAKEFILE) ts_multproj
+
+ts_homcnv:
+	make -f $(MAKEFILE) ts_homcnv
 
 # Test programs for the Deformations/Newton library :
 
@@ -589,7 +746,11 @@ ts_vmpnewt:
 
 # Test programs for the Deformations/Curves library :
 
-test_curves: ts_durker ts_extrapol ts_extrapts
+test_curves: ts_durker ts_extrapol ts_extrapts \
+             ts_sernew ts_sersol ts_serhom ts_serpred ts_serpath ts_serpade \
+             ts_padepred ts_jacrabin ts_nxtpadsol ts_hesscrit ts_hesspred \
+             ts_predstep ts_sernewcnv ts_ratapp ts_padepcnv ts_hesspcnv \
+             ts_corcnv ts_pcscnv ts_scalecnv
 
 ts_durker:
 	make -f $(MAKEFILE) ts_durker
@@ -599,6 +760,63 @@ ts_extrapol:
 
 ts_extrapts:
 	make -f $(MAKEFILE) ts_extrapts
+
+ts_sernew:
+	make -f $(MAKEFILE) ts_sernew
+
+ts_sersol:
+	make -f $(MAKEFILE) ts_sersol
+
+ts_serhom:
+	make -f $(MAKEFILE) ts_serhom
+
+ts_serpred:
+	make -f $(MAKEFILE) ts_serpred
+
+ts_serpath:
+	make -f $(MAKEFILE) ts_serpath
+
+ts_serpade:
+	make -f $(MAKEFILE) ts_serpade
+
+ts_padepred:
+	make -f $(MAKEFILE) ts_padepred
+
+ts_padepcnv:
+	make -f $(MAKEFILE) ts_padepcnv
+
+ts_jacrabin:
+	make -f $(MAKEFILE) ts_jacrabin
+
+ts_nxtpadsol:
+	make -f $(MAKEFILE) ts_nxtpadsol
+
+ts_hesscrit:
+	make -f $(MAKEFILE) ts_hesscrit
+
+ts_hesspred:
+	make -f $(MAKEFILE) ts_hesspred
+
+ts_hesspcnv:
+	make -f $(MAKEFILE) ts_hesspcnv
+
+ts_predstep:
+	make -f $(MAKEFILE) ts_predstep
+
+ts_sernewcnv:
+	make -f $(MAKEFILE) ts_sernewcnv
+
+ts_ratapp:
+	make -f $(MAKEFILE) ts_ratapp
+
+ts_corcnv:
+	make -f $(MAKEFILE) ts_corcnv
+
+ts_pcscnv:
+	make -f $(MAKEFILE) ts_pcscnv
+
+ts_scalecnv:
+	make -f $(MAKEFILE) ts_scalecnv
 
 # Test programs for the Deformations/End_Games library :
 
@@ -675,7 +893,7 @@ test_root_counts: test_product test_binomials test_implift test_mixedvol \
 # Test programs for the Root_Counts/Product homotopies library :
 
 test_product: ts_startsys ts_permanent ts_prodsys ts_drivmhom ts_drivmuho \
-              ts_drivss ts_strset ts_strpart ts_permstar
+              ts_drivss ts_strset ts_strpart ts_permstar ts_pivsel
 
 ts_startsys:
 	make -f $(MAKEFILE) ts_startsys
@@ -703,6 +921,9 @@ ts_strset:
 
 ts_permstar:
 	make -f $(MAKEFILE) ts_permstar
+
+ts_pivsel:
+	make -f $(MAKEFILE) ts_pivsel
 
 # Test programs in the Root_Counts/Binomials library :
 
@@ -775,7 +996,7 @@ ts_drivimpl:
 
 test_static: ts_rndcff ts_supsub ts_conint ts_mixture ts_mixvol ts_mixlab \
              ts_jpmix ts_drivcrit ts_drivstal ts_mvasta ts_exptrack \
-             ts_stable ts_balance
+             ts_stable ts_balance ts_userlift ts_demics
 
 ts_rndcff:
 	make -f $(MAKEFILE) ts_rndcff
@@ -815,6 +1036,12 @@ ts_stable:
 
 ts_balance:
 	make -f $(MAKEFILE) ts_balance
+
+ts_userlift:
+	make -f $(MAKEFILE) ts_userlift
+
+ts_demics:
+	make -f $(MAKEFILE) ts_demics
 
 # Test programs for the Root_Counts/Dynlift library :
 
@@ -858,12 +1085,37 @@ ts_mv:
 ts_mva:
 	make -f $(MAKEFILE) ts_mva
 
+# Test programs for the Root_Counts/DEMiCs library :
+
+test_demics: ts_calldemics
+
+ts_calldemics:
+	make -f $(MAKEFILE) ts_calldemics
+
+demics:
+	make -f $(MAKEFILE) demics
+
+ts_inputData:
+	make -f $(MAKEFILE) ts_inputData
+
+ts_demicsrun:
+	make -f $(MAKEFILE) ts_demicsrun
+
+ts_outdata:
+	make -f $(MAKEFILE) ts_outdata
+
+ts_outputData:
+	make -f $(MAKEFILE) ts_outputData
+
 # Test programs for the Puiseux library :
 
-test_puiseux: ts_degcurve
+test_puiseux: ts_degcurve ts_puiseux
 
 ts_degcurve:
 	make -f $(MAKEFILE) ts_degcurve
+
+ts_puiseux:
+	make -f $(MAKEFILE) ts_puiseux
 
 # Test programs for the Schubert library :
 
@@ -1109,7 +1361,7 @@ ts_squemb:
 # Test programs in the Components/Factorization library :
 
 test_factorization: ts_irco ts_combfac ts_newfac ts_factor \
-                    ts_hypfac ts_monfac # ts_rwpoly ts_ifactor
+                    ts_hypfac ts_monfac ts_serwit # ts_rwpoly ts_ifactor
 
 ts_rwpoly:
 	make -f $(MAKEFILE) ts_rwpoly
@@ -1135,10 +1387,13 @@ ts_hypfac:
 ts_monfac:
 	make -f $(MAKEFILE) ts_monfac
 
+ts_serwit:
+	make -f $(MAKEFILE) ts_serwit
+
 # Test programs in the Components/Decomposition library :
 
 test_decomposition: ts_breakup ts_cascade ts_filfac ts_irdeco ts_mbthom \
-                    ts_jmpdia ts_intdia \
+                    ts_jmpdia ts_intdia ts_witsols \
                     # ts_intcas ts_diahom ts_reorder ts_squeeze ts_dimred
 
 ts_irdeco:
@@ -1179,6 +1434,9 @@ ts_fillit:
 
 ts_jmpdia:
 	make -f $(MAKEFILE) ts_jmpdia
+
+ts_witsols:
+	make -f $(MAKEFILE) ts_witsols
 
 # Test programs in the Components/Solver library :
 
@@ -1283,7 +1541,7 @@ test_state: ts_filman ts_solcon ts_use_solcon ts_solpool ts_use_solpool \
             ts_syscon ts_use_syscon ts_syspool ts_use_syspool \
             ts_celcon ts_use_celcon ts_pirhom ts_use_c2pieri ts_c2phc \
             ts_c2str ts_use_c2phc ts_use_c2fac ts_unisolve ts_use_giftwrap \
-            ts_giftwcon ts_use_sweep
+            ts_giftwcon ts_use_sweep ts_runtrack
 
 ts_filman:
 	make -f $(MAKEFILE) ts_filman
@@ -1348,6 +1606,9 @@ ts_giftwcon:
 ts_use_sweep:
 	make -f $(MAKEFILE) ts_use_sweep
 
+ts_runtrack:
+	make -f $(MAKEFILE) ts_runtrack
+
 # files in feedback :
 
 ts_feedback:
@@ -1355,12 +1616,13 @@ ts_feedback:
 
 # Test programs for the C interface to GPU acceleration :
 
-test_phctoc: ts_cpu2norm_d ts_cpu2norm_dd ts_cpu2norm_qd ts_gpunewton \
-             ts_gpunewton_dd ts_gpunewton_qd ts_gpuonepath_d \
-             ts_gpuonepath_dd ts_gpuonepath_qd ts_gpumanypaths_d \
-             ts_gpumanypaths_dd ts_gpumanypaths_qd \
+test_phctoc: ts_cpu2norm_d ts_cpu2norm_dd ts_cpu2norm_qd ts_cpu2norm \
+             ts_gpu2norm_d ts_gpu2norm_dd ts_gpu2norm_qd ts_gpu2norm \
+             ts_gpunewton ts_gpunewton_dd ts_gpunewton_qd \
+             ts_gpuonepath_d ts_gpuonepath_dd ts_gpuonepath_qd \
+             ts_gpumanypaths_d ts_gpumanypaths_dd ts_gpumanypaths_qd \
              ts_gpupath_d ts_gpupath_dd ts_gpupath_qd \
-             ts_adepath_d ts_adepath_dd ts_adepath_qd
+             ts_adepath_d ts_adepath_dd ts_adepath_qd ts_pathpars
 
 ts_cpu2norm_d:
 	make -f $(MAKEFILE) ts_cpu2norm_d
@@ -1370,6 +1632,21 @@ ts_cpu2norm_dd:
 
 ts_cpu2norm_qd:
 	make -f $(MAKEFILE) ts_cpu2norm_qd
+
+ts_cpu2norm:
+	make -f $(MAKEFILE) ts_cpu2norm
+
+ts_gpu2norm_d:
+	make -f $(MAKEFILE) ts_gpu2norm_d
+
+ts_gpu2norm_dd:
+	make -f $(MAKEFILE) ts_gpu2norm_dd
+
+ts_gpu2norm_qd:
+	make -f $(MAKEFILE) ts_gpu2norm_qd
+
+ts_gpu2norm:
+	make -f $(MAKEFILE) ts_gpu2norm
 
 ts_gpunewton:
 	make -f $(MAKEFILE) ts_gpunewton
@@ -1416,11 +1693,32 @@ ts_adepath_dd:
 ts_adepath_qd:
 	make -f $(MAKEFILE) ts_adepath_qd
 
+lib2path.o:
+	make -f $(MAKEFILE) lib2path.o
+
+lib2path_d.o:
+	make -f $(MAKEFILE) lib2path_d.o
+
+ademanypaths.o:
+	make -f $(MAKEFILE) ademanypaths.o
+
+ts_ademanypaths:
+	make -f $(MAKEFILE) ts_ademanypaths
+
+ts_pathpars:
+	make -f $(MAKEFILE) ts_pathpars
+
 # Test programs for the Tasking:
 
 test_tasking: ts_mutex ts_jobs ts_mtvol ts_mtvolcon ts_mtverify ts_mtcont \
-              ts_mtmva
+              ts_mtmva ts_mtddref ts_mtqdref ts_mtsols ts_mtsharp ts_mtperm \
+              ts_mtpermctl ts_mtmbthom ts_mtcelidx ts_corecount ts_mtadcnv \
+              ts_mtserlin ts_mtnewton ts_mthessian ts_mtratapp ts_mtshiftcnv \
+              ts_mtpcscnv
 #             ts_mtmatvec ts_mtpolval ts_mtlinsol
+
+ts_corecount:
+	make -f $(MAKEFILE) ts_corecount
 
 ts_mtmatvec:
 	make -f $(MAKEFILE) ts_mtmatvec
@@ -1482,12 +1780,49 @@ ts_mtverify:
 ts_mtmva:
 	make -f $(MAKEFILE) ts_mtmva
 
+ts_mtperm:
+	make -f $(MAKEFILE) ts_mtperm
+
+ts_mtpermctl:
+	make -f $(MAKEFILE) ts_mtpermctl
+
+ts_mtmbthom:
+	make -f $(MAKEFILE) ts_mtmbthom
+
+ts_mtcelidx:
+	make -f $(MAKEFILE) ts_mtcelidx
+
+ts_mtadcnv:
+	make -f $(MAKEFILE) ts_mtadcnv
+
+ts_mtserlin:
+	make -f $(MAKEFILE) ts_mtserlin
+
+ts_mtnewton:
+	make -f $(MAKEFILE) ts_mtnewton
+
+ts_mthessian:
+	make -f $(MAKEFILE) ts_mthessian
+
+ts_mtratapp:
+	make -f $(MAKEFILE) ts_mtratapp
+
+ts_mtshiftcnv:
+	make -f $(MAKEFILE) ts_mtshiftcnv
+
+# Test programs for the Main interactive drivers :
+ts_mtpcscnv:
+	make -f $(MAKEFILE) ts_mtpcscnv
+
 # Test programs for the Main interactive drivers :
 
-test_main: ts_drivroco ts_greet use_phc
+test_main: ts_drivroco ts_blkroco ts_greet use_phc ts_actopt ts_opthand
 
 ts_drivroco:
 	make -f $(MAKEFILE) ts_drivroco
+
+ts_blkroco:
+	make -f $(MAKEFILE) ts_blkroco
 
 use_phc:
 	make -f $(MAKEFILE) use_phc
@@ -1495,20 +1830,31 @@ use_phc:
 ts_greet:
 	make -f $(MAKEFILE) ts_greet
 
+ts_actopt:
+	make -f $(MAKEFILE) ts_actopt
+
+ts_opthand:
+	make -f $(MAKEFILE) ts_opthand
+
 # Test programs in the library Lib :
 
 test_lib: lib_syscon lib_syscon_cpp lib_solcon lib_solcon_cpp \
+          lib_tabform lib_tabform_cpp \
           lib_read lib_read_cpp lib_newton lib_newton_cpp \
           lib_roco lib_roco_cpp lib_celcon lib_celcon_cpp \
           lib_celphc lib_celphc_cpp lib_scale lib_scale_cpp \
+          lib_reduce lib_reduce_cpp lib_multip lib_multip_cpp \
           lib_conpar lib_conpar_cpp lib_poco lib_poco_cpp \
           lib_track lib_track_cpp lib_nxtsol lib_nxtsol_cpp \
           lib_sweep lib_sweep_cpp lib_nbrvar lib_nbrvar_cpp \
           lib_factor lib_factor_cpp lib_member lib_member_cpp \
-          lib_pieri lib_pieri_cpp lib_numbtrop lib_numbrop_cpp \
-          lib_lrhom lib_lrhom_cpp phc_solve phc_solve_cpp \
-          lib_usolve lib_usolve_cpp lib_giftwrap lib_giftwrap_cpp ts_list2str \
-          lib_adepath_d lib_adepath_dd lib_adepath_qd
+          lib_pieri lib_pieri_cpp lib_lrhom lib_lrhom_cpp \
+          lib_numbtrop lib_numbtrop_cpp lib_series lib_series_cpp \
+          lib_padcon lib_padcon_cpp \
+          lib_usolve lib_usolve_cpp phc_solve phc_solve_cpp \
+          lib_giftwrap lib_giftwrap_cpp ts_list2str \
+          lib_adepath_d lib_adepath_dd lib_adepath_qd \
+          lib_witsols lib_witsols_cpp
 
 ts_list2str:
 	make -f $(MAKEFILE) ts_list2str
@@ -1518,6 +1864,12 @@ lib_syscon:
 
 lib_syscon_cpp:
 	make -f $(MAKEFILE) lib_syscon_cpp
+
+lib_tabform:
+	make -f $(MAKEFILE) lib_tabform
+
+lib_tabform_cpp:
+	make -f $(MAKEFILE) lib_tabform_cpp
 
 lib_solcon:
 	make -f $(MAKEFILE) lib_solcon
@@ -1536,6 +1888,12 @@ lib_newton:
 
 lib_newton_cpp:
 	make -f $(MAKEFILE) lib_newton_cpp
+
+lib_multip:
+	make -f $(MAKEFILE) lib_multip
+
+lib_multip_cpp:
+	make -f $(MAKEFILE) lib_multip_cpp
 
 lib_roco:
 	make -f $(MAKEFILE) lib_roco
@@ -1560,6 +1918,12 @@ lib_scale:
 
 lib_scale_cpp:
 	make -f $(MAKEFILE) lib_scale_cpp
+
+lib_reduce:
+	make -f $(MAKEFILE) lib_reduce
+
+lib_reduce_cpp:
+	make -f $(MAKEFILE) lib_reduce_cpp
 
 lib_conpar:
 	make -f $(MAKEFILE) lib_conpar
@@ -1633,6 +1997,18 @@ lib_numbtrop:
 lib_numbtrop_cpp:
 	make -f $(MAKEFILE) lib_numbtrop_cpp
 
+lib_series:
+	make -f $(MAKEFILE) lib_series
+
+lib_series_cpp:
+	make -f $(MAKEFILE) lib_series_cpp
+
+lib_padcon:
+	make -f $(MAKEFILE) lib_padcon
+
+lib_padcon_cpp:
+	make -f $(MAKEFILE) lib_padcon_cpp
+
 lib_nbrvar:
 	make -f $(MAKEFILE) lib_nbrvar
 
@@ -1654,12 +2030,18 @@ phc_solve:
 phc_solve_cpp:
 	make -f $(MAKEFILE) phc_solve_cpp
 
+lib_witsols:
+	make -f $(MAKEFILE) lib_witsols
+
+lib_witsols_cpp:
+	make -f $(MAKEFILE) lib_witsols_cpp
+
 # Executables with MPI:
 
 test_mpi: adatest mpi2sys mpi2sol mpi2hom mpi2phc_s mpi2phc_d2 mpi2track \
           mpi2phc_dd mpi2phc_qd \
           mpi2cell_s mpi2cell_d mpi2fac mpi2fac_s mpi2fac_d \
-          parallel_pieri parallel_subsystem monodromyMPI
+          parallel_pieri parallel_subsystem monodromyMPI mpi2padcon
 
 adatest:
 	make -f $(MAKEFILE) adatest
@@ -1711,6 +2093,9 @@ mpi2cell_s:
 
 mpi2cell_d:
 	make -f $(MAKEFILE) mpi2cell_d
+
+mpi2padcon:
+	make -f $(MAKEFILE) mpi2padcon
 
 # cleaning up the object files :
 

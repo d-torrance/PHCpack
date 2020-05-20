@@ -1,3 +1,17 @@
+Wed 5 Jun 2019 : added the verbose level to mainsmvc, and then passed that
+  variable to drivers_for_mixedvol_algorithm.Driver_for_MixedVolAlgorithm.
+
+Mon 28 May 2018 : passed the number of tasks from the command line to the
+  driver procedure of DEMiCs.  Updated the messages for the output file for
+  each lifting strategy in mainsmvc.adb.
+
+Mon 14 May 2018 : added DEMiCs to the lifting menu in mainsmvc.adb.
+
+Sat 24 Jun 2017 : extended permute_operations with permutations applied
+  to Laurent systems.
+
+Fri 16 Jun 2017 : changed symmetric_randomize.adb for GNAT GPL 2017 error.
+
 Thu 10 Dec 2015 : added time stamp to mainsmvc.adb.
 
 Tue 10 Nov 2015 : extended permute_operations with operations needed for the

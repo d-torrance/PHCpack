@@ -7,6 +7,7 @@ with QuadDobl_Complex_Numbers;
 with Multprec_Floating_Numbers;          use Multprec_Floating_Numbers;
 with Multprec_Complex_Numbers;           use Multprec_Complex_Numbers;
 with Standard_Natural_Vectors;
+with Standard_Integer_Vectors;
 
 package body Planes_and_Polynomials is
 
@@ -169,6 +170,31 @@ package body Planes_and_Polynomials is
     return res;
   end Hyperplane;
 
+  function Hyperplane ( cff : Standard_Complex_Vectors.Vector )
+                      return Standard_Complex_Laurentials.Poly is
+
+    use Standard_Complex_Laurentials;
+    res : Poly := Null_Poly;
+    t : Term;
+
+  begin
+    t.dg := new Standard_Integer_Vectors.Vector'(1..cff'last => 0);
+    if cff(0) /= Create(0.0) then
+      t.cf := cff(0);
+      Add(res,t);
+    end if;
+    for i in 1..cff'last loop
+      if cff(i) /= Create(0.0) then
+        t.dg(i) := 1;
+        t.cf := cff(i);
+        Add(res,t);
+        t.dg(i) := 0;
+      end if;
+    end loop;
+    Clear(t);
+    return res;
+  end Hyperplane;
+
   function Hyperplane ( cff : Standard_Complex_Vectors.Vector;
                         tol : double_float )
                       return Standard_Complex_Polynomials.Poly is
@@ -221,6 +247,32 @@ package body Planes_and_Polynomials is
     return res;
   end Hyperplane;
 
+  function Hyperplane ( cff : DoblDobl_Complex_Vectors.Vector )
+                      return DoblDobl_Complex_Laurentials.Poly is
+
+    use DoblDobl_Complex_Numbers,DoblDobl_Complex_Laurentials;
+    ddzero : constant double_double := Double_Double_Numbers.Create(0.0);
+    res : Poly := Null_Poly;
+    t : Term;
+
+  begin
+    t.dg := new Standard_Integer_Vectors.Vector'(1..cff'last => 0);
+    if cff(0) /= Create(ddzero) then
+      t.cf := cff(0);
+      Add(res,t);
+    end if;
+    for i in 1..cff'last loop
+      if cff(i) /= Create(ddzero) then
+        t.dg(i) := 1;
+        t.cf := cff(i);
+        Add(res,t);
+        t.dg(i) := 0;
+      end if;
+    end loop;
+    Clear(t);
+    return res;
+  end Hyperplane;
+
   function Hyperplane ( cff : QuadDobl_Complex_Vectors.Vector )
                       return QuadDobl_Complex_Polynomials.Poly is
 
@@ -248,6 +300,33 @@ package body Planes_and_Polynomials is
     return res;
   end Hyperplane;
 
+  function Hyperplane ( cff : QuadDobl_Complex_Vectors.Vector )
+                      return QuadDobl_Complex_Laurentials.Poly is
+
+    use QuadDobl_Complex_Numbers,QuadDobl_Complex_Laurentials;
+    ddzero : constant quad_double
+           := Quad_Double_Numbers.Create(0.0);
+    res : Poly := Null_Poly;
+    t : Term;
+
+  begin
+    t.dg := new Standard_Integer_Vectors.Vector'(1..cff'last => 0);
+    if cff(0) /= Create(ddzero) then
+      t.cf := cff(0);
+      Add(res,t);
+    end if;
+    for i in 1..cff'last loop
+      if cff(i) /= Create(ddzero) then
+        t.dg(i) := 1;
+        t.cf := cff(i);
+        Add(res,t);
+        t.dg(i) := 0;
+      end if;
+    end loop;
+    Clear(t);
+    return res;
+  end Hyperplane;
+
   function Hyperplane ( cff : Multprec_Complex_Vectors.Vector )
                       return Multprec_Complex_Polynomials.Poly is
 
@@ -258,6 +337,33 @@ package body Planes_and_Polynomials is
 
   begin
     t.dg := new Standard_Natural_Vectors.Vector'(1..cff'last => 0);
+    if not Equal(cff(0),zero) then
+      Copy(cff(0),t.cf);
+      Add(res,t);
+    end if;
+    for i in 1..cff'last loop
+      if not Equal(cff(i),zero) then
+        t.dg(i) := 1;
+        Copy(cff(i),t.cf);
+        Add(res,t);
+        t.dg(i) := 0;
+      end if;
+    end loop;
+    Clear(t);
+    Clear(zero);
+    return res;
+  end Hyperplane;
+
+  function Hyperplane ( cff : Multprec_Complex_Vectors.Vector )
+                      return Multprec_Complex_Laurentials.Poly is
+
+    use Multprec_Complex_Laurentials;
+    res : Poly := Null_Poly;
+    t : Term;
+    zero : Multprec_Complex_Numbers.Complex_Number := Create(integer(0));
+
+  begin
+    t.dg := new Standard_Integer_Vectors.Vector'(1..cff'last => 0);
     if not Equal(cff(0),zero) then
       Copy(cff(0),t.cf);
       Add(res,t);
@@ -337,10 +443,74 @@ package body Planes_and_Polynomials is
     return res;
   end Polynomial;
 
+  function Polynomial ( p : Standard_Complex_Laurentials.Poly )
+                      return Standard_Complex_Vectors.Vector is
+
+    use Standard_Complex_Laurentials;
+    n : constant integer32 := integer32(Number_of_Unknowns(p));
+    res : Standard_Complex_Vectors.Vector(0..n) := (0..n => Create(0.0));
+
+    procedure Scan_Term ( t : in Term; continue : out boolean ) is
+
+      found : boolean := false;
+
+    begin
+      for i in t.dg'range loop
+        if t.dg(i) = 1 then
+          res(i) := t.cf;
+          found := true;
+        end if;
+        exit when found;
+      end loop;
+      if not found
+       then res(0) := t.cf;
+      end if;     
+      continue := true;
+    end Scan_Term;
+    procedure Scan_Terms is new Visiting_Iterator(Scan_Term);
+
+  begin
+    Scan_Terms(p);
+    return res;
+  end Polynomial;
+
   function Polynomial ( p : DoblDobl_Complex_Polynomials.Poly )
                       return DoblDobl_Complex_Vectors.Vector is
 
     use DoblDobl_Complex_Polynomials;
+    n : constant integer32 := integer32(Number_of_Unknowns(p));
+    ddzero : constant double_double := Double_Double_Numbers.Create(0.0);
+    res : DoblDobl_Complex_Vectors.Vector(0..n)
+        := (0..n => DoblDobl_Complex_Numbers.Create(ddzero));
+
+    procedure Scan_Term ( t : in Term; continue : out boolean ) is
+
+      found : boolean := false;
+
+    begin
+      for i in t.dg'range loop
+        if t.dg(i) = 1 then
+          res(i) := t.cf;
+          found := true;
+        end if;
+        exit when found;
+      end loop;
+      if not found
+       then res(0) := t.cf;
+      end if;     
+      continue := true;
+    end Scan_Term;
+    procedure Scan_Terms is new Visiting_Iterator(Scan_Term);
+
+  begin
+    Scan_Terms(p);
+    return res;
+  end Polynomial;
+
+  function Polynomial ( p : DoblDobl_Complex_Laurentials.Poly )
+                      return DoblDobl_Complex_Vectors.Vector is
+
+    use DoblDobl_Complex_Laurentials;
     n : constant integer32 := integer32(Number_of_Unknowns(p));
     ddzero : constant double_double := Double_Double_Numbers.Create(0.0);
     res : DoblDobl_Complex_Vectors.Vector(0..n)
@@ -403,10 +573,74 @@ package body Planes_and_Polynomials is
     return res;
   end Polynomial;
 
+  function Polynomial ( p : QuadDobl_Complex_Laurentials.Poly )
+                      return QuadDobl_Complex_Vectors.Vector is
+
+    use QuadDobl_Complex_Laurentials;
+    n : constant integer32 := integer32(Number_of_Unknowns(p));
+    qdzero : constant quad_double := Quad_Double_Numbers.Create(0.0);
+    res : QuadDobl_Complex_Vectors.Vector(0..n)
+        := (0..n => QuadDobl_Complex_Numbers.Create(qdzero));
+
+    procedure Scan_Term ( t : in Term; continue : out boolean ) is
+
+      found : boolean := false;
+
+    begin
+      for i in t.dg'range loop
+        if t.dg(i) = 1 then
+          res(i) := t.cf;
+          found := true;
+        end if;
+        exit when found;
+      end loop;
+      if not found
+       then res(0) := t.cf;
+      end if;     
+      continue := true;
+    end Scan_Term;
+    procedure Scan_Terms is new Visiting_Iterator(Scan_Term);
+
+  begin
+    Scan_Terms(p);
+    return res;
+  end Polynomial;
+
   function Polynomial ( p : Multprec_Complex_Polynomials.Poly )
                       return Multprec_Complex_Vectors.Vector is
 
     use Multprec_Complex_Polynomials;
+    n : constant integer32 := integer32(Number_of_Unknowns(p));
+    res : Multprec_Complex_Vectors.Vector(0..n) := (0..n => Create(integer(0)));
+
+    procedure Scan_Term ( t : in Term; continue : out boolean ) is
+
+      found : boolean := false;
+
+    begin
+      for i in t.dg'range loop
+        if t.dg(i) = 1 then
+          Copy(t.cf,res(i));
+          found := true;
+        end if;
+        exit when found;
+      end loop;
+      if not found
+       then Copy(t.cf,res(0));
+      end if;     
+      continue := true;
+    end Scan_Term;
+    procedure Scan_Terms is new Visiting_Iterator(Scan_Term);
+
+  begin
+    Scan_Terms(p);
+    return res;
+  end Polynomial;
+
+  function Polynomial ( p : Multprec_Complex_Laurentials.Poly )
+                      return Multprec_Complex_Vectors.Vector is
+
+    use Multprec_Complex_Laurentials;
     n : constant integer32 := integer32(Number_of_Unknowns(p));
     res : Multprec_Complex_Vectors.Vector(0..n) := (0..n => Create(integer(0)));
 

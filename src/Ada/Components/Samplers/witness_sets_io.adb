@@ -13,11 +13,17 @@ with Standard_Integer_Vectors;
 with Standard_Integer_Vectors_io;        use Standard_Integer_Vectors_io;
 with Standard_to_Multprec_Convertors;    use Standard_to_Multprec_Convertors;
 with Standard_Complex_Polynomials;
+with Standard_Complex_Laurentials;
 with Standard_Complex_Poly_Systems_io;   use Standard_Complex_Poly_Systems_io;
+with Standard_Complex_Laur_Systems_io;   use Standard_Complex_Laur_Systems_io;
 with DoblDobl_Complex_Polynomials;
+with DoblDobl_Complex_Laurentials;
 with DoblDobl_Complex_Poly_Systems_io;   use DoblDobl_Complex_Poly_Systems_io;
+with DoblDobl_Complex_Laur_Systems_io;   use DoblDobl_Complex_Laur_Systems_io;
 with QuadDobl_Complex_Polynomials;
+with QuadDobl_Complex_Laurentials;
 with QuadDobl_Complex_Poly_Systems_io;   use QuadDobl_Complex_Poly_Systems_io;
+with QuadDobl_Complex_Laur_Systems_io;   use QuadDobl_Complex_Laur_Systems_io;
 with Multprec_Complex_Polynomials;
 with Multprec_Complex_Poly_Systems_io;   use Multprec_Complex_Poly_Systems_io;
 with Standard_Complex_Solutions_io;      use Standard_Complex_Solutions_io;
@@ -231,9 +237,57 @@ package body Witness_Sets_io is
 
   procedure Permute_Polynomial
               ( perm : in Permutation;
+                f : in out Standard_Complex_Laurentials.Poly ) is
+
+    use Standard_Complex_Laurentials;
+    res : Poly := Null_Poly;
+
+    procedure Permute_Term ( t : in Term; continue : out boolean ) is
+
+      pt : Term := perm*t;
+
+    begin
+      Add(res,pt);
+      Clear(pt);
+      continue := true;
+    end Permute_Term;
+    procedure Permute_Terms is new Visiting_Iterator(Permute_Term);
+
+  begin
+    Permute_Terms(f);
+    Clear(f);
+    f := res;
+  end Permute_Polynomial;
+
+  procedure Permute_Polynomial
+              ( perm : in Permutation;
                 f : in out DoblDobl_Complex_Polynomials.Poly ) is
 
     use DoblDobl_Complex_Polynomials;
+    res : Poly := Null_Poly;
+
+    procedure Permute_Term ( t : in Term; continue : out boolean ) is
+
+      pt : Term := perm*t;
+
+    begin
+      Add(res,pt);
+      Clear(pt);
+      continue := true;
+    end Permute_Term;
+    procedure Permute_Terms is new Visiting_Iterator(Permute_Term);
+
+  begin
+    Permute_Terms(f);
+    Clear(f);
+    f := res;
+  end Permute_Polynomial;
+
+  procedure Permute_Polynomial
+              ( perm : in Permutation;
+                f : in out DoblDobl_Complex_Laurentials.Poly ) is
+
+    use DoblDobl_Complex_Laurentials;
     res : Poly := Null_Poly;
 
     procedure Permute_Term ( t : in Term; continue : out boolean ) is
@@ -277,9 +331,42 @@ package body Witness_Sets_io is
     f := res;
   end Permute_Polynomial;
 
+  procedure Permute_Polynomial
+              ( perm : in Permutation;
+                f : in out QuadDobl_Complex_Laurentials.Poly ) is
+
+    use QuadDobl_Complex_Laurentials;
+    res : Poly := Null_Poly;
+
+    procedure Permute_Term ( t : in Term; continue : out boolean ) is
+
+      pt : Term := perm*t;
+
+    begin
+      Add(res,pt);
+      Clear(pt);
+      continue := true;
+    end Permute_Term;
+    procedure Permute_Terms is new Visiting_Iterator(Permute_Term);
+
+  begin
+    Permute_Terms(f);
+    Clear(f);
+    f := res;
+  end Permute_Polynomial;
+
   procedure Permute_Polynomial_System
               ( perm : in Permutation;
                 f : in out Standard_Complex_Poly_Systems.Poly_Sys ) is
+  begin
+    for i in f'range loop
+      Permute_Polynomial(perm,f(i));
+    end loop;
+  end Permute_Polynomial_System;
+
+  procedure Permute_Polynomial_System
+              ( perm : in Permutation;
+                f : in out Standard_Complex_Laur_Systems.Laur_Sys ) is
   begin
     for i in f'range loop
       Permute_Polynomial(perm,f(i));
@@ -297,7 +384,25 @@ package body Witness_Sets_io is
 
   procedure Permute_Polynomial_System
               ( perm : in Permutation;
+                f : in out DoblDobl_Complex_Laur_Systems.Laur_Sys ) is
+  begin
+    for i in f'range loop
+      Permute_Polynomial(perm,f(i));
+    end loop;
+  end Permute_Polynomial_System;
+
+  procedure Permute_Polynomial_System
+              ( perm : in Permutation;
                 f : in out QuadDobl_Complex_Poly_Systems.Poly_Sys ) is
+  begin
+    for i in f'range loop
+      Permute_Polynomial(perm,f(i));
+    end loop;
+  end Permute_Polynomial_System;
+
+  procedure Permute_Polynomial_System
+              ( perm : in Permutation;
+                f : in out QuadDobl_Complex_Laur_Systems.Laur_Sys ) is
   begin
     for i in f'range loop
       Permute_Polynomial(perm,f(i));
@@ -397,6 +502,23 @@ package body Witness_Sets_io is
     return res;
   end Swap;
 
+  function Swap ( t : Standard_Complex_Laurentials.Term; i,j : natural32 ) 
+                return Standard_Complex_Laurentials.Term is
+
+  -- DESCRIPTION :
+  --   Swaps the variables i and j in the term.
+
+    use Standard_Complex_Laurentials;
+    res : Term;
+
+  begin
+    res.cf := t.cf;
+    res.dg := new Standard_Integer_Vectors.Vector'(t.dg.all);
+    res.dg(integer32(i)) := t.dg(integer32(j));
+    res.dg(integer32(j)) := t.dg(integer32(i));
+    return res;
+  end Swap;
+
   function Swap ( t : DoblDobl_Complex_Polynomials.Term; i,j : natural32 ) 
                 return DoblDobl_Complex_Polynomials.Term is
 
@@ -409,6 +531,23 @@ package body Witness_Sets_io is
   begin
     res.cf := t.cf;
     res.dg := new Standard_Natural_Vectors.Vector'(t.dg.all);
+    res.dg(integer32(i)) := t.dg(integer32(j));
+    res.dg(integer32(j)) := t.dg(integer32(i));
+    return res;
+  end Swap;
+
+  function Swap ( t : DoblDobl_Complex_Laurentials.Term; i,j : natural32 ) 
+                return DoblDobl_Complex_Laurentials.Term is
+
+  -- DESCRIPTION :
+  --   Swaps the variables i and j in the term.
+
+    use DoblDobl_Complex_Laurentials;
+    res : Term;
+
+  begin
+    res.cf := t.cf;
+    res.dg := new Standard_Integer_Vectors.Vector'(t.dg.all);
     res.dg(integer32(i)) := t.dg(integer32(j));
     res.dg(integer32(j)) := t.dg(integer32(i));
     return res;
@@ -431,6 +570,23 @@ package body Witness_Sets_io is
     return res;
   end Swap;
 
+  function Swap ( t : QuadDobl_Complex_Laurentials.Term; i,j : natural32 ) 
+                return QuadDobl_Complex_Laurentials.Term is
+
+  -- DESCRIPTION :
+  --   Swaps the variables i and j in the term.
+
+    use QuadDobl_Complex_Laurentials;
+    res : Term;
+
+  begin
+    res.cf := t.cf;
+    res.dg := new Standard_Integer_Vectors.Vector'(t.dg.all);
+    res.dg(integer32(i)) := t.dg(integer32(j));
+    res.dg(integer32(j)) := t.dg(integer32(i));
+    return res;
+  end Swap;
+
   procedure Swap ( p : in out Standard_Complex_Polynomials.Poly;
                    i,j : in natural32 ) is
 
@@ -438,6 +594,31 @@ package body Witness_Sets_io is
   --   Swaps the variables i and j in the polynomial p.
 
     use Standard_Complex_Polynomials;
+    swp : Poly := Null_Poly;
+
+    procedure Swap_in_Term ( t : in Term; cont : out boolean ) is
+
+      nt : constant Term := Swap(t,i,j);
+
+    begin
+      Add(swp,nt);
+      cont := true;
+    end Swap_in_Term;
+    procedure Swap_in_Terms is new Visiting_Iterator(Swap_in_Term);
+
+  begin
+    Swap_in_Terms(p);
+    Clear(p);
+    p := swp;
+  end Swap;
+
+  procedure Swap ( p : in out Standard_Complex_Laurentials.Poly;
+                   i,j : in natural32 ) is
+
+  -- DESCRIPTION :
+  --   Swaps the variables i and j in the polynomial p.
+
+    use Standard_Complex_Laurentials;
     swp : Poly := Null_Poly;
 
     procedure Swap_in_Term ( t : in Term; cont : out boolean ) is
@@ -481,6 +662,31 @@ package body Witness_Sets_io is
     p := swp;
   end Swap;
 
+  procedure Swap ( p : in out DoblDobl_Complex_Laurentials.Poly;
+                   i,j : in natural32 ) is
+
+  -- DESCRIPTION :
+  --   Swaps the variables i and j in the polynomial p.
+
+    use DoblDobl_Complex_Laurentials;
+    swp : Poly := Null_Poly;
+
+    procedure Swap_in_Term ( t : in Term; cont : out boolean ) is
+
+      nt : constant Term := Swap(t,i,j);
+
+    begin
+      Add(swp,nt);
+      cont := true;
+    end Swap_in_Term;
+    procedure Swap_in_Terms is new Visiting_Iterator(Swap_in_Term);
+
+  begin
+    Swap_in_Terms(p);
+    Clear(p);
+    p := swp;
+  end Swap;
+
   procedure Swap ( p : in out QuadDobl_Complex_Polynomials.Poly;
                    i,j : in natural32 ) is
 
@@ -488,6 +694,31 @@ package body Witness_Sets_io is
   --   Swaps the variables i and j in the polynomial p.
 
     use QuadDobl_Complex_Polynomials;
+    swp : Poly := Null_Poly;
+
+    procedure Swap_in_Term ( t : in Term; cont : out boolean ) is
+
+      nt : constant Term := Swap(t,i,j);
+
+    begin
+      Add(swp,nt);
+      cont := true;
+    end Swap_in_Term;
+    procedure Swap_in_Terms is new Visiting_Iterator(Swap_in_Term);
+
+  begin
+    Swap_in_Terms(p);
+    Clear(p);
+    p := swp;
+  end Swap;
+
+  procedure Swap ( p : in out QuadDobl_Complex_Laurentials.Poly;
+                   i,j : in natural32 ) is
+
+  -- DESCRIPTION :
+  --   Swaps the variables i and j in the polynomial p.
+
+    use QuadDobl_Complex_Laurentials;
     swp : Poly := Null_Poly;
 
     procedure Swap_in_Term ( t : in Term; cont : out boolean ) is
@@ -518,6 +749,18 @@ package body Witness_Sets_io is
     end loop;
   end Swap;
 
+  procedure Swap ( p : in out Standard_Complex_Laur_Systems.Laur_Sys;
+                   i,j : in natural32 ) is
+
+  -- DESCRIPTION :
+  --   Swaps the variables i and j in every polynomial in the system p.
+
+  begin
+    for k in p'range loop
+      Swap(p(k),i,j);
+    end loop;
+  end Swap;
+
   procedure Swap ( p : in out DoblDobl_Complex_Poly_Systems.Poly_Sys;
                    i,j : in natural32 ) is
 
@@ -530,7 +773,31 @@ package body Witness_Sets_io is
     end loop;
   end Swap;
 
+  procedure Swap ( p : in out DoblDobl_Complex_Laur_Systems.Laur_Sys;
+                   i,j : in natural32 ) is
+
+  -- DESCRIPTION :
+  --   Swaps the variables i and j in every polynomial in the system p.
+
+  begin
+    for k in p'range loop
+      Swap(p(k),i,j);
+    end loop;
+  end Swap;
+
   procedure Swap ( p : in out QuadDobl_Complex_Poly_Systems.Poly_Sys;
+                   i,j : in natural32 ) is
+
+  -- DESCRIPTION :
+  --   Swaps the variables i and j in every polynomial in the system p.
+
+  begin
+    for k in p'range loop
+      Swap(p(k),i,j);
+    end loop;
+  end Swap;
+
+  procedure Swap ( p : in out QuadDobl_Complex_Laur_Systems.Laur_Sys;
                    i,j : in natural32 ) is
 
   -- DESCRIPTION :
@@ -731,25 +998,6 @@ package body Witness_Sets_io is
     return res;
   end Remove_Slices;
 
-  procedure Set_rco
-              ( sols : in out Standard_Complex_Solutions.Solution_List ) is
-
-  -- DESCRIPTION :
-  --   Sets the rco of every solution to 1.  This is a patch...
-
-    use Standard_Complex_Solutions;
-    tmp : Solution_List := sols;
-    ls : Link_to_Solution;
-
-  begin
-    while not Is_Null(tmp) loop
-      ls := Head_Of(tmp);
-      ls.rco := 1.0;
-      Set_Head(tmp,ls);
-      tmp := Tail_Of(tmp);
-    end loop;
-  end Set_rco;
-
 -- TARGET ROUTINES :
 
   procedure Add_Slack_Symbols ( k : in natural32 ) is
@@ -851,7 +1099,39 @@ package body Witness_Sets_io is
 
   procedure Swap_Symbols_to_End
               ( n,k : in natural32; s : in string;
+                p : in out Standard_Complex_Laur_Systems.Laur_Sys ) is
+
+    addsym : natural32 := First_Embed_Symbol(n,s);
+    last : natural32 := n;
+
+  begin
+    while addsym /= n+1-k loop
+      Swap(p,addsym,last);
+      Swap_Symbols(addsym,last);
+      addsym := First_Embed_Symbol(last,s);
+      last := last-1;
+    end loop;
+  end Swap_Symbols_to_End;
+
+  procedure Swap_Symbols_to_End
+              ( n,k : in natural32; s : in string;
                 p : in out DoblDobl_Complex_Poly_Systems.Poly_Sys ) is
+
+    addsym : natural32 := First_Embed_Symbol(n,s);
+    last : natural32 := n;
+
+  begin
+    while addsym /= n+1-k loop
+      Swap(p,addsym,last);
+      Swap_Symbols(addsym,last);
+      addsym := First_Embed_Symbol(last,s);
+      last := last-1;
+    end loop;
+  end Swap_Symbols_to_End;
+
+  procedure Swap_Symbols_to_End
+              ( n,k : in natural32; s : in string;
+                p : in out DoblDobl_Complex_Laur_Systems.Laur_Sys ) is
 
     addsym : natural32 := First_Embed_Symbol(n,s);
     last : natural32 := n;
@@ -883,7 +1163,41 @@ package body Witness_Sets_io is
 
   procedure Swap_Symbols_to_End
               ( n,k : in natural32; s : in string;
+                p : in out QuadDobl_Complex_Laur_Systems.Laur_Sys ) is
+
+    addsym : natural32 := First_Embed_Symbol(n,s);
+    last : natural32 := n;
+
+  begin
+    while addsym /= n+1-k loop
+      Swap(p,addsym,last);
+      Swap_Symbols(addsym,last);
+      addsym := First_Embed_Symbol(last,s);
+      last := last-1;
+    end loop;
+  end Swap_Symbols_to_End;
+
+  procedure Swap_Symbols_to_End
+              ( n,k : in natural32; s : in string;
                 p : in out Standard_Complex_Poly_Systems.Poly_Sys;
+                sols : in out Standard_Complex_Solutions.Solution_List ) is
+
+    addsym : natural32 := First_Embed_Symbol(n,s);
+    last : natural32 := n;
+
+  begin
+    while addsym /= n+1-k loop
+      Swap(p,addsym,last);
+      Swap(sols,addsym,last);
+      Swap_Symbols(addsym,last);
+      addsym := First_Embed_Symbol(last,s);
+      last := last-1;
+    end loop;
+  end Swap_Symbols_to_End;
+
+  procedure Swap_Symbols_to_End
+              ( n,k : in natural32; s : in string;
+                p : in out Standard_Complex_Laur_Systems.Laur_Sys;
                 sols : in out Standard_Complex_Solutions.Solution_List ) is
 
     addsym : natural32 := First_Embed_Symbol(n,s);
@@ -919,6 +1233,24 @@ package body Witness_Sets_io is
 
   procedure Swap_Symbols_to_End
               ( n,k : in natural32; s : in string;
+                p : in out DoblDobl_Complex_Laur_Systems.Laur_Sys;
+                sols : in out DoblDobl_Complex_Solutions.Solution_List ) is
+
+    addsym : natural32 := First_Embed_Symbol(n,s);
+    last : natural32 := n;
+
+  begin
+    while addsym /= n+1-k loop
+      Swap(p,addsym,last);
+      Swap(sols,addsym,last);
+      Swap_Symbols(addsym,last);
+      addsym := First_Embed_Symbol(last,s);
+      last := last-1;
+    end loop;
+  end Swap_Symbols_to_End;
+
+  procedure Swap_Symbols_to_End
+              ( n,k : in natural32; s : in string;
                 p : in out QuadDobl_Complex_Poly_Systems.Poly_Sys;
                 sols : in out QuadDobl_Complex_Solutions.Solution_List ) is
 
@@ -935,27 +1267,70 @@ package body Witness_Sets_io is
     end loop;
   end Swap_Symbols_to_End;
 
-  procedure Sort_Embed_Symbols
-              ( nv,n,d : in natural32;
-                f : in out Standard_Complex_Poly_Systems.Poly_Sys ) is
+  procedure Swap_Symbols_to_End
+              ( n,k : in natural32; s : in string;
+                p : in out QuadDobl_Complex_Laur_Systems.Laur_Sys;
+                sols : in out QuadDobl_Complex_Solutions.Solution_List ) is
 
-    p : Permutation(1..integer32(nv));
+    addsym : natural32 := First_Embed_Symbol(n,s);
+    last : natural32 := n;
+
+  begin
+    while addsym /= n+1-k loop
+      Swap(p,addsym,last);
+      Swap(sols,addsym,last);
+      Swap_Symbols(addsym,last);
+      addsym := First_Embed_Symbol(last,s);
+      last := last-1;
+    end loop;
+  end Swap_Symbols_to_End;
+
+  function Permutation_for_Embed_Symbols
+             ( nv,n,d : natural32 ) return Permutation is
+
+  -- DESCRIPTION :
+  --   Returns the permutation to sort the embed symbols.
+
+    res : Permutation(1..integer32(nv));
 
   begin
     for i in 1..integer32(n) loop
-      p(i) := i;
+      res(i) := i;
     end loop;
     for i in n+1..n+d loop
       declare
         s : constant Symbol := Symbol_Table.Get(i);
         k : constant natural32 := Convert(s(3..s'last));
       begin
-        p(integer32(i)) := integer32(n+k);
+        res(integer32(i)) := integer32(n+k);
       end;
     end loop;
     for i in integer32(n+d+1)..integer32(nv) loop
-      p(i) := i;
+      res(i) := i;
     end loop;
+    return res;
+  end Permutation_for_Embed_Symbols;
+
+  procedure Sort_Embed_Symbols
+              ( nv,n,d : in natural32;
+                f : in out Standard_Complex_Poly_Systems.Poly_Sys ) is
+
+    p : constant Permutation(1..integer32(nv))
+      := Permutation_for_Embed_Symbols(nv,n,d);
+
+  begin
+    Permute_Symbol_Table(p);
+    Permute_Polynomial_System(p,f);
+  end Sort_Embed_Symbols;
+
+  procedure Sort_Embed_Symbols
+              ( nv,n,d : in natural32;
+                f : in out Standard_Complex_Laur_Systems.Laur_Sys ) is
+
+    p : constant Permutation(1..integer32(nv))
+      := Permutation_for_Embed_Symbols(nv,n,d);
+
+  begin
     Permute_Symbol_Table(p);
     Permute_Polynomial_System(p,f);
   end Sort_Embed_Symbols;
@@ -964,23 +1339,22 @@ package body Witness_Sets_io is
               ( nv,n,d : in natural32;
                 f : in out DoblDobl_Complex_Poly_Systems.Poly_Sys ) is
 
-    p : Permutation(1..integer32(nv));
+    p : constant Permutation(1..integer32(nv))
+      := Permutation_for_Embed_Symbols(nv,n,d);
 
   begin
-    for i in 1..integer32(n) loop
-      p(i) := i;
-    end loop;
-    for i in n+1..n+d loop
-      declare
-        s : constant Symbol := Symbol_Table.Get(i);
-        k : constant natural32 := Convert(s(3..s'last));
-      begin
-        p(integer32(i)) := integer32(n+k);
-      end;
-    end loop;
-    for i in integer32(n+d+1)..integer32(nv) loop
-      p(i) := i;
-    end loop;
+    Permute_Symbol_Table(p);
+    Permute_Polynomial_System(p,f);
+  end Sort_Embed_Symbols;
+
+  procedure Sort_Embed_Symbols
+              ( nv,n,d : in natural32;
+                f : in out DoblDobl_Complex_Laur_Systems.Laur_Sys ) is
+
+    p : constant Permutation(1..integer32(nv))
+      := Permutation_for_Embed_Symbols(nv,n,d);
+
+  begin
     Permute_Symbol_Table(p);
     Permute_Polynomial_System(p,f);
   end Sort_Embed_Symbols;
@@ -989,23 +1363,22 @@ package body Witness_Sets_io is
               ( nv,n,d : in natural32;
                 f : in out QuadDobl_Complex_Poly_Systems.Poly_Sys ) is
 
-    p : Permutation(1..integer32(nv));
+    p : constant Permutation(1..integer32(nv))
+      := Permutation_for_Embed_Symbols(nv,n,d);
 
   begin
-    for i in 1..integer32(n) loop
-      p(i) := i;
-    end loop;
-    for i in n+1..n+d loop
-      declare
-        s : constant Symbol := Symbol_Table.Get(i);
-        k : constant natural32 := Convert(s(3..s'last));
-      begin
-        p(integer32(i)) := integer32(n+k);
-      end;
-    end loop;
-    for i in integer32(n+d+1)..integer32(nv) loop
-      p(i) := i;
-    end loop;
+    Permute_Symbol_Table(p);
+    Permute_Polynomial_System(p,f);
+  end Sort_Embed_Symbols;
+
+  procedure Sort_Embed_Symbols
+              ( nv,n,d : in natural32;
+                f : in out QuadDobl_Complex_Laur_Systems.Laur_Sys ) is
+
+    p : constant Permutation(1..integer32(nv))
+      := Permutation_for_Embed_Symbols(nv,n,d);
+
+  begin
     Permute_Symbol_Table(p);
     Permute_Polynomial_System(p,f);
   end Sort_Embed_Symbols;
@@ -1015,30 +1388,27 @@ package body Witness_Sets_io is
                 f : in out Standard_Complex_Poly_Systems.Poly_Sys;
                 sols : in out Standard_Complex_Solutions.Solution_List ) is
 
-    p : Permutation(1..integer32(nv));
+    p : constant Permutation(1..integer32(nv))
+      := Permutation_for_Embed_Symbols(nv,n,d);
 
   begin
-   -- put("Dimension before the embedding : "); put(n,1); new_line;
-   -- put("Dimension of the solution set  : "); put(d,1); new_line;
-   -- Write_Symbol_Table(Standard_Output);
-    for i in 1..integer32(n) loop
-      p(i) := i;
-    end loop;
-    for i in n+1..n+d loop
-      declare
-        s : constant Symbol := Symbol_Table.Get(i);
-        k : constant natural32 := Convert(s(3..s'last));
-      begin
-        p(integer32(i)) := integer32(n+k);
-      end;
-    end loop;
-    for i in integer32(n+d+1)..integer32(nv) loop
-      p(i) := i;
-    end loop;
     Permute_Symbol_Table(p);
     Permute_Solutions(p,sols);
     Permute_Polynomial_System(p,f);
-   -- Write_Symbol_Table(Standard_Output);
+  end Sort_Embed_Symbols;
+
+  procedure Sort_Embed_Symbols
+              ( nv,n,d : in natural32;
+                f : in out Standard_Complex_Laur_Systems.Laur_Sys;
+                sols : in out Standard_Complex_Solutions.Solution_List ) is
+
+    p : constant Permutation(1..integer32(nv))
+      := Permutation_for_Embed_Symbols(nv,n,d);
+
+  begin
+    Permute_Symbol_Table(p);
+    Permute_Solutions(p,sols);
+    Permute_Polynomial_System(p,f);
   end Sort_Embed_Symbols;
 
   procedure Sort_Embed_Symbols
@@ -1046,30 +1416,27 @@ package body Witness_Sets_io is
                 f : in out DoblDobl_Complex_Poly_Systems.Poly_Sys;
                 sols : in out DoblDobl_Complex_Solutions.Solution_List ) is
 
-    p : Permutation(1..integer32(nv));
+    p : constant Permutation(1..integer32(nv))
+      := Permutation_for_Embed_Symbols(nv,n,d);
 
   begin
-   -- put("Dimension before the embedding : "); put(n,1); new_line;
-   -- put("Dimension of the solution set  : "); put(d,1); new_line;
-   -- Write_Symbol_Table(Standard_Output);
-    for i in 1..integer32(n) loop
-      p(i) := i;
-    end loop;
-    for i in n+1..n+d loop
-      declare
-        s : constant Symbol := Symbol_Table.Get(i);
-        k : constant natural32 := Convert(s(3..s'last));
-      begin
-        p(integer32(i)) := integer32(n+k);
-      end;
-    end loop;
-    for i in integer32(n+d+1)..integer32(nv) loop
-      p(i) := i;
-    end loop;
     Permute_Symbol_Table(p);
     Permute_Solutions(p,sols);
     Permute_Polynomial_System(p,f);
-   -- Write_Symbol_Table(Standard_Output);
+  end Sort_Embed_Symbols;
+
+  procedure Sort_Embed_Symbols
+              ( nv,n,d : in natural32;
+                f : in out DoblDobl_Complex_Laur_Systems.Laur_Sys;
+                sols : in out DoblDobl_Complex_Solutions.Solution_List ) is
+
+    p : constant Permutation(1..integer32(nv))
+      := Permutation_for_Embed_Symbols(nv,n,d);
+
+  begin
+    Permute_Symbol_Table(p);
+    Permute_Solutions(p,sols);
+    Permute_Polynomial_System(p,f);
   end Sort_Embed_Symbols;
 
   procedure Sort_Embed_Symbols
@@ -1077,30 +1444,27 @@ package body Witness_Sets_io is
                 f : in out QuadDobl_Complex_Poly_Systems.Poly_Sys;
                 sols : in out QuadDobl_Complex_Solutions.Solution_List ) is
 
-    p : Permutation(1..integer32(nv));
+    p : constant Permutation(1..integer32(nv))
+      := Permutation_for_Embed_Symbols(nv,n,d);
 
   begin
-   -- put("Dimension before the embedding : "); put(n,1); new_line;
-   -- put("Dimension of the solution set  : "); put(d,1); new_line;
-   -- Write_Symbol_Table(Standard_Output);
-    for i in 1..integer32(n) loop
-      p(i) := i;
-    end loop;
-    for i in n+1..n+d loop
-      declare
-        s : constant Symbol := Symbol_Table.Get(i);
-        k : constant natural32 := Convert(s(3..s'last));
-      begin
-        p(integer32(i)) := integer32(n+k);
-      end;
-    end loop;
-    for i in integer32(n+d+1)..integer32(nv) loop
-      p(i) := i;
-    end loop;
     Permute_Symbol_Table(p);
     Permute_Solutions(p,sols);
     Permute_Polynomial_System(p,f);
-   -- Write_Symbol_Table(Standard_Output);
+  end Sort_Embed_Symbols;
+
+  procedure Sort_Embed_Symbols
+              ( nv,n,d : in natural32;
+                f : in out QuadDobl_Complex_Laur_Systems.Laur_Sys;
+                sols : in out QuadDobl_Complex_Solutions.Solution_List ) is
+
+    p : constant Permutation(1..integer32(nv))
+      := Permutation_for_Embed_Symbols(nv,n,d);
+
+  begin
+    Permute_Symbol_Table(p);
+    Permute_Solutions(p,sols);
+    Permute_Polynomial_System(p,f);
   end Sort_Embed_Symbols;
 
   procedure Standard_Read_Embedding
@@ -1126,7 +1490,36 @@ package body Witness_Sets_io is
       new_line;
       Read(sols);
     end if;
-   -- Set_rco(sols);
+    dim := Count_Embed_Symbols(n,"zz");
+    Swap_Symbols_to_End(n,dim,"zz",lp.all,sols);
+    if dim > 1
+     then Sort_Embed_Symbols(n,n-dim,dim,lp.all,sols);
+    end if;
+  end Standard_Read_Embedding;
+
+  procedure Standard_Read_Embedding
+              ( file : in file_type;
+                lp : in out Standard_Complex_Laur_Systems.Link_to_Laur_Sys;
+                sols : in out Standard_Complex_Solutions.Solution_List;
+                dim : out natural32 ) is
+
+    use Standard_Complex_Laur_Systems;
+
+    n : natural32 := 0;
+    found : boolean;
+
+  begin
+    get(file,n); skip_line(file); -- to skip the #variables
+    lp := new Laur_Sys(1..integer32(n));
+    Symbol_Table.Init(n);
+    get(file,lp.all);
+    Scan_and_Skip(file,"THE SOLUTIONS",found);
+    if found then
+      get(file,sols);
+    else 
+      new_line;
+      Read(sols);
+    end if;
     dim := Count_Embed_Symbols(n,"zz");
     Swap_Symbols_to_End(n,dim,"zz",lp.all,sols);
     if dim > 1
@@ -1157,7 +1550,37 @@ package body Witness_Sets_io is
       new_line;
       Read(sols);
     end if;
-   -- Set_rco(sols);
+    dim := Count_Embed_Symbols(n,"zz");
+    Swap_Symbols_to_End(n,dim,"zz",lp.all,sols);
+    if dim > 1
+     then Sort_Embed_Symbols(n,n-dim,dim,lp.all,sols);
+    end if;
+  end DoblDobl_Read_Embedding;
+
+  procedure DoblDobl_Read_Embedding
+              ( file : in file_type;
+                lp : in out DoblDobl_Complex_Laur_Systems.Link_to_Laur_Sys;
+                sols : in out DoblDobl_Complex_Solutions.Solution_List;
+                dim : out natural32 ) is
+
+    use DoblDobl_Complex_Laur_Systems;
+
+    n : natural32 := 0;
+    found : boolean;
+
+  begin
+   -- get(file,n); skip_line(file); -- to skip the #variables
+   -- lp := new Laur_Sys(1..integer32(n));
+   -- Symbol_Table.Init(n);
+    get(file,lp);
+    n := natural32(lp'last);
+    Scan_and_Skip(file,"THE SOLUTIONS",found);
+    if found then
+      get(file,sols);
+    else 
+      new_line;
+      Read(sols);
+    end if;
     dim := Count_Embed_Symbols(n,"zz");
     Swap_Symbols_to_End(n,dim,"zz",lp.all,sols);
     if dim > 1
@@ -1188,7 +1611,37 @@ package body Witness_Sets_io is
       new_line;
       Read(sols);
     end if;
-   -- Set_rco(sols);
+    dim := Count_Embed_Symbols(n,"zz");
+    Swap_Symbols_to_End(n,dim,"zz",lp.all,sols);
+    if dim > 1
+     then Sort_Embed_Symbols(n,n-dim,dim,lp.all,sols);
+    end if;
+  end QuadDobl_Read_Embedding;
+
+  procedure QuadDobl_Read_Embedding
+              ( file : in file_type;
+                lp : in out QuadDobl_Complex_Laur_Systems.Link_to_Laur_Sys;
+                sols : in out QuadDobl_Complex_Solutions.Solution_List;
+                dim : out natural32 ) is
+
+    use QuadDobl_Complex_Laur_Systems;
+
+    n : natural32 := 0;
+    found : boolean;
+
+  begin
+   -- get(file,n); skip_line(file); -- to skip the #variables
+   -- lp := new Laur_Sys(1..integer32(n));
+   -- Symbol_Table.Init(n);
+    get(file,lp);
+    n := natural32(lp'last);
+    Scan_and_Skip(file,"THE SOLUTIONS",found);
+    if found then
+      get(file,sols);
+    else 
+      new_line;
+      Read(sols);
+    end if;
     dim := Count_Embed_Symbols(n,"zz");
     Swap_Symbols_to_End(n,dim,"zz",lp.all,sols);
     if dim > 1
@@ -1199,6 +1652,26 @@ package body Witness_Sets_io is
   procedure Standard_Read_Embedding
               ( file : in file_type;
                 lp : in out Standard_Complex_Poly_Systems.Link_to_Poly_Sys;
+                sols : in out Standard_Complex_Solutions.Solution_List;
+                dim,nsl : out natural32 ) is
+
+    n : natural32;
+
+  begin
+    Standard_Read_Embedding(file,lp,sols,dim);
+    n := natural32(lp'last);
+    nsl := Count_Embed_Symbols(n,"ss");
+    if nsl > 0 then
+      Swap_Symbols_to_End(n-dim,nsl,"ss",lp.all,sols);
+      if nsl > 1
+       then Sort_Embed_Symbols(n,n-dim-nsl,nsl,lp.all,sols);
+      end if;
+    end if;
+  end Standard_Read_Embedding;
+
+  procedure Standard_Read_Embedding
+              ( file : in file_type;
+                lp : in out Standard_Complex_Laur_Systems.Link_to_Laur_Sys;
                 sols : in out Standard_Complex_Solutions.Solution_List;
                 dim,nsl : out natural32 ) is
 
@@ -1236,9 +1709,49 @@ package body Witness_Sets_io is
     end if;
   end DoblDobl_Read_Embedding;
 
+  procedure DoblDobl_Read_Embedding
+              ( file : in file_type;
+                lp : in out DoblDobl_Complex_Laur_Systems.Link_to_Laur_Sys;
+                sols : in out DoblDobl_Complex_Solutions.Solution_List;
+                dim,nsl : out natural32 ) is
+
+    n : natural32;
+
+  begin
+    DoblDobl_Read_Embedding(file,lp,sols,dim);
+    n := natural32(lp'last);
+    nsl := Count_Embed_Symbols(n,"ss");
+    if nsl > 0 then
+      Swap_Symbols_to_End(n-dim,nsl,"ss",lp.all,sols);
+      if nsl > 1
+       then Sort_Embed_Symbols(n,n-dim-nsl,nsl,lp.all,sols);
+      end if;
+    end if;
+  end DoblDobl_Read_Embedding;
+
   procedure QuadDobl_Read_Embedding
               ( file : in file_type;
                 lp : in out QuadDobl_Complex_Poly_Systems.Link_to_Poly_Sys;
+                sols : in out QuadDobl_Complex_Solutions.Solution_List;
+                dim,nsl : out natural32 ) is
+
+    n : natural32;
+
+  begin
+    QuadDobl_Read_Embedding(file,lp,sols,dim);
+    n := natural32(lp'last);
+    nsl := Count_Embed_Symbols(n,"ss");
+    if nsl > 0 then
+      Swap_Symbols_to_End(n-dim,nsl,"ss",lp.all,sols);
+      if nsl > 1
+       then Sort_Embed_Symbols(n,n-dim-nsl,nsl,lp.all,sols);
+      end if;
+    end if;
+  end QuadDobl_Read_Embedding;
+
+  procedure QuadDobl_Read_Embedding
+              ( file : in file_type;
+                lp : in out QuadDobl_Complex_Laur_Systems.Link_to_Laur_Sys;
                 sols : in out QuadDobl_Complex_Solutions.Solution_List;
                 dim,nsl : out natural32 ) is
 
@@ -1271,8 +1784,38 @@ package body Witness_Sets_io is
     close(infile);
   end Standard_Read_Embedding;
 
+  procedure Standard_Read_Embedding
+              ( lp : in out Standard_Complex_Laur_Systems.Link_to_Laur_Sys;
+                sols : in out Standard_Complex_Solutions.Solution_List;
+                dim : out natural32 ) is
+
+    infile : file_type;
+
+  begin
+    new_line;
+    put_line("Reading the name of the file for the embedded system.");
+    Read_Name_and_Open_File(infile);
+    Standard_Read_Embedding(infile,lp,sols,dim);
+    close(infile);
+  end Standard_Read_Embedding;
+
   procedure DoblDobl_Read_Embedding
               ( lp : in out DoblDobl_Complex_Poly_Systems.Link_to_Poly_Sys;
+                sols : in out DoblDobl_Complex_Solutions.Solution_List;
+                dim : out natural32 ) is
+
+    infile : file_type;
+
+  begin
+    new_line;
+    put_line("Reading the name of the file for the embedded system.");
+    Read_Name_and_Open_File(infile);
+    DoblDobl_Read_Embedding(infile,lp,sols,dim);
+    close(infile);
+  end DoblDobl_Read_Embedding;
+
+  procedure DoblDobl_Read_Embedding
+              ( lp : in out DoblDobl_Complex_Laur_Systems.Link_to_Laur_Sys;
                 sols : in out DoblDobl_Complex_Solutions.Solution_List;
                 dim : out natural32 ) is
 
@@ -1301,8 +1844,39 @@ package body Witness_Sets_io is
     close(infile);
   end QuadDobl_Read_Embedding;
 
+  procedure QuadDobl_Read_Embedding
+              ( lp : in out QuadDobl_Complex_Laur_Systems.Link_to_Laur_Sys;
+                sols : in out QuadDobl_Complex_Solutions.Solution_List;
+                dim : out natural32 ) is
+
+    infile : file_type;
+
+  begin
+    new_line;
+    put_line("Reading the name of the file for the embedded system.");
+    Read_Name_and_Open_File(infile);
+    QuadDobl_Read_Embedding(infile,lp,sols,dim);
+    close(infile);
+  end QuadDobl_Read_Embedding;
+
   procedure Standard_Read_Embedding
               ( lp : in out Standard_Complex_Poly_Systems.Link_to_Poly_Sys;
+                sols : in out Standard_Complex_Solutions.Solution_List;
+                dim,nsl : out natural32 ) is
+  begin
+    Standard_Read_Embedding(lp,sols,dim);
+    nsl := Count_Embed_Symbols(natural32(lp'last),"ss");
+    if nsl > 0 then
+      Swap_Symbols_to_End(natural32(lp'last)-dim,nsl,"ss",lp.all,sols);
+      if nsl > 1 then
+        Sort_Embed_Symbols
+          (natural32(lp'last),natural32(lp'last)-dim-nsl,nsl,lp.all,sols);
+      end if;
+    end if;
+  end Standard_Read_Embedding;
+
+  procedure Standard_Read_Embedding
+              ( lp : in out Standard_Complex_Laur_Systems.Link_to_Laur_Sys;
                 sols : in out Standard_Complex_Solutions.Solution_List;
                 dim,nsl : out natural32 ) is
   begin
@@ -1333,6 +1907,22 @@ package body Witness_Sets_io is
     end if;
   end DoblDobl_Read_Embedding;
 
+  procedure DoblDobl_Read_Embedding
+              ( lp : in out DoblDobl_Complex_Laur_Systems.Link_to_Laur_Sys;
+                sols : in out DoblDobl_Complex_Solutions.Solution_List;
+                dim,nsl : out natural32 ) is
+  begin
+    DoblDobl_Read_Embedding(lp,sols,dim);
+    nsl := Count_Embed_Symbols(natural32(lp'last),"ss");
+    if nsl > 0 then
+      Swap_Symbols_to_End(natural32(lp'last)-dim,nsl,"ss",lp.all,sols);
+      if nsl > 1 then
+        Sort_Embed_Symbols
+          (natural32(lp'last),natural32(lp'last)-dim-nsl,nsl,lp.all,sols);
+      end if;
+    end if;
+  end DoblDobl_Read_Embedding;
+
   procedure QuadDobl_Read_Embedding
               ( lp : in out QuadDobl_Complex_Poly_Systems.Link_to_Poly_Sys;
                 sols : in out QuadDobl_Complex_Solutions.Solution_List;
@@ -1347,6 +1937,148 @@ package body Witness_Sets_io is
           (natural32(lp'last),natural32(lp'last)-dim-nsl,nsl,lp.all,sols);
       end if;
     end if;
+  end QuadDobl_Read_Embedding;
+
+  procedure QuadDobl_Read_Embedding
+              ( lp : in out QuadDobl_Complex_Laur_Systems.Link_to_Laur_Sys;
+                sols : in out QuadDobl_Complex_Solutions.Solution_List;
+                dim,nsl : out natural32 ) is
+  begin
+    QuadDobl_Read_Embedding(lp,sols,dim);
+    nsl := Count_Embed_Symbols(natural32(lp'last),"ss");
+    if nsl > 0 then
+      Swap_Symbols_to_End(natural32(lp'last)-dim,nsl,"ss",lp.all,sols);
+      if nsl > 1 then
+        Sort_Embed_Symbols
+          (natural32(lp'last),natural32(lp'last)-dim-nsl,nsl,lp.all,sols);
+      end if;
+    end if;
+  end QuadDobl_Read_Embedding;
+
+  procedure Standard_Read_Embedding
+              ( name : in string;
+                lp : out Standard_Complex_Poly_Systems.Link_to_Poly_Sys;
+                sols : out Standard_Complex_Solutions.Solution_List;
+                dim : out natural32 ) is
+
+    file : file_type;
+
+  begin
+    Open(file,in_file,name);
+    Standard_Read_Embedding(file,lp,sols,dim);
+    Close(file);
+  exception
+    when others =>
+      new_line;
+      put("Could not open file with name "); put(name); put_line(".");
+      put("Or incorrect formats of system/solutions in ");
+      put(name); put_line(".");
+      Standard_Read_Embedding(lp,sols,dim);
+  end Standard_Read_Embedding;
+
+  procedure DoblDobl_Read_Embedding
+              ( name : in string;
+                lp : out DoblDobl_Complex_Poly_Systems.Link_to_Poly_Sys;
+                sols : out DoblDobl_Complex_Solutions.Solution_List;
+                dim : out natural32 ) is
+
+    file : file_type;
+
+  begin
+    Open(file,in_file,name);
+    DoblDobl_Read_Embedding(file,lp,sols,dim);
+    Close(file);
+  exception
+    when others =>
+      new_line;
+      put("Could not open file with name "); put(name); put_line(".");
+      put("Or incorrect formats of system/solutions in ");
+      put(name); put_line(".");
+      DoblDobl_Read_Embedding(lp,sols,dim);
+  end DoblDobl_Read_Embedding;
+
+  procedure QuadDobl_Read_Embedding
+              ( name : in string;
+                lp : out QuadDobl_Complex_Poly_Systems.Link_to_Poly_Sys;
+                sols : out QuadDobl_Complex_Solutions.Solution_List;
+                dim : out natural32 ) is
+
+    file : file_type;
+
+  begin
+    Open(file,in_file,name);
+    QuadDobl_Read_Embedding(file,lp,sols,dim);
+    Close(file);
+  exception
+    when others =>
+      new_line;
+      put("Could not open file with name "); put(name); put_line(".");
+      put("Or incorrect formats of system/solutions in ");
+      put(name); put_line(".");
+      QuadDobl_Read_Embedding(lp,sols,dim);
+  end QuadDobl_Read_Embedding;
+
+  procedure Standard_Read_Embedding
+              ( name : in string;
+                lp : out Standard_Complex_Laur_Systems.Link_to_Laur_Sys;
+                sols : out Standard_Complex_Solutions.Solution_List;
+                dim : out natural32 ) is
+
+    file : file_type;
+
+  begin
+    Open(file,in_file,name);
+    Standard_Read_Embedding(file,lp,sols,dim);
+    Close(file);
+  exception
+    when others =>
+      new_line;
+      put("Could not open file with name "); put(name); put_line(".");
+      put("Or incorrect formats of system/solutions in ");
+      put(name); put_line(".");
+      Standard_Read_Embedding(lp,sols,dim);
+  end Standard_Read_Embedding;
+
+  procedure DoblDobl_Read_Embedding
+              ( name : in string;
+                lp : out DoblDobl_Complex_Laur_Systems.Link_to_Laur_Sys;
+                sols : out DoblDobl_Complex_Solutions.Solution_List;
+                dim : out natural32 ) is
+
+    file : file_type;
+
+  begin
+    Open(file,in_file,name);
+    DoblDobl_Read_Embedding(file,lp,sols,dim);
+    Close(file);
+  exception
+    when others =>
+      new_line;
+      put("Could not open file with name "); put(name); put_line(".");
+      put("Or incorrect formats of system/solutions in ");
+      put(name); put_line(".");
+      DoblDobl_Read_Embedding(lp,sols,dim);
+  end DoblDobl_Read_Embedding;
+
+  procedure QuadDobl_Read_Embedding
+              ( name : in string;
+                lp : out QuadDobl_Complex_Laur_Systems.Link_to_Laur_Sys;
+                sols : out QuadDobl_Complex_Solutions.Solution_List;
+                dim : out natural32 ) is
+
+    file : file_type;
+
+  begin
+    Open(file,in_file,name);
+    QuadDobl_Read_Embedding(file,lp,sols,dim);
+    Close(file);
+  exception
+    when others =>
+      new_line;
+      put("Could not open file with name "); put(name); put_line(".");
+      put("Or incorrect formats of system/solutions in ");
+      put(name); put_line(".");
+      QuadDobl_Read_Embedding(lp,sols,dim);
   end QuadDobl_Read_Embedding;
 
   procedure Get_Multprec_System 
@@ -1412,6 +2144,30 @@ package body Witness_Sets_io is
   end Determine_Order;
 
   procedure Determine_Order
+               ( p : in out Standard_Complex_Laur_Systems.Laur_Sys ) is
+
+    use Standard_Complex_Laurentials;
+    use Standard_Complex_Laur_Systems;
+ 
+    nbunk : constant natural32 := Number_of_Unknowns(p(p'first));
+    perm : Standard_Integer_Vectors.Vector(1..integer32(nbunk));
+    pp : Laur_Sys(p'range);
+    ans : character;
+ 
+  begin
+    put("There are "); put(nbunk,1); put(" unknowns, ordered as ");
+    Write_Symbol_Table(Standard_Output);
+    put("Do you wish to determine a new order ? (y/n) ");
+    Ask_Yes_or_No(ans);
+    if ans = 'y' then
+      perm := Interactive_Read_Permutation(nbunk);
+      pp := p*Permutation(perm);
+      Permute_Symbol_Table(Permutation(perm));
+      Clear(p); p := pp;
+    end if;
+  end Determine_Order;
+
+  procedure Determine_Order
                ( p : in out DoblDobl_Complex_Poly_Systems.Poly_Sys ) is
 
     use DoblDobl_Complex_Polynomials;
@@ -1436,6 +2192,30 @@ package body Witness_Sets_io is
   end Determine_Order;
 
   procedure Determine_Order
+               ( p : in out DoblDobl_Complex_Laur_Systems.Laur_Sys ) is
+
+    use DoblDobl_Complex_Laurentials;
+    use DoblDobl_Complex_Laur_Systems;
+ 
+    nbunk : constant natural32 := Number_of_Unknowns(p(p'first));
+    perm : Standard_Integer_Vectors.Vector(1..integer32(nbunk));
+    pp : Laur_Sys(p'range);
+    ans : character;
+ 
+  begin
+    put("There are "); put(nbunk,1); put(" unknowns, ordered as ");
+    Write_Symbol_Table(Standard_Output);
+    put("Do you wish to determine a new order ? (y/n) ");
+    Ask_Yes_or_No(ans);
+    if ans = 'y' then
+      perm := Interactive_Read_Permutation(nbunk);
+      pp := p*Permutation(perm);
+      Permute_Symbol_Table(Permutation(perm));
+      Clear(p); p := pp;
+    end if;
+  end Determine_Order;
+
+  procedure Determine_Order
                ( p : in out QuadDobl_Complex_Poly_Systems.Poly_Sys ) is
 
     use QuadDobl_Complex_Polynomials;
@@ -1444,6 +2224,30 @@ package body Witness_Sets_io is
     nbunk : constant natural32 := Number_of_Unknowns(p(p'first));
     perm : Standard_Integer_Vectors.Vector(1..integer32(nbunk));
     pp : Poly_Sys(p'range);
+    ans : character;
+ 
+  begin
+    put("There are "); put(nbunk,1); put(" unknowns, ordered as ");
+    Write_Symbol_Table(Standard_Output);
+    put("Do you wish to determine a new order ? (y/n) ");
+    Ask_Yes_or_No(ans);
+    if ans = 'y' then
+      perm := Interactive_Read_Permutation(nbunk);
+      pp := p*Permutation(perm);
+      Permute_Symbol_Table(Permutation(perm));
+      Clear(p); p := pp;
+    end if;
+  end Determine_Order;
+
+  procedure Determine_Order
+               ( p : in out QuadDobl_Complex_Laur_Systems.Laur_Sys ) is
+
+    use QuadDobl_Complex_Laurentials;
+    use QuadDobl_Complex_Laur_Systems;
+ 
+    nbunk : constant natural32 := Number_of_Unknowns(p(p'first));
+    perm : Standard_Integer_Vectors.Vector(1..integer32(nbunk));
+    pp : Laur_Sys(p'range);
     ans : character;
  
   begin

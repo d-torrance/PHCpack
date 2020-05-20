@@ -3,14 +3,28 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "syscon.h"
+#include "solcon.h"
 #include "schubert.h"
 
 extern void adainit();
 extern void adafinal();
 
+void prompt_for_options
+ ( int *verify, int *minrep, int *tosquare );
+/*
+ * DESCRIPTION :
+ *   Prompts the user for the options of the Littlewood-Richardson run.
+ *
+ * ON RETURN :
+ *   verify    1 if diagnostic verification is needed, 0 if no;
+ *   minrep    1 for a minimal problem formulation, 0 for all minors;
+ *   tosquare  1 to square overdetermined systems, 0 for Gauss-Newton. */
+
 int call_Littlewood_Richardson_homotopies
- ( int n, int k, int c, int *brackets, int verbose, int verify, int size,
-   int *r );
+ ( int n, int k, int c, int *brackets, int precision,
+   int verbose, int verify, int minrep, int tosquare,
+   int size, int *r );
 /*
  * DESCRIPTION :
  *   Tests the call to the Littlewood-Richardson homotopies.
@@ -20,12 +34,21 @@ int call_Littlewood_Richardson_homotopies
  *   k         dimension of the solution planes;
  *   c         number of intersection conditions;
  *   brackets  contains c*k integer numbers with the intersection conditions;
+ *   precision 0 for standard double, 1 for double double, 2 for quad double;
  *   verify    1 if diagnostic verification is needed, 0 if no;
  *   verbose   1 if intermediate output is needed, 0 to be silent;
+ *   minrep    1 for a minimal problem formulation, 0 for all minors;
+ *   tosquare  1 to square overdetermined systems, 0 for Gauss-Newton;
  *   size      number of doubles in the flags, depends on the precision.
  *
  * ON RETURN :
  *   r         the formal root count.  */
+
+void write_results ( int prec );
+/*
+ * DESCRIPTION :
+ *   Writes the contents of the systems and solutions containers,
+ *   for precision level 0, 1, or 2. */
 
 int main ( int argc, char *argv[] )
 {
@@ -33,6 +56,8 @@ int main ( int argc, char *argv[] )
    int *brackets;
    int verbose=0;
    int verify=0;
+   int minrep=1;
+   int tosquare=0;
    char ans;
    int precision,size;
 
@@ -78,8 +103,11 @@ int main ( int argc, char *argv[] )
       if(precision == 1) size = 4*(c-2)*n*n;
       if(precision == 2) size = 8*(c-2)*n*n;
 
+      prompt_for_options(&verify,&minrep,&tosquare);
+
       fail = call_Littlewood_Richardson_homotopies
-               (n,k,c,brackets,verbose,verify,size,&r);
+               (n,k,c,brackets,precision,verbose,verify,minrep,tosquare,
+                size,&r);
    }
 
    printf("The formal root count : %d\n",r);
@@ -89,31 +117,84 @@ int main ( int argc, char *argv[] )
    return 0;
 }
 
+void prompt_for_options
+ ( int *verify, int *minrep, int *tosquare )
+{
+   char ans;
+
+   printf("\nVerify the intersection conditions ? (y/n) ");
+   scanf("%c",&ans); /* skip new line character */
+   scanf("%c",&ans);
+   if(ans == 'y')
+      *verify = 1;
+   else
+      *verify = 0;
+
+   printf("Use a minimal problem formulation ? (y/n) ");
+   scanf("%c",&ans); /* skip new line character */
+   scanf("%c",&ans);
+   if(ans == 'y')
+      *minrep = 1;
+   else
+      *minrep = 0;
+
+   printf("Square the overdetermined systems ? (y/n) ");
+   scanf("%c",&ans); /* skip new line character */
+   scanf("%c",&ans);
+   if(ans == 'y')
+      *tosquare = 1;
+   else
+      *tosquare = 0;
+}
+
 int call_Littlewood_Richardson_homotopies
- ( int n, int k, int c, int *brackets, int verbose, int verify,
+ ( int n, int k, int c, int *brackets, int precision,
+   int verbose, int verify, int minrep, int tosquare,
    int size, int *r )
 {
    double flags[size]; /* real + imaginary parts stored rowwise */
    char ans,filename[80];
-   int i,fail,nbname,prec;
+   int i,fail,nbname;
 
    scanf("%c",&ans); /* skip newline symbol */
-   printf("Give the name of the output file : ");
-   scanf("%s",filename);
-   /* scanf("%c",&ans);  skip newline symbol */
 
-   nbname = strlen(filename);
+   if(verify == 1)
+   {
+      ans = 'y';
+      printf("\n");
+   }
+   else
+   {
+      printf("\nOutput to separate file ? (y/n) ? ");
+      scanf("%c",&ans);
+      scanf("%c",&ans); /* skip newline symbol */
+   }
+   if(ans != 'y')
+   {
+      nbname = 0;
+      filename[0] = '\0';  
+   }
+   else
+   {
+      printf("Give the name of the output file : ");
+      scanf("%s",filename);
+      /* scanf("%c",&ans);  skip newline symbol */
+      nbname = strlen(filename);
+   }
    printf("Number of characters in %s is %d\n",filename,nbname);
 
-   if(prec == 0)
+   if(precision == 0)
       fail = standard_Littlewood_Richardson_homotopies
-                (n,k,c,brackets,verbose,verify,nbname,filename,r,flags);
-   if(prec == 1)
+                (n,k,c,brackets,verbose,verify,minrep,tosquare,
+                 nbname,filename,r,flags);
+   if(precision == 1)
       fail = dobldobl_Littlewood_Richardson_homotopies
-                (n,k,c,brackets,verbose,verify,nbname,filename,r,flags);
-   if(prec == 2)
+                (n,k,c,brackets,verbose,verify,minrep,tosquare,
+                 nbname,filename,r,flags);
+   if(precision == 2)
       fail = quaddobl_Littlewood_Richardson_homotopies
-                (n,k,c,brackets,verbose,verify,nbname,filename,r,flags);
+                (n,k,c,brackets,verbose,verify,minrep,tosquare,
+                 nbname,filename,r,flags);
 
    printf("\nThe coefficients of the fixed flag :");
    for(i=0; i<size; i++)
@@ -122,5 +203,36 @@ int call_Littlewood_Richardson_homotopies
       printf(" %+.1e", flags[i]);
    }
    printf("\n");
+
+   if(nbname > 0)
+      printf("See the file %s for the results.\n",filename);
+   else
+      write_results(precision);
+
    return fail;
+}
+
+void write_results ( int prec ) 
+{
+   if(prec==0)
+   {
+      printf("THE SYSTEM SOLVED :\n");
+      syscon_write_standard_system();
+      printf("THE SOLUTIONS : \n");
+      solcon_write_standard_solutions();
+   }
+   if(prec==1)
+   {
+      printf("THE SYSTEM SOLVED :\n");
+      syscon_write_dobldobl_system();
+      printf("THE SOLUTIONS : \n");
+      solcon_write_dobldobl_solutions();
+   }
+   if(prec==2)
+   {
+      printf("THE SYSTEM SOLVED :\n");
+      syscon_write_quaddobl_system();
+      printf("THE SOLUTIONS : \n");
+      solcon_write_quaddobl_solutions();
+   }
 }

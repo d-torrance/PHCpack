@@ -557,6 +557,16 @@ package body DoblDobl_Complex_Singular_Values is
                   job : in integer32; info : out integer32 ) is
 
     work : Vector(1..n);
+
+  begin
+    SVD(x,n,p,s,e,u,v,job,info,work);
+  end SVD;
+
+  procedure SVD ( x : in out Matrix; n,p : in integer32;
+                  s,e : out Vector; u : out Matrix; v : out Matrix; 
+                  job : in integer32; info : out integer32;
+                  work : in out Vector ) is
+
     iter,jobu,kase,kk,ll,lm1,lp1,ls,lu,m,maxit : integer32;
     mm,mm1,mp1,nct,nctp1,ncu,nrt,nrtp1 : integer32;
     t,r : Complex_Number;
@@ -1040,6 +1050,22 @@ package body DoblDobl_Complex_Singular_Values is
       sub(i) := utb(i)/s(i);
     end loop;
     return v*sub;
+  end Solve;
+
+  procedure Solve ( ut,v : in Matrix; s,b : in Vector;
+                    utb,sub : in out Vector; sol : out Vector ) is
+
+    one : constant double_double := create(integer(1));
+
+  begin
+    utb := ut*b;
+    sub := (v'range(1) => Create(integer(0)));
+    for i in s'range loop
+      exit when (AbsVal(s(i)) + one = one);
+      exit when ((i > sub'last) or (i > utb'last));
+      sub(i) := utb(i)/s(i);
+    end loop;
+    sol := v*sub;
   end Solve;
 
   function Solve ( u,v : Matrix; s,b : Vector; tol : double_float )

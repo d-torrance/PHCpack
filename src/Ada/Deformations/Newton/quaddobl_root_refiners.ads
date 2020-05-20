@@ -43,35 +43,6 @@ package QuadDobl_Root_Refiners is
   procedure Multiplicity
               ( h1,h2 : in QuadDobl_Complex_Vectors.Vector;
                 pl : in out Point_List; ls : in Link_to_Solution;
-                nb : in natural32; sa : in out Solution_Array;
-                fail,infty,deflate : in boolean;
-                tolsing,tolclus : in double_float );
-
-  -- DESCRIPTION :
-  --   Checks whether the solution ls at position nb in sa is clustered.
-
-  -- ON ENTRY :
-  --   h1       first hash function for solution vectors;
-  --   h2       second hash function for solution vectors;
-  --   pl       list of hashed points;
-  --   ls       current solution;
-  --   nb       position of the solution ls in sa;
-  --   sa       array of solutions;
-  --   fail     if Newton failed to converge;
-  --   infty    if at infinity;
-  --   deflate  if deflation will be applied;
-  --   tolsing  tolerance on singular solution;
-  --   tolclus  tolerance for two solutions to be clustered.
-
-  -- ON RETURN :
-  --   pl       updated list of hashed points;
-  --   ls       ls.m will reflect if multiple or clustered:
-  --            if clustered, then ls.m < 0 and refers to the
-  --            other solution in sa that is equal to ls.
-
-  procedure Multiplicity
-              ( h1,h2 : in QuadDobl_Complex_Vectors.Vector;
-                pl : in out Point_List; ls : in Link_to_Solution;
                 nb : in natural32; sols : in out Solution_List;
                 fail,infty,deflate : in boolean;
                 tolsing,tolclus : in double_float );
@@ -97,51 +68,6 @@ package QuadDobl_Root_Refiners is
   --   ls       ls.m will reflect if multiple or clustered:
   --            if clustered, then ls.m < 0 and refers to the
   --            other solution in sols that is equal to ls.
-
-  procedure Write_Type
-              ( file : in file_type;
-                h1,h2 : in QuadDobl_Complex_Vectors.Vector;
-                pl : in out Point_List; ls : in Link_to_Solution;
-                nb : in natural32; sa : in out Solution_Array;
-                fail,infty,deflate : in boolean;
-                tolsing,tolclus : in double_float; nbfail,nbinfty,
-                nbreal,nbcomp,nbreg,nbsing,nbclus : in out natural32 );
-
-  -- DESCRIPTION :
-  --   Writes the type of solution, after root accounting.
-
-  -- ON ENTRY :
-  --   file     file opened for output;
-  --   h1       first hash function on a solution vector;
-  --   h2       second hash function on a solution vector;
-  --   pl       list of hashed points;
-  --   ls       the current solution;
-  --   nb       index of the solution in the array sa;
-  --   sa       solution array;
-  --   fail     if Newton failed to converge;
-  --   infty    if at infinity;
-  --   deflate  if deflation will be applied;
-  --   tolsing  tolerance for singular solutions;
-  --   tolclus  tolerance for clustered solutions;
-  --   nbfail   current number of failures;
-  --   nbinfty  current number of at infinity;
-  --   nbreal   current number of real solutions;
-  --   nbcomp   current number of complex solutions;
-  --   nbreg    current number of regular solutions;
-  --   nbsing   current number of singular solutions;
-  --   nbclus   current number of clustered solutions.
-
-  -- ON RETURN :
-  --   pl       list with new hashed point;
-  --   ls       multiplicity field may be adjusted;
-  --   sa       some solution may have increased multiplicities;
-  --   nbfail   updated number of failures;
-  --   nbinfty  updated number of at infinity;
-  --   nbreal   updated number of real solutions;
-  --   nbcomp   updated number of complex solutions;
-  --   nbreg    updated number of regular solutions;
-  --   nbsing   updated number of singular solutions;
-  --   nbclus   updated number of clustered solutions.
 
   procedure Write_Type
               ( file : in file_type; ls : in Link_to_Solution;
@@ -220,15 +146,22 @@ package QuadDobl_Root_Refiners is
                 jf : in QuadDobl_Complex_Laur_JacoMats.Eval_Jaco_Mat;
                 x : in out QuadDobl_Complex_Vectors.Vector;
                 err,rco,res : out quad_double );
+  procedure QuadDobl_SVD_Newton_Step
+              ( f,abh : in QuadDobl_Complex_Poly_SysFun.Eval_Poly_Sys;
+                jf : in QuadDobl_Complex_Jaco_Matrices.Eval_Jaco_Mat;
+                x : in out QuadDobl_Complex_Vectors.Vector;
+                err,rco,res : out quad_double );
 
   -- DESCRPTION :
   --   Does one Newton step in quad double complex arithmetic,
   --   using the Singular Value Decomposition to compute the update to x
   --   and for the inverse condition number rco.
   --   Applies the method of Gauss-Newton, valid for f'last >= x'last.
+  --   If the parameter abh is present, then res is the mixed residual.
 
   -- ON ENTRY :
   --   f        evaluable form of a (Laurent) polynomial system;
+  --   abh      homotopy polynmials with absolute value coefficients;
   --   jf       Jacobian matrix of f;
   --   x        current approximate solution.
 
@@ -236,7 +169,8 @@ package QuadDobl_Root_Refiners is
   --   x        updated approximate solution;
   --   err      norm of the update vector;
   --   rco      estimate for the inverse condition number;
-  --   res      residual, norm of the function value.
+  --   res      residual, norm of the function value, if abh is absent,
+  --            otherwise, res is the mixed residual.
 
   procedure QuadDobl_LU_Newton_Step
               ( f : in QuadDobl_Complex_Poly_SysFun.Eval_Poly_Sys;
@@ -248,16 +182,23 @@ package QuadDobl_Root_Refiners is
                 jf : in QuadDobl_Complex_Laur_JacoMats.Eval_Jaco_Mat;
                 x : in out QuadDobl_Complex_Vectors.Vector;
                 err,rco,res : out quad_double );
+  procedure QuadDobl_LU_Newton_Step
+              ( f,abh : in QuadDobl_Complex_Poly_SysFun.Eval_Poly_Sys;
+                jf : in QuadDobl_Complex_Jaco_Matrices.Eval_Jaco_Mat;
+                x : in out QuadDobl_Complex_Vectors.Vector;
+                err,rco,res : out quad_double );
 
   -- DESCRIPTION :
   --   Does one Newton step in quad double complex arithmetic,
   --   using LU factorization to compute the update to x,
   --   and to estimate the inverse of the condition number rco.
+  --   If the parameter abh is present, then res is the mixed residual.
 
   -- REQUIRED : f'last = x'last.
 
   -- ON ENTRY :
   --   f        evaluable form of a (Laurent) polynomial system;
+  --   abh      homotopy polynomials with absolute value coefficients;
   --   jf       Jacobian matrix of f;
   --   x        current approximate solution.
 
@@ -265,7 +206,8 @@ package QuadDobl_Root_Refiners is
   --   x        updated approximate solution;
   --   err      norm of the update vector;
   --   rco      estimate for the inverse condition number;
-  --   res      residual, norm of the function value.
+  --   res      residual, norm of the function value, if abh is absent,
+  --            otherwise, res is the mixed residual.
 
   procedure QuadDobl_SVD_Newton_Step
               ( f : in QuadDobl_Complex_Poly_SysFun.Eval_Poly_Sys;
@@ -327,6 +269,11 @@ package QuadDobl_Root_Refiners is
                 x : in out QuadDobl_Complex_Vectors.Vector;
                 err,rco,res : out quad_double );
   procedure QuadDobl_Newton_Step
+              ( f,abh : in QuadDobl_Complex_Poly_SysFun.Eval_Poly_Sys;
+                jf : in  QuadDobl_Complex_Jaco_Matrices.Eval_Jaco_Mat;
+                x : in out QuadDobl_Complex_Vectors.Vector;
+                err,rco,res : out quad_double );
+  procedure QuadDobl_Newton_Step
               ( f : in QuadDobl_Complex_Laur_SysFun.Eval_Laur_Sys;
                 jf : in  QuadDobl_Complex_Laur_JacoMats.Eval_Jaco_Mat;
                 x : in out QuadDobl_Complex_Vectors.Vector;
@@ -335,9 +282,11 @@ package QuadDobl_Root_Refiners is
   -- DESCRIPTION :
   --   Does one Newton step in quad double complex arithmetic,
   --   using LU for f'last = x'last and SVD for f'last > x'last.
+  --   If the parameter abh is present, the res is the mixed residual.
 
   -- ON ENTRY :
   --   f        evaluable form of a (Laurent) polynomial system;
+  --   abh      homotopy polynomials with absolute coefficients;
   --   jf       Jacobian matrix of f;
   --   x        current approximate solution.
 
@@ -345,7 +294,8 @@ package QuadDobl_Root_Refiners is
   --   x        updated approximate solution;
   --   err      norm of the update vector;
   --   rco      estimate for the inverse condition number;
-  --   res      residual, norm of the function value.
+  --   res      residual, norm of the function value, if abh absent,
+  --            otherwise, res is the mixed residual, if abh is present.
 
   procedure QuadDobl_Newton_Step
               ( f : in QuadDobl_Complex_Poly_SysFun.Eval_Poly_Sys;
@@ -692,5 +642,38 @@ package QuadDobl_Root_Refiners is
   --   refs     list that does not include the path failures;
   --   numit    number of iterations spent on refining x;
   --   deflate  set to false if system is too large.
+
+-- REFINEMENT with mixed residuals :
+
+  procedure Reporting_Root_Refiner
+               ( file : in file_type;
+                 p : in QuadDobl_Complex_Poly_Systems.Poly_Sys;
+                 abh : in QuadDobl_Complex_Poly_SysFun.Eval_Poly_Sys;
+                 sols : in out Solution_List;
+                 epsxa,epsfa,tolsing : in double_float;
+                 numit : in out natural32; max : in natural32;
+                 deflate : in out boolean; wout : in boolean );
+
+  -- DESCRIPTION :
+  --   Refines the roots in sols for the system p, computing mixed residuals
+  --   with the absolute coefficient homotopy polynomials in abh.
+
+  -- ON ENTRY :
+  --   file      file for writing diagnostics on;
+  --   p         a polynomial system;
+  --   abh       homotopy polynomials with absolute coefficients;
+  --   sols      the start solutions;
+  --   epsxa     maximum absolute error on the zero;
+  --   epsfa     maximum absolute value for the residue;
+  --   tolsing   tolerance on inverse condition number for singular solution;
+  --   numit     the number of iterations, to be initialized with zero;
+  --   max       maximum number of iterations per zero;
+  --   deflate   if true, apply deflation to singular solutions;
+  --   wout      has to be true when intermediate output is wanted.
+
+  -- ON RETURN :
+  --   sols      a list of computed solutions;
+  --   numit     the number of iterations;
+  --   deflate   if set to false, then the system was too large to deflate.
 
 end QuadDobl_Root_Refiners;

@@ -2,18 +2,19 @@ with text_io;                            use text_io;
 with Timing_Package;                     use Timing_Package;
 with String_Splitters;                   use String_Splitters;
 with Communications_with_User;           use Communications_with_User;
-with File_Scanning;                      use File_Scanning;
 with Standard_Natural_Numbers;           use Standard_Natural_Numbers;
 with Standard_Natural_Numbers_io;        use Standard_Natural_Numbers_io;
-with Standard_Integer_Numbers;           use Standard_Integer_Numbers;
 with Standard_Integer_Numbers_io;        use Standard_Integer_Numbers_io;
 with Standard_Floating_Numbers;          use Standard_Floating_Numbers;
 with Multprec_Floating_Numbers;          use Multprec_Floating_Numbers;
-with Standard_Complex_Vectors;           use Standard_Complex_Vectors;
 with Symbol_Table;
 with Standard_Complex_Polynomials;
 with Standard_Complex_Poly_Systems;      use Standard_Complex_Poly_Systems;
 with Standard_Complex_Poly_Systems_io;   use Standard_Complex_Poly_Systems_io;
+with Standard_Complex_Laurentials;
+with Standard_Complex_Laur_Systems;      use Standard_Complex_Laur_Systems;
+with Standard_Complex_Laur_Systems_io;   use Standard_Complex_Laur_Systems_io;
+with Standard_Laur_Poly_Convertors;
 with Standard_to_Multprec_Convertors;    use Standard_to_Multprec_Convertors;
 with DoblDobl_Complex_Polynomials;
 with DoblDobl_Complex_Poly_Systems;
@@ -38,19 +39,24 @@ with Standard_Root_Refiners;             use Standard_Root_Refiners;
 with Multprec_Root_Refiners;             use Multprec_Root_Refiners;
 with Multprec_Residual_Evaluations;      use Multprec_Residual_Evaluations;
 with Symmetry_Group;                     use Symmetry_Group;
-with Symbolic_Symmetry_Group_io;         use Symbolic_Symmetry_Group_io;
+with Symbolic_Symmetry_Group_io;
 with Drivers_for_Symmetry_Group_io;      use Drivers_for_Symmetry_Group_io;
 with Drivers_for_Orbits_of_Solutions;    use Drivers_for_Orbits_of_Solutions;
 with Driver_for_Winding_Numbers;
 with Drivers_to_Deflate_Singularities;   use Drivers_to_Deflate_Singularities;
-with Standard_Multiplicity_Structure;    use Standard_Multiplicity_Structure;
+with Standard_Multiplicity_Structure;
+with DoblDobl_Multiplicity_Structure;
+with QuadDobl_Multiplicity_Structure;
 with Drivers_to_DD_QD_Root_Refiners;     use Drivers_to_DD_QD_Root_Refiners;
 with Root_Refining_Parameters;           use Root_Refining_Parameters;
 with valipoco;
 with Bye_Bye_Message;
 with Verification_of_Solutions;          use Verification_of_Solutions;
+with Prompt_for_Systems;                 use Prompt_for_Systems;
+with Prompt_for_Solutions;               use Prompt_for_Solutions;
 
-procedure mainvali ( infilename,outfilename : in string ) is
+procedure mainvali ( infilename,outfilename : in string;
+                     verbose : in integer32 := 0 ) is
 
   procedure Display_Verification_Info is
 
@@ -77,450 +83,6 @@ procedure mainvali ( infilename,outfilename : in string ) is
       put_line(i(k));
     end loop;
   end Display_Verification_Info;
-
--- READING THE INPUT :
-
-  procedure Scan_System
-               ( file : in out file_type; filename : in string;
-                 lp : in out Standard_Complex_Poly_Systems.Link_to_Poly_Sys;
-                 sysonfile : out boolean ) is
-
-  -- DESCRIPTION :
-  --   Checks whether the given file name corresponds to a file with
-  --   a polynomial system in a correct format.
-  --   If this is the case, then sysonfile is true on return and lp
-  --   contains the system.
-
-  begin
-    if filename /= "" then
-      Open(file,in_file,filename);
-      get(file,lp);
-      sysonfile := true;
-    else
-      sysonfile := false;
-    end if;
-   -- if lp /= null then
-   --   put("in Scan_System : ");
-   --   put(" #equations = "); put(lp'last,1); new_line;
-   -- end if;
-  exception
-    when others =>
-      new_line;
-      put("Could not open file with name "); put_line(filename);
-      lp := null;
-      sysonfile := false;
-      return;
-  end Scan_System;
-
-  procedure Scan_System
-               ( file : in out file_type; filename : in string;
-                 lp : in out DoblDobl_Complex_Poly_Systems.Link_to_Poly_Sys;
-                 sysonfile : out boolean ) is
-
-  -- DESCRIPTION :
-  --   Checks whether the given file name corresponds to a file with
-  --   a polynomial system in a correct format.
-  --   If this is the case, then sysonfile is true on return and lp
-  --   contains the system.
-
-  begin
-    if filename /= "" then
-      Open(file,in_file,filename);
-      get(file,lp);
-      sysonfile := true;
-    else
-      sysonfile := false;
-    end if;
-   -- if lp /= null then
-   --   put("in Scan_System : ");
-   --   put(" #equations = "); put(lp'last,1); new_line;
-   -- end if;
-  exception
-    when others =>
-      new_line;
-      put("Could not open file with name "); put_line(filename);
-      lp := null;
-      sysonfile := false;
-      return;
-  end Scan_System;
-
-  procedure Scan_System
-               ( file : in out file_type; filename : in string;
-                 lp : in out QuadDobl_Complex_Poly_Systems.Link_to_Poly_Sys;
-                 sysonfile : out boolean ) is
-
-  -- DESCRIPTION :
-  --   Checks whether the given file name corresponds to a file with
-  --   a polynomial system in a correct format.
-  --   If this is the case, then sysonfile is true on return and lp
-  --   contains the system.
-
-  begin
-    if filename /= "" then
-      Open(file,in_file,filename);
-      get(file,lp);
-      sysonfile := true;
-    else
-      sysonfile := false;
-    end if;
-   -- if lp /= null then
-   --   put("in Scan_System : ");
-   --   put(" #equations = "); put(lp'last,1); new_line;
-   -- end if;
-  exception
-    when others =>
-      new_line;
-      put("Could not open file with name "); put_line(filename);
-      lp := null;
-      sysonfile := false;
-      return;
-  end Scan_System;
-
---  procedure Scan_System
---               ( file : in out file_type; filename : in string;
---                 lp : in out Multprec_Complex_Poly_Systems.Link_to_Poly_Sys;
---                 sysonfile : out boolean ) is
---
---  -- DESCRIPTION :
---  --   Checks whether the given file name corresponds to a file with
---  --   a polynomial system in a correct format.
---  --   If this is the case, then sysonfile is true on return and lp
---  --   contains the system.
---
---  begin
---    if filename /= "" then
---      Open(file,in_file,filename);
---      get(file,lp);
---      sysonfile := true;
---    else
---      sysonfile := false;
---    end if;
---   -- if lp /= null then
---   --   put("in Scan_System : ");
---   --   put(" #equations = "); put(lp'last,1); new_line;
---   -- end if;
---  exception
---    when others =>
---      new_line;
---      put("Could not open file with name "); put_line(filename);
---      lp := null;
---      sysonfile := false;
---      return;
---  end Scan_System;
-
-  procedure Read_System
-              ( file : in out file_type; filename : in string;
-                lp : in out Standard_Complex_Poly_Systems.Link_to_Poly_Sys;
-                sysonfile : out boolean ) is
-
-  -- DESCRIPTION :
-  --   Searches first the system on file, using the given filename.
-  --   If necessary other files will be openend.
-
-    ans : character;
-    n : integer32;
-
-  begin
-    Scan_System(file,filename,lp,sysonfile);
-    if lp = null then
-      loop
-        new_line;
-        put("Is the system on a file ? (y/n/i=info) ");
-        Ask_Alternative(ans,"yni");
-        if ans = 'i' then
-          new_line;
-          Standard_Complex_Poly_Systems_io.Display_Format;
-          new_line;
-        end if;
-        exit when ans /= 'i';
-      end loop;
-      new_line;
-      if ans = 'y' then
-        put_line("Reading the name of the input file.");
-        Read_Name_and_Open_File(file);
-        get(file,lp);
-        sysonfile := true;
-        n := lp'length;
-      else
-        put("Give the dimension : "); get(n);
-        lp := new Standard_Complex_Poly_Systems.Poly_Sys(1..n);
-        put("Give "); put(n,1); put(" "); put(n,1);
-        put_line("-variate polynomials :");
-        get(natural32(n),lp.all);
-        skip_line;  -- skip end_of_line symbol
-        sysonfile := false;
-      end if;
-    end if;
-   -- put_line("at end of Read_System : ");
-   -- put("#equations : "); put(lp'last,1);
-   -- put(", #variables : "); put(Number_of_Unknowns(lp(lp'first)),1);
-   -- new_line;
-  end Read_System;
-
-  procedure Read_System
-              ( file : in out file_type; filename : in string;
-                lp : in out DoblDobl_Complex_Poly_Systems.Link_to_Poly_Sys;
-                sysonfile : out boolean ) is
-
-  -- DESCRIPTION :
-  --   Searches first the system on file, using the given filename.
-  --   If necessary other files will be openend.
-
-    use DoblDobl_Complex_Poly_Systems;
-
-    ans : character;
-    n : integer32;
-
-  begin
-    Scan_System(file,filename,lp,sysonfile);
-    if lp = null then
-      loop
-        new_line;
-        put("Is the system on a file ? (y/n/i=info) ");
-        Ask_Alternative(ans,"yni");
-        if ans = 'i' then
-          new_line;
-          Standard_Complex_Poly_Systems_io.Display_Format;
-          new_line;
-        end if;
-        exit when ans /= 'i';
-      end loop;
-      new_line;
-      if ans = 'y' then
-        put_line("Reading the name of the input file.");
-        Read_Name_and_Open_File(file);
-        get(file,lp);
-        sysonfile := true;
-        n := lp'length;
-      else
-        put("Give the dimension : "); get(n);
-        lp := new DoblDobl_Complex_Poly_Systems.Poly_Sys(1..n);
-        put("Give "); put(n,1); put(" "); put(n,1);
-        put_line("-variate polynomials :");
-        get(standard_input,lp.all);
-        skip_line;  -- skip end_of_line symbol
-        sysonfile := false;
-      end if;
-    end if;
-   -- put_line("at end of Read_System : ");
-   -- put("#equations : "); put(lp'last,1);
-   -- put(", #variables : "); put(Number_of_Unknowns(lp(lp'first)),1);
-   -- new_line;
-  end Read_System;
-
-  procedure Read_System
-              ( file : in out file_type; filename : in string;
-                lp : in out QuadDobl_Complex_Poly_Systems.Link_to_Poly_Sys;
-                sysonfile : out boolean ) is
-
-  -- DESCRIPTION :
-  --   Searches first the system on file, using the given filename.
-  --   If necessary other files will be openend.
-
-    use QuadDobl_Complex_Poly_Systems;
-
-    ans : character;
-    n : integer32;
-
-  begin
-    Scan_System(file,filename,lp,sysonfile);
-    if lp = null then
-      loop
-        new_line;
-        put("Is the system on a file ? (y/n/i=info) ");
-        Ask_Alternative(ans,"yni");
-        if ans = 'i' then
-          new_line;
-          Standard_Complex_Poly_Systems_io.Display_Format;
-          new_line;
-        end if;
-        exit when ans /= 'i';
-      end loop;
-      new_line;
-      if ans = 'y' then
-        put_line("Reading the name of the input file.");
-        Read_Name_and_Open_File(file);
-        get(file,lp);
-        sysonfile := true;
-        n := lp'length;
-      else
-        put("Give the dimension : "); get(n);
-        lp := new QuadDobl_Complex_Poly_Systems.Poly_Sys(1..n);
-        put("Give "); put(n,1); put(" "); put(n,1);
-        put_line("-variate polynomials :");
-        get(standard_input,lp.all);
-        skip_line;  -- skip end_of_line symbol
-        sysonfile := false;
-      end if;
-    end if;
-   -- put_line("at end of Read_System : ");
-   -- put("#equations : "); put(lp'last,1);
-   -- put(", #variables : "); put(Number_of_Unknowns(lp(lp'first)),1);
-   -- new_line;
-  end Read_System;
-
---  procedure Read_System
---               ( file : in out file_type; filename : in string;
---                 lp : in out Multprec_Complex_Poly_Systems.Link_to_Poly_Sys;
---                 sysonfile : out boolean ) is
---
---  -- DESCRIPTION :
---  --   Searches first the system on file, using the given filename.
---  --   If necessary other files will be openend.
---
---    ans : character;
---    n : natural;
---
---  begin
---    Scan_System(file,filename,lp,sysonfile);
---    if lp = null then
---      loop
---        new_line;
---        put("Is the system on a file ? (y/n/i=info) ");
---        Ask_Alternative(ans,"yni");
---        if ans = 'i' then
---          new_line;
---          Standard_Complex_Poly_Systems_io.Display_Format;
---          new_line;
---        end if;
---        exit when ans /= 'i';
---      end loop;
---      new_line;
---      if ans = 'y' then
---        put_line("Reading the name of the input file.");
---        Read_Name_and_Open_File(file);
---        get(file,lp);
---        sysonfile := true;
---        n := lp'length;
---      else
---        put("Give the dimension : "); get(n);
---        lp := new Multprec_Complex_Poly_Systems.Poly_Sys(1..n);
---        put("Give "); put(n,1); put(" "); put(n,1);
---        put_line("-variate polynomials :");
---        get(n,lp.all);
---        skip_line;  -- skip end_of_line symbol
---        sysonfile := false;
---      end if;
---    end if;
---   -- put_line("at end of Read_System : ");
---   -- put("#equations : "); put(lp'last,1);
---   -- put(", #variables : "); put(Number_of_Unknowns(lp(lp'first)),1);
---   -- new_line;
---  end Read_System;
-
-  procedure Scan_Solutions
-              ( file : in out file_type; sysonfile : in boolean;
-                sols : in out Standard_Complex_Solutions.Solution_List;
-                found : out boolean ) is
-  begin
-    if sysonfile then
-      Scan_and_Skip(file,"THE SOLUTIONS",found);
-      if found
-       then get(file,sols);
-       end if;
-       Close(file);
-    else
-      found := false;
-    end if;
-  exception
-    when others
-      => put_line("Something is wrong with the solutions, will ignore...");
-         Close(file);
-         found := false;
-  end Scan_Solutions;
-
-  procedure Scan_Solutions
-              ( file : in out file_type; sysonfile : in boolean;
-                sols : in out DoblDobl_Complex_Solutions.Solution_List;
-                found : out boolean ) is
-  begin
-    if sysonfile then
-      Scan_and_Skip(file,"THE SOLUTIONS",found);
-      if found
-       then get(file,sols);
-       end if;
-       Close(file);
-    else
-      found := false;
-    end if;
-  exception
-    when others
-      => put_line("Something is wrong with the solutions, will ignore...");
-         Close(file);
-         found := false;
-  end Scan_Solutions;
-
-  procedure Scan_Solutions
-              ( file : in out file_type; sysonfile : in boolean;
-                sols : in out QuadDobl_Complex_Solutions.Solution_List;
-                found : out boolean ) is
-  begin
-    if sysonfile then
-      Scan_and_Skip(file,"THE SOLUTIONS",found);
-      if found
-       then get(file,sols);
-       end if;
-       Close(file);
-    else
-      found := false;
-    end if;
-  exception
-    when others
-      => put_line("Something is wrong with the solutions, will ignore...");
-         Close(file);
-         found := false;
-  end Scan_Solutions;
-
-  procedure Read_Solutions
-              ( file : in out file_type; sysonfile : in boolean;
-                sols : in out Standard_Complex_Solutions.Solution_List ) is
-
-    found : boolean;
-
-  begin
-    Scan_Solutions(file,sysonfile,sols,found);
-    if not found then
-      new_line;
-      put_line("Reading the name of the file for the solutions.");
-      Read_Name_and_Open_File(file);
-      get(file,sols);
-      Close(file);
-    end if;
-  end Read_Solutions;
-
-  procedure Read_Solutions
-              ( file : in out file_type; sysonfile : in boolean;
-                sols : in out DoblDobl_Complex_Solutions.Solution_List ) is
-
-    found : boolean;
-
-  begin
-    Scan_Solutions(file,sysonfile,sols,found);
-    if not found then
-      new_line;
-      put_line("Reading the name of the file for the solutions.");
-      Read_Name_and_Open_File(file);
-      get(file,sols);
-      Close(file);
-    end if;
-  end Read_Solutions;
-
-  procedure Read_Solutions
-              ( file : in out file_type; sysonfile : in boolean;
-                sols : in out QuadDobl_Complex_Solutions.Solution_List ) is
-
-    found : boolean;
-
-  begin
-    Scan_Solutions(file,sysonfile,sols,found);
-    if not found then
-      new_line;
-      put_line("Reading the name of the file for the solutions.");
-      Read_Name_and_Open_File(file);
-      get(file,sols);
-      Close(file);
-    end if;
-  end Read_Solutions;
 
   procedure Refine_Roots
                  ( file : in file_type;
@@ -578,12 +140,13 @@ procedure mainvali ( infilename,outfilename : in string ) is
   end Refine_Roots;
 
   procedure Refine_Roots
-         ( file : in file_type;
-           p : in Standard_Complex_Poly_Systems.Poly_Sys;
-           solsfile : in boolean;
-           epsxa,epsfa,tolsing : in double_float;
-           maxit : in natural32; deflate : in out boolean; wout : in boolean;
-           sols,refsols : in out Standard_Complex_Solutions.Solution_List ) is
+             ( file : in file_type;
+               p : in Standard_Complex_Poly_Systems.Poly_Sys;
+               solsfile : in boolean;
+               epsxa,epsfa,tolsing : in double_float; maxit : in natural32;
+               deflate : in out boolean; wout : in boolean;
+               sols : in out Standard_Complex_Solutions.Solution_List;
+               refsols : in out Standard_Complex_Solutions.Solution_List ) is
 
   -- DESCRIPTION : 
   --   Root refinement without computing of generating solutions.
@@ -606,6 +169,40 @@ procedure mainvali ( infilename,outfilename : in string ) is
       else
         Reporting_Root_Refiner
           (file,p,sols,epsxa,epsfa,tolsing,numit,maxit,deflate,wout);
+      end if;
+    end if;
+  end Refine_Roots;
+
+  procedure Refine_Roots
+             ( file : in file_type;
+               p : in Standard_Complex_Laur_Systems.Laur_Sys;
+               solsfile : in boolean;
+               epsxa,epsfa,tolsing : in double_float; maxit : in natural32;
+               wout : in boolean;
+               sols : in out Standard_Complex_Solutions.Solution_List;
+               refsols : in out Standard_Complex_Solutions.Solution_List ) is
+
+  -- DESCRIPTION : 
+  --   Root refinement without computing of generating solutions.
+
+    numit : natural32 := 0;
+
+  begin
+    if solsfile then
+      if p'last /= Standard_Complex_Solutions.Head_Of(sols).n then
+        Reporting_Root_Sharpener
+          (file,p,sols,refsols,epsxa,epsfa,tolsing,numit,maxit,wout);
+      else
+        Reporting_Root_Refiner
+          (file,p,sols,refsols,epsxa,epsfa,tolsing,numit,maxit,wout);
+      end if;
+    else
+      if p'last /= Standard_Complex_Solutions.Head_Of(sols).n then
+        Reporting_Root_Sharpener
+          (file,p,sols,epsxa,epsfa,tolsing,numit,maxit,wout);
+      else
+        Reporting_Root_Refiner
+          (file,p,sols,epsxa,epsfa,tolsing,numit,maxit,wout);
       end if;
     end if;
   end Refine_Roots;
@@ -668,7 +265,10 @@ procedure mainvali ( infilename,outfilename : in string ) is
     Close(outfile);
   end Winding_Verification;
 
-  procedure Standard_Weeding_Verification is
+  procedure Standard_Weeding_Verification
+              ( infile : in out file_type;
+                lp : in Standard_Complex_Poly_Systems.Link_to_Poly_Sys;
+                sysonfile : in boolean ) is
 
   -- DESCRIPTION :
   --   Verifciation by refining the roots and weeding out the solution set.
@@ -676,22 +276,19 @@ procedure mainvali ( infilename,outfilename : in string ) is
     use Standard_Complex_Polynomials;
     use Standard_Complex_Solutions;
 
-    lp : Standard_Complex_Poly_Systems.Link_to_Poly_Sys;
     timer : Timing_Widget;
-    infile,solsft,outfile : file_type;
+    solsft,outfile : file_type;
     n,maxit : natural32;
     ans : character;
-    sysonfile,solsfile,deflate,wout : boolean;
-    invar,allperms,signsym,allsigns : boolean;
+    solsfile,deflate,wout : boolean := false;
+    invar,allperms,signsym,allsigns : boolean := false;
     g,v : List_of_Permutations;
     sols,refsols: Standard_Complex_Solutions.Solution_List;
     epsxa,epsfa,tolsing : double_float;
-    nbequ,nbvar : natural32;
+    nbequ : constant natural32 := natural32(lp'last);
+    nbvar : constant natural32 := Number_of_Unknowns(lp(lp'first));
 
   begin
-    Read_System(infile,infilename,lp,sysonfile);
-    nbequ := natural32(lp'last);
-    nbvar := Number_of_Unknowns(lp(lp'first));
     Create_Output_File(outfile,outfilename);
     if nbequ = nbvar
      then put(outfile,nbequ,lp.all);
@@ -740,6 +337,86 @@ procedure mainvali ( infilename,outfilename : in string ) is
     new_line(outfile);
     print_times(outfile,timer,"Root Refinement");
     Close(outfile);
+  end Standard_Weeding_Verification;
+
+  procedure Standard_Weeding_Verification
+              ( infile : in out file_type;
+                lp : in Standard_Complex_Laur_Systems.Link_to_Laur_Sys;
+                sysonfile : in boolean ) is
+
+  -- DESCRIPTION :
+  --   Verifciation by refining the roots and weeding out the solution set.
+
+    use Standard_Complex_Laurentials;
+    use Standard_Complex_Solutions;
+
+    outfile,solsft : file_type;
+    nbequ : constant natural32 := natural32(lp'last);
+    nbvar : constant natural32 := Number_of_Unknowns(lp(lp'first));
+    ans : character;
+    sols,refsols : Solution_List;
+    solsfile,deflate,wout : boolean;
+    maxit : natural32;
+    epsxa,epsfa,tolsing : double_float;
+    timer : Timing_Widget;
+
+  begin
+    Create_Output_File(outfile,outfilename);
+    if nbequ = nbvar
+     then put(outfile,nbequ,lp.all);
+     else put(outfile,nbequ,nbvar,lp.all);
+    end if;
+    Read_Solutions(infile,sysonfile,sols);
+    new_line;
+    put("Do you want the refined solutions on separate file ? (y/n) ");
+    Ask_Yes_or_No(ans);
+    if ans = 'y' then
+      solsfile := true;
+      put_line("Reading the name of the file to write the solutions on.");
+      Read_Name_and_Create_File(solsft);
+    else
+      solsfile := false;
+    end if;
+    Standard_Default_Root_Refining_Parameters
+      (epsxa,epsfa,tolsing,maxit,deflate,wout);
+    deflate := false; -- no deflation for Laurent systems
+    Standard_Menu_Root_Refining_Parameters
+      (outfile,epsxa,epsfa,tolsing,maxit,deflate,wout);
+    End_of_Input_Message;
+    tstart(timer);
+    Refine_Roots(outfile,lp.all,solsfile,
+                 epsxa,epsfa,tolsing,maxit,wout,sols,refsols);
+    tstop(timer);
+    if solsfile then
+      put(solsft,Length_Of(refsols),natural32(Head_Of(refsols).n),refsols);
+      Close(solsft);
+    end if;
+    new_line(outfile);
+    print_times(outfile,timer,"Root Refinement");
+    Close(outfile);
+  end Standard_Weeding_Verification;
+
+  procedure Standard_Weeding_Verification is
+
+  -- DESCRIPTION :
+  --   Verifciation by refining the roots and weeding out the solution set.
+
+    infile : file_type;
+    lp : Standard_Complex_Poly_Systems.Link_to_Poly_Sys;
+    lq : Standard_Complex_Laur_Systems.Link_to_Laur_Sys;
+    sysonfile : boolean;
+
+    use Standard_Laur_Poly_Convertors;
+
+  begin
+    Read_System(infile,infilename,lq,sysonfile);
+    if Standard_Laur_Poly_Convertors.Is_Genuine_Laurent(lq.all) then
+      Standard_Weeding_Verification(infile,lq,sysonfile);
+    else
+      lp := new Standard_Complex_Poly_Systems.Poly_Sys'
+                  (Positive_Laurent_Polynomial_System(lq.all));
+      Standard_Weeding_Verification(infile,lp,sysonfile);
+    end if;
   end Standard_Weeding_Verification;
 
   procedure Multprec_Residual_Evaluator is
@@ -1082,9 +759,14 @@ procedure mainvali ( infilename,outfilename : in string ) is
     end if;
   end QuadDobl_Newton_with_Deflation;
 
-  procedure Newton_with_Deflation is
+  function Prompt_for_Precision return character is
 
-    ans : character;
+  -- DESCRIPTION :
+  --   Prompts the user for '0', '1', or '2'
+  --   for double, double double or quad double.
+  --   The corresponding character is returned.
+
+    res : character;
 
   begin
     new_line;
@@ -1093,8 +775,21 @@ procedure mainvali ( infilename,outfilename : in string ) is
     put_line("  1. double double precision;");
     put_line("  2. quad double precision.");
     put("Type 0, 1, or 2 to select the level of precision : ");
-    Ask_Alternative(ans,"012");
-    case ans is
+    Ask_Alternative(res,"012");
+    return res;
+  end Prompt_for_Precision;
+
+  procedure Newton_with_Deflation is
+
+  -- DESCRIPTION :
+  --   Prompts the user for the precision
+  --   and then calls the corresponding driver
+  --   to apply Newton's method with deflation.
+
+    prc : constant character := Prompt_for_Precision;
+
+  begin
+    case prc is
       when '0' => Standard_Newton_with_Deflation;
       when '1' => DoblDobl_Newton_with_Deflation;
       when '2' => QuadDobl_Newton_with_Deflation;
@@ -1102,9 +797,14 @@ procedure mainvali ( infilename,outfilename : in string ) is
     end case;
   end Newton_with_Deflation;
 
-  procedure Multiplicity_Structure is
+  procedure Standard_Compute_Multiplicity_Structure is
+
+  -- DESCRIPTION :
+  --   Computes the multiplicity structure in standard double precision,
+  --   after prompting for a polynomial system and solutions.
 
     use Standard_Complex_Solutions;
+    use Standard_Multiplicity_Structure;
 
     infile,outfile : file_type;
     sysonfile : boolean;
@@ -1123,6 +823,80 @@ procedure mainvali ( infilename,outfilename : in string ) is
     put(outfile,natural32(lp'last),lp.all);
     Read_Solutions(infile,sysonfile,sols);
     Driver_to_Multiplicity_Structure(outfile,lp.all,sols);
+  end Standard_Compute_Multiplicity_Structure;
+
+  procedure DoblDobl_Compute_Multiplicity_Structure is
+
+  -- DESCRIPTION :
+  --   Computes the multiplicity structure in double double precision,
+  --   after prompting for a polynomial system and solutions.
+
+    use DoblDobl_Complex_Solutions;
+    use DoblDobl_Multiplicity_Structure;
+
+    infile,outfile : file_type;
+    sysonfile : boolean;
+    lp : DoblDobl_Complex_Poly_Systems.Link_to_Poly_Sys;
+    sols : DoblDobl_Complex_Solutions.Solution_List;
+
+  begin
+    Read_System(infile,infilename,lp,sysonfile);
+    if outfilename = "" then
+      new_line;
+      put_line("Reading the name of the output file ...");
+      Read_Name_and_Create_File(outfile);
+    else
+      Create_Output_File(outfile,outfilename);
+    end if;
+    put(outfile,natural32(lp'last),lp.all);
+    Read_Solutions(infile,sysonfile,sols);
+    Driver_to_Multiplicity_Structure(outfile,lp.all,sols);
+  end DoblDobl_Compute_Multiplicity_Structure;
+
+  procedure QuadDobl_Compute_Multiplicity_Structure is
+
+  -- DESCRIPTION :
+  --   Computes the multiplicity structure in quad double precision,
+  --   after prompting for a polynomial system and solutions.
+
+    use QuadDobl_Complex_Solutions;
+    use QuadDobl_Multiplicity_Structure;
+
+    infile,outfile : file_type;
+    sysonfile : boolean;
+    lp : QuadDobl_Complex_Poly_Systems.Link_to_Poly_Sys;
+    sols : QuadDobl_Complex_Solutions.Solution_List;
+
+  begin
+    Read_System(infile,infilename,lp,sysonfile);
+    if outfilename = "" then
+      new_line;
+      put_line("Reading the name of the output file ...");
+      Read_Name_and_Create_File(outfile);
+    else
+      Create_Output_File(outfile,outfilename);
+    end if;
+    put(outfile,natural32(lp'last),lp.all);
+    Read_Solutions(infile,sysonfile,sols);
+    Driver_to_Multiplicity_Structure(outfile,lp.all,sols);
+  end QuadDobl_Compute_Multiplicity_Structure;
+
+  procedure Multiplicity_Structure is
+
+  -- DESCRIPTION :
+  --   Prompts the user for the precision
+  --   and then launches the corresponding driver
+  --   to compute the multiplicity structure.
+
+    prc : constant character := Prompt_for_Precision;
+
+  begin
+    case prc is
+      when '0' => Standard_Compute_Multiplicity_Structure;
+      when '1' => DoblDobl_Compute_Multiplicity_Structure;
+      when '2' => QuadDobl_Compute_Multiplicity_Structure;
+      when others => null;
+    end case;
   end Multiplicity_Structure;
 
   procedure Display_and_Dispatch_Menu is
@@ -1130,6 +904,10 @@ procedure mainvali ( infilename,outfilename : in string ) is
     ans : character;
 
   begin
+    if verbose > 0 then
+      put("At verbose level "); put(verbose,1);
+      put_line(", in mainvali.Display_and_Dispatch_Menu ...");
+    end if;
     loop
       new_line;
       put_line("MENU with Verification Methods : ");
@@ -1166,7 +944,7 @@ procedure mainvali ( infilename,outfilename : in string ) is
         when '5' => Polyhedral_End_Game_Verification;
         when '6' => Newton_with_Deflation;
         when '7' => Multiplicity_Structure;
-        when '8' => DD_QD_Root_Refinement;
+        when '8' => DD_QD_Root_Refinement(infilename,outfilename);
         when '9' => Multprec_Weeding_Verification(true);
         when others => null;
       end case;

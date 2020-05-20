@@ -40,43 +40,58 @@ int store_standard_gammas ( int n );
  *   Generates n random complex coefficients in standard double precision
  *   and stores these coefficients into the monodromy breakup machine. */
 
-int standard_monodromy_breakup ( int nbloops, int n, int k, int d );
+int standard_monodromy_breakup
+ ( int islaurent, int nbloops, int n, int k, int d );
 /*
  * DESCRIPTION :
- *   Uses nbloops to break up a k-dimensional set of degree d in n-space,
- *   in standard double precision. */ 
+ *   Uses at most nbloops to break up a k-dimensional set of degree d
+ *   in n-space, in standard double precision.
+ *   If the witness set is defined by a Laurent polynomial system,
+ *   then islaurent must be equal to one. */
 
-int dobldobl_monodromy_breakup ( int nbloops, int n, int k, int d );
+int dobldobl_monodromy_breakup
+ ( int islaurent, int nbloops, int n, int k, int d );
 /*
  * DESCRIPTION :
- *   Uses nbloops to break up a k-dimensional set of degree d in n-space,
- *   in double double precision. */ 
+ *   Uses at most nbloops to break up a k-dimensional set of degree d 
+ *   in n-space, in double double precision.
+ *   If the witness set is defined by a Laurent polynomial system,
+ *   then islaurent must be equal to one. */ 
 
-int quaddobl_monodromy_breakup ( int nbloops, int n, int k, int d );
+int quaddobl_monodromy_breakup
+ ( int islaurent, int nbloops, int n, int k, int d );
 /*
  * DESCRIPTION :
- *   Uses nbloops to break up a k-dimensional set of degree d in n-space,
- *   in quad double precision. */ 
+ *   Uses at most nbloops to break up a k-dimensional set of degree d
+ *   in n-space, in quad double precision.
+ *   If the witness set is defined by a Laurent polynomial system,
+ *   then islaurent must be equal to one. */ 
 
-int standard_test ( void );
+int standard_test ( int islaurent );
 /*
  * DESCRIPTION :
- *   Performs the monodromy breakup in standard double precision. */
+ *   Performs the monodromy breakup in standard double precision.
+ *   If islaurent equals one , then the witness set is defined by
+ *   a Laurent polynomial system. */
 
-int dobldobl_test ( void );
+int dobldobl_test ( int islaurent );
 /*
  * DESCRIPTION :
- *   Performs the monodromy breakup in double double precision. */
+ *   Performs the monodromy breakup in double double precision.
+ *   If islaurent equals one, then the witness set is defined by
+ *   a Laurent polynomial system. */
 
-int quaddobl_test ( void );
+int quaddobl_test ( int isluarent );
 /*
  * DESCRIPTION :
- *   Performs the monodromy breakup in quad double precision. */
+ *   Performs the monodromy breakup in quad double precision.
+ *   If islaurent equals one, then the witness set is defined by
+ *   a Laurent polynomial system. */
 
 int main ( int argc, char *argv[] )
 {
    char ans;
-   int precision,fail;
+   int precision,fail,laurent;
    int seed = time(NULL);
 
    adainit();
@@ -93,12 +108,17 @@ int main ( int argc, char *argv[] )
 
    scanf("%c",&ans); /* skip end of line character */
 
+   printf("\nLaurent polynomial system ? (y/n) ");
+   scanf("%c",&ans);
+   laurent = (ans == 'y');
+   scanf("%c",&ans); /* skip end of line character */
+
    if(precision == 0)
-      fail = standard_test();
+      fail = standard_test(laurent);
    else if(precision == 1)
-      fail = dobldobl_test();
+      fail = dobldobl_test(laurent);
    else if(precision == 2)
-      fail = quaddobl_test();
+      fail = quaddobl_test(laurent);
    else
       printf("Selected precision level is not supported.\n");
 
@@ -118,7 +138,7 @@ int set_standard_trace_slice ( int first )
    else
       r[0] = +1.0;
 
-   fail = assign_coefficient_of_slice(0,0,r);
+   fail = assign_standard_coefficient_of_slice(0,0,r);
 
    return fail;
 }
@@ -189,29 +209,33 @@ int store_quaddobl_gammas ( int n )
    store_quaddobl_gamma(n,re_gamma,im_gamma);
 }
 
-int standard_monodromy_breakup ( int nbloops, int n, int k, int d )
+int standard_monodromy_breakup 
+ ( int islaurent, int nbloops, int n, int k, int d )
 {
    int fail,i,j,done;
    double err,dis;
 
-   fail = initialize_sampler(k);
-   fail = initialize_monodromy(nbloops,d,k);
+   if(islaurent == 1)
+      fail = initialize_standard_Laurent_sampler(k);
+   else
+      fail = initialize_standard_sampler(k);
+   fail = initialize_standard_monodromy(nbloops,d,k);
    if(verbose>0)
       printf("\nInitialized sampler and monodromy permutations ...\n");
 
-   fail = store_solutions();  /* store in monodromy permutations */
+   fail = store_standard_solutions();  /* store in monodromy permutations */
 
    printf("... initializing the grid in standard double precision ...\n");
    for(i=1; i<=2; i++)        /* initialize grid for trace validation */
    {
       fail = set_standard_trace_slice(i);   /* fix constant of slice */
       fail = store_standard_gammas(n);  /* generate random gamma constants */
-      fail = track_paths();
-      fail = store_solutions();   /* store solutions in the grid */
-      fail = restore_solutions(); /* use original solutions at start */
-      fail = swap_slices();       /* go back to original slices */
+      fail = standard_track_paths(islaurent);
+      fail = store_standard_solutions();   /* store solutions in the grid */
+      fail = restore_standard_solutions(); /* use original solutions at start */
+      fail = swap_standard_slices();       /* go back to original slices */
    }
-   fail = trace_grid_diagnostics(&err,&dis);
+   fail = standard_trace_grid_diagnostics(&err,&dis);
    printf("Trace grid diagnostics : \n");
    printf("  largest error of the samples : %.3e\n", err);
    printf("  smallest distance between samples : %.3e\n", dis);
@@ -219,36 +243,36 @@ int standard_monodromy_breakup ( int nbloops, int n, int k, int d )
    for(i=1; (i<=nbloops) && (done==0); i++)  /* perform monodromy loops */
    {
       printf("... starting loop #\%d in standard double precision ...\n",i);
-      fail = new_slices(k,n);
+      fail = new_standard_slices(k,n);
       fail = store_standard_gammas(n);
-      fail = track_paths();     /* swapping slices happens here */
+      fail = standard_track_paths(islaurent);  /* swapping slices happens */
       fail = solcon_clear_standard_solutions();
       fail = store_standard_gammas(n);
-      fail = track_paths();
-      fail = store_solutions();
+      fail = standard_track_paths(islaurent);
+      fail = store_standard_solutions();
       {
          int permutation[d];
-         fail = permutation_after_loop(d,permutation);
+         fail = permutation_after_standard_loop(d,permutation);
          printf("the permutation at step %d:",i);
          for(j=0; j<d; j++) printf(" %d",permutation[j]);
          printf("\n");
       }
-      fail = monodromy_permutation(d,&done);
+      fail = standard_monodromy_permutation(d,&done);
       {
          int nf,deg,jp,w[d];
          double trace_difference;
-         fail = number_of_irreducible_factors(&nf);
+         fail = number_of_standard_factors(&nf);
          printf("number of irreducible factors : %d\n",nf);
          for(j=1; j<=nf; j++)
          {
-            fail = witness_points_of_irreducible_factor(j,&deg,w);
+            fail = witness_points_of_standard_factor(j,&deg,w);
             printf(" %d :",j);
             for(jp=0; jp<deg; jp++) printf(" %d",w[jp]);
-            fail = trace_sum_difference(deg,w,&trace_difference);
+            fail = standard_trace_sum_difference(deg,w,&trace_difference);
             printf(" : %.3e\n",trace_difference);
          }
       }
-      fail = restore_solutions();
+      fail = restore_standard_solutions();
    }
    if(done==1)
       printf("Found factorization using %d loops.\n", i-1);
@@ -258,12 +282,16 @@ int standard_monodromy_breakup ( int nbloops, int n, int k, int d )
    return fail;
 }
 
-int dobldobl_monodromy_breakup ( int nbloops, int n, int k, int d )
+int dobldobl_monodromy_breakup
+ ( int islaurent, int nbloops, int n, int k, int d )
 {
    int fail,i,j,done;
    double err,dis;
 
-   fail = initialize_dobldobl_sampler(k);
+   if(islaurent == 1)
+      fail = initialize_dobldobl_Laurent_sampler(k);
+   else
+      fail = initialize_dobldobl_sampler(k);
    fail = initialize_dobldobl_monodromy(nbloops,d,k);
    if(verbose>0)
       printf("\nInitialized sampler and monodromy permutations ...\n");
@@ -275,7 +303,7 @@ int dobldobl_monodromy_breakup ( int nbloops, int n, int k, int d )
    {
       fail = set_dobldobl_trace_slice(i);   /* fix constant of slice */
       fail = store_dobldobl_gammas(n);  /* generate random gamma constants */
-      fail = dobldobl_track_paths();
+      fail = dobldobl_track_paths(islaurent);
       fail = store_dobldobl_solutions();   /* store solutions in the grid */
       fail = restore_dobldobl_solutions(); /* use original sols at start */
       fail = swap_dobldobl_slices();       /* go back to original slices */
@@ -290,10 +318,10 @@ int dobldobl_monodromy_breakup ( int nbloops, int n, int k, int d )
       printf("... starting loop #\%d in double double precision ...\n",i);
       fail = new_dobldobl_slices(k,n);
       fail = store_dobldobl_gammas(n);
-      fail = dobldobl_track_paths();     /* swapping slices happens here */
+      fail = dobldobl_track_paths(islaurent); /* swapping slices happens */
       fail = solcon_clear_dobldobl_solutions();
       fail = store_dobldobl_gammas(n);
-      fail = dobldobl_track_paths();
+      fail = dobldobl_track_paths(islaurent);
       fail = store_dobldobl_solutions();
       {
          int permutation[d];
@@ -329,12 +357,16 @@ int dobldobl_monodromy_breakup ( int nbloops, int n, int k, int d )
    return fail;
 }
 
-int quaddobl_monodromy_breakup ( int nbloops, int n, int k, int d )
+int quaddobl_monodromy_breakup
+ ( int islaurent, int nbloops, int n, int k, int d )
 {
    int fail,i,j,done;
    double err,dis;
 
-   fail = initialize_quaddobl_sampler(k);
+   if(islaurent == 1)
+      fail = initialize_quaddobl_Laurent_sampler(k);
+   else
+      fail = initialize_quaddobl_sampler(k);
    fail = initialize_quaddobl_monodromy(nbloops,d,k);
    if(verbose>0)
       printf("\nInitialized sampler and monodromy permutations ...\n");
@@ -346,7 +378,7 @@ int quaddobl_monodromy_breakup ( int nbloops, int n, int k, int d )
    {
       fail = set_quaddobl_trace_slice(i);   /* fix constant of slice */
       fail = store_quaddobl_gammas(n);  /* generate random gamma constants */
-      fail = quaddobl_track_paths();
+      fail = quaddobl_track_paths(islaurent);
       fail = store_quaddobl_solutions();   /* store solutions in the grid */
       fail = restore_quaddobl_solutions(); /* use original sols at start */
       fail = swap_quaddobl_slices();       /* go back to original slices */
@@ -361,10 +393,10 @@ int quaddobl_monodromy_breakup ( int nbloops, int n, int k, int d )
       printf("... starting loop #\%d in quad double precision ...\n",i);
       fail = new_quaddobl_slices(k,n);
       fail = store_quaddobl_gammas(n);
-      fail = quaddobl_track_paths();     /* swapping slices happens here */
+      fail = quaddobl_track_paths(islaurent); /* swapping slices happens */
       fail = solcon_clear_quaddobl_solutions();
       fail = store_quaddobl_gammas(n);
-      fail = quaddobl_track_paths();
+      fail = quaddobl_track_paths(islaurent);
       fail = store_quaddobl_solutions();
       {
          int permutation[d];
@@ -400,13 +432,17 @@ int quaddobl_monodromy_breakup ( int nbloops, int n, int k, int d )
    return fail;
 }
 
-int standard_test ( void )
+int standard_test ( int islaurent )
 {
    int fail,n,dim,deg,nbloops,kind;
    char ans;
 
    printf("\nReading a witness set ...\n");
-   fail = read_witness_set(&n,&dim,&deg);
+   if(islaurent == 1)
+      fail = read_standard_Laurent_witness_set(&n,&dim,&deg);
+   else
+      fail = read_witness_set(&n,&dim,&deg);
+
    printf("\nMENU for the kind of output :\n");
    printf("  0. remain silent with no intermediate output;\n");
    printf("  1. all intermediate output goes to screen;\n");
@@ -415,7 +451,7 @@ int standard_test ( void )
 
    scanf("%c",&ans); /* skip end of line character */
 
-   if(kind == 0) fail = set_state_to_silent();
+   if(kind == 0) fail = set_standard_state_to_silent();
    if(kind == 2) fail = define_output_file();
 
    if(verbose>0)  /* only in verbose mode */
@@ -428,29 +464,36 @@ int standard_test ( void )
       if(ans == 'y')
       {
          printf("\nThe system read :\n");
-         fail = print_system();
+         if(islaurent == 1)
+            fail = syscon_write_standard_Laurent_system();
+         else
+            fail = syscon_write_standard_system();
       }
    }
 
    fail = assign_labels(n,deg,0);
 
-   printf("\nGive the number of loops : ");
+   printf("\nGive the maximum number of loops : ");
    scanf("%d",&nbloops);
 
-   fail = standard_monodromy_breakup(nbloops,n,dim,deg);
+   fail = standard_monodromy_breakup(islaurent,nbloops,n,dim,deg);
 
    if(kind == 2) printf("See the output file for results.\n");
 
    return 0;
 }
 
-int dobldobl_test ( void )
+int dobldobl_test ( int islaurent )
 {
    int fail,n,dim,deg,nbloops,kind;
    char ans;
 
    printf("\nReading a witness set ...\n");
-   fail = read_dobldobl_witness_set(&n,&dim,&deg);
+   if(islaurent == 1)
+      fail = read_dobldobl_Laurent_witness_set(&n,&dim,&deg);
+   else
+      fail = read_dobldobl_witness_set(&n,&dim,&deg);
+
    printf("\nMENU for the kind of output :\n");
    printf("  0. remain silent with no intermediate output;\n");
    printf("  1. all intermediate output goes to screen;\n");
@@ -459,7 +502,7 @@ int dobldobl_test ( void )
 
    scanf("%c",&ans); /* skip end of line character */
 
-   if(kind == 0) fail = set_state_to_silent();
+   if(kind == 0) fail = set_dobldobl_state_to_silent();
    if(kind == 2) fail = define_output_file();
 
    if(verbose>0)  /* only in verbose mode */
@@ -472,29 +515,35 @@ int dobldobl_test ( void )
       if(ans == 'y')
       {
          printf("\nThe system read :\n");
-         fail = syscon_write_dobldobl_system();
+         if(islaurent == 1)
+            fail = syscon_write_dobldobl_Laurent_system();
+         else
+            fail = syscon_write_dobldobl_system();
       }
    }
-
    fail = dobldobl_assign_labels(n,deg);
 
-   printf("\nGive the number of loops : ");
+   printf("\nGive the maximum number of loops : ");
    scanf("%d",&nbloops);
 
-   fail = dobldobl_monodromy_breakup(nbloops,n,dim,deg);
+   fail = dobldobl_monodromy_breakup(islaurent,nbloops,n,dim,deg);
 
    if(kind == 2) printf("See the output file for results.\n");
 
    return 0;
 }
 
-int quaddobl_test ( void )
+int quaddobl_test ( int islaurent )
 {
    int fail,n,dim,deg,nbloops,kind;
    char ans;
 
    printf("\nReading a witness set ...\n");
-   fail = read_quaddobl_witness_set(&n,&dim,&deg);
+   if(islaurent == 1)
+      fail = read_quaddobl_Laurent_witness_set(&n,&dim,&deg);
+   else
+      fail = read_quaddobl_witness_set(&n,&dim,&deg);
+
    printf("\nMENU for the kind of output :\n");
    printf("  0. remain silent with no intermediate output;\n");
    printf("  1. all intermediate output goes to screen;\n");
@@ -503,7 +552,7 @@ int quaddobl_test ( void )
 
    scanf("%c",&ans); /* skip end of line character */
 
-   if(kind == 0) fail = set_state_to_silent();
+   if(kind == 0) fail = set_quaddobl_state_to_silent();
    if(kind == 2) fail = define_output_file();
 
    if(verbose>0)  /* only in verbose mode */
@@ -516,16 +565,18 @@ int quaddobl_test ( void )
       if(ans == 'y')
       {
          printf("\nThe system read :\n");
-         fail = syscon_write_quaddobl_system();
+         if(islaurent == 1)
+            fail = syscon_write_quaddobl_Laurent_system();
+         else
+            fail = syscon_write_quaddobl_system();
       }
    }
-
    fail = quaddobl_assign_labels(n,deg);
 
-   printf("\nGive the number of loops : ");
+   printf("\nGive the maximum number of loops : ");
    scanf("%d",&nbloops);
 
-   fail = quaddobl_monodromy_breakup(nbloops,n,dim,deg);
+   fail = quaddobl_monodromy_breakup(islaurent,nbloops,n,dim,deg);
 
    if(kind == 2) printf("See the output file for results.\n");
 

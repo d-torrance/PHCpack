@@ -9,11 +9,11 @@
 
 #ifdef compilewgpp
 extern "C" void adainit( void );
-extern "C" int _ada_use_c2phc ( int task, int *a, int *b, double *c );
+extern "C" int _ada_use_c2phc4c ( int task, int *a, int *b, double *c );
 extern "C" void adafinal( void );
 #else
 extern void adainit( void );
-extern int _ada_use_c2phc ( int task, int *a, int *b, double *c );
+extern int _ada_use_c2phc4c ( int task, int *a, int *b, double *c );
 extern void adafinal( void );
 #endif
 
@@ -80,12 +80,41 @@ int syscon_read_multprec_Laurent_system ( int deci );
  *   by the value of deci.
  *   Returns 0 if okay, otherwise returns the fail value. */
 
-int syscon_random_system ( int n, int m, int d, int c );
+int syscon_random_system ( int n, int m, int d, int c, int neq );
 /*
  * DESCRIPTION :
- *   Puts in the system container a system of n equations in n variables,
- *   with at most m monomials per equation and where each monomial has
- *   degree no larger then d.  The coefficient type c is 0, 1, or 2:
+ *   Generates a random polynomial system of neq equations in n variables
+ *   and stores the system in the container for standard double precision.
+ *   If m = 0, then the polynomials are dense of degree d,
+ *   otherwise, at most m monomials per equations are generated and
+ *   each monomial has degree no larger than d.
+ *   The coefficient type c is 0, 1, or 2:
+ *   c = 0 : complex coefficients on the unit circle;
+ *   c = 1 : all coefficients are equal to one;
+ *   c = 2 : coefficients are random floats, uniform in [-1,+1]. */
+
+int syscon_dobldobl_random_system ( int n, int m, int d, int c, int neq );
+/*
+ * DESCRIPTION :
+ *   Generates a random polynomial system of neq equations in n variables
+ *   and stores the system in the container for double double precision.
+ *   If m = 0, then the polynomials are dense of degree d,
+ *   otherwise, at most m monomials per equations are generated and
+ *   each monomial has degree no larger than d.
+ *   The coefficient type c is 0, 1, or 2:
+ *   c = 0 : complex coefficients on the unit circle;
+ *   c = 1 : all coefficients are equal to one;
+ *   c = 2 : coefficients are random floats, uniform in [-1,+1]. */
+
+int syscon_quaddobl_random_system ( int n, int m, int d, int c, int neq );
+/*
+ * DESCRIPTION :
+ *   Generates a random polynomial system of neq equations in n variables
+ *   and stores the system in the container for quad double precision.
+ *   If m = 0, then the polynomials are dense of degree d,
+ *   otherwise, at most m monomials per equations are generated and
+ *   each monomial has degree no larger than d.
+ *   The coefficient type c is 0, 1, or 2:
  *   c = 0 : complex coefficients on the unit circle;
  *   c = 1 : all coefficients are equal to one;
  *   c = 2 : coefficients are random floats, uniform in [-1,+1]. */
@@ -853,5 +882,163 @@ int syscon_quaddobl_drop_variable_by_name ( int nc, char *s );
  *   Replaces the system in the quad double precision container 
  *   with the same system that has that variable dropped
  *   corresponding to the name in the string s of nc characters long. */
+
+int syscon_standard_Laurent_drop_variable_by_index ( int k );
+/*
+ * DESCRIPTION :
+ *   Replaces the Laurent system in the standard double precision container 
+ *   with the same Laurent system that has its k-th variable dropped. */
+
+int syscon_standard_Laurent_drop_variable_by_name ( int nc, char *s );
+/*
+ * DESCRIPTION :
+ *   Replaces the Laurent system in the standard double precision container 
+ *   with the same Laurent system that have that variable dropped
+ *   corresponding to the name in the string s of nc characters long. */
+
+int syscon_dobldobl_Laurent_drop_variable_by_index ( int k );
+/*
+ * DESCRIPTION :
+ *   Replaces the Laurent system in the double double precision container 
+ *   with the same Laurent system that has its k-th variable dropped. */
+
+int syscon_dobldobl_Laurent_drop_variable_by_name ( int nc, char *s );
+/*
+ * DESCRIPTION :
+ *   Replaces the Laurent system in the double double precision container 
+ *   with the same Laurent system that has that variable dropped
+ *   corresponding to the name in the string s of nc characters long. */
+
+int syscon_quaddobl_Laurent_drop_variable_by_index ( int k );
+/*
+ * DESCRIPTION :
+ *   Replaces the Laurent system in the quad double precision container 
+ *   with the same Laurent system that has its k-th variable dropped. */
+
+int syscon_quaddobl_Laurent_drop_variable_by_name ( int nc, char *s );
+/*
+ * DESCRIPTION :
+ *   Replaces the Laurent system in the quad double precision container 
+ *   with the same Laurent system that has that variable dropped
+ *   corresponding to the name in the string s of nc characters long. */
+
+int syscon_standard_one_homogenization ( int lintype );
+/*
+ * DESCRIPTION :
+ *   Replaces the system in the standard double precision container
+ *   with its transformation in 1-homogeneous coordinates.
+ *   If lintype is 0, then a random linear equation is added,
+ *   otherwise, the linear equation z0 - 1 = 0 is added,
+ *   where z0 is the extra homogeneous coordinate. */
+
+int syscon_dobldobl_one_homogenization ( int lintype );
+/*
+ * DESCRIPTION :
+ *   Replaces the system in the double double precision container
+ *   with its transformation in 1-homogeneous coordinates.
+ *   If lintype is 0, then a random linear equation is added,
+ *   otherwise, the linear equation z0 - 1 = 0 is added,
+ *   where z0 is the extra homogeneous coordinate. */
+
+int syscon_quaddobl_one_homogenization ( int lintype );
+/*
+ * DESCRIPTION :
+ *   Replaces the system in the quad double precision container
+ *   with its transformation in 1-homogeneous coordinates.
+ *   If lintype is 0, then a random linear equation is added,
+ *   otherwise, the linear equation z0 - 1 = 0 is added,
+ *   where z0 is the extra homogeneous coordinate. */
+
+int syscon_standard_multi_homogenization
+ ( int n, int m, int *idz, int lintype );
+/*
+ * DESCRIPTION :
+ *   Replaces the system in the standard double precision container
+ *   with its transformation in m-homogeneous coordinates.
+ *   The number of variables equals n, the number of sets in the
+ *   partition equals m, and idz is the index representation of
+ *   the partition, given as an array of n integers.
+ *   If lintype is 0, then a random linear equation is added,
+ *   otherwise, the linear equation z0 - 1 = 0 is added,
+ *   where z0 is the extra homogeneous coordinate. */
+
+int syscon_dobldobl_multi_homogenization
+ ( int n, int m, int *idz, int lintype );
+/*
+ * DESCRIPTION :
+ *   Replaces the system in the double double precision container
+ *   with its transformation in m-homogeneous coordinates.
+ *   The number of variables equals n, the number of sets in the
+ *   partition equals m, and idz is the index representation of
+ *   the partition, given as an array of n integers.
+ *   If lintype is 0, then a random linear equation is added,
+ *   otherwise, the linear equation z0 - 1 = 0 is added,
+ *   where z0 is the extra homogeneous coordinate. */
+
+int syscon_quaddobl_multi_homogenization
+ ( int n, int m, int *idz, int lintype );
+/*
+ * DESCRIPTION :
+ *   Replaces the system in the quad double precision container
+ *   with its transformation in 1-homogeneous coordinates.
+ *   The number of variables equals n, the number of sets in the
+ *   partition equals m, and idz is the index representation of
+ *   the partition, given as an array of n integers.
+ *   If lintype is 0, then a random linear equation is added,
+ *   otherwise, the linear equation z0 - 1 = 0 is added,
+ *   where z0 is the extra homogeneous coordinate. */
+
+int syscon_add_symbol ( int nbc, char *name );
+/*
+ * DESCRIPTION :
+ *   Adds a symbol to the table, with name given in the string,
+ *   where the number of characters in the name equals nbc.
+ *   This symbol represents the last variable added in the homogeneous
+ *   coordinate transformation. */
+
+int syscon_standard_one_affinization ( void );
+/*
+ * DESCRIPTION :
+ *   Replaces the system in the standard double precision container
+ *   by its transformation to affine coordinates, substituting the
+ *   value of the last coordinate by one and removing the last equation. */
+
+int syscon_dobldobl_one_affinization ( void );
+/*
+ * DESCRIPTION :
+ *   Replaces the system in the double double precision container
+ *   by its transformation to affine coordinates, substituting the
+ *   value of the last coordinate by one and removing the last equation. */
+
+int syscon_quaddobl_one_affinization ( void );
+/*
+ * DESCRIPTION :
+ *   Replaces the system in the quad double precision container
+ *   by its transformation to affine coordinates, substituting the
+ *   value of the last coordinate by one and removing the last equation. */
+
+int syscon_standard_multi_affinization ( int m );
+/*
+ * DESCRIPTION :
+ *   Replaces the system in the standard double precision container
+ *   by its transformation to affine coordinates,
+ *   substituting the value of the last m coordinates by one and 
+ *   removing the last m linear polynomials of the system. */
+
+int syscon_dobldobl_multi_affinization ( int m );
+/*
+ * DESCRIPTION :
+ *   Replaces the system in the double double precision container
+ *   by its transformation to affine coordinates,
+ *   substituting the value of the last m coordinates by one and
+ *   removing the last m linear polynomials of the system. */
+
+int syscon_quaddobl_multi_affinization ( int m );
+/*
+ * DESCRIPTION :
+ *   Replaces the system in the quad double precision container
+ *   by its transformation to affine coordinates,
+ *   substituting the value of the last m coordinates by one and
+ *   removing the last m linear polynomials of the system. */
 
 #endif

@@ -1,4 +1,5 @@
 with text_io;                            use text_io;
+with String_Splitters;                   use String_Splitters;
 with Standard_Natural_Numbers;           use Standard_Natural_Numbers;
 with Multprec_Natural_Numbers;           use Multprec_Natural_Numbers;
 with Standard_Floating_Numbers;          use Standard_Floating_Numbers;
@@ -25,6 +26,22 @@ package Black_Box_Root_Counters is
 --   Three different levels of precision are supported:
 --   standard double, double double, and quad double precision.
 
+  procedure Compute_Total_Degree
+               ( p : in out Standard_Complex_Poly_Systems.Poly_Sys;
+                 tdeg : out natural64; mptdeg : out Natural_Number );
+  procedure Compute_Total_Degree
+               ( p : in out DoblDobl_Complex_Poly_Systems.Poly_Sys;
+                 tdeg : out natural64; mptdeg : out Natural_Number );
+  procedure Compute_Total_Degree
+               ( p : in out QuadDobl_Complex_Poly_Systems.Poly_Sys;
+                 tdeg : out natural64; mptdeg : out Natural_Number );
+
+  -- DESCRIPTION :
+  --   Computes the total degree of the system p.
+  --   The output is in tdeg, except when the total degree is huge,
+  --   larger than a 64-bit natural number.
+  --   In that case, tdeg equals zero and mptdeg equals the total degree.
+
   function Set_Structure_Bound
                ( p : Standard_Complex_Poly_Systems.Poly_Sys ) return natural64;
   function Set_Structure_Bound
@@ -47,7 +64,7 @@ package Black_Box_Root_Counters is
                  lifsup : out Link_to_Array_of_Lists;
                  mix,perm,iprm : out Link_to_Vector;
                  orgmcc,stbmcc : out Mixed_Subdivision;
-                 rocotime : out duration );
+                 rocotime : out duration; verbose : in integer32 := 0 );
   procedure Count_Roots 
                ( p : in out DoblDobl_Complex_Poly_Systems.Poly_Sys;
                  deg : in boolean;
@@ -59,7 +76,7 @@ package Black_Box_Root_Counters is
                  lifsup : out Link_to_Array_of_Lists;
                  mix,perm,iprm : out Link_to_Vector;
                  orgmcc,stbmcc : out Mixed_Subdivision;
-                 rocotime : out duration );
+                 rocotime : out duration; verbose : in integer32 := 0 );
   procedure Count_Roots 
                ( p : in out QuadDobl_Complex_Poly_Systems.Poly_Sys;
                  deg : in boolean;
@@ -71,7 +88,7 @@ package Black_Box_Root_Counters is
                  lifsup : out Link_to_Array_of_Lists;
                  mix,perm,iprm : out Link_to_Vector;
                  orgmcc,stbmcc : out Mixed_Subdivision;
-                 rocotime : out duration );
+                 rocotime : out duration; verbose : in integer32 := 0 );
 
   -- DESCRIPTION :
   --   Computes four different root counts for the system p.
@@ -80,6 +97,8 @@ package Black_Box_Root_Counters is
 
   -- ON ENTRY :
   --   p         a polynomial system.
+  --   deg       if only degrees are used in the root count;
+  --   verbose   the verbose level.
 
   -- ON RETURN :
   --   tode      total degree;
@@ -99,27 +118,6 @@ package Black_Box_Root_Counters is
   --   stbmcc    extra stable mixed cells that contribute to stmv;
   --   rocotime  is the time it took to compute the root count.
 
-  procedure Write_Root_Counts
-               ( file : in file_type; no_mv : in boolean;
-                 d : in natural64; mp_d : in Natural_Number;
-                 m : in natural32; bz,bs : in natural64;
-                 mv,smv : in natural32; z : in Partition );
-
-  -- DESCRIPTION :
-  --   Writes root counts and set structures to file.
-
-  -- ON ENTRY :
-  --   file      to write root counts on (could be standard_output);
-  --   no_mv     if no mixed volume was computed;
-  --   d         total degree;
-  --   mp_d      multiprecision version of total degree (if overflow);
-  --   m         number of sets in the m-homogeneous Bezout number;
-  --   bz        m-homogeneous Bezout number;
-  --   bs        set structure Bezout bound;
-  --   mv        mixed volume;
-  --   smv       stable mixed volume;
-  --   z         partition of variables for m-homogeneous Bezout number.
-
   procedure Count_Roots 
                ( file : in file_type;
                  p : in out Standard_Complex_Poly_Systems.Poly_Sys;
@@ -132,7 +130,7 @@ package Black_Box_Root_Counters is
                  lifsup : out Link_to_Array_of_Lists;
                  mix,perm,iprm : out Link_to_Vector;
                  orgmcc,stbmcc : out Mixed_Subdivision;
-                 rocotime : out duration );
+                 rocotime : out duration; verbose : in integer32 := 0 );
   procedure Count_Roots 
                ( file : in file_type;
                  p : in out DoblDobl_Complex_Poly_Systems.Poly_Sys;
@@ -145,7 +143,7 @@ package Black_Box_Root_Counters is
                  lifsup : out Link_to_Array_of_Lists;
                  mix,perm,iprm : out Link_to_Vector;
                  orgmcc,stbmcc : out Mixed_Subdivision;
-                 rocotime : out duration );
+                 rocotime : out duration; verbose : in integer32 := 0 );
   procedure Count_Roots 
                ( file : in file_type;
                  p : in out QuadDobl_Complex_Poly_Systems.Poly_Sys;
@@ -158,7 +156,7 @@ package Black_Box_Root_Counters is
                  lifsup : out Link_to_Array_of_Lists;
                  mix,perm,iprm : out Link_to_Vector;
                  orgmcc,stbmcc : out Mixed_Subdivision;
-                 rocotime : out duration );
+                 rocotime : out duration; verbose : in integer32 := 0 );
 
   -- DESCRIPTION :
   --   Computes four different root counts for the system p.
@@ -167,7 +165,9 @@ package Black_Box_Root_Counters is
 
   -- ON ENTRY :
   --   file      output file;
-  --   p         a polynomial system.
+  --   p         a polynomial system;
+  --   deg       if only degrees are used in the root count;
+  --   verbose   the verbose level.
 
   -- ON RETURN :
   --   tode      total degree;
@@ -197,7 +197,7 @@ package Black_Box_Root_Counters is
                  orgmcc,stbmcc : in Mixed_Subdivision; roco : out natural64;
                  q : in out Standard_Complex_Poly_Systems.Poly_Sys;
                  qsols,qsols0 : in out Standard_Complex_Solutions.Solution_List;
-                 hocotime : out duration );
+                 hocotime : out duration; verbose : in integer32 := 0 );
   procedure Construct_Start_System
                ( nt : in integer32;
                  p : in out DoblDobl_Complex_Poly_Systems.Poly_Sys;
@@ -208,7 +208,7 @@ package Black_Box_Root_Counters is
                  orgmcc,stbmcc : in Mixed_Subdivision; roco : out natural64;
                  q : in out DoblDobl_Complex_Poly_Systems.Poly_Sys;
                  qsols,qsols0 : in out DoblDobl_Complex_Solutions.Solution_List;
-                 hocotime : out duration );
+                 hocotime : out duration; verbose : in integer32 := 0 );
   procedure Construct_Start_System
                ( nt : in integer32;
                  p : in out QuadDobl_Complex_Poly_Systems.Poly_Sys;
@@ -219,7 +219,7 @@ package Black_Box_Root_Counters is
                  orgmcc,stbmcc : in Mixed_Subdivision; roco : out natural64;
                  q : in out QuadDobl_Complex_Poly_Systems.Poly_Sys;
                  qsols,qsols0 : in out QuadDobl_Complex_Solutions.Solution_List;
-                 hocotime : out duration );
+                 hocotime : out duration; verbose : in integer32 := 0 );
 
   -- DESCRIPTION :
   --   Constructs a start system for the minimal root count and least
@@ -237,7 +237,8 @@ package Black_Box_Root_Counters is
   --   stlb      lifting for the artificial origin;
   --   lifted    lifted supports;
   --   orgmcc    regular mixed-cell configuration to compute mv;
-  --   stbmcc    extra stable mixed cells that contributed to smv.
+  --   stbmcc    extra stable mixed cells that contributed to smv;
+  --   verbose   the verbose level.
 
   -- ON RETURN :
   --   roco      minimum(d,bz,bs,mv), provided mv /= 0;
@@ -255,7 +256,7 @@ package Black_Box_Root_Counters is
                  orgmcc,stbmcc : in Mixed_Subdivision; roco : out natural64;
                  q : in out Standard_Complex_Poly_Systems.Poly_Sys;
                  qsols,qsols0 : in out Standard_Complex_Solutions.Solution_List;
-                 hocotime : out duration );
+                 hocotime : out duration; verbose : in integer32 := 0 );
   procedure Construct_Start_System
                ( file : in file_type; nt : in integer32;
                  p : in out DoblDobl_Complex_Poly_Systems.Poly_Sys;
@@ -265,7 +266,7 @@ package Black_Box_Root_Counters is
                  orgmcc,stbmcc : in Mixed_Subdivision; roco : out natural64;
                  q : in out DoblDobl_Complex_Poly_Systems.Poly_Sys;
                  qsols,qsols0 : in out DoblDobl_Complex_Solutions.Solution_List;
-                 hocotime : out duration );
+                 hocotime : out duration; verbose : in integer32 := 0 );
   procedure Construct_Start_System
                ( file : in file_type; nt : in integer32;
                  p : in out QuadDobl_Complex_Poly_Systems.Poly_Sys;
@@ -275,11 +276,11 @@ package Black_Box_Root_Counters is
                  orgmcc,stbmcc : in Mixed_Subdivision; roco : out natural64;
                  q : in out QuadDobl_Complex_Poly_Systems.Poly_Sys;
                  qsols,qsols0 : in out QuadDobl_Complex_Solutions.Solution_List;
-                 hocotime : out duration );
+                 hocotime : out duration; verbose : in integer32 := 0 );
 
   -- DESCRIPTION :
   --   Constructs a start system for the minimal root count and least
-  --   amount of work.
+  --   amount of work, in double, double double, or quad double precision.
 
   -- ON ENTRY :
   --   file      output file;
@@ -293,7 +294,8 @@ package Black_Box_Root_Counters is
   --   mix       type of mixture of the supports;
   --   stlb      lifting of the artificial origin;
   --   orgmcc    regular mixed-cell configuration to compute mv;
-  --   stbmcc    extra stable mixed cells that contribute to smv.
+  --   stbmcc    extra stable mixed cells that contribute to smv;
+  --   verbose   the verbose level.
 
   -- ON RETURN :
   --   roco      minimum(d,bz,bs,mv), provided mv /= 0;
@@ -308,21 +310,113 @@ package Black_Box_Root_Counters is
                  deg : in boolean; rc : out natural32;
                  q : out Standard_Complex_Poly_Systems.Poly_Sys;
                  qsols,qsols0 : out Standard_Complex_Solutions.Solution_List;
-                 rocotime,hocotime : out duration );
+                 rocotime,hocotime : out duration;
+                 verbose : in integer32 := 0 );
   procedure Black_Box_Root_Counting 
                ( nt : in integer32; silent : in boolean;
                  p : in out DoblDobl_Complex_Poly_Systems.Poly_Sys;
                  deg : in boolean; rc : out natural32;
                  q : out DoblDobl_Complex_Poly_Systems.Poly_Sys;
                  qsols,qsols0 : out DoblDobl_Complex_Solutions.Solution_List;
-                 rocotime,hocotime : out duration );
+                 rocotime,hocotime : out duration;
+                 verbose : in integer32 := 0 );
   procedure Black_Box_Root_Counting 
                ( nt : in integer32; silent : in boolean;
                  p : in out QuadDobl_Complex_Poly_Systems.Poly_Sys;
                  deg : in boolean; rc : out natural32;
                  q : out QuadDobl_Complex_Poly_Systems.Poly_Sys;
                  qsols,qsols0 : out QuadDobl_Complex_Solutions.Solution_List;
-                 rocotime,hocotime : out duration );
+                 rocotime,hocotime : out duration;
+                 verbose : in integer32 := 0 );
+
+  -- DESCRIPTION :
+  --   Calculates four different root counts: total degree, m-homogeneous
+  --   Bezout number, generalized Bezout number based on set structure,
+  --   and mixed volume.  Heuristics are used for the Bezout numbers.
+  --   Returns the start system with lowest root count and least amount
+  --   of work, which means that linear-product start systems are preferred,
+  --   when Bezout numbers equal the mixed volume.
+  --   In case the mixed volume is zero because of a equation with only
+  --   one monomial, the smallest Bezout bound is returned.
+
+  -- ON ENTRY :
+  --   nt        number of tasks for polyhedral homotopy continuation,
+  --             if 0, then sequential execution;
+  --   silent    if silent, then the computed root counts will not be shown
+  --             on screen, otherwise, the root counter remains silent;
+  --   p         a polynomial system;
+  --   deg       if true, then only degree bounds are used,
+  --             otherwise also the mixed volume is computed;
+  --   verbose   the verbose level.
+
+  -- ON RETURN :
+  --   p         may have been permuted for semi-mixed inputs;
+  --   rc        root count, Bezout number or stable mixed volume,
+  --             rc = Length_Of(qsols) + Length_Of(qsols0);
+  --   q         start system;
+  --   qsols     solutions of q, without zero components;
+  --   qsols0    solutions of q, with zero components;
+  --   rocotime  is elapsed user cpu time for computation of the root counts;
+  --   hocotime  is elapsed user cpu time for construction of start system.
+
+  procedure Black_Box_Root_Counting 
+               ( nt : in integer32;
+                 p : in out Standard_Complex_Poly_Systems.Poly_Sys;
+                 deg : in boolean; rc : out natural32;
+                 rocos : out Link_to_String;
+                 q : out Standard_Complex_Poly_Systems.Poly_Sys;
+                 qsols,qsols0 : out Standard_Complex_Solutions.Solution_List;
+                 rocotime,hocotime : out duration;
+                 verbose : in integer32 := 0 );
+  procedure Black_Box_Root_Counting 
+               ( nt : in integer32;
+                 p : in out DoblDobl_Complex_Poly_Systems.Poly_Sys;
+                 deg : in boolean; rc : out natural32;
+                 rocos : out Link_to_String;
+                 q : out DoblDobl_Complex_Poly_Systems.Poly_Sys;
+                 qsols,qsols0 : out DoblDobl_Complex_Solutions.Solution_List;
+                 rocotime,hocotime : out duration;
+                 verbose : in integer32 := 0 );
+  procedure Black_Box_Root_Counting 
+               ( nt : in integer32;
+                 p : in out QuadDobl_Complex_Poly_Systems.Poly_Sys;
+                 deg : in boolean; rc : out natural32;
+                 rocos : out Link_to_String;
+                 q : out QuadDobl_Complex_Poly_Systems.Poly_Sys;
+                 qsols,qsols0 : out QuadDobl_Complex_Solutions.Solution_List;
+                 rocotime,hocotime : out duration;
+                 verbose : in integer32 := 0 );
+
+  -- DESCRIPTION :
+  --   Calculates four different root counts: total degree, m-homogeneous
+  --   Bezout number, generalized Bezout number based on set structure,
+  --   and mixed volume.  Heuristics are used for the Bezout numbers.
+  --   Returns the start system with lowest root count and least amount
+  --   of work, which means that linear-product start systems are preferred,
+  --   when Bezout numbers equal the mixed volume.
+  --   In case the mixed volume is zero because of a equation with only
+  --   one monomial, the smallest Bezout bound is returned.
+
+  -- ON ENTRY :
+  --   nt        number of tasks for polyhedral homotopy continuation,
+  --             if 0, then sequential execution;
+  --   p         a polynomial system;
+  --   deg       if true, then only degree bounds are used,
+  --             otherwise also the mixed volume is computed;
+  --   verbose   the verbose level.
+
+  -- ON RETURN :
+  --   p         may have been permuted for semi-mixed inputs;
+  --   rc        root count, Bezout number or stable mixed volume,
+  --             rc = Length_Of(qsols) + Length_Of(qsols0);
+  --   rocos     string with the information about the root counts,
+  --             with the same information as the above procedures
+  --             when silent equals false;
+  --   q         start system;
+  --   qsols     solutions of q, without zero components;
+  --   qsols0    solutions of q, with zero components;
+  --   rocotime  is elapsed user cpu time for computation of the root counts;
+  --   hocotime  is elapsed user cpu time for construction of start system.
 
   procedure Black_Box_Root_Counting 
                ( file : in file_type; nt : in integer32;
@@ -330,21 +424,24 @@ package Black_Box_Root_Counters is
                  deg : in boolean; rc : out natural32;
                  q : out Standard_Complex_Poly_Systems.Poly_Sys;
                  qsols,qsols0 : out Standard_Complex_Solutions.Solution_List;
-                 rocotime,hocotime : out duration );
+                 rocotime,hocotime : out duration;
+                 verbose : in integer32 := 0 );
   procedure Black_Box_Root_Counting 
                ( file : in file_type; nt : in integer32;
                  p : in out DoblDobl_Complex_Poly_Systems.Poly_Sys;
                  deg : in boolean; rc : out natural32;
                  q : out DoblDobl_Complex_Poly_Systems.Poly_Sys;
                  qsols,qsols0 : out DoblDobl_Complex_Solutions.Solution_List;
-                 rocotime,hocotime : out duration );
+                 rocotime,hocotime : out duration;
+                 verbose : in integer32 := 0 );
   procedure Black_Box_Root_Counting 
                ( file : in file_type; nt : in integer32;
                  p : in out QuadDobl_Complex_Poly_Systems.Poly_Sys;
                  deg : in boolean; rc : out natural32;
                  q : out QuadDobl_Complex_Poly_Systems.Poly_Sys;
                  qsols,qsols0 : out QuadDobl_Complex_Solutions.Solution_List;
-                 rocotime,hocotime : out duration );
+                 rocotime,hocotime : out duration;
+                 verbose : in integer32 := 0 );
 
   -- DESCRIPTION :
   --   Calculates four different root counts: total degree, m-homogeneous
@@ -360,14 +457,13 @@ package Black_Box_Root_Counters is
   --   file      must be opened for output;
   --   nt        number of tasks for polyhedral homotopy continuation,
   --             if 0, then sequential execution;
-  --   silent    if silent, then the computed root counts will not be shown
-  --             on screen, otherwise, the root counter remains silent;
-  --   p         a polynomial system.
+  --   p         a polynomial system;
+  --   deg       if true, then only degree bounds are used,
+  --             otherwise also the mixed volume is computed;
+  --   verbose   the verbose level.
 
   -- ON RETURN :
   --   p         may have been permuted for semi-mixed inputs;
-  --   deg       if true, then only degree bounds are used,
-  --             otherwise also the mixed volume is computed;
   --   rc        root count, Bezout number or stable mixed volume,
   --             rc = Length_Of(qsols) + Length_Of(qsols0);
   --   q         start system;
@@ -376,58 +472,296 @@ package Black_Box_Root_Counters is
   --   rocotime  is elapsed user cpu time for computation of the root counts;
   --   hocotime  is elapsed user cpu time for construction of start system.
 
-  procedure Black_Box_Root_Counting 
+-- PIPELINED BLACK BOX ROOT COUNTING :
+
+  procedure Pipelined_Root_Counting 
                ( nt : in integer32; silent : in boolean;
-                 p : in out Standard_Complex_Laur_Systems.Laur_Sys;
-                 rc : out natural32;
-                 q : out Standard_Complex_Laur_Systems.Laur_Sys;
-                 qsols : out Standard_Complex_Solutions.Solution_List;
-                 rocotime,hocotime : out duration );
-  procedure Black_Box_Root_Counting 
+                 p : in out Standard_Complex_Poly_Systems.Poly_Sys;
+                 deg : in boolean; rc : out natural32;
+                 q : out Standard_Complex_Poly_Systems.Poly_Sys;
+                 qsols,qsols0 : out Standard_Complex_Solutions.Solution_List;
+                 rocotime,hocotime : out duration;
+                 verbose : in integer32 := 0 );
+  procedure Pipelined_Root_Counting 
                ( nt : in integer32; silent : in boolean;
-                 p : in out DoblDobl_Complex_Laur_Systems.Laur_Sys;
-                 rc : out natural32;
-                 q : out DoblDobl_Complex_Laur_Systems.Laur_Sys;
-                 qsols : out DoblDobl_Complex_Solutions.Solution_List;
-                 rocotime,hocotime : out duration );
-  procedure Black_Box_Root_Counting 
+                 p : in out DoblDobl_Complex_Poly_Systems.Poly_Sys;
+                 deg : in boolean; rc : out natural32;
+                 q : out DoblDobl_Complex_Poly_Systems.Poly_Sys;
+                 qsols,qsols0 : out DoblDobl_Complex_Solutions.Solution_List;
+                 rocotime,hocotime : out duration;
+                 verbose : in integer32 := 0 );
+  procedure Pipelined_Root_Counting 
                ( nt : in integer32; silent : in boolean;
-                 p : in out QuadDobl_Complex_Laur_Systems.Laur_Sys;
-                 rc : out natural32;
-                 q : out QuadDobl_Complex_Laur_Systems.Laur_Sys;
-                 qsols : out QuadDobl_Complex_Solutions.Solution_List;
-                 rocotime,hocotime : out duration );
+                 p : in out QuadDobl_Complex_Poly_Systems.Poly_Sys;
+                 deg : in boolean; rc : out natural32;
+                 q : out QuadDobl_Complex_Poly_Systems.Poly_Sys;
+                 qsols,qsols0 : out QuadDobl_Complex_Solutions.Solution_List;
+                 rocotime,hocotime : out duration;
+                 verbose : in integer32 := 0 );
+
+  -- DESCRIPTION :
+  --   Calculates four different root counts: total degree, m-homogeneous
+  --   Bezout number, generalized Bezout number based on set structure,
+  --   and mixed volume.  Heuristics are used for the Bezout numbers.
+  --   For nt >= 2, the random coefficient system is solved with pipelined
+  --   polyhedral homotopies and then that is the returned start system,
+  --   unless deg is true or the mixed volume equals zero.
+  --   In case the mixed volume is zero because of a equation with only
+  --   one monomial, the smallest Bezout bound is returned.
+
+  -- ON ENTRY :
+  --   nt        number of tasks for polyhedral homotopy continuation,
+  --             if 0, then sequential execution;
+  --   silent    if silent, then the computed root counts will not be shown
+  --             on screen, otherwise, the root counter remains silent;
+  --   p         a polynomial system;
+  --   deg       if true, then only degree bounds are used,
+  --             otherwise also the mixed volume is computed;
+  --   verbose   the verbose level.
+
+  -- ON RETURN :
+  --   p         may have been permuted for semi-mixed inputs;
+  --   rc        root count, Bezout number or stable mixed volume,
+  --             rc = Length_Of(qsols) + Length_Of(qsols0);
+  --   q         start system;
+  --   qsols     solutions of q, without zero components;
+  --   qsols0    solutions of q, with zero components;
+  --   rocotime  is elapsed user cpu time for computation of the root counts;
+  --   hocotime  is elapsed user cpu time for construction of start system.
+
+  procedure Pipelined_Root_Counting 
+               ( nt : in integer32;
+                 p : in out Standard_Complex_Poly_Systems.Poly_Sys;
+                 deg : in boolean; rc : out natural32;
+                 rocos : out Link_to_String;
+                 q : out Standard_Complex_Poly_Systems.Poly_Sys;
+                 qsols,qsols0 : out Standard_Complex_Solutions.Solution_List;
+                 rocotime,hocotime : out duration;
+                 verbose : in integer32 := 0 );
+  procedure Pipelined_Root_Counting 
+               ( nt : in integer32;
+                 p : in out DoblDobl_Complex_Poly_Systems.Poly_Sys;
+                 deg : in boolean; rc : out natural32;
+                 rocos : out Link_to_String;
+                 q : out DoblDobl_Complex_Poly_Systems.Poly_Sys;
+                 qsols,qsols0 : out DoblDobl_Complex_Solutions.Solution_List;
+                 rocotime,hocotime : out duration;
+                 verbose : in integer32 := 0 );
+  procedure Pipelined_Root_Counting 
+               ( nt : in integer32;
+                 p : in out QuadDobl_Complex_Poly_Systems.Poly_Sys;
+                 deg : in boolean; rc : out natural32;
+                 rocos : out Link_to_String;
+                 q : out QuadDobl_Complex_Poly_Systems.Poly_Sys;
+                 qsols,qsols0 : out QuadDobl_Complex_Solutions.Solution_List;
+                 rocotime,hocotime : out duration;
+                 verbose : in integer32 := 0 );
+
+  -- DESCRIPTION :
+  --   Calculates four different root counts: total degree, m-homogeneous
+  --   Bezout number, generalized Bezout number based on set structure,
+  --   and mixed volume.  Heuristics are used for the Bezout numbers.
+  --   For nt >= 2, the random coefficient system is solved with pipelined
+  --   polyhedral homotopies and then that is the returned start system,
+  --   unless deg is true or the mixed volume equals zero.
+  --   In case the mixed volume is zero because of a equation with only
+  --   one monomial, the smallest Bezout bound is returned.
+
+  -- ON ENTRY :
+  --   nt        number of tasks for polyhedral homotopy continuation,
+  --             if 0, then sequential execution;
+  --   p         a polynomial system;
+  --   deg       if true, then only degree bounds are used,
+  --             otherwise also the mixed volume is computed;
+  --   verbose   the verbose level.
+
+  -- ON RETURN :
+  --   p         may have been permuted for semi-mixed inputs;
+  --   rc        root count, Bezout number or stable mixed volume,
+  --             rc = Length_Of(qsols) + Length_Of(qsols0);
+  --   rocos     string with the information about the root counts,
+  --             with the same information as the above procedures
+  --             when silent equals false;
+  --   q         start system;
+  --   qsols     solutions of q, without zero components;
+  --   qsols0    solutions of q, with zero components;
+  --   rocotime  is elapsed user cpu time for computation of the root counts;
+  --   hocotime  is elapsed user cpu time for construction of start system.
+
+  procedure Pipelined_Root_Counting 
+               ( file : in file_type; nt : in integer32;
+                 p : in out Standard_Complex_Poly_Systems.Poly_Sys;
+                 deg : in boolean; rc : out natural32;
+                 q : out Standard_Complex_Poly_Systems.Poly_Sys;
+                 qsols,qsols0 : out Standard_Complex_Solutions.Solution_List;
+                 rocotime,hocotime : out duration;
+                 verbose : in integer32 := 0 );
+  procedure Pipelined_Root_Counting 
+               ( file : in file_type; nt : in integer32;
+                 p : in out DoblDobl_Complex_Poly_Systems.Poly_Sys;
+                 deg : in boolean; rc : out natural32;
+                 q : out DoblDobl_Complex_Poly_Systems.Poly_Sys;
+                 qsols,qsols0 : out DoblDobl_Complex_Solutions.Solution_List;
+                 rocotime,hocotime : out duration;
+                 verbose : in integer32 := 0 );
+  procedure Pipelined_Root_Counting 
+               ( file : in file_type; nt : in integer32;
+                 p : in out QuadDobl_Complex_Poly_Systems.Poly_Sys;
+                 deg : in boolean; rc : out natural32;
+                 q : out QuadDobl_Complex_Poly_Systems.Poly_Sys;
+                 qsols,qsols0 : out QuadDobl_Complex_Solutions.Solution_List;
+                 rocotime,hocotime : out duration;
+                 verbose : in integer32 := 0 );
+
+  -- DESCRIPTION :
+  --   Calculates four different root counts: total degree, m-homogeneous
+  --   Bezout number, generalized Bezout number based on set structure,
+  --   and mixed volume.  Heuristics are used for the Bezout numbers.
+  --   For nt >= 2, the random coefficient system is solved with pipelined
+  --   polyhedral homotopies and then that is the returned start system,
+  --   unless deg is true or the mixed volume equals zero.
+  --   In case the mixed volume is zero because of a equation with only
+  --   one monomial, the smallest Bezout bound is returned.
+
+  -- ON ENTRY :
+  --   file      must be opened for output;
+  --   nt        number of tasks for polyhedral homotopy continuation,
+  --             if 0, then sequential execution;
+  --   p         a polynomial system;
+  --   deg       if true, then only degree bounds are used,
+  --             otherwise also the mixed volume is computed;
+  --   verbose   the verbose level.
+
+  -- ON RETURN :
+  --   p         may have been permuted for semi-mixed inputs;
+  --   rc        root count, Bezout number or stable mixed volume,
+  --             rc = Length_Of(qsols) + Length_Of(qsols0);
+  --   q         start system;
+  --   qsols     solutions of q, without zero components;
+  --   qsols0    solutions of q, with zero components;
+  --   rocotime  is elapsed user cpu time for computation of the root counts;
+  --   hocotime  is elapsed user cpu time for construction of start system.
+
+-- FOR LAURENT SYSTEMS :
 
   procedure Black_Box_Root_Counting 
-               ( file : in file_type; nt : in integer32;
+               ( nt : in integer32; silent : in boolean;
                  p : in out Standard_Complex_Laur_Systems.Laur_Sys;
                  rc : out natural32;
                  q : out Standard_Complex_Laur_Systems.Laur_Sys;
                  qsols : out Standard_Complex_Solutions.Solution_List;
-                 rocotime,hocotime : out duration );
+                 rocotime,hocotime : out duration;
+                 verbose : in integer32 := 0 );
   procedure Black_Box_Root_Counting 
-               ( file : in file_type; nt : in integer32;
+               ( nt : in integer32; silent : in boolean;
                  p : in out DoblDobl_Complex_Laur_Systems.Laur_Sys;
                  rc : out natural32;
                  q : out DoblDobl_Complex_Laur_Systems.Laur_Sys;
                  qsols : out DoblDobl_Complex_Solutions.Solution_List;
-                 rocotime,hocotime : out duration );
+                 rocotime,hocotime : out duration;
+                 verbose : in integer32 := 0 );
   procedure Black_Box_Root_Counting 
-               ( file : in file_type; nt : in integer32;
+               ( nt : in integer32; silent : in boolean;
                  p : in out QuadDobl_Complex_Laur_Systems.Laur_Sys;
                  rc : out natural32;
                  q : out QuadDobl_Complex_Laur_Systems.Laur_Sys;
                  qsols : out QuadDobl_Complex_Solutions.Solution_List;
-                 rocotime,hocotime : out duration );
+                 rocotime,hocotime : out duration;
+                 verbose : in integer32 := 0 );
 
   -- DESCRIPTION :
   --   Wrapper to a mixed-volume computation for a Laurent polynomial system.
 
   -- ON ENTRY :
-  --   file      must be opened for output;
+  --   nt        number of tasks for polyhedral homotopy continuation,
+  --             if 0, then sequential execution;
   --   silent    if silent, then the mixed volume will not be written
   --             to screen, otherwise, if silent, then the user will
   --             be shown the mixed volume on screen;
+  --   p         a Laurent polynomial system.
+
+  -- ON RETURN :
+  --   p         may have been permuted for semi-mixed inputs;
+  --   rc        the root count is the mixed volume, equals Lenght_Of(qsols);
+  --   q         start system;
+  --   qsols     solutions of q, without zero components;
+  --   rocotime  is elapsed user cpu time for computation of the root counts;
+  --   hocotime  is elapsed user cpu time for construction of start system.
+
+  procedure Black_Box_Root_Counting 
+               ( nt : in integer32;
+                 p : in out Standard_Complex_Laur_Systems.Laur_Sys;
+                 rc : out natural32; rocos : out Link_to_String;
+                 q : out Standard_Complex_Laur_Systems.Laur_Sys;
+                 qsols : out Standard_Complex_Solutions.Solution_List;
+                 rocotime,hocotime : out duration;
+                 verbose : in integer32 := 0 );
+  procedure Black_Box_Root_Counting 
+               ( nt : in integer32;
+                 p : in out DoblDobl_Complex_Laur_Systems.Laur_Sys;
+                 rc : out natural32; rocos : out Link_to_String;
+                 q : out DoblDobl_Complex_Laur_Systems.Laur_Sys;
+                 qsols : out DoblDobl_Complex_Solutions.Solution_List;
+                 rocotime,hocotime : out duration;
+                 verbose : in integer32 := 0 );
+  procedure Black_Box_Root_Counting 
+               ( nt : in integer32;
+                 p : in out QuadDobl_Complex_Laur_Systems.Laur_Sys;
+                 rc : out natural32; rocos : out Link_to_String;
+                 q : out QuadDobl_Complex_Laur_Systems.Laur_Sys;
+                 qsols : out QuadDobl_Complex_Solutions.Solution_List;
+                 rocotime,hocotime : out duration;
+                 verbose : in integer32 := 0 );
+
+  -- DESCRIPTION :
+  --   Wrapper to a mixed-volume computation for a Laurent polynomial system.
+
+  -- ON ENTRY :
+  --   nt        number of tasks for polyhedral homotopy continuation,
+  --             if 0, then sequential execution;
+  --   p         a Laurent polynomial system.
+
+  -- ON RETURN :
+  --   p         may have been permuted for semi-mixed inputs;
+  --   rc        the root count is the mixed volume, equals Length_Of(qsols);
+  --   rocos     information about the root count, identical what the
+  --             above procedures write when silent is false;
+  --   q         start system;
+  --   qsols     solutions of q, without zero components;
+  --   rocotime  is elapsed user cpu time for computation of the root counts;
+  --   hocotime  is elapsed user cpu time for construction of start system.
+
+  procedure Black_Box_Root_Counting 
+               ( file : in file_type; nt : in integer32;
+                 p : in out Standard_Complex_Laur_Systems.Laur_Sys;
+                 rc : out natural32;
+                 q : out Standard_Complex_Laur_Systems.Laur_Sys;
+                 qsols : out Standard_Complex_Solutions.Solution_List;
+                 rocotime,hocotime : out duration;
+                 verbose : in integer32 := 0 );
+  procedure Black_Box_Root_Counting 
+               ( file : in file_type; nt : in integer32;
+                 p : in out DoblDobl_Complex_Laur_Systems.Laur_Sys;
+                 rc : out natural32;
+                 q : out DoblDobl_Complex_Laur_Systems.Laur_Sys;
+                 qsols : out DoblDobl_Complex_Solutions.Solution_List;
+                 rocotime,hocotime : out duration;
+                 verbose : in integer32 := 0 );
+  procedure Black_Box_Root_Counting 
+               ( file : in file_type; nt : in integer32;
+                 p : in out QuadDobl_Complex_Laur_Systems.Laur_Sys;
+                 rc : out natural32;
+                 q : out QuadDobl_Complex_Laur_Systems.Laur_Sys;
+                 qsols : out QuadDobl_Complex_Solutions.Solution_List;
+                 rocotime,hocotime : out duration;
+                 verbose : in integer32 := 0 );
+
+  -- DESCRIPTION :
+  --   Wrapper to a mixed-volume computation for a Laurent polynomial system,
+  --   in double, double double, or quad double precision.
+
+  -- ON ENTRY :
+  --   file      must be opened for output;
   --   nt        number of tasks for polyhedral homotopy continuation,
   --             if 0, then sequential execution;
   --   p         a Laurent polynomial system.
@@ -439,5 +773,135 @@ package Black_Box_Root_Counters is
   --   qsols     solutions of q, without zero components;
   --   rocotime  is elapsed user cpu time for computation of the root counts;
   --   hocotime  is elapsed user cpu time for construction of start system.
+
+-- PIPELINING FOR LAURENT SYSTEMS :
+
+  procedure Pipelined_Root_Counting 
+               ( nt : in integer32; silent : in boolean;
+                 p : in out Standard_Complex_Laur_Systems.Laur_Sys;
+                 rc : out natural32;
+                 q : out Standard_Complex_Laur_Systems.Laur_Sys;
+                 qsols : out Standard_Complex_Solutions.Solution_List;
+                 elaptime : out duration; verbose : in integer32 := 0 );
+  procedure Pipelined_Root_Counting 
+               ( nt : in integer32; silent : in boolean;
+                 p : in out DoblDobl_Complex_Laur_Systems.Laur_Sys;
+                 rc : out natural32;
+                 q : out DoblDobl_Complex_Laur_Systems.Laur_Sys;
+                 qsols : out DoblDobl_Complex_Solutions.Solution_List;
+                 elaptime : out duration; verbose : in integer32 := 0 );
+  procedure Pipelined_Root_Counting 
+               ( nt : in integer32; silent : in boolean;
+                 p : in out QuadDobl_Complex_Laur_Systems.Laur_Sys;
+                 rc : out natural32;
+                 q : out QuadDobl_Complex_Laur_Systems.Laur_Sys;
+                 qsols : out QuadDobl_Complex_Solutions.Solution_List;
+                 elaptime : out duration; verbose : in integer32 := 0 );
+
+  -- DESCRIPTION :
+  --   Wrapper to the pipelined polyhedral homotopies to solve
+  --   a random coefficient system for a given Laurent polynomial system,
+  --   in double, double double, or quad double precision.
+  --   No output is written to screen.
+
+  -- ON ENTRY :
+  --   nt        number of tasks for polyhedral homotopy continuation,
+  --             nt must be at least 2;
+  --   silent    if silent, then the mixed volume will not be written
+  --             to screen, otherwise, if silent, then the user will
+  --             be shown the mixed volume on screen;
+  --   p         a Laurent polynomial system;
+  --   verbose   the verbose level.
+
+  -- ON RETURN :
+  --   p         may have been permuted for semi-mixed inputs;
+  --   rc        the root count is the mixed volume, equals Length_Of(qsols);
+  --   q         start system;
+  --   qsols     solutions of q, without zero components;
+  --   elaptime  is elapsed user cpu time for the computation.
+
+  procedure Pipelined_Root_Counting 
+               ( nt : in integer32;
+                 p : in out Standard_Complex_Laur_Systems.Laur_Sys;
+                 rc : out natural32; rocos : out Link_to_String;
+                 q : out Standard_Complex_Laur_Systems.Laur_Sys;
+                 qsols : out Standard_Complex_Solutions.Solution_List;
+                 elaptime : out duration; verbose : in integer32 := 0 );
+  procedure Pipelined_Root_Counting 
+               ( nt : in integer32;
+                 p : in out DoblDobl_Complex_Laur_Systems.Laur_Sys;
+                 rc : out natural32; rocos : out Link_to_String;
+                 q : out DoblDobl_Complex_Laur_Systems.Laur_Sys;
+                 qsols : out DoblDobl_Complex_Solutions.Solution_List;
+                 elaptime : out duration; verbose : in integer32 := 0 );
+  procedure Pipelined_Root_Counting 
+               ( nt : in integer32;
+                 p : in out QuadDobl_Complex_Laur_Systems.Laur_Sys;
+                 rc : out natural32; rocos : out Link_to_String;
+                 q : out QuadDobl_Complex_Laur_Systems.Laur_Sys;
+                 qsols : out QuadDobl_Complex_Solutions.Solution_List;
+                 elaptime : out duration; verbose : in integer32 := 0 );
+
+  -- DESCRIPTION :
+  --   Wrapper to the pipelined polyhedral homotopies to solve
+  --   a random coefficient system for a given Laurent polynomial system,
+  --   in double, double double, or quad double precision.
+  --   No output is written to screen.
+
+  -- ON ENTRY :
+  --   nt        number of tasks for polyhedral homotopy continuation,
+  --             nt must be at least 2;
+  --   p         a Laurent polynomial system;
+  --   verbose   the verbose level.
+
+  -- ON RETURN :
+  --   p         may have been permuted for semi-mixed inputs;
+  --   rc        the root count is the mixed volume, equals Length_Of(qsols);
+  --   rocos     information about the root count, identical what the
+  --             above procedures write when silent is false;
+  --   q         start system;
+  --   qsols     solutions of q, without zero components;
+  --   elaptime  is elapsed user cpu time for the computation.
+
+  procedure Pipelined_Root_Counting 
+               ( file : in file_type; nt : in integer32;
+                 p : in out Standard_Complex_Laur_Systems.Laur_Sys;
+                 rc : out natural32;
+                 q : out Standard_Complex_Laur_Systems.Laur_Sys;
+                 qsols : out Standard_Complex_Solutions.Solution_List;
+                 elaptime : out duration; verbose : in integer32 := 0 );
+  procedure Pipelined_Root_Counting 
+               ( file : in file_type; nt : in integer32;
+                 p : in out DoblDobl_Complex_Laur_Systems.Laur_Sys;
+                 rc : out natural32;
+                 q : out DoblDobl_Complex_Laur_Systems.Laur_Sys;
+                 qsols : out DoblDobl_Complex_Solutions.Solution_List;
+                 elaptime : out duration; verbose : in integer32 := 0 );
+  procedure Pipelined_Root_Counting 
+               ( file : in file_type; nt : in integer32;
+                 p : in out QuadDobl_Complex_Laur_Systems.Laur_Sys;
+                 rc : out natural32;
+                 q : out QuadDobl_Complex_Laur_Systems.Laur_Sys;
+                 qsols : out QuadDobl_Complex_Solutions.Solution_List;
+                 elaptime : out duration; verbose : in integer32 := 0 );
+
+  -- DESCRIPTION :
+  --   Wrapper to the pipelined polyhedral homotopies to solve
+  --   a random coefficient system for a given Laurent polynomial system,
+  --   in double, double double, or quad double precision.
+  --   Output is written to file.
+
+  -- ON ENTRY :
+  --   file      must be opened for output;
+  --   nt        number of tasks for polyhedral homotopy continuation,
+  --             nt must be at least 2;
+  --   p         a Laurent polynomial system.
+
+  -- ON RETURN :
+  --   p         may have been permuted for semi-mixed inputs;
+  --   rc        the root count is the mixed volume, equals Lenght_Of(qsols);
+  --   q         start system;
+  --   qsols     solutions of q, without zero components;
+  --   elaptime  is elapsed user cpu time for the computation.
 
 end Black_Box_Root_Counters;

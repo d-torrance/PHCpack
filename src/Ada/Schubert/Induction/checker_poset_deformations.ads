@@ -22,7 +22,7 @@ package Checker_Poset_Deformations is
   procedure Track_Path_in_Poset
               ( file : in file_type; n,k : in integer32; ps : in Poset;
                 path : in Array_of_Nodes; count : in integer32;
-                verify,minrep : in boolean;
+                verify,minrep,tosqr : in boolean;
                 cond : in Standard_Natural_VecVecs.VecVec;
                 vf : in Standard_Complex_VecMats.VecMat;
                 mf : in out Standard_Complex_Matrices.Matrix;
@@ -31,7 +31,7 @@ package Checker_Poset_Deformations is
   procedure Track_Path_in_Poset
               ( file : in file_type; n,k : in integer32; ps : in Poset;
                 path : in Array_of_Nodes; count : in integer32;
-                verify,minrep : in boolean;
+                verify,minrep,tosqr : in boolean;
                 cond : in Standard_Natural_VecVecs.VecVec;
                 vf : in DoblDobl_Complex_VecMats.VecMat;
                 mf : in out DoblDobl_Complex_Matrices.Matrix;
@@ -40,7 +40,7 @@ package Checker_Poset_Deformations is
   procedure Track_Path_in_Poset
               ( file : in file_type; n,k : in integer32; ps : in Poset;
                 path : in Array_of_Nodes; count : in integer32;
-                verify,minrep : in boolean;
+                verify,minrep,tosqr : in boolean;
                 cond : in Standard_Natural_VecVecs.VecVec;
                 vf : in QuadDobl_Complex_VecMats.VecMat;
                 mf : in out QuadDobl_Complex_Matrices.Matrix;
@@ -61,6 +61,7 @@ package Checker_Poset_Deformations is
   --   count    number of the path;
   --   verify   flag to indicate if diagnostic verification is needed;
   --   minrep   to use a more efficient problem formulation;
+  --   tosqr    to square the overdetermined homotopies;
   --   cond     intersection conditions for the general fixed flags;
   --   vf       coordinates of general flags to keep fixed;
   --   mf       coordinates of the moving flag,
@@ -74,9 +75,9 @@ package Checker_Poset_Deformations is
   --            gives no solution, also true if tolerance is not met.
 
   procedure Track_Path_in_Poset
-              ( file : in file_type; n,k : in integer32; ps : in Poset;
+              ( file : in file_type; n,k,nt : in integer32; ps : in Poset;
                 path : in Array_of_Nodes; count : in integer32;
-                verify,minrep : in boolean;
+                verify,minrep,tosqr : in boolean;
                 cond : in Standard_Natural_VecVecs.VecVec;
                 vf : in Standard_Complex_VecMats.VecMat;
                 mf : in out Standard_Complex_Matrices.Matrix;
@@ -84,9 +85,9 @@ package Checker_Poset_Deformations is
                 sols : out Standard_Complex_Solutions.Solution_List;
                 tol : in double_float; unhappy : out boolean );
   procedure Track_Path_in_Poset
-              ( file : in file_type; n,k : in integer32; ps : in Poset;
+              ( file : in file_type; n,k,nt : in integer32; ps : in Poset;
                 path : in Array_of_Nodes; count : in integer32;
-                verify,minrep : in boolean;
+                verify,minrep,tosqr : in boolean;
                 cond : in Standard_Natural_VecVecs.VecVec;
                 vf : in DoblDobl_Complex_VecMats.VecMat;
                 mf : in out DoblDobl_Complex_Matrices.Matrix;
@@ -94,9 +95,9 @@ package Checker_Poset_Deformations is
                 sols : out DoblDobl_Complex_Solutions.Solution_List;
                 tol : in double_float; unhappy : out boolean );
   procedure Track_Path_in_Poset
-              ( file : in file_type; n,k : in integer32; ps : in Poset;
+              ( file : in file_type; n,k,nt : in integer32; ps : in Poset;
                 path : in Array_of_Nodes; count : in integer32;
-                verify,minrep : in boolean;
+                verify,minrep,tosqr : in boolean;
                 cond : in Standard_Natural_VecVecs.VecVec;
                 vf : in QuadDobl_Complex_VecMats.VecMat;
                 mf : in out QuadDobl_Complex_Matrices.Matrix;
@@ -114,11 +115,13 @@ package Checker_Poset_Deformations is
   --   file     for intermediate output and diagnostics;
   --   n        dimension of the ambient space, number of black checkers;
   --   k        dimension of the plane, number of white checkers;
+  --   nt       number of tasks, if zero, then no multitasking;
   --   ps       checker poset for one game;
   --   path     path of nodes in the poset;
   --   count    number of the path;
   --   verify   flag to indicate is diagnostic verification is needed;
   --   minrep   to use a more efficient problem formulation;
+  --   tosqr    to square the overdetermined homotopies;
   --   cond     intersection conditions for the general fixed flags;
   --   vf       coordinates of general flags to keep fixed;
   --   mf       coordinates of the moving flag,
@@ -134,9 +137,9 @@ package Checker_Poset_Deformations is
   --            and gives no solution, true also if tolerance is not met.
 
   procedure Track_Path_in_Poset
-              ( n,k : in integer32; ps : in Poset;
+              ( n,k,nt : in integer32; ps : in Poset;
                 path : in Array_of_Nodes; count : in integer32;
-                minrep : in boolean;
+                minrep,tosqr : in boolean;
                 cond : in Standard_Natural_VecVecs.VecVec;
                 vf : in Standard_Complex_VecMats.VecMat;
                 mf : in out Standard_Complex_Matrices.Matrix;
@@ -144,9 +147,9 @@ package Checker_Poset_Deformations is
                 sols : out Standard_Complex_Solutions.Solution_List;
                 tol : in double_float; unhappy : out boolean );
   procedure Track_Path_in_Poset
-              ( n,k : in integer32; ps : in Poset;
+              ( n,k,nt : in integer32; ps : in Poset;
                 path : in Array_of_Nodes; count : in integer32;
-                minrep : in boolean;
+                minrep,tosqr : in boolean;
                 cond : in Standard_Natural_VecVecs.VecVec;
                 vf : in DoblDobl_Complex_VecMats.VecMat;
                 mf : in out DoblDobl_Complex_Matrices.Matrix;
@@ -154,9 +157,9 @@ package Checker_Poset_Deformations is
                 sols : out DoblDobl_Complex_Solutions.Solution_List;
                 tol : in double_float; unhappy : out boolean );
   procedure Track_Path_in_Poset
-              ( n,k : in integer32; ps : in Poset;
+              ( n,k,nt : in integer32; ps : in Poset;
                 path : in Array_of_Nodes; count : in integer32;
-                minrep : in boolean;
+                minrep,tosqr : in boolean;
                 cond : in Standard_Natural_VecVecs.VecVec;
                 vf : in QuadDobl_Complex_VecMats.VecMat;
                 mf : in out QuadDobl_Complex_Matrices.Matrix;
@@ -173,10 +176,12 @@ package Checker_Poset_Deformations is
   -- ON ENTRY :
   --   n        dimension of the ambient space, number of black checkers;
   --   k        dimension of the plane, number of white checkers;
+  --   nt       number of tasks, if zero, then no multitasking;
   --   ps       checker poset for one game;
   --   path     path of nodes in the poset;
   --   count    number of the path;
   --   minrep   to use a more efficient problem formulation;
+  --   tosqr    to square the overdetermined homotopies;
   --   cond     intersection conditions for the general fixed flags;
   --   vf       coordinates of general flags to keep fixed;
   --   mf       coordinates of the moving flag,
@@ -192,22 +197,22 @@ package Checker_Poset_Deformations is
   --            and gives no solution, true also if tolerance is not met.
 
   procedure Track_All_Paths_in_Poset
-              ( file : in file_type; n,k : in integer32; ps : in Poset;
-                verify,minrep : in boolean;
+              ( file : in file_type; n,k,nt : in integer32; ps : in Poset;
+                verify,minrep,tosqr : in boolean;
                 cond : in Standard_Natural_VecVecs.VecVec;
                 vf : in Standard_Complex_VecMats.VecMat;
                 tol : in double_float;
                 sols : out Standard_Complex_Solutions.Solution_List );
   procedure Track_All_Paths_in_Poset
-              ( file : in file_type; n,k : in integer32; ps : in Poset;
-                verify,minrep : in boolean;
+              ( file : in file_type; n,k,nt : in integer32; ps : in Poset;
+                verify,minrep,tosqr : in boolean;
                 cond : in Standard_Natural_VecVecs.VecVec;
                 vf : in DoblDobl_Complex_VecMats.VecMat;
                 tol : in double_float;
                 sols : out DoblDobl_Complex_Solutions.Solution_List );
   procedure Track_All_Paths_in_Poset
-              ( file : in file_type; n,k : in integer32; ps : in Poset;
-                verify,minrep : in boolean;
+              ( file : in file_type; n,k,nt : in integer32; ps : in Poset;
+                verify,minrep,tosqr : in boolean;
                 cond : in Standard_Natural_VecVecs.VecVec;
                 vf : in QuadDobl_Complex_VecMats.VecMat;
                 tol : in double_float;
@@ -222,9 +227,11 @@ package Checker_Poset_Deformations is
   --   file     for intermediate output and diagnostics;
   --   n        dimension of the ambient space, number of black checkers;
   --   k        dimension of the plane, number of white checkers;
+  --   nt       number of tasks, if zero, then no multitasking;
   --   ps       checker poset for one game;
   --   verify   flag to indicate if diagnostic verification is needed;
   --   minrep   to use a more efficient problem formulation;
+  --   tosqr    to square the overdetermined homotopies;
   --   cond     intersection conditions for the general fixed flags;
   --   vf       coordinates of general flags to keep fixed;
   --   tol      tolerance on residuals to decide failure.
@@ -233,27 +240,27 @@ package Checker_Poset_Deformations is
   --   sols     all solutions at the end of the paths.
 
   procedure Track_All_Paths_in_Poset
-              ( n,k : in integer32; ps : in Poset;
+              ( n,k,nt : in integer32; ps : in Poset;
                 child : in Standard_Natural_Vectors.Vector;
-                minrep : in boolean;
+                minrep,tosqr : in boolean;
                 cond : in Standard_Natural_VecVecs.VecVec;
                 vf : in Standard_Complex_VecMats.VecMat;
                 tol : in double_float;
                 start : in Standard_Complex_Solutions.Solution_List;
                 sols : out Standard_Complex_Solutions.Solution_List );
   procedure Track_All_Paths_in_Poset
-              ( n,k : in integer32; ps : in Poset;
+              ( n,k,nt : in integer32; ps : in Poset;
                 child : in Standard_Natural_Vectors.Vector;
-                minrep : in boolean;
+                minrep,tosqr : in boolean;
                 cond : in Standard_Natural_VecVecs.VecVec;
                 vf : in DoblDobl_Complex_VecMats.VecMat;
                 tol : in double_float;
                 start : in DoblDobl_Complex_Solutions.Solution_List;
                 sols : out DoblDobl_Complex_Solutions.Solution_List );
   procedure Track_All_Paths_in_Poset
-              ( n,k : in integer32; ps : in Poset;
+              ( n,k,nt : in integer32; ps : in Poset;
                 child : in Standard_Natural_Vectors.Vector;
-                minrep : in boolean;
+                minrep,tosqr : in boolean;
                 cond : in Standard_Natural_VecVecs.VecVec;
                 vf : in QuadDobl_Complex_VecMats.VecMat;
                 tol : in double_float;
@@ -270,10 +277,12 @@ package Checker_Poset_Deformations is
   -- ON ENTRY :
   --   n        dimension of the ambient space, number of black checkers;
   --   k        dimension of the plane, number of white checkers;
+  --   nt       number of tasks, if zero, then no multitasking;
   --   ps       checker poset for one game;
   --   child    conditions on the child for which the start solutions
   --            are provided and which should match leaves of ps;
   --   minrep   to use a more efficient problem formulation;
+  --   tosqr    to square the overdetermined homotopies;
   --   cond     intersection conditions for the general fixed flags;
   --   vf       coordinates of general flags to keep fixed;
   --   start    contains solutions of the previous level, transformed
@@ -284,27 +293,27 @@ package Checker_Poset_Deformations is
   --   sols     all solutions at the end of the paths.
 
   procedure Track_All_Paths_in_Poset
-              ( file : in file_type; n,k : in integer32; ps : in Poset;
+              ( file : in file_type; n,k,nt : in integer32; ps : in Poset;
                 child : in Standard_Natural_Vectors.Vector;
-                verify,minrep : in boolean;
+                verify,minrep,tosqr : in boolean;
                 cond : in Standard_Natural_VecVecs.VecVec;
                 vf : in Standard_Complex_VecMats.VecMat;
                 tol : in double_float;
                 start : in Standard_Complex_Solutions.Solution_List;
                 sols : out Standard_Complex_Solutions.Solution_List );
   procedure Track_All_Paths_in_Poset
-              ( file : in file_type; n,k : in integer32; ps : in Poset;
+              ( file : in file_type; n,k,nt : in integer32; ps : in Poset;
                 child : in Standard_Natural_Vectors.Vector;
-                verify,minrep : in boolean;
+                verify,minrep,tosqr : in boolean;
                 cond : in Standard_Natural_VecVecs.VecVec;
                 vf : in DoblDobl_Complex_VecMats.VecMat;
                 tol : in double_float;
                 start : in DoblDobl_Complex_Solutions.Solution_List;
                 sols : out DoblDobl_Complex_Solutions.Solution_List );
   procedure Track_All_Paths_in_Poset
-              ( file : in file_type; n,k : in integer32; ps : in Poset;
+              ( file : in file_type; n,k,nt : in integer32; ps : in Poset;
                 child : in Standard_Natural_Vectors.Vector;
-                verify,minrep : in boolean;
+                verify,minrep,tosqr : in boolean;
                 cond : in Standard_Natural_VecVecs.VecVec;
                 vf : in QuadDobl_Complex_VecMats.VecMat;
                 tol : in double_float;
@@ -323,11 +332,13 @@ package Checker_Poset_Deformations is
   --            if omitted, then there is no intermediate output;
   --   n        dimension of the ambient space, number of black checkers;
   --   k        dimension of the plane, number of white checkers;
+  --   nt       number of tasks, if zero, then no multitasking;
   --   ps       checker poset for one game;
   --   child    conditions on the child for which the start solutions
   --            are provided and which should match leaves of ps;
   --   verify   flag to indicate whether diagnostic verification is needed;
   --   minrep   to use a more efficient problem formulation;
+  --   tosqr    to square the overdetermined homotopies;
   --   cond     intersection conditions for the general fixed flags;
   --   vf       coordinates of general flags to keep fixed;
   --   start    contains solutions of the previous level, transformed

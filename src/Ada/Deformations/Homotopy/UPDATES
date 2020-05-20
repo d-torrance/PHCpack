@@ -1,3 +1,91 @@
+Fri 24 Apr 2020 : updated hyperplane_solution_scaling for m-homogenization.
+
+Thu 5 Mar 2020 : new package artificial_parameter_homotopy_io to prompt
+  user for the data in an artificial parameter homotopy.
+  New test procedure ts_homcnv to test convolution circuits for homotopies.
+
+Sat 17 Aug 2019 : added affine coordinate transformations for solutions in
+  multi-homogeneous coordinates, to multi_projective_transformations.
+  Extended multi_projective_transformations and affine_transformations
+  with transformation for multi-homogeneous solution lists and systems.
+  
+Fri 16 Aug 2019 : extended hyperplane solution_scaling with scale procedures
+  as defined by the multi-homogeneous coordinates.
+
+Thu 15 Aug 2019 : new package multi_projective_transformations, with code
+  from ts_multproj, extended with versions for double double and quad double
+  precisions, with added tests in ts_multproj.  Moved code from ts_multproj
+  and multi_projective_transformations into interactive read functions of
+  the package partitions_of_sets_of_unknowns_io.  Extended the package
+  multi_projective_transformations with functions with wrap the homogenization
+  and the adding of the linear equations.  Fixed some compilation errors in
+  multi_projective_transformations.adb.
+
+Wed 14 Aug 2019 : new test procedure ts_multproj.adb to develop the 
+  multi-homogeneous projective transformations.
+  Added the linear equations to ts_multproj.adb.
+
+Fri 9 Aug 2019 : new package affine_transformations to turn systems in
+  homogeneous coordinates back to affine coordinates.
+
+Sun 4 Aug 2019 : new package hyperplane_solution_scaling with code from
+  the test procedure ts_scalplane.  Added double double and quad double
+  versions to hyperplane_solution_scaling, tested by ts_scalplane.
+
+Fri 2 Aug 2019 : removed use clauses out of projective_transformations.adb
+  for compiler warnings.  Patched the degree of a polynomial computation
+  in projective_transformations.adb.
+
+Wed 31 Jul 2019 : extended the standard_coefficient_homotopy with functions
+  to get the coefficients of the stored homotopy.
+  Fixed order of p and q in functions in standard_coefficient_homotopy.adb.
+  Updated {dobldobl,quaddobl}_coefficient_homotopy with same extensions.
+
+Tue 30 Jul 2019 : new test procedure ts_scalplane to experiment with the
+  scaling of coefficient polynomial systems in homogeneous coordinates.
+  Prepared homogenization for the addition of double double and quad double
+  versions of the exported operations by the package.  Extended homogenization.
+
+Thu 20 Jun 2019 : added verbose level in drivers_for_homotopy_creation.
+
+Wed 19 Jun 2019 : added the verbose level to the top level drivers
+  in drivers_for_scaling and driver_for_reduction.
+
+Thu 13 Jun 2019 : added the verbose level to mainscal, mainred, mainred2,
+  and mainred4.
+
+Fri 22 Sep 2017 : added main drivers for double double and quad doubles
+  to drivers_for_reduction.  New procedures mainred2 and mainred4 to be
+  called by the dispatch procedure, which define phc -d2 and phc -d4.
+
+Thu 21 Sep 2017 : used the standard_system_readers in mainred.adb.
+  Removed the total_degree function out of reduction_of_polynomial_systems,
+  which changed drivers_for_reduction.adb.  To drivers_for_reduction,
+  added drivers in double double and quad double precision.
+
+Wed 20 Sep 2017 : updated drivers_for_reduction to prepare for the inclusion
+  of drivers for double double and quad double precision.
+
+Tue 19 Sep 2017 : moved the with standard_complex_linear_solvers from
+  specification to body in standard_linear_reduction.
+  New packages dobldobl_linear_reduction and quaddobl_linear_reduction,
+  applied in reduction_of_polynomial_systems.
+
+Thu 14 Sep 2017 : new package standard_linear_reduction with code factored
+  out of the package reduction_of_polynomial_systems.adb.
+
+Sun 6 Aug 2017 : extended polynomial_drops with procedures for Laurent
+  polynomials and Laurent polynomial systems.
+
+Tue 20 Jun 2017 : new packages {standard,dobldobl,quaddobl}_embed_laurentials
+  for the cascade homotopies to accept Laurent systems.
+
+Fri 13 May 2016 : refixed bug in {standard, dobldobl, quaddobl}_homotopy.adb
+  in the creation of a natural homotopy, (nv-1,nv) instead of (nv,nv).
+
+Wed 11 May 2016 : fixed bug in {standard, dobldobl, quaddobl}_homotopy.adb
+  in the creation of a natural parameter homotopy.
+
 Tue 15 Mar 2016 : in drivers_for_homotopy_creation.adb, fixed setting of
   the parameter deci when leaving the homotopy creation for Laurent systems.
 

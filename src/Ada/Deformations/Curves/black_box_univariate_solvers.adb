@@ -19,7 +19,6 @@ with Multprec_Complex_Vectors_io;      use Multprec_Complex_Vectors_io;
 with Standard_Random_Vectors;          use Standard_Random_Vectors;
 with DoblDobl_Random_Vectors;          use DoblDobl_Random_Vectors;
 with QuadDobl_Random_Vectors;          use QuadDobl_Random_Vectors;
-with Multprec_Random_Vectors;          use Multprec_Random_Vectors;
 with Multprec_Complex_Vector_Tools;
 with Standard_Complex_Polynomials_io;  use Standard_Complex_Polynomials_io;
 with DoblDobl_Complex_Polynomials_io;  use DoblDobl_Complex_Polynomials_io;
@@ -47,7 +46,7 @@ package body Black_Box_Univariate_Solvers is
     sol : Solution(1);
 
   begin
-    sol.t := Standard_Complex_Numbers.Create(1.0);
+    sol.t := Standard_Complex_Numbers.Create(0.0);
     sol.m := 1;
     sol.v(1) := z;
     sol.err := 0.0;
@@ -67,7 +66,7 @@ package body Black_Box_Univariate_Solvers is
     sol : Solution(1);
 
   begin
-    sol.t := DoblDobl_Complex_Numbers.Create(integer(1));
+    sol.t := DoblDobl_Complex_Numbers.Create(integer(0));
     sol.m := 1;
     sol.v(1) := z;
     sol.err := Double_Double_Numbers.create(0.0);
@@ -87,7 +86,7 @@ package body Black_Box_Univariate_Solvers is
     sol : Solution(1);
 
   begin
-    sol.t := QuadDobl_Complex_Numbers.Create(integer(1));
+    sol.t := QuadDobl_Complex_Numbers.Create(integer(0));
     sol.m := 1;
     sol.v(1) := z;
     sol.err := Quad_Double_Numbers.create(0.0);
@@ -107,7 +106,7 @@ package body Black_Box_Univariate_Solvers is
     sol : Solution(1);
 
   begin
-    sol.t := Multprec_Complex_Numbers.Create(integer(1));
+    sol.t := Multprec_Complex_Numbers.Create(integer(0));
     sol.m := 1;
     Multprec_Complex_Numbers.Copy(z,sol.v(1));
     sol.err := Multprec_Floating_Numbers.create(0.0);
@@ -129,7 +128,7 @@ package body Black_Box_Univariate_Solvers is
 
   begin
     for i in z'range loop
-      sol.t := Standard_Complex_Numbers.Create(1.0);
+      sol.t := Standard_Complex_Numbers.Create(0.0);
       sol.m := 1;
       sol.v(1) := z(i);
       sol.err := err(i);
@@ -152,7 +151,7 @@ package body Black_Box_Univariate_Solvers is
 
   begin
     for i in z'range loop
-      sol.t := DoblDobl_Complex_Numbers.Create(integer(1));
+      sol.t := DoblDobl_Complex_Numbers.Create(integer(0));
       sol.m := 1;
       sol.v(1) := z(i);
       sol.err := Double_Double_Numbers.create(err(i));
@@ -175,7 +174,7 @@ package body Black_Box_Univariate_Solvers is
 
   begin
     for i in z'range loop
-      sol.t := QuadDobl_Complex_Numbers.Create(integer(1));
+      sol.t := QuadDobl_Complex_Numbers.Create(integer(0));
       sol.m := 1;
       sol.v(1) := z(i);
       sol.err := Quad_Double_Numbers.create(err(i));
@@ -198,7 +197,7 @@ package body Black_Box_Univariate_Solvers is
 
   begin
     for i in z'range loop
-      sol.t := Multprec_Complex_Numbers.Create(integer(1));
+      sol.t := Multprec_Complex_Numbers.Create(integer(0));
       sol.m := 1;
       Multprec_Complex_Numbers.Copy(z(i),sol.v(1));
       Multprec_Floating_Numbers.Copy(err(i),sol.err);
@@ -317,25 +316,80 @@ package body Black_Box_Univariate_Solvers is
     "------------------------------------------------------------------------");
   end Write_Results;
 
+  procedure Standard_Compute_Roots
+              ( p : in Standard_Complex_Vectors.Vector;
+                z : out Standard_Complex_Vectors.Vector;
+                err,rco,res : out Standard_Floating_Vectors.Vector;
+                fail : out boolean ) is
+
+    use Standard_Durand_Kerner;
+
+    deg : constant integer32 := p'last;
+    max : constant natural32 := 10*natural32(deg);
+    eps : constant double_float := 1.0E-12;
+    r : Standard_Complex_Vectors.Vector(1..deg);
+    dp : constant Standard_Complex_Vectors.Vector(0..deg-1) := Derivative(p);
+    nb : natural32 := 0;
+
+  begin
+    z := Random_Vector(1,deg);
+    Silent_Durand_Kerner(p,z,r,max,eps,nb,fail);
+    Newton(p,dp,z,err,rco,res);
+  end Standard_Compute_Roots;
+
+  procedure DoblDobl_Compute_Roots
+              ( p : in DoblDobl_Complex_Vectors.Vector;
+                z : out DoblDobl_Complex_Vectors.Vector;
+                err,rco,res : out Standard_Floating_Vectors.Vector;
+                fail : out boolean ) is
+
+    use DoblDobl_Durand_Kerner;
+  
+    deg : constant integer32 := p'last;
+    max : constant natural32 := 10*natural32(deg);
+    eps : constant double_float := 1.0E-24;
+    r : DoblDobl_Complex_Vectors.Vector(1..deg);
+    dp : constant DoblDobl_Complex_Vectors.Vector(0..deg-1) := Derivative(p);
+    nb : natural32 := 0;
+
+  begin
+    z := Random_Vector(1,deg);
+    Silent_Durand_Kerner(p,z,r,max,eps,nb,fail);
+    Newton(p,dp,z,err,rco,res);
+  end DoblDobl_Compute_Roots;
+
+  procedure QuadDobl_Compute_Roots
+              ( p : in QuadDobl_Complex_Vectors.Vector;
+                z : out QuadDobl_Complex_Vectors.Vector;
+                err,rco,res : out Standard_Floating_Vectors.Vector;
+                fail : out boolean ) is
+
+    use QuadDobl_Durand_Kerner;
+  
+    deg : constant integer32 := p'last;
+    max : constant natural32 := 10*natural32(deg);
+    eps : constant double_float := 1.0E-48;
+    r : QuadDobl_Complex_Vectors.Vector(1..deg);
+    dp : constant QuadDobl_Complex_Vectors.Vector(0..deg-1) := Derivative(p);
+    nb : natural32 := 0;
+
+  begin
+    z := Random_Vector(1,deg);
+    Silent_Durand_Kerner(p,z,r,max,eps,nb,fail);
+    Newton(p,dp,z,err,rco,res);
+  end QuadDobl_Compute_Roots;
+
   procedure Standard_Find_Roots
               ( d : in integer32;
                 cp : in Standard_Complex_Vectors.Vector;
                 sols : out Standard_Complex_Solutions.Solution_List ) is
 
-    use Standard_Durand_Kerner;
-
-    max : constant natural32 := 10*natural32(d);
-    eps : constant double_float := 1.0E-13;
-    z,r : Standard_Complex_Vectors.Vector(1..d);
-    dcp : constant Standard_Complex_Vectors.Vector(0..d-1) := Derivative(cp);
+    z : Standard_Complex_Vectors.Vector(1..d);
     err,rco,res : Standard_Floating_Vectors.Vector(z'range);
-    nb : natural32;
     fail : boolean;
 
   begin
-    z := Random_Vector(1,d);
-    Silent_Durand_Kerner(cp,z,r,max,eps,nb,fail);
-    Newton(cp,dcp,z,err,rco,res);
+    Standard_Compute_Roots(cp,z,err,rco,res,fail);
     sols := Create_Solution_List(z,err,rco,res);
   end Standard_Find_Roots;
 
@@ -344,20 +398,12 @@ package body Black_Box_Univariate_Solvers is
                 cp : in DoblDobl_Complex_Vectors.Vector;
                 sols : out DoblDobl_Complex_Solutions.Solution_List ) is
 
-    use DoblDobl_Durand_Kerner;
-  
-    max : constant natural32 := 10*natural32(d);
-    eps : constant double_float := 1.0E-28;
-    z,r : DoblDobl_Complex_Vectors.Vector(1..d);
-    dcp : constant DoblDobl_Complex_Vectors.Vector(0..d-1) := Derivative(cp);
+    z : DoblDobl_Complex_Vectors.Vector(1..d);
     err,rco,res : Standard_Floating_Vectors.Vector(z'range);
-    nb : natural32;
     fail : boolean;
 
   begin
-    z := Random_Vector(1,d);
-    Silent_Durand_Kerner(cp,z,r,max,eps,nb,fail);
-    Newton(cp,dcp,z,err,rco,res);
+    DoblDobl_Compute_Roots(cp,z,err,rco,res,fail);
     sols := Create_Solution_List(z,err,rco,res);
   end DoblDobl_Find_Roots;
 
@@ -366,20 +412,12 @@ package body Black_Box_Univariate_Solvers is
                 cp : in QuadDobl_Complex_Vectors.Vector;
                 sols : out QuadDobl_Complex_Solutions.Solution_List ) is
 
-    use QuadDobl_Durand_Kerner;
-  
-    max : constant natural32 := 10*natural32(d);
-    eps : constant double_float := 1.0E-28;
-    z,r : QuadDobl_Complex_Vectors.Vector(1..d);
-    dcp : constant QuadDobl_Complex_Vectors.Vector(0..d-1) := Derivative(cp);
+    z : QuadDobl_Complex_Vectors.Vector(1..d);
     err,rco,res : Standard_Floating_Vectors.Vector(z'range);
-    nb : natural32 := 0;
     fail : boolean;
 
   begin
-    z := Random_Vector(1,d);
-    Silent_Durand_Kerner(cp,z,r,max,eps,nb,fail);
-    Newton(cp,dcp,z,err,rco,res);
+    QuadDobl_Compute_Roots(cp,z,err,rco,res,fail);
     sols := Create_Solution_List(z,err,rco,res);
   end QuadDobl_Find_Roots;
 
@@ -388,7 +426,7 @@ package body Black_Box_Univariate_Solvers is
               return Multprec_Complex_Vectors.Vector is
 
     res : Multprec_Complex_Vectors.Vector(first..last);
-    stc : Standard_Complex_Vectors.Vector(first..last)
+    stc : constant Standard_Complex_Vectors.Vector(first..last)
         := Random_Vector(first,last);
     mpre,mpim : Multprec_Floating_Numbers.Floating_Number;
 
@@ -431,6 +469,7 @@ package body Black_Box_Univariate_Solvers is
     Silent_Durand_Kerner(cp,z,r,max,eps,nb,fail);
     Newton(cp,dcp,z,err,rco,res);
     sols := Create_Solution_List(z,err,rco,res);
+    Multprec_Floating_Numbers.Clear(eps);
     Multprec_Complex_Vectors.Clear(z);
     Multprec_Complex_Vectors.Clear(r);
   end Multprec_Find_Roots;
@@ -543,6 +582,7 @@ package body Black_Box_Univariate_Solvers is
     Write_Results(file,nb,z,r);
     Newton(cp,dcp,z,err,rco,res);
     sols := Create_Solution_List(z,err,rco,res);
+    Multprec_Floating_Numbers.Clear(eps);
     Multprec_Complex_Vectors.Clear(z);
     Multprec_Complex_Vectors.Clear(r);
   end Multprec_Find_Roots;

@@ -8,11 +8,11 @@
 
 #ifdef compilewgpp
 extern "C" void adainit( void );
-extern "C" int _ada_use_c2phc ( int task, int *a, int *b, double *c );
+extern "C" int _ada_use_c2phc4c ( int task, int *a, int *b, double *c );
 extern "C" void adafinal( void );
 #else
 extern void adainit( void );
-extern int _ada_use_c2phc ( int task, int *a, int *b, double *c );
+extern int _ada_use_c2phc4c ( int task, int *a, int *b, double *c );
 extern void adafinal( void );
 #endif
 
@@ -42,6 +42,24 @@ int embed_quaddobl_system ( int d );
  * DESCRIPTION :
  *   Replaces the system in the container for systems in quad double
  *   precision with its embedding of dimension d. */
+
+int embed_standard_Laurent_system ( int d );
+/*
+ * DESCRIPTION :
+ *   Replaces the system in the container for Laurent systems in standard
+ *   double precision with its embedding of dimension d. */
+
+int embed_dobldobl_Laurent_system ( int d );
+/*
+ * DESCRIPTION :
+ *   Replaces the system in the container for Laurent systems in double
+ *   double precision with its embedding of dimension d. */
+
+int embed_quaddobl_Laurent_system ( int d );
+/*
+ * DESCRIPTION :
+ *   Replaces the system in the container for Laurent systems in quad
+ *   double precision with its embedding of dimension d. */
 
 int read_witness_set ( int *n, int *dim, int *deg );
 /*
@@ -132,6 +150,105 @@ int read_quaddobl_witness_set_from_file
  *   dim      dimension of the solution set;
  *   deg      degree of the solution set. */
 
+int read_standard_Laurent_witness_set ( int *n, int *dim, int *deg );
+/*
+ * DESCRIPTION :
+ *   The user is prompted to give an embedded Laurent system with solutions,
+ *   which will be parsed into standard double precision.
+ *   If all goes well, on return, the standard systems container
+ *   holds an embedded system with corresponding solutions in the
+ *   standard solutions container.
+ *
+ * ON RETURN :
+ *   n        ambient dimension, i.e.: total number of variables;
+ *   dim      dimension of the solution set;
+ *   deg      degree of the solution set.  */
+
+int read_dobldobl_Laurent_witness_set ( int *n, int *dim, int *deg );
+/*
+ * DESCRIPTION :
+ *   The user is prompted to give an embedded Laurent system with solutions,
+ *   which will be parsed into double double precision.
+ *   If all goes well, on return, the dobldobl systems container
+ *   holds an embedded system with corresponding solutions in the
+ *   dobldobl solutions container.
+ *
+ * ON RETURN :
+ *   n        ambient dimension, i.e.: total number of variables;
+ *   dim      dimension of the solution set;
+ *   deg      degree of the solution set.  */
+
+int read_quaddobl_Laurent_witness_set ( int *n, int *dim, int *deg );
+/*
+ * DESCRIPTION :
+ *   The user is prompted to give an embedded Laurent system with solutions,
+ *   which will be parsed into quad double precision.
+ *   If all goes well, on return, the quaddobl systems container
+ *   holds an embedded system with corresponding solutions in the
+ *   quaddobl solutions container.
+ *
+ * ON RETURN :
+ *   n        ambient dimension, i.e.: total number of variables;
+ *   dim      dimension of the solution set;
+ *   deg      degree of the solution set.  */
+
+int read_standard_Laurent_witness_set_from_file
+ ( int m, char *s, int *n, int *dim, int *deg );
+/*
+ * DESCRIPTION :
+ *   Reads a witness set defined by a Laurent system from file, 
+ *   parsing the coefficients in standard double precision.
+ *   The system is stored in the container for Laurent systems
+ *   in standard double precision and the corresonding solutions in
+ *   the container for solutions in double double precision.
+ *
+ * ON ENTRY :
+ *   m        number of characters in the string s;
+ *   s        name of the file where the witness set is stored.
+ *
+ * ON RETURN :
+ *   n        ambient dimension, i.e.: total number of variables;
+ *   dim      dimension of the solution set;
+ *   deg      degree of the solution set. */
+
+int read_dobldobl_Laurent_witness_set_from_file
+ ( int m, char *s, int *n, int *dim, int *deg );
+/*
+ * DESCRIPTION :
+ *   Reads a witness set defined by a Laurent system from file, 
+ *   parsing the coefficients in double double precision.
+ *   The system is stored in the container for Laurent systems
+ *   in quad double precision and the corresonding solutions in
+ *   the container for solutions in double double precision.
+ *
+ * ON ENTRY :
+ *   m        number of characters in the string s;
+ *   s        name of the file where the witness set is stored.
+ *
+ * ON RETURN :
+ *   n        ambient dimension, i.e.: total number of variables;
+ *   dim      dimension of the solution set;
+ *   deg      degree of the solution set. */
+
+int read_quaddobl_Laurent_witness_set_from_file
+ ( int m, char *s, int *n, int *dim, int *deg );
+/*
+ * DESCRIPTION :
+ *   Reads a witness set defined by a Laurent system from file, 
+ *   parsing the coefficients in quad double precision.
+ *   The system is stored in the container for Laurent systems
+ *   in quad double precision and the corresonding solutions in
+ *   the container for solutions in quad double precision.
+ *
+ * ON ENTRY :
+ *   m        number of characters in the string s;
+ *   s        name of the file where the witness set is stored.
+ *
+ * ON RETURN :
+ *   n        ambient dimension, i.e.: total number of variables;
+ *   dim      dimension of the solution set;
+ *   deg      degree of the solution set. */
+
 int write_witness_set_to_file ( int m, char *s );
 /*
  * DESCRIPTION :
@@ -182,7 +299,7 @@ int read_a_witness_set ( int k, int *n, int *dim, int *deg );
  *   dim      dimension of the solution set;
  *   deg      degree of the solution set.  */
 
-int witness_set_to_system_container ( void );
+int standard_witness_set_to_system_container ( void );
 /*
  * DESCRIPTION :
  *   Copies the embedded system of the witness set from the sampler
@@ -200,23 +317,125 @@ int quaddobl_witness_set_to_system_container ( void );
  *   Copies the embedded system of the witness set from the sampler
  *   to the systems container in quad double precision. */
 
+int standard_witness_set_to_Laurent_system_container ( void );
+/*
+ * DESCRIPTION :
+ *   Copies the embedded system of the witness set from the sampler
+ *   to the Laurent systems container in standard double precision. */
+
+int dobldobl_witness_set_to_Laurent_system_container ( void );
+/*
+ * DESCRIPTION :
+ *   Copies the embedded system of the witness set from the sampler
+ *   to the Laurent systems container in double double precision. */
+
+int quaddobl_witness_set_to_Laurent_system_container ( void );
+/*
+ * DESCRIPTION :
+ *   Copies the embedded system of the witness set from the sampler
+ *   to the Laurent systems container in quad double precision. */
+
+int swap_symbols_for_standard_witness_set ( int nvr, int dim );
+/*
+ * DESCRIPTION :
+ *   Permutes the slack variables in the polynomial system with standard 
+ *   double precision coefficients and its corresponding solutions in the 
+ *   containers so the slack variables appear at the end.  On input are
+ *   nvr : the total number of variables; and
+ *   dim : the number of slack variables, or the dimension of the set.
+ *   This permutation is necessary to consider the system and solutions
+ *   stored in containers as a witness set. */
+
+int swap_symbols_for_dobldobl_witness_set ( int nvr, int dim );
+/*
+ * DESCRIPTION :
+ *   Permutes the slack variables in the polynomial system with double
+ *   double precision coefficients and its corresponding solutions in the 
+ *   containers so the slack variables appear at the end.  On input are
+ *   nvr : the total number of variables; and
+ *   dim : the number of slack variables, or the dimension of the set.
+ *   This permutation is necessary to consider the system and solutions
+ *   stored in containers as a witness set. */
+
+int swap_symbols_for_quaddobl_witness_set ( int nvr, int dim );
+/*
+ * DESCRIPTION :
+ *   Permutes the slack variables in the polynomial system with quad
+ *   double precision coefficients and its corresponding solutions in the 
+ *   containers so the slack variables appear at the end.  On input are
+ *   nvr : the total number of variables; and
+ *   dim : the number of slack variables, or the dimension of the set.
+ *   This permutation is necessary to consider the system and solutions
+ *   stored in containers as a witness set. */
+
+int swap_symbols_for_standard_Laurent_witness_set ( int nvr, int dim );
+/*
+ * DESCRIPTION :
+ *   Permutes the slack variables in the Laurent system with standard 
+ *   double precision coefficients and its corresponding solutions in the 
+ *   containers so the slack variables appear at the end.  On input are
+ *   nvr : the total number of variables; and
+ *   dim : the number of slack variables, or the dimension of the set.
+ *   This permutation is necessary to consider the system and solutions
+ *   stored in containers as a witness set. */
+
+int swap_symbols_for_dobldobl_Laurent_witness_set ( int nvr, int dim );
+/*
+ * DESCRIPTION :
+ *   Permutes the slack variables in the Laurent system with double
+ *   double precision coefficients and its corresponding solutions in the 
+ *   containers so the slack variables appear at the end.  On input are
+ *   nvr : the total number of variables; and
+ *   dim : the number of slack variables, or the dimension of the set.
+ *   This permutation is necessary to consider the system and solutions
+ *   stored in containers as a witness set. */
+
+int swap_symbols_for_quaddobl_Laurent_witness_set ( int nvr, int dim );
+/*
+ * DESCRIPTION :
+ *   Permutes the slack variables in the Laurent system with quad
+ *   double precision coefficients and its corresponding solutions in the 
+ *   containers so the slack variables appear at the end.  On input are
+ *   nvr : the total number of variables; and
+ *   dim : the number of slack variables, or the dimension of the set.
+ *   This permutation is necessary to consider the system and solutions
+ *   stored in containers as a witness set. */
+
 int create_cascade_homotopy ( void );
 /*
  * DESCRIPTION :
  *   Creates a homotopy using the stored systems to go one level down
- *   the cascade, removing one slice. */
+ *   the cascade, in standard double precision, removing one slice. */
 
 int create_dobldobl_cascade_homotopy ( void );
 /*
  * DESCRIPTION :
  *   Creates a homotopy using the stored systems to go one level down
- *   the cascade, removing one slice. */
+ *   the cascade, in double double precision, removing one slice. */
 
 int create_quaddobl_cascade_homotopy ( void );
 /*
  * DESCRIPTION :
  *   Creates a homotopy using the stored systems to go one level down
- *   the cascade, removing one slice. */
+ *   the cascade, in quad double precision, removing one slice. */
+
+int create_standard_Laurent_cascade_homotopy ( void );
+/*
+ * DESCRIPTION :
+ *   Creates a homotopy using the stored Laurent systems to go one level
+ *   down the cascade, in standard double precision, removing one slice. */
+
+int create_dobldobl_Laurent_cascade_homotopy ( void );
+/*
+ * DESCRIPTION :
+ *   Creates a homotopy using the stored Laurent systems to go one level
+ *   down the cascade, in double double precision, removing one slice. */
+
+int create_quaddobl_Laurent_cascade_homotopy ( void );
+/*
+ * DESCRIPTION :
+ *   Creates a homotopy using the stored Laurent systems to go one level
+ *   down the cascade, in quad double precision, removing one slice. */
 
 /* OPERATIONS to intersect witness sets */
 
@@ -246,6 +465,36 @@ int quaddobl_diagonal_homotopy ( int a, int b );
  *   The systems stored as target and start system in the container
  *   in quad double precision define the witness sets for these
  *   two solution sets. */
+
+int standard_diagonal_Laurent_homotopy ( int a, int b );
+/*
+ * DESCRIPTION :
+ *   Creates a diagonal homotopy to intersect two solution sets of
+ *   dimensions a and b respectively, where a >= b,
+ *   defined by Laurent polynomial systems.
+ *   The Laurent systems stored as target and start system in the
+ *   container in standard double precision define the witness sets
+ *   for these two solution sets. */
+
+int dobldobl_diagonal_Laurent_homotopy ( int a, int b );
+/*
+ * DESCRIPTION :
+ *   Creates a diagonal homotopy to intersect two solution sets of
+ *   dimensions a and b respectively, where a >= b,
+ *   defined by Laurent polynomial systems.
+ *   The Laurent systems stored as target and start system in the
+ *   container in double double precision define the witness sets
+ *   for these two solution sets. */
+
+int quaddobl_diagonal_Laurent_homotopy ( int a, int b );
+/*
+ * DESCRIPTION :
+ *   Creates a diagonal homotopy to intersect two solution sets of
+ *   dimensions a and b respectively, where a >= b,
+ *   defined by Laurent polynomial systems.
+ *   The Laurent systems stored as target and start system in the
+ *   container in quad double precision define the witness sets 
+ *   for these two solution sets. */
 
 int standard_diagonal_cascade_solutions ( int a, int b );
 /*
@@ -302,12 +551,13 @@ int standard_witset_of_hypersurface ( int nv, int nc, char *p );
  *   Given in the string p of nc characters a polynomial in nv variables,
  *   terminated by a semicolon, the systems and solutions container in
  *   standard double precision on return contain a witness set for the
- *   hypersurface defined by p.
+ *   hypersurface defined by the ordinary polynomial in p.
  *
  * ON ENTRY :
  *   nv      the number of variables of the polynomials;
  *   nc      the number of characters in the string p;
- *   p       string representation of a polynomials, terminates with ';'. */
+ *   p       string representation of an ordinary polynomial in several
+ *           variables, terminates with ';'. */
 
 int dobldobl_witset_of_hypersurface ( int nv, int nc, char *p );
 /*
@@ -315,12 +565,13 @@ int dobldobl_witset_of_hypersurface ( int nv, int nc, char *p );
  *   Given in the string p of nc characters a polynomial in nv variables,
  *   terminated by a semicolon, the systems and solutions container in
  *   double double precision on return contain a witness set for the
- *   hypersurface defined by p.
+ *   hypersurface defined by the ordinary polynomial in p.
  *
  * ON ENTRY :
  *   nv      the number of variables of the polynomials;
  *   nc      the number of characters in the string p;
- *   p       string representation of a polynomials, terminates with ';'. */
+ *   p       string representation of an ordinary polynomials in several
+ *           variables, terminates with ';'. */
 
 int quaddobl_witset_of_hypersurface ( int nv, int nc, char *p );
 /*
@@ -328,12 +579,55 @@ int quaddobl_witset_of_hypersurface ( int nv, int nc, char *p );
  *   Given in the string p of nc characters a polynomial in nv variables,
  *   terminated by a semicolon, the systems and solutions container in
  *   quad double precision on return contain a witness set for the
- *   hypersurface defined by p.
+ *   hypersurface defined by the ordinary polynomial in p.
  *
  * ON ENTRY :
  *   nv      the number of variables of the polynomials;
  *   nc      the number of characters in the string p;
- *   p       string representation of a polynomials, terminates with ';'. */
+ *   p       string representation of an ordinary polynomial in several
+ *           variables, terminates with ';'. */
+
+int standard_witset_of_Laurent_hypersurface ( int nv, int nc, char *p );
+/*
+ * DESCRIPTION :
+ *   Given in the string p of nc characters a polynomial in nv variables,
+ *   terminated by a semicolon, the systems and solutions container in
+ *   standard double precision on return contain a witness set for the
+ *   hypersurface defined by the Laurent polynomial in p.
+ *
+ * ON ENTRY :
+ *   nv      the number of variables of the polynomials;
+ *   nc      the number of characters in the string p;
+ *   p       string representation of a Laurent polynomial in several
+ *           veriables, terminates with ';'. */
+
+int dobldobl_witset_of_Laurent_hypersurface ( int nv, int nc, char *p );
+/*
+ * DESCRIPTION :
+ *   Given in the string p of nc characters a polynomial in nv variables,
+ *   terminated by a semicolon, the systems and solutions container in
+ *   double double precision on return contain a witness set for the
+ *   hypersurface defined by the Laurent polynomial in p.
+ *
+ * ON ENTRY :
+ *   nv      the number of variables of the polynomials;
+ *   nc      the number of characters in the string p;
+ *   p       string representation of a Laurent polynomial in several
+ *           variables, terminates with ';'. */
+
+int quaddobl_witset_of_Laurent_hypersurface ( int nv, int nc, char *p );
+/*
+ * DESCRIPTION :
+ *   Given in the string p of nc characters a polynomial in nv variables,
+ *   terminated by a semicolon, the systems and solutions container in
+ *   quad double precision on return contain a witness set for the
+ *   hypersurface defined by the Laurent polynomial in p.
+ *
+ * ON ENTRY :
+ *   nv      the number of variables of the polynomials;
+ *   nc      the number of characters in the string p;
+ *   p       string representation of a Laurent polynomial in several
+ *           variables, terminates with ';'. */
 
 int diagonal_symbols_doubler ( int n, int d, int nc, char *s );
 /*
@@ -437,7 +731,7 @@ int str2list ( int n, char *s, int *d );
  * REQUIRED : 
  *   d has space enough to store all numbers in s. */
 
-int set_state_to_silent ( void );
+int set_standard_state_to_silent ( void );
 /*
  * DESCRIPTION :
  *   Sets the state of monodromy permutations in standard double
@@ -499,11 +793,13 @@ int quaddobl_assign_labels ( int n, int nbsols );
  *   Assigns a unique label between 1 and nbsols to the multiplicity field
  *   for each solution in the quad double solutions container. */
 
-int initialize_sampler ( int dim );
+int initialize_standard_sampler ( int dim );
 /*
  * DESCRIPTION :
- *   Initializes the sampling machine with a witness set,
- *   in standard double precision.
+ *   Initializes the sampling machine with a witness set, defined by
+ *   an ordinary polynomial system, in standard double precision.
+ *   The embedded system is taken from the polynomial systems container
+ *   and the generic points from the solutions container.
  *
  * ON ENTRY :
  *   dim      dimension of the witness set.  */
@@ -511,8 +807,10 @@ int initialize_sampler ( int dim );
 int initialize_dobldobl_sampler ( int dim );
 /*
  * DESCRIPTION :
- *   Initializes the sampling machine with a witness set,
- *   in double double precision.
+ *   Initializes the sampling machine with a witness set, defined by
+ *   an ordinary polynomial system, in double double precision.
+ *   The embedded system is taken from the polynomial systems container
+ *   and the generic points from the solutions container.
  *
  * ON ENTRY :
  *   dim      dimension of the witness set.  */
@@ -520,13 +818,48 @@ int initialize_dobldobl_sampler ( int dim );
 int initialize_quaddobl_sampler ( int dim );
 /*
  * DESCRIPTION :
- *   Initializes the sampling machine with a witness set,
- *   in quad double precision.
+ *   Initializes the sampling machine with a witness set, defined by
+ *   an ordinary polynomial system, in quad double precision.
+ *   The embedded system is taken from the polynomial systems container
+ *   and the generic points from the solutions container.
  *
  * ON ENTRY :
  *   dim      dimension of the witness set.  */
 
-int initialize_monodromy ( int n, int d, int k );
+int initialize_standard_Laurent_sampler ( int dim );
+/*
+ * DESCRIPTION :
+ *   Initializes the sampling machine with a witness set, defined by
+ *   a Laurent polynomial system, in standard double precision.
+ *   The embedded system is taken from the Laurent systems container
+ *   and the generic points from the solutions container.
+ *
+ * ON ENTRY :
+ *   dim      dimension of the witness set.  */
+
+int initialize_dobldobl_Laurent_sampler ( int dim );
+/*
+ * DESCRIPTION :
+ *   Initializes the sampling machine with a witness set, defined by
+ *   a Laurent polynomial system, in double double precision.
+ *   The embedded system is taken from the Laurent systems container
+ *   and the generic points from the solutions container.
+ *
+ * ON ENTRY :
+ *   dim      dimension of the witness set.  */
+
+int initialize_quaddobl_Laurent_sampler ( int dim );
+/*
+ * DESCRIPTION :
+ *   Initializes the sampling machine with a witness set, defined by
+ *   a Laurent polynomial system, in quad double precision.
+ *   The embedded system is taken from the Laurent systems container
+ *   and the generic points from the solutions container.
+ *
+ * ON ENTRY :
+ *   dim      dimension of the witness set.  */
+
+int initialize_standard_monodromy ( int n, int d, int k );
 /* 
  * DESCRIPTION :
  *   Initialize the package Standard_Monodromy_Permutations for n loops,
@@ -544,7 +877,7 @@ int initialize_quaddobl_monodromy ( int n, int d, int k );
  *   Initialize the package QuadDobl_Monodromy_Permutations for n loops,
  *   to factor a k-dimensional solution component of degree d.  */
 
-int trace_grid_diagnostics ( double *err, double *dis );
+int standard_trace_grid_diagnostics ( double *err, double *dis );
 /*
  * DESCRIPTION :
  *   Returns the maximal error on the samples in the trace grid
@@ -631,7 +964,7 @@ int store_quaddobl_gamma ( int n, double *re_gamma, double *im_gamma );
  *   gamma = re_gamma + im_gamma*I into the sampler.
  *   The parameters re_gamma and im_gamma point to 4*n doubles. */
 
-int assign_coefficient_of_slice ( int i, int j, double *r );
+int assign_standard_coefficient_of_slice ( int i, int j, double *r );
 /*
  * DESCRIPTION :
  *   Assigns r[0] + r[1]*I as j-th coefficient of slice i. */
@@ -688,7 +1021,7 @@ int set_target_hyperplane_sections ( int i );
  *   The target slices are set to the i-th hyperplane sections,
  *   which must be previously stored in the sampler. */
 
-int new_slices ( int k, int n );
+int new_standard_slices ( int k, int n );
 /*
  * DESCRIPTION :
  *   Generates k random hyperplanes in standard double precision
@@ -706,7 +1039,7 @@ int new_quaddobl_slices ( int k, int n );
  *   Generates k random hyperplanes in quad double precision
  *   in n-space. */
 
-int swap_slices ( void );
+int swap_standard_slices ( void );
 /* 
  * DESCRIPTION :
  *   Swaps the current slices with new slices and takes new solutions
@@ -724,7 +1057,7 @@ int swap_quaddobl_slices ( void );
  *   Swaps the current slices with new slices and takes new solutions
  *   as start to turn back, in quad double precision. */
 
-int store_solutions ( void );
+int store_standard_solutions ( void );
 /* 
  * DESCRIPTION :
  *   Stores the solutions in the container to the data maintained
@@ -742,7 +1075,7 @@ int store_quaddobl_solutions ( void );
  *   Stores the solutions in the container to the data maintained
  *   by the package QuadDobl_Monodromy_Permutations. */
 
-int restore_solutions ( void );
+int restore_standard_solutions ( void );
 /*
  * DESCRIPTION :
  *   Restores first initialized solutions in standard double precision
@@ -775,7 +1108,7 @@ int in_slice ( int label, int slice, int *position );
  *   The return value of this function is zero after successful execution,
  *   otherwise an exception has occurred. */
 
-int sample_to_new_slices ( void );
+int standard_sample_to_new_slices ( void );
 /* 
  * DESCRIPTION :
  *   The sampler computes a new witness set for new slices,
@@ -793,26 +1126,33 @@ int quaddobl_sample_to_new_slices ( void );
  *   The sampler computes a new witness set for new slices,
  *   in quad double precision. */
 
-int track_paths ( void );
+int standard_track_paths ( int islaurent );
 /* 
  * DESCRIPTION :
  *   Tracks as many paths as defined by witness set,
- *   in standard double precision. */
+ *   in standard double precision.
+ *   If islaurent equals one, then a Laurent system defines
+ *   the witness set. */
 
-int dobldobl_track_paths ( void );
+int dobldobl_track_paths ( int islaurent );
 /* 
  * DESCRIPTION :
  *   Tracks as many paths as defined by witness set,
- *   in double double precision. */
+ *   in double double precision.
+ *   If islaurent equals one, then a Laurent system defines
+ *   the witness set. */
 
-int quaddobl_track_paths ( void );
+int quaddobl_track_paths ( int islaurent );
 /* 
  * DESCRIPTION :
  *   Tracks as many paths as defined by witness set,
- *   in quad double precision. */
+ *   in quad double precision.
+ *   If islaurent equals one, then a Laurent system defines
+ *   the witness set. */
 
-int sample_loop ( int start_slice, int target_slice,
-                  int start_label, int *target_label );
+int standard_sample_loop
+ ( int start_slice, int target_slice,
+   int start_label, int *target_label );
 /*
  * DESCRIPTION :
  *   Tracks one path, in standard double precision,
@@ -846,7 +1186,7 @@ int quaddobl_sample_loop
  *   On return is in target_label the label of the solution 
  *   on the target slice, matching with the end of the path. */
 
-int trace_sum_difference ( int n, int *f, double *d );
+int standard_trace_sum_difference ( int n, int *f, double *d );
 /*
  * DESCRIPTION :
  *   Returns in d the difference between the actual sum at the samples
@@ -867,7 +1207,7 @@ int quaddobl_trace_sum_difference ( int n, int *f, double *d );
  *   defined by the labels to the generic points in f (f is of dimension n),
  *   and the trace sum, in quad double precision. */
 
-int number_of_irreducible_factors ( int *nf );
+int number_of_standard_factors ( int *nf );
 /*
  * DESCRIPTION :
  *   Returns in nf the number of irreducible factors in the standard
@@ -885,7 +1225,7 @@ int number_of_quaddobl_factors ( int *nf );
  *   Returns in nf the number of irreducible factors in the quad
  *   double precision decomposition of the witness set. */
 
-int witness_points_of_irreducible_factor ( int k, int *d, int *w );
+int witness_points_of_standard_factor ( int k, int *d, int *w );
 /*
  * DESCRIPTION :
  *   Given in k an index of an irreducible component,
@@ -909,7 +1249,7 @@ int witness_points_of_quaddobl_factor ( int k, int *d, int *w );
  *   returns in d the degree of that component and in w 
  *   d labels of witness points that span the component. */
 
-int permutation_after_loop ( int d, int *permutation );
+int permutation_after_standard_loop ( int d, int *permutation );
 /*
  * DESCRIPTION :
  *   For a set of degree d, computes the permutation using the solutions
@@ -933,7 +1273,8 @@ int permutation_after_quaddobl_loop ( int d, int *permutation );
  *   The permutation is an array of d integers,
  *   returned in the variable permutation. */
 
-int update_decomposition ( int d, int *permutation, int *nf, int *done );
+int update_standard_decomposition
+ ( int d, int *permutation, int *nf, int *done );
 /*
  * DESCRIPTION :
  *   Updates the decomposition with the given permutation of d elements,
@@ -965,7 +1306,7 @@ int update_quaddobl_decomposition
  *   If the current decomposition is certified, then done == 1 on return,
  *   otherwise done == 0. */
 
-int monodromy_permutation ( int d, int *done );
+int standard_monodromy_permutation ( int d, int *done );
 /*
  * DESCRIPTION :
  *   Computes the permutation by last stored solution,
@@ -994,24 +1335,27 @@ int quaddobl_monodromy_permutation ( int d, int *done );
 
 int standard_homotopy_membership_test
  ( int vrb, int nvr, int dim, double restol, double homtol,
-   double *tpt, int *onsys, int *onset );
+   double *tpt, int *onsys, int *onset, int nbtasks );
 /*
  * DESCRIPTION :
- *   Runs the homotopy membership test for a point to belong to a
- *   witness set in standard double precision.
+ *   Runs the homotopy membership test for a point to belong to a witness set
+ *   defined by an ordinary polynomial system in standard double precision.
  *
  * REQUIRED : the containers in standard double precision contain the
  *   embedded system and the corresponding generic points.
+ *   The coordinates of the test point must align with the order of the
+ *   variables in the stored embedded system and generic points.
  *
  * ON ENTRY :
  *   vrb      1 if extra diagnostic output needs to be written to screen,
  *            0 if the test needs to happen in silence;
  *   nvr      number of variables, the ambient dimension;
- *   dim      the dimension of the witness set.
+ *   dim      the dimension of the witness set;
  *   restol   tolerance on the residual for evaluating the test point;
  *   homtol   tolerance to compare points in the membership test;
  *   tpt      coordinates of the test point, the 2*nvr doubles store
- *            the real and imaginary parts of every coordinate.
+ *            the real and imaginary parts of every coordinate;
+ *   nbtasks  is the number of tasks, if zero, then no multitasking.
  *
  * ON RETURN :
  *   onsys    1 if the test point satisfies the equation within restol,
@@ -1021,24 +1365,27 @@ int standard_homotopy_membership_test
 
 int dobldobl_homotopy_membership_test
  ( int vrb, int nvr, int dim, double restol, double homtol,
-   double *tpt, int *onsys, int *onset );
+   double *tpt, int *onsys, int *onset, int nbtasks );
 /*
  * DESCRIPTION :
- *   Runs the homotopy membership test for a point to belong to a
- *   witness set in double double precision.
+ *   Runs the homotopy membership test for a point to belong to a witness set
+ *   defined by an ordinary polynomial system in double double precision.
  *
  * REQUIRED : the containers in double double precision contain the
  *   embedded system and the corresponding generic points.
+ *   The coordinates of the test point must align with the order of the
+ *   variables in the stored embedded system and generic points.
  *
  * ON ENTRY :
  *   vrb      1 if extra diagnostic output needs to be written to screen,
  *            0 if the test needs to happen in silence;
  *   nvr      number of variables, the ambient dimension;
- *   dim      the dimension of the witness set.
+ *   dim      the dimension of the witness set;
  *   restol   tolerance on the residual for evaluating the test point;
  *   homtol   tolerance to compare points in the membership test;
  *   tpt      coordinates of the test point, the 4*nvr doubles store
- *            the real and imaginary parts of every coordinate.
+ *            the real and imaginary parts of every coordinate;
+ *   nbtasks  is the number of tasks, if zero, then no multitasking.
  *
  * ON RETURN :
  *   onsys    1 if the test point satisfies the equation within restol,
@@ -1048,11 +1395,13 @@ int dobldobl_homotopy_membership_test
 
 int quaddobl_homotopy_membership_test
  ( int vrb, int nvr, int dim, double restol, double homtol,
-   double *tpt, int *onsys, int *onset );
+   double *tpt, int *onsys, int *onset, int nbtasks );
 /*
  * DESCRIPTION :
- *   Runs the homotopy membership test for a point to belong to a
- *   witness set in quad double precision.
+ *   Runs the homotopy membership test for a point to belong to a witness set
+ *   defined by an ordinary polynomial system in quad double precision.
+ *   The coordinates of the test point must align with the order of the
+ *   variables in the stored embedded system and generic points.
  *
  * REQUIRED : the containers in quad double precision contain the
  *   embedded system and the corresponding generic points.
@@ -1061,11 +1410,282 @@ int quaddobl_homotopy_membership_test
  *   vrb      1 if extra diagnostic output needs to be written to screen,
  *            0 if the test needs to happen in silence;
  *   nvr      number of variables, the ambient dimension;
- *   dim      the dimension of the witness set.
+ *   dim      the dimension of the witness set;
  *   restol   tolerance on the residual for evaluating the test point;
  *   homtol   tolerance to compare points in the membership test;
  *   tpt      coordinates of the test point, the 8*nvr doubles store
- *            the real and imaginary parts of every coordinate.
+ *            the real and imaginary parts of every coordinate;
+ *   nbtasks  is the number of tasks, if zero, then no multitasking.
+ *
+ * ON RETURN :
+ *   onsys    1 if the test point satisfies the equation within restol,
+ *            0 if the residual evaluates to a value larger than restol;
+ *   onset    1 if the test point within homtol satisfies the test,
+ *            0 if all new witness points are distinct from the test point. */
+
+int standard_Laurent_homotopy_membership_test
+ ( int vrb, int nvr, int dim, double restol, double homtol,
+   double *tpt, int *onsys, int *onset, int nbtasks );
+/*
+ * DESCRIPTION :
+ *   Runs the homotopy membership test for a point to belong to a witness set
+ *   defined by a Laurent polynomial system in standard double precision.
+ *
+ * REQUIRED : the containers in standard double precision contain the
+ *   embedded system and the corresponding generic points.
+ *   The coordinates of the test point must align with the order of the
+ *   variables in the stored embedded system and generic points.
+ *
+ * ON ENTRY :
+ *   vrb      1 if extra diagnostic output needs to be written to screen,
+ *            0 if the test needs to happen in silence;
+ *   nvr      number of variables, the ambient dimension;
+ *   dim      the dimension of the witness set;
+ *   restol   tolerance on the residual for evaluating the test point;
+ *   homtol   tolerance to compare points in the membership test;
+ *   tpt      coordinates of the test point, the 2*nvr doubles store
+ *            the real and imaginary parts of every coordinate;
+ *   nbtasks  is the number of tasks, if zero, then no multitasking.
+ *
+ * ON RETURN :
+ *   onsys    1 if the test point satisfies the equation within restol,
+ *            0 if the residual evaluates to a value larger than restol;
+ *   onset    1 if the test point within homtol satisfies the test,
+ *            0 if all new witness points are distinct from the test point. */
+
+int dobldobl_Laurent_homotopy_membership_test
+ ( int vrb, int nvr, int dim, double restol, double homtol,
+   double *tpt, int *onsys, int *onset, int nbtasks );
+/*
+ * DESCRIPTION :
+ *   Runs the homotopy membership test for a point to belong to a witness set
+ *   defined by a Laurent polynomial system in double double precision.
+ *
+ * REQUIRED : the containers in double double precision contain the
+ *   embedded system and the corresponding generic points.
+ *   The coordinates of the test point must align with the order of the
+ *   variables in the stored embedded system and generic points.
+ *
+ * ON ENTRY :
+ *   vrb      1 if extra diagnostic output needs to be written to screen,
+ *            0 if the test needs to happen in silence;
+ *   nvr      number of variables, the ambient dimension;
+ *   dim      the dimension of the witness set;
+ *   restol   tolerance on the residual for evaluating the test point;
+ *   homtol   tolerance to compare points in the membership test;
+ *   tpt      coordinates of the test point, the 4*nvr doubles store
+ *            the real and imaginary parts of every coordinate;
+ *   nbtasks  is the number of tasks, if zero, then no multitasking.
+ *
+ * ON RETURN :
+ *   onsys    1 if the test point satisfies the equation within restol,
+ *            0 if the residual evaluates to a value larger than restol;
+ *   onset    1 if the test point within homtol satisfies the test,
+ *            0 if all new witness points are distinct from the test point. */
+
+int quaddobl_Laurent_homotopy_membership_test
+ ( int vrb, int nvr, int dim, double restol, double homtol,
+   double *tpt, int *onsys, int *onset, int nbtasks );
+/*
+ * DESCRIPTION :
+ *   Runs the homotopy membership test for a point to belong to a witness set
+ *   defined by a Laurent polynomial system in quad double precision.
+ *
+ * REQUIRED : the containers in quad double precision contain the
+ *   embedded system and the corresponding generic points.
+ *   The coordinates of the test point must align with the order of the
+ *   variables in the stored embedded system and generic points.
+ *
+ * ON ENTRY :
+ *   vrb      1 if extra diagnostic output needs to be written to screen,
+ *            0 if the test needs to happen in silence;
+ *   nvr      number of variables, the ambient dimension;
+ *   dim      the dimension of the witness set;
+ *   restol   tolerance on the residual for evaluating the test point;
+ *   homtol   tolerance to compare points in the membership test;
+ *   tpt      coordinates of the test point, the 8*nvr doubles store
+ *            the real and imaginary parts of every coordinate;
+ *   nbtasks  is the number of tasks, if zero, then no multitasking.
+ *
+ * ON RETURN :
+ *   onsys    1 if the test point satisfies the equation within restol,
+ *            0 if the residual evaluates to a value larger than restol;
+ *   onset    1 if the test point within homtol satisfies the test,
+ *            0 if all new witness points are distinct from the test point. */
+
+int standard_homotopy_ismember
+ ( int vrb, int nvr, int dim, int nbc, char *tpt,
+   double restol, double homtol, int *onsys, int *onset, int nbtasks );
+/*
+ * DESCRIPTION :
+ *   Runs the homotopy membership test for a point to belong to a witness set
+ *   defined by an ordinary polynomial system in standard double precision,
+ *   where the test point is given as a string in PHCpack format.
+ *
+ * REQUIRED : the containers in standard double precision contain the
+ *   embedded system and the corresponding generic points.
+ *
+ * ON ENTRY :
+ *   vrb      1 if extra diagnostic output needs to be written to screen,
+ *            0 if the test needs to happen in silence;
+ *   nvr      number of variables, the ambient dimension;
+ *   dim      the dimension of the witness set;
+ *   nbc      number of characters in the string tpt;
+ *   tpt      characters in the string representation for the test point
+ *            as a solution in symbolic format with variable names;
+ *   restol   tolerance on the residual for evaluating the test point;
+ *   homtol   tolerance to compare points in the membership test;
+ *   nbtasks  is the number of tasks, if zero, then no multitasking.
+ *
+ * ON RETURN :
+ *   onsys    1 if the test point satisfies the equation within restol,
+ *            0 if the residual evaluates to a value larger than restol;
+ *   onset    1 if the test point within homtol satisfies the test,
+ *            0 if all new witness points are distinct from the test point. */
+
+int dobldobl_homotopy_ismember
+ ( int vrb, int nvr, int dim, int nbc, char *tpt,
+   double restol, double homtol, int *onsys, int *onset, int nbtasks );
+/*
+ * DESCRIPTION :
+ *   Runs the homotopy membership test for a point to belong to a witness set
+ *   defined by an ordinary polynomial system in double double precision,
+ *   where the test point is given as a string in PHCpack format.
+ *
+ * REQUIRED : the containers in double double precision contain the
+ *   embedded system and the corresponding generic points.
+ *
+ * ON ENTRY :
+ *   vrb      1 if extra diagnostic output needs to be written to screen,
+ *            0 if the test needs to happen in silence;
+ *   nvr      number of variables, the ambient dimension;
+ *   dim      the dimension of the witness set;
+ *   nbc      number of characters in the string tpt;
+ *   tpt      characters in the string representation for the test point
+ *            as a solution in symbolic format with variable names;
+ *   restol   tolerance on the residual for evaluating the test point;
+ *   homtol   tolerance to compare points in the membership test;
+ *   nbtasks  is the number of tasks, if zero, then no multitasking.
+ *
+ * ON RETURN :
+ *   onsys    1 if the test point satisfies the equation within restol,
+ *            0 if the residual evaluates to a value larger than restol;
+ *   onset    1 if the test point within homtol satisfies the test,
+ *            0 if all new witness points are distinct from the test point. */
+
+int quaddobl_homotopy_ismember
+ ( int vrb, int nvr, int dim, int nbc, char *tpt,
+   double restol, double homtol, int *onsys, int *onset, int nbtasks );
+/*
+ * DESCRIPTION :
+ *   Runs the homotopy membership test for a point to belong to a witness set
+ *   defined by an ordinary polynomial system in quad double precision,
+ *   where the test point is given as a string in PHCpack format.
+ *
+ * REQUIRED : the containers in quad double precision contain the
+ *   embedded system and the corresponding generic points.
+ *
+ * ON ENTRY :
+ *   vrb      1 if extra diagnostic output needs to be written to screen,
+ *            0 if the test needs to happen in silence;
+ *   nvr      number of variables, the ambient dimension;
+ *   dim      the dimension of the witness set;
+ *   nbc      number of characters in the string tpt;
+ *   tpt      characters in the string representation for the test point
+ *            as a solution in symbolic format with variable names;
+ *   restol   tolerance on the residual for evaluating the test point;
+ *   homtol   tolerance to compare points in the membership test;
+ *   nbtasks  is the number of tasks, if zero, then no multitasking.
+ *
+ * ON RETURN :
+ *   onsys    1 if the test point satisfies the equation within restol,
+ *            0 if the residual evaluates to a value larger than restol;
+ *   onset    1 if the test point within homtol satisfies the test,
+ *            0 if all new witness points are distinct from the test point. */
+
+int standard_Laurent_homotopy_ismember
+ ( int vrb, int nvr, int dim, int nbc, char *tpt,
+   double restol, double homtol, int *onsys, int *onset, int nbtasks );
+/*
+ * DESCRIPTION :
+ *   Runs the homotopy membership test for a point to belong to a witness set
+ *   defined by a Laurent polynomial system in standard double precision,
+ *   where the test point is given as a string in PHCpack format.
+ *
+ * REQUIRED : the containers in standard double precision contain the
+ *   embedded Laurent system and the corresponding generic points.
+ *
+ * ON ENTRY :
+ *   vrb      1 if extra diagnostic output needs to be written to screen,
+ *            0 if the test needs to happen in silence;
+ *   nvr      number of variables, the ambient dimension;
+ *   dim      the dimension of the witness set;
+ *   nbc      number of characters in the string tpt;
+ *   tpt      characters in the string representation for the test point
+ *            as a solution in symbolic format with variable names;
+ *   restol   tolerance on the residual for evaluating the test point;
+ *   homtol   tolerance to compare points in the membership test;
+ *   nbtasks  is the number of tasks, if zero, then no multitasking.
+ *
+ * ON RETURN :
+ *   onsys    1 if the test point satisfies the equation within restol,
+ *            0 if the residual evaluates to a value larger than restol;
+ *   onset    1 if the test point within homtol satisfies the test,
+ *            0 if all new witness points are distinct from the test point. */
+
+int dobldobl_Laurent_homotopy_ismember
+ ( int vrb, int nvr, int dim, int nbc, char *tpt,
+   double restol, double homtol, int *onsys, int *onset, int nbtasks );
+/*
+ * DESCRIPTION :
+ *   Runs the homotopy membership test for a point to belong to a witness set
+ *   defined by a Laurent polynomial system in double double precision,
+ *   where the test point is given as a string in PHCpack format.
+ *
+ * REQUIRED : the containers in double double precision contain the
+ *   embedded Laurent system and the corresponding generic points.
+ *
+ * ON ENTRY :
+ *   vrb      1 if extra diagnostic output needs to be written to screen,
+ *            0 if the test needs to happen in silence;
+ *   nvr      number of variables, the ambient dimension;
+ *   dim      the dimension of the witness set;
+ *   nbc      number of characters in the string tpt;
+ *   tpt      characters in the string representation for the test point
+ *            as a solution in symbolic format with variable names;
+ *   restol   tolerance on the residual for evaluating the test point;
+ *   homtol   tolerance to compare points in the membership test;
+ *   nbtasks  is the number of tasks, if zero, then no multitasking.
+ *
+ * ON RETURN :
+ *   onsys    1 if the test point satisfies the equation within restol,
+ *            0 if the residual evaluates to a value larger than restol;
+ *   onset    1 if the test point within homtol satisfies the test,
+ *            0 if all new witness points are distinct from the test point. */
+
+int quaddobl_Laurent_homotopy_ismember
+ ( int vrb, int nvr, int dim, int nbc, char *tpt,
+   double restol, double homtol, int *onsys, int *onset, int nbtasks );
+/*
+ * DESCRIPTION :
+ *   Runs the homotopy membership test for a point to belong to a witness set
+ *   defined by a Laurent polynomial system in quad double precision,
+ *   where the test point is given as a string in PHCpack format.
+ *
+ * REQUIRED : the containers in quad double precision contain the
+ *   embedded Laurent system and the corresponding generic points.
+ *
+ * ON ENTRY :
+ *   vrb      1 if extra diagnostic output needs to be written to screen,
+ *            0 if the test needs to happen in silence;
+ *   nvr      number of variables, the ambient dimension;
+ *   dim      the dimension of the witness set;
+ *   nbc      number of characters in the string tpt;
+ *   tpt      characters in the string representation for the test point
+ *            as a solution in symbolic format with variable names;
+ *   restol   tolerance on the residual for evaluating the test point;
+ *   homtol   tolerance to compare points in the membership test;
+ *   nbtasks  is the number of tasks, if zero, then no multitasking.
  *
  * ON RETURN :
  *   onsys    1 if the test point satisfies the equation within restol,

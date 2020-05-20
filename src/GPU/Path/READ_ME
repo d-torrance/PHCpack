@@ -1,4 +1,4 @@
-Accelerated Path Tracking in the software package PHCv2.3.99
+Accelerated Path Tracking in the software package PHCv2.4.59
 
 The code is developed on the NVIDIA K20C with g++ and the CUDA SDK.
 It requires the QD and the GQD libraries.
@@ -7,15 +7,25 @@ The subdirectories, in alphabetical order are as follows:
 
 bin           : for standalone binaries, apart from the PHCv2/bin
 Complex       : tempated C++ code for complex arithmetic
-Objects       : contains makefiles and .o files
 DefineTypesD  : headers specific for double precision
 DefineTypesDD : headers specific for double double precision
 DefineTypesQD : headers specific for quad double precision
+Device        : revised Path_GPU with templates
+Host          : revised Path_CPU with proper templated code
+Host2         : second revision of Path_CPU, to make it thread safe
+Objects       : contains makefiles and .o files
 Main          : main programs
 Path_CPU      : path tracking on the host, the CPU
 Path_GPU      : path tracking on the device, the GPU
 Poly          : defines data structures for polynomials
+Poly2         : revised Poly with proper templated code
+Poly3         : revised Poly2 for better integration
 Test          : code to link with PHClib
 
 The standalone binaries are designed for benchmarking purposes
 and work in several modes.
+
+The library was first released in version 2.3.99 of PHCpack,
+and made accessible in version 0.2.9 of phcpy.
+Currently, the code is being revised for a better distribution,
+integration, and future development.

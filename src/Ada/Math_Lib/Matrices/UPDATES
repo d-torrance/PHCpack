@@ -1,3 +1,30 @@
+Tue 25 Feb 2020 : adjusted generic_vecmats_io.ads for a compiler warning.
+
+Tue 21 Jan 2020 : extended generic_vecmats with a copy procedure.
+
+Sat 4 Jan 2020 : instantiated dobdobl_complex_vecmats_io and
+  quaddobl_complex_vecmats_io.
+
+Mon 10 Jun 2019 : fixed bug in multiplication of matrix by a number in
+  generic_matrices.adb, found by compiler warning.
+
+Wed 19 Dec 2018 : added inplace Add and Sub procedures to generic_matrices.
+
+Fri 23 Feb 2018 : to standard_random_matrices, added a function to generate
+  random Boolean matrices with a different number of rows than columns.
+
+Thu 22 Feb 2018 : extended the random_matrix function for Boolean matrices
+  with a probability argument, in standard_random_matrices.
+
+Mon 12 Feb 2018 : added a random_matrix function for Boolean matrices
+  to the package standard_random_matrices.
+
+Tue 30 Jan 2018 : to work with Boolean matrices, defined the packages
+  boolean_matrices and boolean_matrices_io.
+
+Fri 2 Dec 2016 : to generic_matrices, added multiplication of matrix 
+  by a scalar.
+
 Mon 15 Jun 2015 : new package matrix_to_vecvec_conversions with factored out
   code from ts_vvlu of the ../Reduction folder.
 

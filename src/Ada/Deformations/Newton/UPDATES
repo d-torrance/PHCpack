@@ -1,3 +1,66 @@
+Mon 27 Apr 2020 : extended drivers_to_dd_qd_root_refiners.adb with
+  multitasking for square systems that are not Laurent.
+
+Thu 23 Apr 2020 : updated drivers_to_dd_qd_root_refiners so the input and
+  output file names can be passed from the command line.
+
+Mon 25 Mar 2019 : completed addition of mixed residual computations in the
+  root refiners, in dobldobl_root_refiners.adb and quaddobl_root_refiners.a*.
+
+Sun 24 Mar 2019 : added mixed residual computations to the root refiners
+  in the {standard,dobldobl,quaddobl}_root_refiners packages.
+
+Fri 31 Aug 2018 : reinstated the application of Newton's method after
+  deflation in standard_root_refiners.adb.  Reinstated also Gauss-Newton
+  in standard_root_refiners.adb after deflation, also fixed the
+  {dobldobl,quaddobl}_root_refiners.adb in a similar fashion.
+
+Mon 20 Aug 2018 : bug fix in dobldobl_root_refiners.adb, forgotten
+  Tail_Of(solsptr) caused phc -b2 to run forever.
+
+Thu 7 Jun 2018 : in *dobl_root_refiners, removed all solution arrays and
+  removed the application of Newton's method after deflation.
+  Bug fix in standard_root_refiners.adb, forgotten Tail_Of(solsptr).
+
+Wed 6 Jun 2018 : removed the solution array from a reporting version of
+  the root refiner in standard_root_refiners.adb.  Also changed the other
+  refiners in standard_root_refiners.adb.
+
+Wed 25 Apr 2018 : added new packages dobldobl_query_matrices,
+  dobldobl_nullity_matrices, dobldobl_nullity_polynomials,
+  and dobldobl_multiplicity_structure to compute the multiplicity structure
+  in double double precision, tested by ts_multip.adb.
+  Adjusted standard_query_matrices.adb for compiler warnings.
+  Added similar new quaddobl packages, tested by ts_multip.adb.
+
+Wed 4 Apr 2018 : something is not right with Reporting_Deflate(), replaced
+  it in standard_root_refiners.adb by Silent_Deflate().
+
+Tue 3 Apr 2018 : in standard_root_refiners.adb, avoided the application of
+  Newton's method after deflation, re-initialized nit in each run.
+
+Sat 8 Jul 2017 : extended multprec_root_refiners with procedures for
+  Laurent systems.
+
+Fri 23 Jun 2017 : to standard_root_refiners, added procedures to refine
+  solutions of Laurent systems, without a separate list of refined solutions.
+
+Wed 21 Jun 2017 : to the package black_box_root_refiners, added versions
+  for Laurent polynomial systems, for use in phc -v.
+
+Thu 5 Jan 2017 : added double double and quad double versions to
+  the black_box_root_refiners.
+
+Wed 4 Jan 2017 : new package black_box_root_refiners with code refactored
+  from bablvali.adb.
+
+Sat 22 Oct 2016 : in standard_root_refiners.adb used independent sequences
+  of random numbers for the point lists in the frequency tables.
+  Did the same for dobldobl_root_refiners.adb and quaddobl_root_refiners.adb.
+
+Sat 26 Mar 2016 : moved documentations of the specifications from adb to ads
+  in drivers_to_deflate_singularities.
+
 Thu 24 Mar 2016 : in {dobldobl,quaddobl}_root_refiners.adb, better reporting
   of the deflations.  Adjusted defaults in root_refining_parameters.adb
 

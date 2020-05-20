@@ -9,11 +9,11 @@
 
 #ifdef compilewgpp
 extern "C" void adainit( void );
-extern "C" int _ada_use_c2phc ( int task, int *a, int *b, double *c );
+extern "C" int _ada_use_c2phc4c ( int task, int *a, int *b, double *c );
 extern "C" void adafinal( void );
 #else
 extern void adainit( void );
-extern int _ada_use_c2phc ( int task, int *a, int *b, double *c );
+extern int _ada_use_c2phc4c ( int task, int *a, int *b, double *c );
 extern void adafinal( void );
 #endif
 
@@ -38,6 +38,23 @@ int celcon_dimension_of_points ( int *dimension );
  * DESCRIPTION :
  *   Returns the dimension of the lifted points in the cells container. */
 
+int celcon_is_stable ( int *flag );
+/*
+ * DESCRIPTION :
+ *   Returns in flag 1 if the stable mixed cells were stored,
+ *   returns in flag 0 otherwise. */
+
+int celcon_number_of_original_cells ( int *length );
+/*
+ * DESCRIPTION :
+ *   Returns the in length number of original cells,
+ *   the cells without artificial original. */
+
+int celcon_number_of_stable_cells ( int *length );
+/*
+ * DESCRIPTION :
+ *   Returns in length the number of stable cells. */
+
 int celcon_type_of_mixture ( int *r, int *mix );
 /*
  * DESCRIPTION :
@@ -49,8 +66,8 @@ int celcon_type_of_mixture ( int *r, int *mix );
 int celcon_length_of_supports ( int *r, int *length );
 /*
  * DESCRIPTION :
- *   Returns in r the number of different supports and in mix[i] the number
- *   of occurrences of the (i+1)-th support.  By default, call this routine
+ *   Returns in r the number of different supports and in length[i] the number
+ *   of points in the (i+1)-th support.  By default, call this routine
  *   with length[] the size of the dimension of the points minus one, as the
  *   size of length[] on entry must be as large as the number of supports. */
 
@@ -134,7 +151,8 @@ int celcon_set_type_of_mixture ( int r, int *mix );
 int celcon_append_lifted_point ( int n, int i, double *point );
 /*
  * DESCRIPTION :
- *   Appends the point (of dimension n) to the i-th support. */
+ *   Appends the point (of dimension n) to the i-th support.
+ *   Note that the first support has index 1 (not zero). */
 
 int celcon_append_mixed_cell
              ( int n, int r, int k, int *labels, double *normal );
@@ -171,7 +189,7 @@ int celcon_retrieve_mixed_cell
  *   normal    coordinates of the inner normal to the cell,
  *             of dimension n. */
 
-int celcon_create_random_coefficient_system ( void );
+int celcon_standard_random_coefficient_system ( void );
 /*
  * DESCRIPTION :
  *   Creates a random coefficient system using the type of mixture
@@ -192,7 +210,7 @@ int celcon_quaddobl_random_coefficient_system ( void );
  *   and the supports in the cells container.
  *   The coefficients are complex numbers in quad double precision. */
 
-int celcon_read_random_coefficient_system ( void );
+int celcon_read_standard_random_coefficient_system ( void );
 /*
  * DESCRIPTION :
  *   Prompts the user for a random coefficient system 
@@ -213,22 +231,25 @@ int celcon_read_quaddobl_random_coefficient_system ( void );
  *   with coefficients as complex numbers in quad double precision
  *   and stores it into the cells container. */
 
-int celcon_write_random_coefficient_system ( void );
+int celcon_write_standard_random_coefficient_system ( void );
 /*
  * DESCRIPTION :
- *   Writes the random coefficient system to standard output. */
+ *   Writes the random coefficient system, with coefficients in
+ *   standard double precision, to standard output. */
 
 int celcon_write_dobldobl_random_coefficient_system ( void );
 /*
  * DESCRIPTION :
- *   Writes the random coefficient system to standard output. */
+ *   Writes the random coefficient system, with coefficients in
+ *   double double precision, to standard output. */
 
 int celcon_write_quaddobl_random_coefficient_system ( void );
 /*
  * DESCRIPTION :
- *   Writes the random coefficient system to standard output. */
+ *   Writes the random coefficient system, with coefficients in
+ *   quad double precision, to standard output. */
 
-int celcon_copy_into_systems_container ( void );
+int celcon_copy_into_standard_systems_container ( void );
 /*
  * DESCRIPTION :
  *   Copies the random coefficient system from the cells container
@@ -246,7 +267,7 @@ int celcon_copy_into_quaddobl_systems_container ( void );
  *   Copies the random coefficient system from the cells container
  *   into the systems container for quad double precision. */
 
-int celcon_copy_from_systems_container ( void );
+int celcon_copy_from_standard_systems_container ( void );
 /*
  * DESCRIPTION :
  *    Copies the system from the systems container as a random coefficient
@@ -264,7 +285,7 @@ int celcon_copy_from_quaddobl_systems_container ( void );
  *    Copies the system from the systems container as a random coefficient
  *    system (in quad double precision) into the cells container. */
 
-int celcon_create_polyhedral_homotopy ( void );
+int celcon_standard_polyhedral_homotopy ( void );
 /*
  * DESCRIPTION :
  *   Based on the lifting and the random coefficient system,
@@ -300,13 +321,24 @@ int celcon_quaddobl_polyhedral_homotopy ( void );
  * REQUIRED :
  *   The lifted supports and the random coefficient system are defined. */
 
-int celcon_solve_start_system ( int k, int *mv );
+int celcon_solve_standard_start_system ( int k, int *mv );
 /*
  * DESCRIPTION :
  *   Solves the start system corresponding to the k-th mixed cell,
  *   using standard double precision arithmetic,
  *   returns in mv the number of solution found, which must equal
  *   the mixed volume of the k-th mixed cell.
+ *
+ * REQUIRED :
+ *   The creation of the polyhedral homotopy terminated successfully. */
+
+int celcon_solve_stable_standard_start_system ( int k, int *mv );
+/*
+ * DESCRIPTION :
+ *   Solves the start system corresponding to the k-th stable mixed cell,
+ *   using standard double precision arithmetic,
+ *   returns in mv the number of solution found, which must equal
+ *   the mixed volume of the k-th stable mixed cell.
  *
  * REQUIRED :
  *   The creation of the polyhedral homotopy terminated successfully. */
@@ -322,6 +354,17 @@ int celcon_solve_dobldobl_start_system ( int k, int *mv );
  * REQUIRED :
  *   The creation of the polyhedral homotopy terminated successfully. */
 
+int celcon_solve_stable_dobldobl_start_system ( int k, int *mv );
+/*
+ * DESCRIPTION :
+ *   Solves the start system corresponding to the k-th stable mixed cell,
+ *   using double double precision arithmetic,
+ *   returns in mv the number of solution found, which must equal
+ *   the mixed volume of the k-th stable mixed cell.
+ *
+ * REQUIRED :
+ *   The creation of the polyhedral homotopy terminated successfully. */
+
 int celcon_solve_quaddobl_start_system ( int k, int *mv );
 /*
  * DESCRIPTION :
@@ -333,7 +376,18 @@ int celcon_solve_quaddobl_start_system ( int k, int *mv );
  * REQUIRED :
  *   The creation of the polyhedral homotopy terminated successfully. */
 
-int celcon_track_solution_path ( int k, int i, int otp );
+int celcon_solve_stable_quaddobl_start_system ( int k, int *mv );
+/*
+ * DESCRIPTION :
+ *   Solves the start system corresponding to the k-th stable mixed cell,
+ *   using quad double precision arithmetic,
+ *   returns in mv the number of solution found, which must equal
+ *   the mixed volume of the k-th stable mixed cell.
+ *
+ * REQUIRED :
+ *   The creation of the polyhedral homotopy terminated successfully. */
+
+int celcon_track_standard_solution_path ( int k, int i, int otp );
 /*
  * DESCRIPTION :
  *   Tracks a solution path starting at the i-th solution of the k-th cell,
@@ -366,25 +420,43 @@ int celcon_track_quaddobl_solution_path ( int k, int i, int otp );
  * REQUIRED :
  *   The start system corresponding to the k-th mixed cell is solved. */
 
-int celcon_copy_target_solution_to_container ( int k, int i );
+int celcon_copy_start_standard_solution_to_container ( int k, int i );
 /*
- * DECRIPTION :
+ * DESCRIPTION :
+ *   Copies the i-th start solution corresponding to the k-th mixed cell
+ *   to the container for solutions in standard double precision. */
+
+int celcon_copy_start_dobldobl_solution_to_container ( int k, int i );
+/*
+ * DESCRIPTION :
+ *   Copies the i-th start solution corresponding to the k-th mixed cell
+ *   to the container for solutions in double double precision. */
+
+int celcon_copy_start_quaddobl_solution_to_container ( int k, int i );
+/*
+ * DESCRIPTION :
+ *   Copies the i-th start solution corresponding to the k-th mixed cell
+ *   to the container for solutions in quad double precision. */
+
+int celcon_copy_target_standard_solution_to_container ( int k, int i );
+/*
+ * DESCRIPTION :
  *   Copies the i-th target solution corresponding to the k-th mixed cell
  *   to the container for solutions in standard double precision. */
 
 int celcon_copy_target_dobldobl_solution_to_container ( int k, int i );
 /*
- * DECRIPTION :
+ * DESCRIPTION :
  *   Copies the i-th target solution corresponding to the k-th mixed cell
  *   to the container for solutions in double double precision. */
 
 int celcon_copy_target_quaddobl_solution_to_container ( int k, int i );
 /*
- * DECRIPTION :
+ * DESCRIPTION :
  *   Copies the i-th target solution corresponding to the k-th mixed cell
  *   to the container for solutions in quad double precision. */
 
-int celcon_permute_system ( void );
+int celcon_permute_standard_system ( void );
 /*
  * DESCRIPTION :
  *   Permutes the systems in the container for polynomial and Laurent systems

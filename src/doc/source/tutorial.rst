@@ -1,50 +1,17 @@
-A short tutorial
-================
+********
+Tutorial
+********
 
-This section provides a quick getting started guide.
-
-Downloading and installing
---------------------------
-Executable versions of the program for various machine architectures
-and operating systems are available via
-<http://www.math.uic.edu/~jan/download.html>.
-
-For :index:`Windows` operating systems, the 
-executable version of phc is in the file ``phc.exe``
-and is available for download in its uncompressed format.
-Using the plain version of phc on a Windows system 
-requires the opening of a command prompt window.
-
-For :index:`Mac OS X` and :index:`Linux` versions, 
-the executable is tarred and gzipped.
-If the downloaded file is saved as ``x_phcv2_4.p.tar.gz``,
-then the following commands to unzip and untar the downloaded file 
-can be typed at the command prompt:
-
-::
-
-   gunzip x_phcv2_4p.tar.gz
-   tar xpf x_phcv2_4p.tar
-
-If all went well, typing ``./phc`` at the command prompt should bring
-up the welcome message and the screen with available options.
-
-The :index:`source code` is under :index:`version control` 
-at :index:`github`,
-at <https://github.com/janverschelde/PHCpack>.
-To compile the source code, the gnu-ada compiler is needed.
-Free binary versions of the :index:`gnu-ada compiler`
-are available at <http://libre.adacore.com>.
-The directory ``Objects`` in the
-source code provides makefiles for Linux, Mac OS X, and Windows
-operating systems.
+This chapter provides a short tutorial,
+mainly for use at the command line.
+Interfaces for Maple, MATLAB (Octave), SageMath, and Python 
+provide a scripting environment.
 
 Input formats
--------------
+=============
 
 A lot of examples are contained in the database of Demo systems,
-which can be downloaded in zipped and tarred format from the above
-web site.
+which can be downloaded in zipped and tarred format from the above web site.
 
 The input file starts with the number of equations and (optionally,
 but necessary in case of an unequal number) the number of unknowns.
@@ -58,15 +25,15 @@ as follows
      x**108 + 1.1*y**54 - 1.1*y;
      y**108 + 1.1*x**54 - 1.1*x;
 
-For future use, we save this system in the file haas.
+For future use, we save this system in the file ``haas``.
 Observe that every polynomial terminates with a semicolon.
 The exponentiation may also be denoted by a hat instead of
 a double asterix. 
 
 The :index:`forbidden symbols`
-to denote names of variables are i and I, because they 
+to denote names of variables are ``i`` and ``I``, because they 
 both represent the square root of -1.
-Also forbidden are e and E because they are used in
+Also forbidden are ``e`` and ``E`` because they are used in
 the scientific notation of floating-point numbers,
 like 0.01 = 1.0e-2 = 1.0E-2.
 
@@ -81,10 +48,9 @@ a general 2-by-4 matrix are represented as
     x13*x24 - x23*x14;
 
 thus as 3 polynomials in the 8 undeterminates of a general
-2-by-4 matrix.  We save this file as adjmin4.
+2-by-4 matrix.  We save this file as ``adjmin4``.
 
-The program also accepts polynomials in factored form,
-for example,
+The program also accepts polynomials in factored form, for example,
 
 ::
 
@@ -97,10 +63,10 @@ for example,
 
 is a valid input file for phc.
 Note that we replaced the logical e variable by f.
-We save this input in the file with name multilin.
+We save this input in the file with name ``multilin``.
 
-A very simple Maple interface
------------------------------
+Interfaces
+==========
 
 The software is developed for command line interactions.
 Because there is no interpreter provided with PHCpack,
@@ -115,27 +81,37 @@ polynomials.  This procedure sets up the input file for phc, calls
 the blackbox solver and returns the list of approximate solutions.
 This list is returned in Maple format.
 
-.. index:: Octave, MATLAB, Sage, Macaulay2, Maple
+.. index:: Octave, MATLAB, SageMath, Macaulay2, Maple
 
 Other interfaces are PHClab (for Octave and MATLAB),
-phc.py (for Sage), and PHCpack.m2 (for Macaulay 2).
+phc.py (for SageMath), and PHCpack.m2 (for Macaulay 2).
 These interfaces require only the executable phc to be present
 in some directory contained in the execution path.
 Interfaces for C and C++ programmers require the compilation
 of the source code.  For Python, a shared object file needs
 to exist for the particular architecture.
 
-A diagram of the interfaces to PHCpack and phc is depicted below:
+A diagram of the interfaces to PHCpack and phc is depicted
+in :numref:`figintdesign`. 
 
-.. image:: ./honeyface.png
+.. _figintdesign:
+
+.. figure:: ./honeyface.png
+    :align: center
+
+    Interfaces either require the source code or only the executable.
 
 The interfaces PHCpack.m2, PHCmaple, PHClab, shown to the right
 of the antidiagonal require only the executable version phc.
 The other interfaces PHClib, PHCmpi, and phcpy are tied
 to the source code.
 
+The phc.py is an optional package, available in the distribution
+of SageMath.  Another, perhaps more natural interface to SageMath,
+is to extend the Python interpreter of SageMath with phcpy.
+
 Calling the blackbox solver
----------------------------
+===========================
 
 The blackbox solver works reasonably well to approximate all isolated
 solutions of a polynomial system.  On the system we saved earlier in
@@ -149,6 +125,9 @@ at the command prompt
 The output of the solver will be sent to the file multilin.phc.
 In case the input file did not yet contain any solutions, 
 the solution list will be appended to the input file.
+
+The output can also appear directly on screen,
+if the name of the output file is omitted at the command line.
 
 We now explain the format of the solutions, for example, the last
 solution in the list occurs in the following format:
@@ -183,10 +162,49 @@ guaranteed to have all decimal places correct, except for the last three
 decimal places.  The last number represents the residual, the magnitude
 of the vector evaluated at the root.
 
-Running the program in full mode
---------------------------------
+The blackbox solver has two other interesting options:
 
-If we just type in /tmp/phc without any option, we run the program
+1. To change the default working precision from hardware double precision
+   into double double or quad double precision, call ``phc`` respectively
+   with the options ``-b2`` or ``-b4``.
+
+2. To use multiple threads in the solver, call ``phc`` with the option 
+   ``-t`` immediately followed by the number of threads.
+   For example, to run the blackbox solver on 4 threads, type ``phc -b -t4``.
+
+Those two options may be combined.  For example ``phc -b2 -t8`` runs
+the blackbox solver on 8 threads in double double precision.
+If the computer has 8-core processors available, then ``phc -b2 -t8``
+may compensate for the overhead of double double arithmetic
+and be just as fast as the ``phc -b`` in double precision.
+
+For the system ``adjmin4`` above, representing
+the equations defining the adjacent 2-by-2 minors of
+a general 2-by-4 matrix, running ``phc -b`` does not make sense,
+as there are no isolated solutions.  
+Instead, we can compute a *numerical irreducible decompsition*
+with the option ``-B``, typing at the command prompt
+
+::
+
+    /tmp/phc -B adjmin4 adjmin4.phc
+
+The user is then prompted to enter the top dimension of the solution set,
+which by default equals the number of variables minus one.
+
+For this system, the output file will show that the solution set
+is a 5-dimensional solution set of degree 8, which factors into
+three irreducible components, of degrees 2, 2, and 4.
+
+Double double, quad double, and multithreading is also supported
+in the numerical irreducible decomposition.
+To run in quad double precision on 16 threads,
+type ``phc -B4 -t16`` at the command prompt.
+
+Running the program in full mode
+================================
+
+If we just type in ``/tmp/phc`` without any option, we run the program
 in full mode and will pass through all the main menus.
 A nice application is the verification of the counterexample of Bertrand
 Haas.  We type in haas when the program asks us for the name of
@@ -197,9 +215,9 @@ every question.  At the very end, for the output format, it may be good
 to type in 1 instead of 0, so we can see the progress of the program as
 it adds solution after solution to the output file.
 
-If we look at the output file for the system in multilin,
-then we see that the mixed volume equals the 4-homogeneous Bezout
-number.  Since polyhedral methods (e.g. to compute the mixed volume)
+If we look at the output file for the system in ``multilin``,
+then we see that the mixed volume equals the 4-homogeneous Bezout number.
+Since polyhedral methods (e.g. to compute the mixed volume)
 are computationally more expensive than the solvers based on product
 homotopies, we can solve the same problem faster.
 If we run the program on the system in multilin in full mode,
@@ -216,32 +234,33 @@ multilin\_start (only used for backup).
 Now we continue just as before.
 
 Running the program in toolbox mode
------------------------------------
+===================================
 
-To avoid the preconditioning stage (scaling and reduction) we can
-compute root counts and construct start systems via the option -r,
-thus calling the program as phc -r.  One important submenu is
-the mixed-volume computation, invoked via phc -m.
+Skipping the preconditioning stage (scaling and reduction),
+we can compute root counts and construct start systems via the option ``-r``,
+thus calling the program as ``phc -r``.  One important submenu is
+the mixed-volume computation, invoked via ``phc -m``.
 
 Once we created an appropriate start system, we can call the path
-trackers via the option -p.  Calling the program as phc -p
-is useful if we have to solve a slightly modified problem.  For instance,
+trackers via the option ``-p``.  Calling the program as ``phc -p``
+is useful if we have to solve a slightly modified problem.
+For instance,
 suppose we change the coefficients of the system in multilin,
 then we can still use multilin_start to solve the system with
-modified coefficients, using the -p option.  In this way we use
+modified coefficients, using the ``-p`` option.  In this way we use
 a cheater's homotopy, performing a kind of coefficient-parameter
 polynomial continuation.
 
 Dealing with components of solutions
-------------------------------------
+====================================
 
 Consider the system of adjacent minors, we previously saved 
-as adjmin4.  We first must construct a suitable embedding
+as ``adjmin4``.  We first must construct a suitable embedding
 to get to a system with as many equations as unknowns.
-We call phc -c and type 5 as top dimension.  The system
-the program produces is saved as adjmin4e5.  The blackbox
+We call ``phc -c`` and type 5 as top dimension.  The system
+the program produces is saved as ``adjmin4e5``.  The blackbox
 solver has no difficulty to solve this problem and appends the
-witness points to the file adjmin4e5.  To compute the
+witness points to the file ``adjmin4e5``.  To compute the
 irreducible decomposition, we may use the monodromy breakup
 algorithm, selecting 2 from the menu that comes up when we
-can the program with the option -f.
+can the program with the option ``-f``.

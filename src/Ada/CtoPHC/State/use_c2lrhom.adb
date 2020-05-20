@@ -17,9 +17,12 @@ with QuadDobl_Complex_Numbers;
 with Standard_Natural_Vectors;
 with Standard_Natural_Vectors_io;       use Standard_Natural_Vectors_io;
 with Standard_Natural_VecVecs;
+with Standard_Natural_Matrices;
 with Standard_Complex_VecMats;
 with DoblDobl_Complex_VecMats;
 with QuadDobl_Complex_VecMats;
+with Symbol_Table;
+with Matrix_Indeterminates;
 with Standard_Complex_Poly_Systems;
 with DoblDobl_Complex_Poly_Systems;
 with QuadDobl_Complex_Poly_Systems;
@@ -29,6 +32,7 @@ with QuadDobl_Complex_Solutions;
 with Brackets;                          use Brackets;
 with Brackets_io;                       use Brackets_io;
 with Checker_Moves;
+with Checker_Localization_Patterns;
 with Intersection_Posets;               use Intersection_Posets;
 with Standard_Solution_Posets;
 with DoblDobl_Solution_Posets;
@@ -73,7 +77,7 @@ function use_c2lrhom ( job : integer32;
 
   procedure Get_Dimensions2
               ( a : C_intarrs.Pointer; n,k,c,nchar : out integer32;
-                verbose,verify : out boolean ) is
+                verbose,verify,minrep,tosquare : out boolean ) is
 
   -- DESCRIPTION :
   --   Extracts the dimensions (n,k,c) from the array a,
@@ -84,22 +88,34 @@ function use_c2lrhom ( job : integer32;
   --   The last value in a is the number of characters in the string
   --   for the output file.
 
-    v : constant C_Integer_Array(0..5)
-      := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(6));
+  -- ON ENTRY :
+  --   a        the first argument of the gateway procedure
+  --            should contain 5 integer numbers.
+
+  -- ON RETURN :
+  --   n        ambient dimension;
+  --   k        dimension of the solution planes;
+  --   c        number of intersection conditions;
+  --   nchar    number of characters in the name of the output file;
+  --   verbose  1 if diagnostic information is needed, 0 otherwise;
+  --   verify   1 if extra verification is required, 0 otherwise;
+  --   minrep   1 if a minimal representation of the problem is used,
+  --            0 if all minor equations are present in the system;
+  --   tosquare 1 if overdetermined systems will be squared,
+  --            0 if Gauss-Newton path trackers will run.
+
+    v : constant C_Integer_Array(0..7)
+      := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(8));
 
   begin
     n := integer32(v(0));
     k := integer32(v(1));
     c := integer32(v(2));
-    if integer32(v(3)) = 1
-     then verbose := true;
-     else verbose := false;
-    end if;
-    if integer32(v(4)) = 1
-     then verify := true;
-     else verify := false;
-    end if;
+    verbose := (integer32(v(3)) = 1);
+    verify := (integer32(v(4)) = 1);
     nchar := integer32(v(5));
+    minrep := (integer32(v(6)) = 1);
+    tosquare := (integer32(v(7)) = 1);
   end Get_Dimensions2;
 
   function Get_Conditions
@@ -147,17 +163,23 @@ function use_c2lrhom ( job : integer32;
   --   Extracts the file name (as many characters as the value of nbchar)
   --   from the input parameter c.
 
-    res : string(1..integer(nbchar)) := (1..integer(nbchar) => ' ');
-    val : constant C_Double_Array(0..Interfaces.C.size_t(nbchar-1))
-        := C_dblarrs.Value(c,Interfaces.C.ptrdiff_t(nbchar));
-    ind : Interfaces.C.size_t := 0;
-
   begin
-    for i in res'range loop
-      res(i) := Integer_to_Character(integer32(val(ind)));
-      ind := ind + 1;
-    end loop;
-    return res;
+    if nbchar = 0 then
+      return ""; -- return empty string
+    else
+      declare
+        res : string(1..integer(nbchar)) := (1..integer(nbchar) => ' ');
+        val : constant C_Double_Array(0..Interfaces.C.size_t(nbchar-1))
+            := C_dblarrs.Value(c,Interfaces.C.ptrdiff_t(nbchar));
+        ind : Interfaces.C.size_t := 0;
+      begin
+        for i in res'range loop
+          res(i) := Integer_to_Character(integer32(val(ind)));
+          ind := ind + 1;
+        end loop;
+        return res;
+      end;
+    end if;
   end Get_File_Name;
 
   procedure Assign_Count_and_Flags
@@ -310,21 +332,47 @@ function use_c2lrhom ( job : integer32;
     return 0;
   end Job0;
 
+  procedure Set_Matrix_Symbols
+              ( n,k : in integer32;
+                q,rows,cols : in Standard_Natural_Vectors.Vector ) is
+
+  -- DESCRIPTION :
+  --   Sets the symbol table to suit the localization pattern
+  --   to properly represent the polynomial system solved.
+  --   This is required if no output is written to file.
+
+  -- ON ENTRY :
+  --   n        ambient dimension;
+  --   k        dimension of the solution planes;
+  --   q        the identity permutation;
+  --   rows     rows in the intersection condition;
+  --   cols     columns in the intersection condition.
+
+    locmap : constant Standard_Natural_Matrices.Matrix(1..n,1..k)
+           := Checker_Localization_Patterns.Column_Pattern(n,k,q,rows,cols);
+    dim : constant natural32
+        := Checker_Localization_Patterns.Degree_of_Freedom(locmap);
+
+  begin
+    if not Symbol_Table.Empty
+     then Symbol_Table.Clear;
+    end if;
+    Matrix_Indeterminates.Initialize_Symbols(dim,locmap);
+  end Set_Matrix_Symbols;
+
   function Job1 return integer32 is -- standard double L-R homotopies
 
     use Standard_Complex_Solutions;
     use Standard_Solution_Posets;
 
     n,k,nbc,nbchar : integer32;
-    otp,verify : boolean;
+    otp,verify,minrep,tosquare : boolean;
     rc : Natural_Number;
     nrc : natural32;
     tol : constant double_float := 1.0E-5;
-    minrep : boolean := true;
 
   begin
-    Get_Dimensions2(a,n,k,nbc,nbchar,otp,verify);
-    verify := false;
+    Get_Dimensions2(a,n,k,nbc,nbchar,otp,verify,minrep,tosquare);
    -- new_line;
    -- put_line("The dimensions : ");
    -- put("  n = "); put(n,1);
@@ -335,6 +383,18 @@ function use_c2lrhom ( job : integer32;
    --  else put_line("  in silent mode");
    -- end if;
    -- put("Number of characters : "); put(nbchar,1); new_line;
+   -- if verify
+   --  then put_line("  verification wanted.");
+   --  else put_line("  no verification wanted.");
+   -- end if;
+   -- if minrep 
+   --  then put_line("  minimal representation.");
+   --  else put_line("  original formulation.");
+   -- end if;
+   -- if tosquare 
+   --  then put_line("  squaring.");
+   --  else put_line("  no squaring.");
+   -- end if;
     declare
       cond : constant Array_of_Brackets(1..nbc) := Get_Conditions(b,k,nbc);
       q : constant Standard_Natural_Vectors.Vector
@@ -352,11 +412,12 @@ function use_c2lrhom ( job : integer32;
       sols : Solution_List;
       fsys : Standard_Complex_Poly_Systems.Link_to_Poly_Sys;
     begin
-      put_line("The brackets : ");
-      for i in cond'range loop
-        put(cond(i).all);
-      end loop;
-      new_line;
+     -- put_line("The brackets : ");
+     -- for i in cond'range loop
+     --   put(cond(i).all);
+     -- end loop;
+     -- new_line;
+     -- put_line("The output file name : " & name);
       for i in 1..k loop
         rows(i) := cond(1)(i);
         cols(i) := cond(2)(i);
@@ -368,19 +429,31 @@ function use_c2lrhom ( job : integer32;
           cnds(j)(i) := cond(j+2)(i);
         end loop;
       end loop;
-      Communications_with_User.Create_Output_File(file,name);
-      Count_Roots(file,ips,rc);
-      put("the root count : "); put(rc,1); new_line;
+      if nbchar = 0 then
+        Count_Roots(ips,rc);
+      else
+        Communications_with_User.Create_Output_File(file,name);
+        Count_Roots(file,ips,rc);
+      end if;
       tstart(timer);
-      Resolve(file,monitor,otp,n,k,tol,ips,sps,verify,minrep,
-              cnds.all,flgs,sols);
+      if nbchar > 0 then
+        Resolve(file,monitor,otp,n,k,0,tol,ips,sps,verify,minrep,tosquare,
+                cnds.all,flgs,sols);
+      else
+        Resolve(n,k,0,tol,ips,sps,minrep,tosquare,cnds.all,flgs,sols);
+      end if;
       tstop(timer);
-      Write_Results(file,n,k,q,rows,cols,minrep,cnds,flgs,sols,fsys);
+      if nbchar > 0 then
+        Write_Results(file,n,k,q,rows,cols,minrep,cnds,flgs,sols,fsys);
+        new_line(file);
+        print_times(file,timer,"resolving a Schubert problem");
+        Close(file);
+      else
+        Set_Matrix_Symbols(n,k,q,rows,cols);
+        fsys := Standard_System_Solved(n,k,q,rows,cols,minrep,cnds,flgs);
+      end if;
       Standard_PolySys_Container.Initialize(fsys.all);
       Standard_Solutions_Container.Initialize(sols);
-      new_line(file);
-      print_times(file,timer,"resolving a Schubert problem");
-      Close(file);
       nrc := Multprec_Natural_Numbers.Create(rc);
      -- put("The formal root count : "); put(nrc,1); new_line;
       Assign_Count_and_Flags(n,double_float(nrc),flgs,c);
@@ -394,15 +467,13 @@ function use_c2lrhom ( job : integer32;
     use DoblDobl_Solution_Posets;
 
     n,k,nbc,nbchar : integer32;
-    otp,verify : boolean;
+    otp,verify,minrep,tosquare : boolean;
     rc : Natural_Number;
     nrc : natural32;
     tol : constant double_float := 1.0E-5;
-    minrep : boolean := true;
 
   begin
-    Get_Dimensions2(a,n,k,nbc,nbchar,otp,verify);
-    verify := false;
+    Get_Dimensions2(a,n,k,nbc,nbchar,otp,verify,minrep,tosquare);
    -- new_line;
    -- put_line("The dimensions : ");
    -- put("  n = "); put(n,1);
@@ -430,11 +501,11 @@ function use_c2lrhom ( job : integer32;
       sols : Solution_List;
       fsys : DoblDobl_Complex_Poly_Systems.Link_to_Poly_Sys;
     begin
-      put_line("The brackets : ");
-      for i in cond'range loop
-        put(cond(i).all);
-      end loop;
-      new_line;
+     -- put_line("The brackets : ");
+     -- for i in cond'range loop
+     --   put(cond(i).all);
+     -- end loop;
+     -- new_line;
       for i in 1..k loop
         rows(i) := cond(1)(i);
         cols(i) := cond(2)(i);
@@ -446,19 +517,32 @@ function use_c2lrhom ( job : integer32;
           cnds(j)(i) := cond(j+2)(i);
         end loop;
       end loop;
-      Communications_with_User.Create_Output_File(file,name);
-      Count_Roots(file,ips,rc);
-      put("the root count : "); put(rc,1); new_line;
+      if nbchar = 0 then
+        Count_Roots(ips,rc);
+      else
+        Communications_with_User.Create_Output_File(file,name);
+        Count_Roots(file,ips,rc);
+       -- put("the root count : "); put(rc,1); new_line;
+      end if;
       tstart(timer);
-      Resolve(file,monitor,otp,n,k,tol,ips,sps,verify,minrep,
-              cnds.all,flgs,sols);
+      if nbchar > 0 then
+        Resolve(file,monitor,otp,n,k,0,tol,ips,sps,verify,minrep,tosquare,
+                cnds.all,flgs,sols);
+      else
+        Resolve(n,k,0,tol,ips,sps,minrep,tosquare,cnds.all,flgs,sols);
+      end if;
       tstop(timer);
-      Write_Results(file,n,k,q,rows,cols,minrep,cnds,flgs,sols,fsys);
+      if nbchar > 0 then
+        Write_Results(file,n,k,q,rows,cols,minrep,cnds,flgs,sols,fsys);
+        new_line(file);
+        print_times(file,timer,"resolving a Schubert problem");
+        Close(file);
+      else
+        Set_Matrix_Symbols(n,k,q,rows,cols);
+        fsys := DoblDobl_System_Solved(n,k,q,rows,cols,minrep,cnds,flgs);
+      end if;
       DoblDobl_PolySys_Container.Initialize(fsys.all);
       DoblDobl_Solutions_Container.Initialize(sols);
-      new_line(file);
-      print_times(file,timer,"resolving a Schubert problem");
-      Close(file);
       nrc := Multprec_Natural_Numbers.Create(rc);
      -- put("The formal root count : "); put(nrc,1); new_line;
       Assign_Count_and_Flags(n,double_float(nrc),flgs,c);
@@ -472,15 +556,13 @@ function use_c2lrhom ( job : integer32;
     use QuadDobl_Solution_Posets;
 
     n,k,nbc,nbchar : integer32;
-    otp,verify : boolean;
+    otp,verify,minrep,tosquare : boolean;
     rc : Natural_Number;
     nrc : natural32;
     tol : constant double_float := 1.0E-5;
-    minrep : boolean := true;
 
   begin
-    Get_Dimensions2(a,n,k,nbc,nbchar,otp,verify);
-    verify := false;
+    Get_Dimensions2(a,n,k,nbc,nbchar,otp,verify,minrep,tosquare);
    -- new_line;
    -- put_line("The dimensions : ");
    -- put("  n = "); put(n,1);
@@ -508,11 +590,11 @@ function use_c2lrhom ( job : integer32;
       sols : Solution_List;
       fsys : QuadDobl_Complex_Poly_Systems.Link_to_Poly_Sys;
     begin
-      put_line("The brackets : ");
-      for i in cond'range loop
-        put(cond(i).all);
-      end loop;
-      new_line;
+     -- put_line("The brackets : ");
+     -- for i in cond'range loop
+     --   put(cond(i).all);
+     -- end loop;
+     -- new_line;
       for i in 1..k loop
         rows(i) := cond(1)(i);
         cols(i) := cond(2)(i);
@@ -524,19 +606,32 @@ function use_c2lrhom ( job : integer32;
           cnds(j)(i) := cond(j+2)(i);
         end loop;
       end loop;
-      Communications_with_User.Create_Output_File(file,name);
-      Count_Roots(file,ips,rc);
-      put("the root count : "); put(rc,1); new_line;
+      if nbchar = 0 then
+        Count_Roots(ips,rc);
+      else
+        Communications_with_User.Create_Output_File(file,name);
+        Count_Roots(file,ips,rc);
+       -- put("the root count : "); put(rc,1); new_line;
+      end if;
       tstart(timer);
-      Resolve(file,monitor,otp,n,k,tol,ips,sps,verify,minrep,
-              cnds.all,flgs,sols);
+      if nbchar > 0 then
+        Resolve(file,monitor,otp,n,k,0,tol,ips,sps,verify,minrep,tosquare,
+                cnds.all,flgs,sols);
+      else
+        Resolve(n,k,0,tol,ips,sps,minrep,tosquare,cnds.all,flgs,sols);
+      end if;
       tstop(timer);
-      Write_Results(file,n,k,q,rows,cols,minrep,cnds,flgs,sols,fsys);
+      if nbchar > 0 then
+        Write_Results(file,n,k,q,rows,cols,minrep,cnds,flgs,sols,fsys);
+        new_line(file);
+        print_times(file,timer,"resolving a Schubert problem");
+        Close(file);
+      else
+        Set_Matrix_Symbols(n,k,q,rows,cols);
+        fsys := QuadDobl_System_Solved(n,k,q,rows,cols,minrep,cnds,flgs);
+      end if;
       QuadDobl_PolySys_Container.Initialize(fsys.all);
       QuadDobl_Solutions_Container.Initialize(sols);
-      new_line(file);
-      print_times(file,timer,"resolving a Schubert problem");
-      Close(file);
       nrc := Multprec_Natural_Numbers.Create(rc);
      -- put("The formal root count : "); put(nrc,1); new_line;
       Assign_Count_and_Flags(n,double_float(nrc),flgs,c);

@@ -1,39 +1,28 @@
 with text_io;                            use text_io;
 with Standard_Natural_Numbers;           use Standard_Natural_Numbers;
+with Standard_Integer_Numbers_io;        use Standard_Integer_Numbers_io;
 with Communications_with_User;           use Communications_with_User;
 with Standard_Complex_Poly_Systems;      use Standard_Complex_Poly_Systems;
 with Standard_Complex_Poly_Systems_io;   use Standard_Complex_Poly_Systems_io;
+with Standard_System_Readers;
 with Drivers_for_Reduction;              use Drivers_for_Reduction;
 
-procedure mainred ( infilename,outfilename : in string ) is
-
-  lp : Link_to_Poly_Sys;
-
-  procedure Read_System ( filename : in string ) is
-
-    file : file_type;
-
-  begin
-    if filename /= "" then
-      Open(file,in_file,filename);
-      get(file,lp);
-      Close(file);
-    end if;
-  exception
-    when others => 
-      new_line;
-      put("Could not open file with name "); put_line(filename);
-      lp := null; return;
-  end Read_System;
+procedure mainred ( infilename,outfilename : in string;
+                    verbose : in integer32 := 0 ) is
 
   procedure Main is
 
-    outfile : file_type;
+    lp : Link_to_Poly_Sys;
+    infile,outfile : file_type;
     d : natural32;
     ans : character;
 
   begin
-    Read_System(infilename);
+    if verbose > 0 then
+      put("At verbose level "); put(verbose,1);
+      put_line(", in mainred.Main ...");
+    end if;
+    Standard_System_Readers.Read_System(infile,infilename,lp);
     if lp = null
      then new_line; get(lp);
     end if;

@@ -1,5 +1,5 @@
-Newton polytopes and monomial maps
-==================================
+Newton polytopes, monomial maps, and power series
+=================================================
 
 The Newton polytopes of the polynomial system provide important
 information about the structure of the solution sets.
@@ -14,6 +14,15 @@ Although such binomial systems are very particular,
 because of their sparse structure, they can be solved much faster.
 The module **phcpy.maps** provides a Python interface to the
 solvers of binomial systems.
+
+The classical arithmetic can be extended to the field of truncated
+power series.  In this field, Newton's method computes power series
+solutions of polynomial systems.
+The module **phcpy.series** exports functions to compute power series
+with Newton's method.
+Power series are input to Padé approximants,
+which lead to more accurate path trackers,
+exported by the module **phcpy.curves**.
 
 convex hulls of lattice polytopes
 ---------------------------------
@@ -194,10 +203,9 @@ single polytope.
    >>> from phcpy.polytopes import random_points as rp
    >>> from phcpy.polytopes import mixed_volume as mv
    >>> p1 = rp(3, 5, -9, 9)
-   >>> p1
+   >>> print(p1)
    [(3, 7, -3), (-1, 0, 8), (-6, -6, 8), (-6, 9, 4), (-3, 4, -7)]
-   >>> tp1 = tuple([p1])
-   >>> mv([3], tp1)
+   >>> mv([3], [p1])
    2107
 
 The volume is normalized, so the standard unit simplex has volume one.
@@ -211,6 +219,13 @@ generating another polytope:
    3910
    >>> mv([1, 2],(p1, p2))
    3961
+
+The ``mixed_volume`` function executes and Ada translation of
+MixedVol, ACM TOMS Algorithm 846 of 2005.
+This algorithm generates random floating point values to lift the
+points in the supports.  
+The function ``integer_mixed_cells`` allows the user to specify integer 
+lifting values as the last coordinate of the points in the supports.
 
 solving binomial systems
 ------------------------
@@ -228,27 +243,150 @@ of two binomials in three variables:
 ::
 
    >>> f = [ 'x**2*y - z*x;', 'x**2*z - y**2*x;' ]
-   >>> from phcpy.maps import binomial_solver
    >>> from phcpy.maps import solve_binomials
    >>> maps = solve_binomials(3,f)
    >>> for map in maps: print(map)
-   ... 
-   ['x - 0', 'y - (1+0j)*t1**1', 'z - (1+0j)*t2**1', 'dimension = 2', 'degree = 1']
-   ['x - (1+0j)*t1**1', 'y - (1+0j)*t1**2', 'z - (1+0j)*t1**3', 'dimension = 1', 'degree = 3']
-   ['x - (1+0j)*t1**1', 'y - 0', 'z - 0', 'dimension = 1', 'degree = 1']
 
-In the output above we recognize the twisted cubic,
+In the printed maps, we recognize the twisted cubic,
 the x-axis, and the yz-plane as the three solution sets.
 
-functions in the module polytopes
----------------------------------
+power series solutions
+----------------------
 
-.. automodule:: polytopes
-   :members:
+Newton's method applies also to systems where the coefficients are
+truncated power series.
+The module ``series`` exports functions to compute power series solutions
+in double, double double, and quad double precision.
+The function ``test()`` of the ``series`` module provides an example.
 
-functions in the module maps
-----------------------------
+As example, we consider the Viviani curve and intersect the curve
+with a moving plane.  The parameter ``s`` defines the movement of
+the plane ``y = 0`` to the plane ``y = 1``, as in the setup below:
 
-.. automodule:: maps
-   :members:
+::
 
+   >>> vivplane = ['(1-s)*y + s*(y-1);',
+   ... 'x^2 + y^2 + z^2 - 4;',
+   ... '(x-1)^2 + y^2 - 1;']
+   >>> vivs0 = vivplane + ['s;']
+   >>> from phcpy.solver import solve
+   >>> sols = solve(vivs0, silent=True)
+   >>> print(sols[0])
+   t :  1.00000000000000E+00   0.00000000000000E+00
+   m : 1
+   the solution for t :
+    s :  0.00000000000000E+00   0.00000000000000E+00
+    y :  0.00000000000000E+00   0.00000000000000E+00
+    x :  0.00000000000000E+00   0.00000000000000E+00
+    z :  2.00000000000000E+00   0.00000000000000E+00
+   == err :  0.000E+00 = rco :  3.186E-01 = res :  0.000E+00 =
+   >>> 
+
+It is important that the parameter ``s`` is the first symbol
+in the polynomials in the input (in the list ``vivplane`` above)
+for Newton's method to compute series solutions.
+In the session below, the output is formatted with continuation symbols.
+
+::
+
+   >>> from phcpy.series import standard_newton_series
+   >>> sersols = standard_newton_series(vivplane, sols, verbose=False)
+   >>> sersols[0]
+   ['s;', '3.12500000000000E-02*s^8 + 6.25000000000000E-02*s^6 \
+   + 1.25000000000000E-01*s^4 + 5.00000000000000E-01*s^2;', \
+   ' - 2.07519531250000E-02*s^8 - 4.10156250000000E-02*s^6 \
+   - 7.81250000000000E-02*s^4 - 2.50000000000000E-01*s^2 + 2;']
+   >>>
+
+Starting at the solution for ``s = 0``, the series solution
+allows to predict the solution as the plane moves away from ``y = 0``
+towards ``y = 1``.
+
+approximating algebraic curves
+------------------------------
+
+Power series are the input to algorithms to construct rational
+approximations, also called Padé approximants.
+
+A session can start with the tuning of the homotopy
+continuation parameters, as indicated below:
+
+::
+
+   >>> from phcpy.curves import tune_homotopy_continuation_parameters as tune
+   >>> tune()
+   Values of the HOMOTOPY CONTINUATION PARAMETERS :
+    1. gamma : (-0.797398052335-0.603453681844j)
+    2. degree of numerator of Pade approximant    : 4
+    3. degree of denominator of Pade approximant  : 4
+    4. maximum step size                          : 0.1
+    5. minimum step size                          : 1e-06
+    6. multiplication factor of the series step   : 0.5
+    7. multiplication factor of the pole radius   : 0.5
+    8. tolerance on the residual of the predictor : 0.001
+    9. tolerance on the residual of the corrector : 1e-8
+   10. tolerance on zero series coefficients      : 1e-12
+   11. maximum number of corrector steps          : 4
+   12. maximum steps on a path                    : 1000
+   To change a value, give an index (0 to exit) : 0
+
+The function ``tune()`` enters an interactive loop.
+In this loop the user can alter all values for the twelve parameters.
+In the session above, the user entered zero to exit the loop
+without modifications to the default values of the parameters.
+The parameters can be queried and altered separately with the
+``get_`` and ``set_`` functions of the module curves.
+
+To illustrate the application of the trackers,
+we consider a small example of the Katsura family of systems.
+
+::
+
+   >>> from phcpy.families import katsura
+   >>> k3 = katsura(3)
+   >>> from phcpy.solver import total_degree_start_system as startsys
+   >>> (k3q, k3qsols) = startsys(k3)
+   >>> len(k3qsols)
+   8
+
+The total degree start system for this problem of three quadrics
+has eight solutions.  With the target system in ``k3``, 
+the start system in ``k3q``, and the start solutions in ``k3qsols``,
+we can launch the path tracker in standard double precision as follows:
+
+::
+
+   >>> from phcpy.curves import standard_track as track
+   >>> k3sols = track(k3, k3q, k3qsols, "/tmp/out", True)
+
+The solutions at the end of the paths are assigned to ``k3sols``.
+The output will be written to the file with name ``/tmp/out``
+and the verbose flag is set to ``True``.
+The verbose flag is optional.  If no output to file is needed,
+then also the file name may be omitted.
+If an emtpy string is given as the value for the file name
+and ``True`` for the verbose option, then all extra output
+is written to screen.
+
+To print the last 40 lines of ``/tmp/out`` one can do the following:
+
+::
+
+   >>> file = open("/tmp/out")
+   >>> lines = file.readlines()
+   >>> for k in range(-40,0): print(lines[k][:-1])
+
+The module exports functions to run the path trackers step by step.
+In each step, the user can retrieve the power series,
+the Padé approximants, its poles, the step size and solution.
+
+To test this step-by-step path tracking, do
+
+::
+
+   >>> from phcpy.curves import test_next_track as test
+   >>> test()
+
+The default precision is double, providing 'dd' or 'qd' to the argument
+of ``test()`` sets the precision respectively to double double
+and quad double.

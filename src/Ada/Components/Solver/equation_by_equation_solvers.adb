@@ -10,7 +10,8 @@ with Standard_Complex_Polynomials;       use Standard_Complex_Polynomials;
 with Standard_Complex_Poly_Functions;    use Standard_Complex_Poly_Functions;
 with Standard_Complex_Poly_SysFun;       use Standard_Complex_Poly_SysFun;
 with Standard_Solution_Splitters;        use Standard_Solution_Splitters;
-with Diagonal_Homotopy_Continuation;     use Diagonal_Homotopy_Continuation;
+with Extrinsic_Diagonal_Continuation;    use Extrinsic_Diagonal_Continuation;
+with Intrinsic_Diagonal_Continuation;    use Intrinsic_Diagonal_Continuation;
 with Hypersurfaces_and_Filters;          use Hypersurfaces_and_Filters;
 with Flow_Tables;                        use Flow_Tables;
 with Intrinsic_Witness_Sets_io;          use Intrinsic_Witness_Sets_io;
@@ -236,8 +237,8 @@ package body Equation_by_Equation_Solvers is
     sing,regu : Solution_List;
 
   begin
-    R_Singular_Filter(file,sols,tol,sing,regu);
-   -- S_Singular_Filter(sols,tol,sing,regu);
+    Reporting_Singular_Filter(file,sols,tol,sing,regu);
+   -- Silent_Singular_Filter(sols,tol,sing,regu);
     put(file,"Tested "); put(file,len,1); put(file," solutions, found ");
     put(file,Length_Of(regu),1); put(file," regular and ");
     put(file,Length_Of(sing),1); put_line(file," singular.");

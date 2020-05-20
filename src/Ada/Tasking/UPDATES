@@ -1,3 +1,305 @@
+Mon 27 Apr 2020 : new package multitasked_dd_qd_refiners, with code from
+  ts_mtddref and ts_mtqdref.
+
+Sun 26 Apr 2020 : extended multitasked_path_convolutions with track and
+  main procedure, with code taken from ts_mtpcscnv.
+
+Sat 25 Apr 2020 : in ts_mtpcsconv, transformed the solutions into affine
+  coordinates after a run in multi-homogeneous coordinates.
+  In ts_mtpcscnv, the procedures of the new track_path_convolutions
+  package are called.
+
+Fri 24 Apr 2020 : passed the multi-homogenization parameters from the tests
+  in ts_mtpcscnv to the procedures in multitasked_path_convolutions.
+
+Tue 21 Apr 2020 : in multitasked_path_convolutions.adb, changed the 1 into
+  pars.corsteps for the final corrector steps at the end of a path.
+  Added affine transformations on the solutions to ts_mtpcscnv.
+
+Mon 20 Apr 2020 : bug fix in multitasked_path_convolutions.adb for double
+  double and quad double precision, in the copy of the data in abh.
+
+Sun 19 Apr 2020 : updated multitasked_path_convolutions.adb for updated
+  max |dx| in the corrector convolutions.
+
+Fri 17 Apr 2020 : added to multitasked_path_convolutions one extra root
+  refiner step after the tracking of one path.
+
+Wed 15 Apr 2020 : added to multitasked_path_convolutions the option to run
+  the path trackers in 1-homogeneous coordinates, tested by ts_mtpcscnv.
+
+Sun 12 Apr 2020 : updated ts_mtpcscnv with writing of start system,
+  (or the equations in the natural parameter homotopy, start solutions, and
+  the settings of the parameters to file.
+
+Fri 10 Apr 2020 : updated multitasked_path_convolutions.adb for the added
+  minimum and maximum step sizes along a path.  Updated for the number of
+  corrector iterations the procedures in multitasked_path_convolutions.adb.
+
+Wed 8 Apr 2020 : to ts_mtpcscnv, added computation of wall clock time
+  and writing of target system to file for input to phc -v.
+  Updates multitasked_path_convolutions for the updated procedures of
+  the package predictor_corrector_loops.
+
+Tue 7 Apr 2020 : added the restoring of coefficients after each track
+  in ts_mtpcscnv.  New package multitasked_path_convolutions, with code
+  extracted from ts_mtpcscnv.
+
+Mon 6 Apr 2020 : moved counters and fail output variable into the local
+  variables of the multitasked procedures in ts_mtpcscnv.
+  
+Sat 4 Apr 2020 : added printing of solutions in ts_mtpcscnv.
+
+Fri 3 Apr 2020 : updated ts_mtpcscnv for the modified specifications of
+  the path tracking procedures.
+
+Thu 2 Apr 2020 : added ts_mtpcscnv, skeleton procedure to develop and test
+  the multitasked path tracking with homotopy convolution circuits.
+  Added allocations of work space arrays in ts_mtpcscnv.
+  Applied the track_one_path procedures to ts_mtpcscnv.
+
+Tue 3 Mar 2020 : added work space vectors the solve_by_SVD procedures in
+  multitasked_series_linearization, tested by ts_mtserlin.
+
+Mon 2 Mar 2020 : added procedures to multitasked_series_linearization to
+  make the SVD solver work for one task.  Applied the new procedure Solve
+  in the SVD solver to have all local vectors as work space vectors.
+
+Sun 1 Mar 2020 : added tests on the SVD in ts_mtserlin.
+
+Sat 29 Feb 2020 : added separate vector of work space vectors to the
+  multitasked_series_linearization for the QRLS application, tested
+  by ts_mtserlin.
+
+Fri 28 Feb 2020 : adjusted ts_mtserlin so the QRLS with multitasking
+  is called for the overdetermined problems.  Changes in ts_mtserlin
+  and multitasked_series_linearization for the application of QRLS.
+
+Thu 27 Feb 2020 : updated ts_mtserlin to test overdetermined problems.
+  Add procedures to multitasked_series_linearization to apply least squares
+  solving with multitasking.
+
+Wed 26 Feb 2020 : added more procedures to multitasked_series_linearization
+  for solving overdetermined linear systems of power series.  Modifications
+  in multitasked_series_linearization for the work space allocations.
+
+Tue 25 Feb 2020 : added procedures to multitasked_series_linearization for
+  the solving of the linear system with QR and Least Squares.
+
+Thu 20 Feb 2020 : to ts_mtadcnv, added test procedures for user given input.
+
+Tue 18 Feb 2020 : fixed ts_mtnewton to work with nonsquare systems.
+  Extended ts_mthessian, so the user can provide a system with solutions.
+
+Mon 17 Feb 2020 : new package multitasked_shift_circuits, tested by
+  ts_mtshiftcnv, with multitasked code to shift coefficients of circuits.
+  Added benchmark test to ts_mtshiftcnv.
+
+Sat 15 Feb 2020 : new test procedure ts_ratapp to develop the multitasked
+  construction and evaluation of rational approximations.
+  New package multitasked_pade_approximations, tested by ts_mtratapp,
+  with timers added.  Added benchmark procedures to ts_mtratapp.
+
+Thu 13 Feb 2020 : bug fix in a benchmark procedure in ts_mtserlin.
+
+Tue 11 Feb 2020 : added the application of Fabry's theorem to ts_mtnewton.
+
+Mon 10 Feb 2020 : improved benchmark procedures in ts_mtnewton.
+  Added benchmarking procedures to ts_mtadcnv and to ts_mtserlin.
+
+Sun 9 Feb 2020 : updated ts_mthessian with prompting the number of runs
+  and the increment for benchmarking.  Moved the to_double_double and the
+  to_double functions from ts_mthessian to quaddobl_complex_vectors_cv.
+  First version of procedure in ts_mtnewton to benchmark for all precisions.
+
+Sat 8 Feb 2020 : extended the benchmark test in ts_mthessian.
+
+Fri 7 Feb 2020 : to multitasked_hessian_convolutions, added the computation
+  of the eta constant, tested in ts_mthessian.  Added a benchmark test for
+  all precisions to ts_mthessian.
+
+Thu 6 Feb 2020 : added to ts_mthessian a difference computation and
+  timers to compute the speedup.  Added the computation of the Jacobian
+  and its singular values to multitasked_hessian_convolutions, tested
+  by ts_mthessian.
+
+Wed 5 Feb 2020 : first multitasked version in ts_mthessian.
+  New package multitasked_hessian_convolutions with code from ts_mthessian,
+  with extensions for double double and quad double precision.
+
+Tue 4 Feb 2020 : new test procedure ts_mthessian to develop the multitasked
+  version of the singular value computation of the Hessians.
+
+Sat 25 Jan 2020 : updates in multitasked_algodiff_convolutions, ts_mtadcnv,
+  and ts_mtnewton for the name change Convolution_Circuit.
+
+Fri 24 Jan 2020 : fixed bug in timer in ts_mtnewton.
+
+Thu 23 Jan 2020 : updated ts_mtnewton with a random Newton homotopy.
+
+Tue 21 Jan 2020 : improved multitasked_series_linearization with better
+  tests in ts_mtserlin and similar changes in multitasked_newton_convolutions,
+  tested by ts_mtnewton.
+
+Mon 20 Jan 2020 : added wall clock timer to ts_mtnewton.adb.
+
+Sun 19 Jan 2020 : to multitasked_series_linearization, added procedures
+  that return an estimate for the inverse condition number.
+
+Sat 18 Jan 2020 : start of setup of ts_mtnewton, to develop multitasked
+  Newton on power series with convolutions and linearization.
+  Added procedures to ts_mtnewton, for various precisions.
+  New package multitasked_newton_convolutions, with code from ts_mtnewton.
+
+Thu 16 Jan 2020 : extended multitasked_series_linearization with versions
+  for double double and quad double arithmetic, tested by ts_mtserlin.
+  Added computation of sum of all errors to ts_mtserlin.
+  Added wall clock time and speedup calculation to ts_mtserlin.
+
+Wed 15 Jan 2020 : improved ts_mtserlin with indexing errors fixed.
+  New package multitasked_series_linearization, with code from ts_mtserlin.
+
+Tue 14 Jan 2020 : updated ts_mtserlin with the control flow of the tasking.
+  Fixed an index error in ts_mtserlin.
+
+Thu 9 Jan 2020 : with new ts_mtserlin, started development of multitasked
+  solving of matrix series with linearization.
+
+Tue 7 Jan 2020 : speedup computation and separate power table computations
+  in ts_mtadcnv.  Added multitasked computation of the power table to
+  multitasked_algodiff_convolutions.  Added a loop to each test in ts_mtadcnv
+  to run on a different number of tasks.
+
+Sun 5 Jan 2020 : updates in multitasked_algodiff_convolutions.adb and the
+  tests in ts_mtadcnv for the linearized evaluated convolution circuits.
+
+Tue 31 Dec 2019 : new package multitasked_algodiff_convolutions, with code
+  from ts_mtadcnv, extended with double double and quad double versions.
+  Added start and stop of the clock in ts_mtadcnv to measure speedups.
+
+Mon 30 Dec 2019 : compared results in ts_mtadcnv, fixed indexing error.
+
+Sun 29 Dec 2019 : updated ts_mtadcnv with multitasked code.
+
+Sat 28 Dec 2019 : fixed compilation errors in ts_tasking.adb. 
+  New test procedure ts_mtadcnv to develop the multitasked version of
+  the algorithmic differentiation for power series convolutions.
+
+Fri 22 Mar 2019 : new function number_of_cores, tested by ts_corecount,
+  uses corecount.c to return the number of available cores.
+  Added version for windows in corecountwindows.c.
+
+Sat 2 Feb 2019 : added simple test on handling ctrl+c interrupt.
+
+Wed 2 Jan 2019 : removed the superfluous Coeff() functions from the
+  package polyhedral_start_systems.
+
+Sun 18 Nov 2018 : new ts_mtpermtrol to add a control to the permanent
+  computation with multitasking.
+
+Sun 3 Jun 2018 : added another producer to pipelined_cell_indices for stable
+  mixed volumes, tested by ts_mtcelidx.adb.
+
+Mon 28 May 2018 : moved random_lifting out of pipelined_polyhedral_homotopies
+  and into the package demics_algorithm.  Moved the function Flatten from
+  pipelined_cell_indices.adb to demics_algorithm.
+
+Sun 27 May 2018 : making of the random coefficient system fixed in
+  pipelined_polyhedral_homotopies to just take the ordered supports
+  and not the type of mixture on input.
+
+Sat 26 May 2018 : added type of mixture as argument when making a random
+  coefficient system in pipelined_polyhedral_homotopies.adb.
+  Fixed bug in Flatten function in pipelined_cell_indices.adb.
+
+Fri 25 May 2018 : new package pipelined_polyhedral_homotopies to run the
+  pipeline to feed to the cells directly to the multitasked path trackers,
+  tested by ts_mtcelidx.  In pipelined_polyhedral_homotopies, exported
+  the random lifting, improved the test program ts_mtcelidx.adb.
+
+Thu 24 May 2018 : bug fix in pipelined_cell_indices.adb involving "done"
+  and added extra test in ts_mtcelidx.adb.  To pipelined_cell_indices, 
+  added a new pipelined procedure to construct the mixed cell data 
+  structures by the consumer tasks, tested by ts_mtcelidx.adb.
+  Started pipelined polyhedral homotopies in ts_mtcelidx.adb.
+
+Wed 23 May 2018 : new package pipelined_cell_trackers to track all paths
+  defined by one mixed cell, factored out of pipelined_polyhedral_trackers.
+  Updated pipelined_cell_indices.adb and ts_mtcelidx.adb for renaming
+  of operations in DEMiCs_Output_Data.  Changes in ts_mtcelidx.adb and
+  in pipelined_cell_indices.adb for debugging demics_output_data.adb.
+
+Tue 22 May 2018 : added extraction of cell indices to the multitasked
+  writing in ts_mtcelidx, with a new procedure in demics_command_line.
+  Fixed compilation errors in ts_mtmva.adb.
+  New package pipelined_cell_indices with producer/consumer model,
+  tested by ts_mtcelidx.adb.  Added pipelined_mixed_cells procedure
+  to pipelined_cell_indices, tested by ts_mtcelidx.
+
+Mon 21 May 2018 : new test procedure ts_mtcelidx.adb to start the development
+  of pipelined processing of mixed cells computed by DEMiCs.
+  Added multitasked writing of the strings to ts_mtcelidx.adb.
+
+Wed 4 Apr 2018 : to multitasking_membership_tests, added procedures to
+  add a preprocessing evaluation test on the residual.
+
+Fri 30 Mar 2018 : fixed filter in multitasking_membership_tests.adb.
+
+Thu 29 Mar 2018 : added mute procedures to multitasking_root_refiners.
+
+Wed 28 Mar 2018 : new package multitasking_membership_tests, 
+  tested by ts_mtmbthom.adb.
+
+Tue 27 Mar 2018 : the new write_number_of_tasks procedure defines the
+  writing of the number of tasks in a run.  New procedure in ts_mtmbthom.adb
+  to develop a multitasked homotopy membership test.
+
+Sat 24 Mar 2018 : extended pipelined_polyhedral_trackers and the
+  pipelined_polyhedral_drivers for stable polyhedral continuation
+  in double double and quad double precision.  Added reporting
+  versions to the pipelined_polyhedral_trackers, which modified
+  pipelined_polyhedral_drivers.adb.
+
+Fri 23 Mar 2018 : added construction of a start system for stable polyhedral
+  continuation in pipelined_polyhedral_trackers.adb.
+
+Thu 22 Mar 2018 : added extra parameters to pipelined_polyhedral_trackers
+  and pipelined_polyhedral_drivers for stable polyhedral continuation.
+
+Wed 21 Mar 2018 : improved the pipelined_polyhedral_drivers to handle
+  the lifting bound of the artificial origin.
+
+Mon 19 Mar 2018 : fixed ts_mtmva.adb for the removed stlb parameter.
+  Updated pipelined_polyhedral_{trackers, drivers}, tested by ts_mtmva.adb
+  for working with stable mixed volumes.  Removed the stlb parameter
+  from pipelined_labeled_cells.
+
+Thu 15 Mar 2018 : removed stlb from the parameters in the procedures for
+  Laurent systems in pipelined_polyhedral_trakers, which then also changed
+  pipelined_polyhedral_drivers.adb.
+
+Wed 14 Mar 2018 : added silent versions to pipelined_polyhedral_drivers.
+
+Mon 12 Feb 2018 : moved the random_Boolean_matrix function from ts_mtperm
+  to the package standard_random_matrices.
+
+Fri 2 Feb 2018 : added another test procedure to ts_mtperm.adb.
+
+Wed 31 Jan 2018 : defined the package static_columns_queue for a thread
+  safe data structure to manage the queue of column indices.
+  New package multitasking_integer_permanents, tested by ts_mtperm,
+  works with one static queue of column indices.
+
+Tue 30 Jan 2018 : new package integer_permanents, tested by ts_mtperm,
+  with reference code for multitasked permanent computation.
+  Updated integer_permanents and ts_mtperm with start columns.
+
+Fri 1 Apr 2016 : fixed ts_mtsols.adb and ts_mtsharps for compilation.
+
+Thu 31 Mar 2016 : fixed ts_mtddref.adb and ts_mtqdref.adb as well.
+
+Wed 30 Mar 2016 : fixed ts_mtstref.adb so it compiles again...
+
 Fri 18 Mar 2016 : fix in multitasking_continuation.adb so multitasked
   path tracking works on overdetermined Laurent homotopies.
 

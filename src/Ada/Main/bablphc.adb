@@ -2,11 +2,12 @@ with Ada.Calendar;
 with text_io;                            use text_io;
 with Timing_Package,Time_Stamps;         use Timing_Package,Time_Stamps;
 with Communications_with_User;
+with String_Splitters;                   use String_Splitters;
 with File_Scanning;                      use File_Scanning;
 with Standard_Natural_Numbers_io;        use Standard_Natural_Numbers_io;
-with Standard_Integer_Numbers;           use Standard_Integer_Numbers;
 with Standard_Integer_Numbers_io;        use Standard_Integer_Numbers_io;
 with Write_Seed_Number;
+with Write_Number_of_Tasks;
 with Standard_Integer_Matrices;
 with Standard_Complex_Polynomials;
 with Standard_Complex_Poly_Systems;      use Standard_Complex_Poly_Systems;
@@ -23,10 +24,11 @@ with Standard_Monomial_Maps;             use Standard_Monomial_Maps;
 with Standard_Monomial_Maps_io;          use Standard_Monomial_Maps_io;
 with Black_Box_Binomial_Solvers;         use Black_Box_Binomial_Solvers;
 with Greeting_Banners;
-with Black_Box_Solvers;                  use Black_Box_Solvers;
+with Black_Box_Solver_Cases;
 with bablsolve;
 
-procedure bablphc ( nt : in natural32; infilename,outfilename : in string ) is
+procedure bablphc ( nt : in natural32; infilename,outfilename : in string;
+                    verbose : in integer32 := 0 ) is
 
 -- NOTE about the difference between Laurent and ordinary polynomials :
 --   For Laurent binomial systems (the genuine ones with negative powers),
@@ -91,7 +93,8 @@ procedure bablphc ( nt : in natural32; infilename,outfilename : in string ) is
 
   procedure Toric_Binomial_Solver
               ( p : in Laur_Sys; append_sols : in boolean;
-                fail : out boolean ) is
+                outfile : out file_type; to_file,fail : out boolean;
+                v : in integer32 := 0 ) is
 
   -- DESCRIPTION :
   --   If p is a binomial system, then it is solved.
@@ -100,11 +103,12 @@ procedure bablphc ( nt : in natural32; infilename,outfilename : in string ) is
     d : natural32;
     M : Standard_Integer_Matrices.Link_to_Matrix;
     c : Solution_List;
-    outfile : file_type;
-    to_file : boolean;
     ended_moment : Ada.Calendar.Time;
 
   begin
+    if v > 0
+     then put_line("-> in bablphc.Toric_Binomial_Solver 1 ...");
+    end if;
     tstart(timer);
     Standard_Binomial_Varieties.Black_Box_Solver(p,fail,integer32(d),M,c);
     tstop(timer);
@@ -113,7 +117,7 @@ procedure bablphc ( nt : in natural32; infilename,outfilename : in string ) is
       if append_sols then
         Append_Toric_Binomial_Solutions_to_Input_File(infilename,d,M.all,c);
       end if;
-      Black_Box_Solvers.Ask_Output_File(outfile,outfilename,to_file);
+      Black_Box_Solver_Cases.Ask_Output_File(outfile,outfilename,to_file);
       ended_moment := Ada.Calendar.Clock;
       if to_file then
         Write_Toric_Binomial_Solutions(outfile,d,M.all,c);
@@ -125,6 +129,7 @@ procedure bablphc ( nt : in natural32; infilename,outfilename : in string ) is
         put(outfile," till "); Write_Time_Stamp(outfile,ended_moment);
         put_line(outfile,".");
         Write_Elapsed_Time(outfile,start_moment,ended_moment);
+        Write_Number_of_Tasks(outfile,nt);
         Write_Seed_Number(outfile);
         put_line(outfile,Greeting_Banners.Version);
         close(outfile);
@@ -140,6 +145,7 @@ procedure bablphc ( nt : in natural32; infilename,outfilename : in string ) is
         put(" till "); Write_Time_Stamp(standard_output,ended_moment);
         put_line(".");
         Write_Elapsed_Time(standard_output,start_moment,ended_moment);
+        Write_Number_of_Tasks(standard_output,nt);
         Write_Seed_Number(standard_output);
         put_line(Greeting_Banners.Version);
       end if;
@@ -148,19 +154,22 @@ procedure bablphc ( nt : in natural32; infilename,outfilename : in string ) is
 
   procedure Affine_Binomial_Solver
               ( p : in Laur_Sys; append_sols : in boolean;
-                fail : out boolean ) is
+                outfile : out file_type; outnewname : out Link_to_String;
+                to_file,fail : out boolean; v : in integer32 := 0 ) is
 
   -- DESCRIPTION :
   --   If p is a binomial system, then it is solved.
 
     timer : Timing_Widget;
     sols : Link_to_Array_of_Monomial_Map_Lists;
-    outfile : file_type;
-    to_file : boolean;
     ended_moment : Ada.Calendar.Time;
 
   begin
-    Black_Box_Solvers.Ask_Output_File(outfile,outfilename,to_file);
+    if v > 0
+     then put_line("-> in bablphc.Affine_Binomial_Solver ...");
+    end if;
+    Black_Box_Solver_Cases.Ask_Output_File
+      (outfile,outfilename,to_file,outnewname);
     if to_file then
       put(outfile,p'last,1); put(outfile," ");
       put(outfile,Number_of_Unknowns(p(p'first)),1); new_line(outfile);
@@ -188,6 +197,7 @@ procedure bablphc ( nt : in natural32; infilename,outfilename : in string ) is
         put(outfile," till "); Write_Time_Stamp(outfile,ended_moment);
         put_line(outfile,".");
         Write_Elapsed_Time(outfile,start_moment,ended_moment);
+        Write_Number_of_Tasks(outfile,nt);
         Write_Seed_Number(outfile);
         close(outfile);
       else
@@ -204,14 +214,16 @@ procedure bablphc ( nt : in natural32; infilename,outfilename : in string ) is
         put(" till "); Write_Time_Stamp(standard_output,ended_moment);
         put_line(".");
         Write_Elapsed_Time(standard_output,start_moment,ended_moment);
-        Write_Seed_Number(outfile);
+        Write_Number_of_Tasks(standard_output,nt);
+        Write_Seed_Number(standard_output);
       end if;
     end if;
   end Affine_Binomial_Solver;
 
   procedure Toric_Binomial_Solver
               ( p : in Poly_Sys; append_sols : in boolean;
-                fail : out boolean ) is
+                outfile : out file_type; outnewname : out Link_to_String;
+                to_file,fail : out boolean; v : in integer32 := 0 ) is
 
   -- DESCRIPTION :
   --   If p is a binomial system, then it is solved.
@@ -220,50 +232,76 @@ procedure bablphc ( nt : in natural32; infilename,outfilename : in string ) is
       := Standard_Poly_Laur_Convertors.Polynomial_to_Laurent_System(p);
 
   begin
+    if v > 0
+     then put_line("-> in bablphc.Toric_Binomial_Solver 2 ...");
+    end if;
    -- Toric_Binomial_Solver(q,append_sols,fail);
-    Affine_Binomial_Solver(q,append_sols,fail);
+    Affine_Binomial_Solver(q,append_sols,outfile,outnewname,to_file,fail,v-1);
   end Toric_Binomial_Solver;
 
-  procedure Solve ( p : in Link_to_Poly_Sys; append_sols : in boolean ) is
+  procedure Solve ( p : in Link_to_Poly_Sys; append_sols : in boolean;
+                    v : in integer32 := 0 ) is
 
   -- DESCRIPTION :
   --   Runs the blackbox solver for a polynomial system.
 
     n : constant natural32
       := Standard_Complex_Polynomials.Number_of_Unknowns(p(p'first));
-    fail : boolean;
+    to_file,fail : boolean;
+    outfile : file_type;
+    outnewname : Link_to_String;
+
+    use Black_Box_Solver_Cases;
 
   begin
-   -- put_line("in bablphc.Solve for regular polynomial system");
+    if v > 0
+     then put_line("-> in bablphc.Solve for an ordinary polynomial system ...");
+    end if;
     if p'last = p'first then
-      Single_Main(infilename,outfilename,p(p'first),append_sols);
+      Single_Main(infilename,outfilename,p(p'first),append_sols,v-1);
     elsif p'last = integer32(n) then
-      Linear_Main(infilename,outfilename,p,n,append_sols,fail);
-      if fail
-       then Square_Main(nt,infilename,outfilename,start_moment,p,append_sols);
+      Linear_Main(infilename,outfilename,p,n,append_sols,fail,v-1);
+      if fail then
+        Square_Main
+          (nt,infilename,outfilename,start_moment,p,true,append_sols,v-1);
       end if;
     else
-      Toric_Binomial_Solver(p.all,append_sols,fail);
-      if fail
-       then bablsolve(p.all);
+      Toric_Binomial_Solver
+        (p.all,append_sols,outfile,outnewname,to_file,fail,v-1);
+      if fail then
+        if outnewname = null
+         then bablsolve(p.all,outfilename,outfile,to_file,v-1);
+         else bablsolve(p.all,outnewname.all,outfile,to_file,v-1);
+        end if;
       end if;
     end if;
   end Solve;
 
-  procedure Solve ( p : in Link_to_Laur_Sys; append_sols : in boolean ) is
+  procedure Solve ( p : in Link_to_Laur_Sys; append_sols : in boolean;
+                    v : in integer32 := 0 ) is
 
-    fail : boolean;
+  -- DESCRIPTION :
+  --   Runs the blackbox solver for a Laurent polynomial system.
+
+    to_file,fail : boolean;
+    outfile : file_type;
+    outnewname : Link_to_String;
+
+    use Black_Box_Solver_Cases;
 
   begin
-   -- put_line("in bablphc.Solve for Laurent polynomial system");
+    if v > 0
+     then put_line("-> in bablphc.Solve for a Laurent polynomial system ...");
+    end if;
     if Standard_Laur_Poly_Convertors.Is_Genuine_Laurent(p.all) then
      -- put_line("calling Toric_Binomial_Solver ...");
-      Toric_Binomial_Solver(p.all,append_sols,fail);
+      Toric_Binomial_Solver(p.all,append_sols,outfile,to_file,fail,v-1);
     else
-      Affine_Binomial_Solver(p.all,append_sols,fail);
+      Affine_Binomial_Solver
+        (p.all,append_sols,outfile,outnewname,to_file,fail,v-1);
     end if;
     if fail then
-      Square_Main(nt,infilename,outfilename,start_moment,p,append_sols);
+      Square_Main(nt,infilename,outfilename,start_moment,p,append_sols,v-1);
     end if;
   end Solve;
 
@@ -275,6 +313,10 @@ procedure bablphc ( nt : in natural32; infilename,outfilename : in string ) is
     q : Link_to_Laur_Sys;
 
   begin
+    if verbose > 0 then
+      put("At verbose level "); put(verbose,1);
+      put_line(", in bablphc.Main ...");
+    end if;
     Standard_System_Readers.Read_System(infile,infilename,q);
     if q = null then
       put_line(Greeting_Banners.welcome & ".");
@@ -291,7 +333,7 @@ procedure bablphc ( nt : in natural32; infilename,outfilename : in string ) is
       close(infile);
     end if;
     if Standard_Laur_Poly_Convertors.Is_Genuine_Laurent(q.all) then
-      Solve(q,append_sols);
+      Solve(q,append_sols,verbose-1);
     else
       declare
         use Standard_Laur_Poly_Convertors;
@@ -299,7 +341,7 @@ procedure bablphc ( nt : in natural32; infilename,outfilename : in string ) is
           := Positive_Laurent_Polynomial_System(q.all);
       begin
         p := new Poly_Sys'(t);
-        Solve(p,append_sols);
+        Solve(p,append_sols,verbose-1);
       end;
     end if;
   end Main;

@@ -1,8 +1,9 @@
+with Ada.Calendar;
 with text_io;                            use text_io;
 with String_Splitters;                   use String_Splitters;
+with Timing_Package,Time_Stamps;         use Timing_Package,Time_Stamps;
 with Communications_with_User;           use Communications_with_User;
 with Characters_and_Numbers;             use Characters_and_Numbers;
-with Standard_Natural_Numbers;           use Standard_Natural_Numbers;
 with Standard_Natural_Numbers_io;        use Standard_Natural_Numbers_io;
 with Standard_Integer_Numbers;           use Standard_Integer_Numbers;
 with Standard_Floating_Numbers;          use Standard_Floating_Numbers;
@@ -47,116 +48,18 @@ with Drivers_to_Grid_Creators;           use Drivers_to_Grid_Creators;
 with Standard_Trace_Interpolators;
 with Multprec_Trace_Interpolators;
 with Homotopy_Membership_Tests;          use Homotopy_Membership_Tests;
+with Multitasking_Membership_Tests;      use Multitasking_Membership_Tests;
 with Witness_Sets,Witness_Sets_io;       use Witness_Sets,Witness_Sets_io;
 with Combinatorial_Factorization;        use Combinatorial_Factorization;
 with Drivers_to_Factor_Components;       use Drivers_to_Factor_Components;
 with Drivers_to_Factor_Polynomials;      use Drivers_to_Factor_Polynomials;
+with Drivers_to_Breakup_Solutions;       use Drivers_to_Breakup_Solutions;
 with Driver_for_Common_Factor;
 with mainfilt;
+with Greeting_Banners;
+with Write_Seed_Number;
 
-procedure mainfac ( infilename,outfilename : in string ) is
-
-  procedure Read_Embedding
-               ( filename : in string;
-                 lp : out Standard_Complex_Poly_Systems.Link_to_Poly_Sys;
-                 sols : out Standard_Complex_Solutions.Solution_List;
-                 dim : out natural32 ) is
-
-  -- DESCRIPTION :
-  --   Attempts to open the file with name in the string filename
-  --   in order to read the embedding.
-
-  -- ON ENTRY :
-  --   filename  name of file supplied by user from dispatcher.
-
-  -- ON RETURN :
-  --   lp        sliced and embedded polynomial system;
-  --   sols      list of generic points on the slices;
-  --   dim       dimension of the solution component, or in case of
-  --             one polynomial, this is the number of variables.
-
-    file : file_type;
-
-  begin
-    Open(file,in_file,filename);
-    Standard_Read_Embedding(file,lp,sols,dim);
-    Close(file);
-  exception
-    when others => new_line;
-                   put("Could not open file with name ");
-                   put(filename); put_line(".");
-                   put("Or incorrect formats of system/solutions in ");
-                   put(filename); put_line(".");
-                   lp := null; return;
-  end Read_Embedding;
-
-  procedure Read_Embedding
-               ( filename : in string;
-                 lp : out DoblDobl_Complex_Poly_Systems.Link_to_Poly_Sys;
-                 sols : out DoblDobl_Complex_Solutions.Solution_List;
-                 dim : out natural32 ) is
-
-  -- DESCRIPTION :
-  --   Attempts to open the file with name in the string filename
-  --   in order to read the embedding.
-
-  -- ON ENTRY :
-  --   filename  name of file supplied by user from dispatcher.
-
-  -- ON RETURN :
-  --   lp        sliced and embedded polynomial system;
-  --   sols      list of generic points on the slices;
-  --   dim       dimension of the solution component, or in case of
-  --             one polynomial, this is the number of variables.
-
-    file : file_type;
-
-  begin
-    Open(file,in_file,filename);
-    DoblDobl_Read_Embedding(file,lp,sols,dim);
-    Close(file);
-  exception
-    when others => new_line;
-                   put("Could not open file with name ");
-                   put(filename); put_line(".");
-                   put("Or incorrect formats of system/solutions in ");
-                   put(filename); put_line(".");
-                   lp := null; return;
-  end Read_Embedding;
-
-  procedure Read_Embedding
-               ( filename : in string;
-                 lp : out QuadDobl_Complex_Poly_Systems.Link_to_Poly_Sys;
-                 sols : out QuadDobl_Complex_Solutions.Solution_List;
-                 dim : out natural32 ) is
-
-  -- DESCRIPTION :
-  --   Attempts to open the file with name in the string filename
-  --   in order to read the embedding.
-
-  -- ON ENTRY :
-  --   filename  name of file supplied by user from dispatcher.
-
-  -- ON RETURN :
-  --   lp        sliced and embedded polynomial system;
-  --   sols      list of generic points on the slices;
-  --   dim       dimension of the solution component, or in case of
-  --             one polynomial, this is the number of variables.
-
-    file : file_type;
-
-  begin
-    Open(file,in_file,filename);
-    QuadDobl_Read_Embedding(file,lp,sols,dim);
-    Close(file);
-  exception
-    when others => new_line;
-                   put("Could not open file with name ");
-                   put(filename); put_line(".");
-                   put("Or incorrect formats of system/solutions in ");
-                   put(filename); put_line(".");
-                   lp := null; return;
-  end Read_Embedding;
+procedure mainfac ( nt : in natural32; infilename,outfilename : in string ) is
 
   procedure Tune_Member_Tolerances ( restol,homtol : in out double_float ) is
 
@@ -185,6 +88,117 @@ procedure mainfac ( infilename,outfilename : in string ) is
     end loop;
   end Tune_Member_Tolerances;
 
+  procedure Standard_Multitasked_Membership_Test
+              ( file : in file_type;
+                nbtasks,dim : in natural32; homtol : in double_float;
+                ep : in Standard_Complex_Poly_Systems.Poly_Sys;
+                gpts,sols : in Standard_Complex_Solutions.Solution_List ) is
+
+  -- DESCRIPTION :
+  --   When nt > 0, then the multitasking membership test is called.
+  --   This procedure wraps the call and writes results to file.
+
+    use Standard_Complex_Solutions;
+
+    start_moment,ended_moment : Ada.Calendar.Time;
+    isols : Solution_List;
+    timer : Timing_Widget;
+
+  begin
+    start_moment := Ada.Calendar.Clock;
+    tstart(timer);
+    isols := Standard_Membership_Filter(nt,dim,homtol,ep,gpts,sols);
+    tstop(timer);
+    ended_moment := Ada.Calendar.Clock;
+    put(file,"Tested ");
+    put(file,Length_Of(sols),1);
+    put(file," points, with ");
+    put(file,nbtasks,1); put_line(file," tasks.");
+    put(file,"Number of points not on component : ");
+    put(file,Length_Of(isols),1); put_line(file,".");
+    new_line(file);
+    print_times(file,timer,"multitasked membership test");
+    new_line(file);
+    Write_Elapsed_Time(file,start_moment,ended_moment);
+    new_line(file);
+    put_line(file,"SOLUTIONS THAT FAILED MEMBERSHIP TEST :");
+    put(file,Length_Of(isols),natural32(Head_Of(isols).n),isols);
+  end Standard_Multitasked_Membership_Test;
+
+  procedure DoblDobl_Multitasked_Membership_Test
+              ( file : in file_type;
+                nbtasks,dim : in natural32; homtol : in double_float;
+                ep : in DoblDobl_Complex_Poly_Systems.Poly_Sys;
+                gpts,sols : in DoblDobl_Complex_Solutions.Solution_List ) is
+
+  -- DESCRIPTION :
+  --   When nt > 0, then the multitasking membership test is called.
+  --   This procedure wraps the call and writes results to file.
+
+    use DoblDobl_Complex_Solutions;
+
+    start_moment,ended_moment : Ada.Calendar.Time;
+    isols : Solution_List;
+    timer : Timing_Widget;
+
+  begin
+    start_moment := Ada.Calendar.Clock;
+    tstart(timer);
+    isols := DoblDobl_Membership_Filter(nt,dim,homtol,ep,gpts,sols);
+    tstop(timer);
+    ended_moment := Ada.Calendar.Clock;
+    put(file,"Tested ");
+    put(file,Length_Of(sols),1);
+    put(file," points, with ");
+    put(file,nbtasks,1); put_line(file," tasks.");
+    put(file,"Number of points not on component : ");
+    put(file,Length_Of(isols),1); put_line(file,".");
+    new_line(file);
+    print_times(file,timer,"multitasked membership test");
+    new_line(file);
+    Write_Elapsed_Time(file,start_moment,ended_moment);
+    new_line(file);
+    put_line(file,"SOLUTIONS THAT FAILED MEMBERSHIP TEST :");
+    put(file,Length_Of(isols),natural32(Head_Of(isols).n),isols);
+  end DoblDobl_Multitasked_Membership_Test;
+
+  procedure QuadDobl_Multitasked_Membership_Test
+              ( file : in file_type;
+                nbtasks,dim : in natural32; homtol : in double_float;
+                ep : in QuadDobl_Complex_Poly_Systems.Poly_Sys;
+                gpts,sols : in QuadDobl_Complex_Solutions.Solution_List ) is
+
+  -- DESCRIPTION :
+  --   When nt > 0, then the multitasking membership test is called.
+  --   This procedure wraps the call and writes results to file.
+
+    use QuadDobl_Complex_Solutions;
+
+    start_moment,ended_moment : Ada.Calendar.Time;
+    isols : Solution_List;
+    timer : Timing_Widget;
+
+  begin
+    start_moment := Ada.Calendar.Clock;
+    tstart(timer);
+    isols := QuadDobl_Membership_Filter(nt,dim,homtol,ep,gpts,sols);
+    tstop(timer);
+    ended_moment := Ada.Calendar.Clock;
+    put(file,"Tested ");
+    put(file,Length_Of(sols),1);
+    put(file," points, with ");
+    put(file,nbtasks,1); put_line(file," tasks.");
+    put(file,"Number of points not on component : ");
+    put(file,Length_Of(isols),1); put_line(file,".");
+    new_line(file);
+    print_times(file,timer,"multitasked membership test");
+    new_line(file);
+    Write_Elapsed_Time(file,start_moment,ended_moment);
+    new_line(file);
+    put_line(file,"SOLUTIONS THAT FAILED MEMBERSHIP TEST :");
+    put(file,Length_Of(isols),natural32(Head_Of(isols).n),isols);
+  end QuadDobl_Multitasked_Membership_Test;
+
   procedure Standard_Homotopy_Membership_Test is
 
   -- DESCRIPTION :
@@ -198,6 +212,7 @@ procedure mainfac ( infilename,outfilename : in string ) is
     dim : natural32;
     restol : double_float := 1.0E-10;
     homtol : double_float := 1.0E-6;
+    timer : Timing_Widget;
 
   begin
     Standard_Read_Embedding(lp,genpts,dim);
@@ -209,9 +224,21 @@ procedure mainfac ( infilename,outfilename : in string ) is
     Read_Name_and_Create_File(file);
     Tune_Member_Tolerances(restol,homtol);
     new_line;
-    put_line("See the output file for results...");
+    put_line("See the output file for results ...");
     new_line;
-    Homotopy_Membership_Test(file,lp.all,dim,genpts,sols,restol,homtol);
+    if nt = 0 then
+      tstart(timer);
+      Homotopy_Membership_Test(file,lp.all,dim,genpts,sols,restol,homtol);
+      tstop(timer);
+      new_line(file);
+      print_times(file,timer,"homotopy membership test");
+    else
+      Standard_Multitasked_Membership_Test
+        (file,nt,dim,homtol,lp.all,genpts,sols);
+    end if;
+    new_line(file);
+    Write_Seed_Number(file);
+    put_line(file,Greeting_Banners.Version);
   end Standard_Homotopy_Membership_Test;
 
   procedure DoblDobl_Homotopy_Membership_Test is
@@ -227,6 +254,7 @@ procedure mainfac ( infilename,outfilename : in string ) is
     dim : natural32;
     restol : double_float := 1.0E-10;
     homtol : double_float := 1.0E-6;
+    timer : Timing_Widget;
 
   begin
     DoblDobl_Read_Embedding(lp,genpts,dim);
@@ -238,9 +266,21 @@ procedure mainfac ( infilename,outfilename : in string ) is
     Read_Name_and_Create_File(file);
     Tune_Member_Tolerances(restol,homtol);
     new_line;
-    put_line("See the output file for results...");
+    put_line("See the output file for results ...");
     new_line;
-    Homotopy_Membership_Test(file,lp.all,dim,genpts,sols,restol,homtol);
+    if nt = 0 then
+      tstart(timer);
+      Homotopy_Membership_Test(file,lp.all,dim,genpts,sols,restol,homtol);
+      tstop(timer);
+      new_line(file);
+      print_times(file,timer,"homotopy membership test");
+    else
+      DoblDobl_Multitasked_Membership_Test
+        (file,nt,dim,homtol,lp.all,genpts,sols);
+    end if;
+    new_line(file);
+    Write_Seed_Number(file);
+    put_line(file,Greeting_Banners.Version);
   end DoblDobl_Homotopy_Membership_Test;
 
   procedure QuadDobl_Homotopy_Membership_Test is
@@ -256,6 +296,7 @@ procedure mainfac ( infilename,outfilename : in string ) is
     dim : natural32;
     restol : double_float := 1.0E-10;
     homtol : double_float := 1.0E-6;
+    timer : Timing_Widget;
 
   begin
     QuadDobl_Read_Embedding(lp,genpts,dim);
@@ -267,9 +308,21 @@ procedure mainfac ( infilename,outfilename : in string ) is
     Read_Name_and_Create_File(file);
     Tune_Member_Tolerances(restol,homtol);
     new_line;
-    put_line("See the output file for results...");
+    put_line("See the output file for results ...");
     new_line;
-    Homotopy_Membership_Test(file,lp.all,dim,genpts,sols,restol,homtol);
+    if nt = 0 then
+      tstart(timer);
+      Homotopy_Membership_Test(file,lp.all,dim,genpts,sols,restol,homtol);
+      tstop(timer);
+      new_line(file);
+      print_times(file,timer,"homotopy membership test");
+    else
+      QuadDobl_Multitasked_Membership_Test
+        (file,nt,dim,homtol,lp.all,genpts,sols);
+    end if;
+    new_line(file);
+    Write_Seed_Number(file);
+    put_line(file,Greeting_Banners.Version);
   end QuadDobl_Homotopy_Membership_Test;
 
   procedure Homotopy_Membership_Test is
@@ -296,559 +349,6 @@ procedure mainfac ( infilename,outfilename : in string ) is
       when others => null;
     end case;
   end Homotopy_Membership_Test;
-
-  function Create ( file : file_type;
-                    p : Standard_Complex_Poly_Systems.Poly_Sys;
-                    sols : Standard_Complex_Solutions.Solution_List;
-                    dim : natural32 )
-                  return Array_of_Standard_Sample_Lists is
-
-  -- DESCRIPTION :
-  --   Returns a grid of sample points needed for linear traces,
-  --   computed in standard double precision.
-
-    res : Array_of_Standard_Sample_Lists(0..2);
-    sli : constant Standard_Complex_VecVecs.VecVec := Slices(p,dim);
-    sps : constant Standard_Sample_List := Create(sols,sli);
-    eps,dist : double_float;
-
-  begin
-    Sampling_Machine.Initialize(p);
-    Sampling_Machine.Default_Tune_Sampler(0);
-    Sampling_Machine.Default_Tune_Refiner;
-    Standard_Rectangular_Grid_Creator(file,sps,2,res,eps,dist);
-    Sampling_Machine.Clear;
-    return res;
-  end Create;
-
-  function Create ( file : file_type;
-                    p : DoblDobl_Complex_Poly_Systems.Poly_Sys;
-                    sols : DoblDobl_Complex_Solutions.Solution_List;
-                    dim : natural32 )
-                  return Array_of_DoblDobl_Sample_Lists is
-
-  -- DESCRIPTION :
-  --   Returns a grid of sample points needed for linear traces,
-  --   computed in double double precision.
-
-    res : Array_of_DoblDobl_Sample_Lists(0..2);
-    sli : constant DoblDobl_Complex_VecVecs.VecVec := Slices(p,dim);
-    sps : constant DoblDobl_Sample_List := Create(sols,sli);
-    eps,dist : double_double;
-
-  begin
-    DoblDobl_Sampling_Machine.Initialize(p);
-    DoblDobl_Sampling_Machine.Default_Tune_Sampler(0);
-    DoblDobl_Sampling_Machine.Default_Tune_Refiner;
-    DoblDobl_Rectangular_Grid_Creator(file,sps,2,res,eps,dist);
-    DoblDobl_Sampling_Machine.Clear;
-    return res;
-  end Create;
-
-  function Create ( file : file_type;
-                    p : QuadDobl_Complex_Poly_Systems.Poly_Sys;
-                    sols : QuadDobl_Complex_Solutions.Solution_List;
-                    dim : natural32 )
-                  return Array_of_QuadDobl_Sample_Lists is
-
-  -- DESCRIPTION :
-  --   Returns a grid of sample points needed for linear traces,
-  --   computed in double double precision.
-
-    res : Array_of_QuadDobl_Sample_Lists(0..2);
-    sli : constant QuadDobl_Complex_VecVecs.VecVec := Slices(p,dim);
-    sps : constant QuadDobl_Sample_List := Create(sols,sli);
-    eps,dist : quad_double;
-
-  begin
-    QuadDobl_Sampling_Machine.Initialize(p);
-    QuadDobl_Sampling_Machine.Default_Tune_Sampler(0);
-    QuadDobl_Sampling_Machine.Default_Tune_Refiner;
-    QuadDobl_Rectangular_Grid_Creator(file,sps,2,res,eps,dist);
-    QuadDobl_Sampling_Machine.Clear;
-    return res;
-  end Create;
-
-  function Append_fk ( name : string; k : natural32 ) return string is
-
-  -- DESCRIPTION :
-  --   Returns the name_fk, where the k is the string representation
-  --   of the given natural number k.
-
-     strk : constant string := convert(integer32(k));
-   
-  begin
-    return name & "_f" & strk;
-  end Append_fk;
-
-  function Select_Witness_Set_for_Factor
-             ( sols : in Standard_Complex_Solutions.Solution_List;
-               f : in Standard_Natural_Vectors.Vector )
-             return Standard_Complex_Solutions.Solution_List is
-
-  -- DESCRIPTION :
-  --   Returns those solutions whose index occurs in f.
-
-    use Standard_Complex_Solutions;
-    res,res_last : Solution_List;
-    ls : Link_to_Solution;
-
-  begin
-    for i in f'range loop
-      ls := Retrieve(sols,f(i));
-      if ls /= null
-       then Append(res,res_last,ls.all);
-      end if;
-    end loop;
-    return res;
-  end Select_Witness_Set_for_Factor;
-
-  function Select_Witness_Set_for_Factor
-             ( sols : in DoblDobl_Complex_Solutions.Solution_List;
-               f : in Standard_Natural_Vectors.Vector )
-             return DoblDobl_Complex_Solutions.Solution_List is
-
-  -- DESCRIPTION :
-  --   Returns those solutions whose index occurs in f.
-
-    use DoblDobl_Complex_Solutions;
-    res,res_last : Solution_List;
-    ls : Link_to_Solution;
-
-  begin
-    for i in f'range loop
-      ls := Retrieve(sols,f(i));
-      if ls /= null
-       then Append(res,res_last,ls.all);
-      end if;
-    end loop;
-    return res;
-  end Select_Witness_Set_for_Factor;
-
-  function Select_Witness_Set_for_Factor
-             ( sols : in QuadDobl_Complex_Solutions.Solution_List;
-               f : in Standard_Natural_Vectors.Vector )
-             return QuadDobl_Complex_Solutions.Solution_List is
-
-  -- DESCRIPTION :
-  --   Returns those solutions whose index occurs in f.
-
-    use QuadDobl_Complex_Solutions;
-    res,res_last : Solution_List;
-    ls : Link_to_Solution;
-
-  begin
-    for i in f'range loop
-      ls := Retrieve(sols,f(i));
-      if ls /= null
-       then Append(res,res_last,ls.all);
-      end if;
-    end loop;
-    return res;
-  end Select_Witness_Set_for_Factor;
-
-  procedure Write_Witness_Sets_for_Factors
-              ( name : in string; 
-                p : in Standard_Complex_Poly_Systems.Poly_Sys;
-                sols : in Standard_Complex_Solutions.Solution_List;
-                dim : in natural32; f : in Standard_Natural_VecVecs.VecVec ) is
-
-  -- DESCRIPTION  :
-  --   Writes a witness set for every irreducible factor of the
-  --   embedded system p with corresponding solutions in sols.
-  --   The factorization is given in f.
-
-    use Standard_Natural_Vectors;
-
-    k : natural32 := 0;
-
-  begin
-    for i in f'range loop
-      if f(i) /= null then
-        k := k+1;
-        declare
-          file : file_type;
-          filename : constant string := Append_fk(name,k);
-          ws : Standard_Complex_Solutions.Solution_List;
-        begin
-          create(file,out_file,filename);
-          put_line(file,p);
-          new_line(file);
-          put_line(file,"THE SOLUTIONS :");
-          ws := Select_Witness_Set_for_Factor(sols,f(i).all);
-          put(file,Standard_Complex_Solutions.Length_Of(ws),
-              natural32(Standard_Complex_Solutions.Head_Of(ws).n),ws);
-          close(file);
-        end;
-      end if;
-    end loop;
-  end Write_Witness_Sets_for_Factors;
-
-  procedure Write_Witness_Sets_for_Factors
-              ( name : in string; 
-                p : in DoblDobl_Complex_Poly_Systems.Poly_Sys;
-                sols : in DoblDobl_Complex_Solutions.Solution_List;
-                dim : in natural32; f : in Standard_Natural_VecVecs.VecVec ) is
-
-  -- DESCRIPTION  :
-  --   Writes a witness set for every irreducible factor of the
-  --   embedded system p with corresponding solutions in sols.
-  --   The factorization is given in f.
-
-    use Standard_Natural_Vectors;
-
-    k : natural32 := 0;
-
-  begin
-    for i in f'range loop
-      if f(i) /= null then
-        k := k+1;
-        declare
-          file : file_type;
-          filename : constant string := Append_fk(name,k);
-          ws : DoblDobl_Complex_Solutions.Solution_List;
-        begin
-          create(file,out_file,filename);
-          put_line(file,p);
-          new_line(file);
-          put_line(file,"THE SOLUTIONS :");
-          ws := Select_Witness_Set_for_Factor(sols,f(i).all);
-          put(file,DoblDobl_Complex_Solutions.Length_Of(ws),
-              natural32(DoblDobl_Complex_Solutions.Head_Of(ws).n),ws);
-          close(file);
-        end;
-      end if;
-    end loop;
-  end Write_Witness_Sets_for_Factors;
-
-  procedure Write_Witness_Sets_for_Factors
-              ( name : in string; 
-                p : in QuadDobl_Complex_Poly_Systems.Poly_Sys;
-                sols : in QuadDobl_Complex_Solutions.Solution_List;
-                dim : in natural32; f : in Standard_Natural_VecVecs.VecVec ) is
-
-  -- DESCRIPTION  :
-  --   Writes a witness set for every irreducible factor of the
-  --   embedded system p with corresponding solutions in sols.
-  --   The factorization is given in f.
-
-    use Standard_Natural_Vectors;
-
-    k : natural32 := 0;
-
-  begin
-    for i in f'range loop
-      if f(i) /= null then
-        k := k+1;
-        declare
-          file : file_type;
-          filename : constant string := Append_fk(name,k);
-          ws : QuadDobl_Complex_Solutions.Solution_List;
-        begin
-          create(file,out_file,filename);
-          put_line(file,p);
-          new_line(file);
-          put_line(file,"THE SOLUTIONS :");
-          ws := Select_Witness_Set_for_Factor(sols,f(i).all);
-          put(file,QuadDobl_Complex_Solutions.Length_Of(ws),
-              natural32(QuadDobl_Complex_Solutions.Head_Of(ws).n),ws);
-          close(file);
-        end;
-      end if;
-    end loop;
-  end Write_Witness_Sets_for_Factors;
-
-  procedure Standard_Enumerate_Decomposition
-              ( file : in file_type;
-                ep : in Standard_Complex_Poly_Systems.Poly_Sys;
-                sols : in Standard_Complex_Solutions.Solution_List;
-                dim : in natural32 ) is
-
-  -- DESCRIPTION :
-  --   Factors a component using linear traces combinatorially,
-  --   in standard double precision.
-
-    grid : Array_of_Standard_Sample_Lists(0..2) := Create(file,ep,sols,dim);
-    n : constant natural32 := Standard_Complex_Solutions.Length_Of(sols);
-    f : constant Standard_Natural_VecVecs.VecVec := Factor(file,n,grid);
- 
-  begin
-    Deep_Clear(grid);
-  end Standard_Enumerate_Decomposition;
-
-  procedure Standard_Enumerate_Decomposition
-              ( file : in file_type; name : in string;
-                ep : in Standard_Complex_Poly_Systems.Poly_Sys;
-                sols : in Standard_Complex_Solutions.Solution_List;
-                dim : in natural32 ) is
-
-  -- DESCRIPTION :
-  --   Factors a component using linear traces combinatorially,
-  --   in standard double precision.
-
-    grid : Array_of_Standard_Sample_Lists(0..2) := Create(file,ep,sols,dim);
-    n : constant natural32 := Standard_Complex_Solutions.Length_Of(sols);
-    f : constant Standard_Natural_VecVecs.VecVec := Factor(file,n,grid);
- 
-  begin
-    Deep_Clear(grid);
-    Write_Witness_Sets_for_Factors(name,ep,sols,dim,f);
-  end Standard_Enumerate_Decomposition;
-
-  procedure DoblDobl_Enumerate_Decomposition
-              ( file : in file_type;
-                ep : in DoblDobl_Complex_Poly_Systems.Poly_Sys;
-                sols : in DoblDobl_Complex_Solutions.Solution_List;
-                dim : in natural32 ) is
-
-  -- DESCRIPTION :
-  --   Factors a component using linear traces combinatorially,
-  --   in double double precision.
-
-    grid : Array_of_DoblDobl_Sample_Lists(0..2) := Create(file,ep,sols,dim);
-    n : constant natural32 := DoblDobl_Complex_Solutions.Length_Of(sols);
-    f : constant Standard_Natural_VecVecs.VecVec := Factor(file,n,grid);
- 
-  begin
-    Deep_Clear(grid);
-  end DoblDobl_Enumerate_Decomposition;
-
-  procedure DoblDobl_Enumerate_Decomposition
-              ( file : in file_type; name : in string;
-                ep : in DoblDobl_Complex_Poly_Systems.Poly_Sys;
-                sols : in DoblDobl_Complex_Solutions.Solution_List;
-                dim : in natural32 ) is
-
-  -- DESCRIPTION :
-  --   Factors a component using linear traces combinatorially,
-  --   in double double precision.
-
-    grid : Array_of_DoblDobl_Sample_Lists(0..2) := Create(file,ep,sols,dim);
-    n : constant natural32 := DoblDobl_Complex_Solutions.Length_Of(sols);
-    f : constant Standard_Natural_VecVecs.VecVec := Factor(file,n,grid);
- 
-  begin
-    Deep_Clear(grid);
-    Write_Witness_Sets_for_Factors(name,ep,sols,dim,f);
-  end DoblDobl_Enumerate_Decomposition;
-
-  procedure QuadDobl_Enumerate_Decomposition
-              ( file : in file_type;
-                ep : in QuadDobl_Complex_Poly_Systems.Poly_Sys;
-                sols : in QuadDobl_Complex_Solutions.Solution_List;
-                dim : in natural32 ) is
-
-  -- DESCRIPTION :
-  --   Factors a component using linear traces combinatorially,
-  --   in double double precision.
-
-    grid : Array_of_QuadDobl_Sample_Lists(0..2) := Create(file,ep,sols,dim);
-    n : constant natural32 := QuadDobl_Complex_Solutions.Length_Of(sols);
-    f : constant Standard_Natural_VecVecs.VecVec := Factor(file,n,grid);
- 
-  begin
-    Deep_Clear(grid);
-  end QuadDobl_Enumerate_Decomposition;
-
-  procedure QuadDobl_Enumerate_Decomposition
-              ( file : in file_type; name : in string;
-                ep : in QuadDobl_Complex_Poly_Systems.Poly_Sys;
-                sols : in QuadDobl_Complex_Solutions.Solution_List;
-                dim : in natural32 ) is
-
-  -- DESCRIPTION :
-  --   Factors a component using linear traces combinatorially,
-  --   in double double precision.
-
-    grid : Array_of_QuadDobl_Sample_Lists(0..2) := Create(file,ep,sols,dim);
-    n : constant natural32 := QuadDobl_Complex_Solutions.Length_Of(sols);
-    f : constant Standard_Natural_VecVecs.VecVec := Factor(file,n,grid);
- 
-  begin
-    Deep_Clear(grid);
-    Write_Witness_Sets_for_Factors(name,ep,sols,dim,f);
-  end QuadDobl_Enumerate_Decomposition;
-
-  procedure Standard_Monodromy_Decomposition
-              ( file : in file_type; name : in string;
-                ep : in Standard_Complex_Poly_Systems.Poly_Sys;
-                sols : in Standard_Complex_Solutions.Solution_List;
-                dim : in natural32 ) is
-
-  -- DESCRIPTION :
-  --   Factors a component using monodromy in standard double precision.
-
-    f : Standard_Natural_VecVecs.Link_to_VecVec;
-    bp : Standard_Complex_Poly_Systems.Poly_Sys(ep'range);
- 
-  begin
-    Standard_Complex_Poly_Systems.Copy(ep,bp);
-    Call_Monodromy_Breakup(file,ep,sols,dim,f);
-    Write_Witness_Sets_for_Factors(name,bp,sols,dim,f.all);
-    Standard_Complex_Poly_Systems.Clear(bp);
-  end Standard_Monodromy_Decomposition;
-
-  procedure DoblDobl_Monodromy_Decomposition
-              ( file : in file_type; name : in string;
-                ep : in DoblDobl_Complex_Poly_Systems.Poly_Sys;
-                sols : in DoblDobl_Complex_Solutions.Solution_List;
-                dim : in natural32 ) is
-
-  -- DESCRIPTION :
-  --   Factors a component using monodromy in standard double precision.
-
-    f : Standard_Natural_VecVecs.Link_to_VecVec;
-    bp : DoblDobl_Complex_Poly_Systems.Poly_Sys(ep'range);
- 
-  begin
-    DoblDobl_Complex_Poly_Systems.Copy(ep,bp);
-    Call_Monodromy_Breakup(file,ep,sols,dim,f);
-    Write_Witness_Sets_for_Factors(name,bp,sols,dim,f.all);
-    DoblDobl_Complex_Poly_Systems.Clear(bp);
-  end DoblDobl_Monodromy_Decomposition;
-
-  procedure QuadDobl_Monodromy_Decomposition
-              ( file : in file_type; name : in string;
-                ep : in QuadDobl_Complex_Poly_Systems.Poly_Sys;
-                sols : in QuadDobl_Complex_Solutions.Solution_List;
-                dim : in natural32 ) is
-
-  -- DESCRIPTION :
-  --   Factors a component using monodromy in standard double precision.
-
-    f : Standard_Natural_VecVecs.Link_to_VecVec;
-    bp : QuadDobl_Complex_Poly_Systems.Poly_Sys(ep'range);
- 
-  begin
-    QuadDobl_Complex_Poly_Systems.Copy(ep,bp);
-    Call_Monodromy_Breakup(file,ep,sols,dim,f);
-    Write_Witness_Sets_for_Factors(name,bp,sols,dim,f.all);
-    QuadDobl_Complex_Poly_Systems.Clear(bp);
-  end QuadDobl_Monodromy_Decomposition;
-
-  procedure Driver_to_Breakup_Components is
-
-  -- DESCRIPTION :
-  --   Reads the embedded polynomial system, display the factorization menu
-  --   and either does monodromy loops or enumerates factors.
-
-    infile,outfile : file_type;
-    lp : Standard_Complex_Poly_Systems.Link_to_Poly_Sys;
-    sols : Standard_Complex_Solutions.Solution_List;
-    dim : natural32;
-    ans : character;
-
-  begin
-    new_line;
-    put_line("Reading the name of the file with embedding...");
-    declare
-      name : constant string := Read_String;
-    begin
-      Open_Input_File(infile,name);
-      Standard_Read_Embedding(infile,lp,sols,dim);
-      new_line;
-      put_line("Reading the name of the output file...");
-      Read_Name_and_Create_File(outfile);
-      new_line;
-      put_line("MENU to factor pure dimensional solution component :");
-      put_line("  1. use monodromy to group witness points;");
-      put_line("  2. enumerate factors and validate by linear traces.");
-      put("Type 1 or 2 to select factorization method : ");
-      Ask_Alternative(ans,"12");
-      if ans = '1' then
-        Standard_Monodromy_Decomposition(outfile,name,lp.all,sols,dim);
-      else
-        new_line;
-        put_line("See the output file for results...");
-        new_line;
-        Standard_Enumerate_Decomposition(outfile,name,lp.all,sols,dim);
-      end if;
-    end;
-  end Driver_to_Breakup_Components;
-
-  procedure DoblDobl_Breakup is
-
-  -- DESCRIPTION :
-  --   Prompts the user for a filtered witness set a computes
-  --   its numerical irreducible decomposition.
-  --   Reads the embedded polynomial system, display the factorization menu
-  --   and either does monodromy loops or enumerates factors.
-
-    infile,outfile : file_type;
-    lp : DoblDobl_Complex_Poly_Systems.Link_to_Poly_Sys;
-    sols : DoblDobl_Complex_Solutions.Solution_List;
-    dim : natural32;
-    ans : character;
-
-  begin
-    new_line;
-    put_line("Reading the name of the file with embedding...");
-    declare
-      name : constant string := Read_String;
-    begin
-      Open_Input_File(infile,name);
-      DoblDobl_Read_Embedding(infile,lp,sols,dim);
-      new_line;
-      put_line("Reading the name of the output file...");
-      Read_Name_and_Create_File(outfile);
-      new_line;
-      put_line("MENU to factor pure dimensional solution component :");
-      put_line("  1. use monodromy to group witness points;");
-      put_line("  2. enumerate factors and validate by linear traces.");
-      put("Type 1 or 2 to select factorization method : ");
-      Ask_Alternative(ans,"12");
-      if ans = '1' then
-        DoblDobl_Monodromy_Decomposition(outfile,name,lp.all,sols,dim);
-      else
-        new_line;
-        put_line("See the output file for results...");
-        new_line;
-        DoblDobl_Enumerate_Decomposition(outfile,name,lp.all,sols,dim);
-      end if;
-    end;
-  end DoblDobl_Breakup;
-
-  procedure QuadDobl_Breakup is
-
-  -- DESCRIPTION :
-  --   Prompts the user for a filtered witness set a computes
-  --   its numerical irreducible decomposition.
-  --   Reads the embedded polynomial system, display the factorization menu
-  --   and either does monodromy loops or enumerates factors.
-
-    infile,outfile : file_type;
-    lp : QuadDobl_Complex_Poly_Systems.Link_to_Poly_Sys;
-    sols : QuadDobl_Complex_Solutions.Solution_List;
-    dim : natural32;
-    ans : character;
-
-  begin
-    new_line;
-    put_line("Reading the name of the file with embedding...");
-    declare
-      name : constant string := Read_String;
-    begin
-      Open_Input_File(infile,name);
-      QuadDobl_Read_Embedding(infile,lp,sols,dim);
-      new_line;
-      put_line("Reading the name of the output file...");
-      Read_Name_and_Create_File(outfile);
-      new_line;
-      put_line("MENU to factor pure dimensional solution component :");
-      put_line("  1. use monodromy to group witness points;");
-      put_line("  2. enumerate factors and validate by linear traces.");
-      put("Type 1 or 2 to select factorization method : ");
-      Ask_Alternative(ans,"12");
-      if ans = '1' then
-        QuadDobl_Monodromy_Decomposition(outfile,name,lp.all,sols,dim);
-      else
-        new_line;
-        put_line("See the output file for results...");
-        new_line;
-        QuadDobl_Enumerate_Decomposition(outfile,name,lp.all,sols,dim);
-      end if;
-    end;
-  end QuadDobl_Breakup;
 
   procedure Trace_Form_Interpolation is
 
@@ -1096,7 +596,7 @@ procedure mainfac ( infilename,outfilename : in string ) is
     case ans is
       when '0' => mainfilt(infilename,outfilename);
       when '1' => Homotopy_Membership_Test;
-      when '2' => Driver_to_Breakup_Components;
+      when '2' => Standard_Breakup(infilename,outfilename);
       when '3' => Trace_Form_Interpolation;
       when '4' => Incremental_Interpolation;
       when '5' => Eliminate_Variables;
@@ -1106,8 +606,8 @@ procedure mainfac ( infilename,outfilename : in string ) is
          else Driver_to_Factor_Polynomial(infilename);
         end if;
       when '7' => Driver_for_Common_Factor;
-      when '8' => DoblDobl_Breakup;
-      when '9' => QuadDobl_Breakup;
+      when '8' => DoblDobl_Breakup(infilename,outfilename);
+      when '9' => QuadDobl_Breakup(infilename,outfilename);
       when others => null;
     end case;
   end Main;

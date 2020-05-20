@@ -1,4 +1,4 @@
-phcpy 0.4.3 offers a simple Python interface to PHCv2.4.14
+phcpy 1.0.3 offers a simple Python interface to PHCv2.4.76
 
 This directory was added since release 2.3.41 of PHCpack,
 in collaboration with Kathy Piret.
@@ -11,10 +11,12 @@ volume 234, number 4, pages 1228-1237, 2010.
 
 The module phcpy needs the C extension module phcpy2c,
 which should be available as a shared object file.
-By default, the "make phcpy2c.so" command will place
-this shared object file in this directory.
-To compile phcpy2c.so on Unix, the fPIC option must be used for all files,
-so it is recommended to first execute "make clean" before "make phcpy2c.so".
+By default, the "make phcpy2c2.so" for python2 command will place
+this shared object file in the directory PHCpy2/phcpy.
+To compile phcpy2c2.so on Unix, the fPIC option must be used for all files,
+so it is recommended to first execute "make clean" before "make phcpy2c2.so".
+For python3, the shared object file is phcpy2c3.so and the code for phcpy
+is in the folder PHCpy3/phcpy.
 
 In version 2.3.71, documentation was generated with Sphinx,
 see the "doc" directory and the modules examples and phcsols were added.
@@ -27,27 +29,43 @@ See the setup.py file for the specific shared object modules needed
 to install for the specific precision levels.
 
 Version 0.3.7 provided the key tools to compute a numerical
-irreducible decomposition.
+irreducible decomposition.  In version 0.6.9, the code in the module sets
+was redistributed, leading to three new modules: cascades, factor, and
+diagonal.  Better support for Laurent polynomials was added as well.
 
 The package phcpy is defined in the directory PHCpy.
-The directory PHCpy3 contains the version of phcpy for Python 3.5.
+The directory PHCpy3 contains the version of phcpy for Python 3.5+.
+The directory Jupyter contains an extension of the Jupyter notebook,
+which defines the menus for using phcpy in SageMath and python.
+
+Version 1.0.1 of phcpy started to provide an object oriented interface,
+with classes Solution and Polynomials, to respectively represent a
+solution and a system of polynomials.
 
 ------------------------------------------------------------------------------
-file name               : short description
+file name              : short description
 ------------------------------------------------------------------------------
-examples.py             : some interesting benchmark examples
-families.py             : a couple of families of systems
-interface.py            : load/store data to C interface with PHCpack
-maps.py                 : monomial maps as solutions of binomials
-polytopes               : convex hulls and mixed volumes of Newton polytopes
-schubert.py             : numerical Schubert calculus
-sets.py                 : manipulate algebraic sets
-solutions.py            : PHCpack solution string into dictionary
-solver.py               : use of C extension module phcpy2c
-sweepers.py             : homotopies to sweep through parameter space
-trackers.py             : path trackers
-tropisms.py             : numerically computed tropisms
-phcwulf.py              : client/server for beowulf clusters
+cascades.py            : homotopies to compute generic points
+curves.py              : approximate algebraic curves
+examples.py            : some interesting benchmark examples
+dashboard.py           : prototypes a graphical user interface
+diagonal.py            : homotopies to intersect solution sets
+factor.py              : factor pure dimensional set into irreducibles
+families.py            : a couple of families of systems
+interface.py           : load/store data to C interface with PHCpack
+maps.py                : monomial maps as solutions of binomials
+polynomials.py         : defines the class Polynomials
+polytopes.py           : convex hulls and mixed volumes of Newton polytopes
+schubert.py            : numerical Schubert calculus
+series.py              : power series solutions and robust path tracker
+sets.py                : manipulate algebraic sets
+solutions.py           : turns PHCpack solution strings into dictionaries
+solver.py              : use of C extension module phcpy2c
+sweepers.py            : homotopies to sweep through parameter space
+trackers.py            : path trackers
+tropisms.py            : numerically computed tropisms
+tuning.py              : tuning tolerances and parameters for path trackers
+server.py              : client/server for beowulf clusters
 ------------------------------------------------------------------------------
 
 The modules examples, solver, solutions provide tests which are executed
@@ -55,6 +73,66 @@ by "python examples.py" (regression test), "python solver.py" (tests solver),
 and "python solutions.py" (test on checking the solutions dictionaries).
 
 Release history:
+1.0.3 : 2020-04-29 : bug fix in sweepers module
+1.0.2 : 2019-10-21 : improved documentation
+1.0.1 : 2019-10-03 : class definitions for polynomials and solutions
+1.0.0 : 2019-09-01 : support for m-homogenization in trackers of curves
+0.9.9 : 2019-08-13 : step-by-step trackers in curves support 1-homogenization
+0.9.8 : 2019-07-25 : support for the tableau format of a polynomial system
+0.9.7 : 2019-07-05 : improved step-by-step Pade continuation
+0.9.6 : 2019-06-21 : improved random_coefficient_system in the solver module
+0.9.5 : 2019-05-17 : test in curves module for natural parameter homotopy
+0.9.4 : 2019-03-29 : gamma added to step-by-step path tracker in trackers
+0.9.3 : 2019-02-28 : fixed errors in documentation for path trackers
+0.9.2 : 2019-01-19 : step-by-step Pade continuation for natural homotopies
+0.9.1 : 2018-12-28 : improved module curves, step-by-step Pade continuation
+0.9.0 : 2018-12-10 : new module curves to apply Pade approximants in trackers
+0.8.9 : 2018-11-11 : removed fixed degree bound on the power series
+0.8.8 : 2018-10-14 : fixed memory leak in algorithmic differentiation trackers
+0.8.7 : 2018-09-27 : fixed regression tests in the examples module
+0.8.6 : 2018-08-31 : wrapped phc -B function in solvers of the factor module
+0.8.5 : 2018-08-14 : phcpy2c?.so is compiled with GNAT Community 2018
+0.8.4 : 2018-06-02 : option stable added to mixed_volume_by_demics()
+0.8.3 : 2018-05-18 : function mixed_volume_by_demics() in solver.py
+0.8.2 : 2018-05-01 : multiplicity calculation added to the solver module
+0.8.1 : 2018-04-10 : multitasked homotopy membership test in sets module
+0.8.0 : 2018-03-26 : multitasked solve() applies pipelining
+0.7.9 : 2018-03-13 : faster solve() in the factor module
+0.7.8 : 2018-03-05 : checkin for newton_power_series() functions
+0.7.7 : 2017-12-30 : checkin for mixed_volume(), init_cysignals() documented
+0.7.6 : 2017-10-17 : bug fixes and other improvements
+0.7.5 : 2017-09-28 : reduction of systems added to the solver module
+0.7.4 : 2017-09-12 : phcpy prints the root counters output string
+0.7.3 : 2017-09-05 : code snippets in Jupyter notebook for SageMath kernel
+0.7.2 : 2017-08-20 : added sevenbar to examples, bug fix in store solutions
+0.7.1 : 2017-08-13 : numerical irreducible decomposition in factor.solve()
+0.7.0 : 2017-07-31 : witness sets defined by Laurent polynomials
+0.6.9 : 2017-07-18 : new modules cascades, factor, and diagonal
+0.6.8 : 2017-07-05 : improved support for Laurent polynomial systems
+0.6.7 : 2017-06-07 : preliminary version of Pade approximant methods
+0.6.6 : 2017-05-17 : added tangents to 4 spheres as a use case
+0.6.5 : 2017-02-19 : tuned versions of the path trackers with AD 
+0.6.4 : 2017-02-07 : algorithmic differentiation trackers in phcpy
+0.6.3 : 2017-01-31 : source ready for better integration of ade trackers
+0.6.2 : 2017-01-05 : bug fix in series and made ready for import in Sage
+0.6.1 : 2016-12-30 : added Littlewood-Richardson tests in examples
+0.6.0 : 2016-12-20 : better Newton on power series in the series module
+0.5.9 : 2016-11-30 : reorganized chapters in the documentation
+0.5.8 : 2016-11-20 : added an example of a power series solution computation
+0.5.7 : 2016-10-31 : improved reference manual with restructured text
+0.5.6 : 2016-10-16 : compute mixed cell configuration for integer lifting
+0.5.5 : 2016-09-20 : checkin parameters for start system constructors
+0.5.4 : 2016-08-31 : another use case and reference manual in documentation
+0.5.3 : 2016-08-13 : added two use cases to the documentation
+0.5.2 : 2016-07-31 : added use case on the circle problem of Appolonius
+0.5.1 : 2016-07-22 : fixed makefile for .so files on Mac OS X
+0.5.0 : 2016-07-01 : series module to run Newton's method on power series
+0.4.9 : 2016-06-15 : improved documentation for the dashboard module
+0.4.8 : 2016-06-03 : new module dashboard to prototype GUI with Tkinter
+0.4.7 : 2016-05-26 : bug fix in cascade of homotopies
+0.4.6 : 2016-05-21 : improved Littlewood-Richardson homotopy interface
+0.4.5 : 2016-05-11 : bug fix for stable semi-mixed cells
+0.4.4 : 2016-04-30 : function to filter real solutions, better documentation
 0.4.3 : 2016-03-25 : improved root refinement for overdetermined systems
 0.4.2 : 2016-03-18 : path tracking for overdetermined convex homotopies
 0.4.1 : 2016-02-19 : bug fix in parsing ()**2, checkin for solver

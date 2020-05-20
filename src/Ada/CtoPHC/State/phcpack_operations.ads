@@ -10,8 +10,11 @@ with Standard_Floating_Vectors;
 with Double_Double_Vectors;
 with Quad_Double_Vectors;
 with Standard_Complex_Poly_Systems;
+with Standard_Complex_Laur_Systems;
 with DoblDobl_Complex_Poly_Systems;
+with DoblDobl_Complex_Laur_Systems;
 with QuadDobl_Complex_Poly_Systems;
+with QuadDobl_Complex_Laur_Systems;
 with Multprec_Complex_Poly_Systems;
 with Standard_Complex_Solutions;
 with DoblDobl_Complex_Solutions;
@@ -56,9 +59,15 @@ package PHCpack_Operations is
   procedure Store_Start_System
               ( p : in Standard_Complex_Poly_Systems.Poly_Sys );
   procedure Store_Start_System
+              ( p : in Standard_Complex_Laur_Systems.Laur_Sys );
+  procedure Store_Start_System
               ( p : in DoblDobl_Complex_Poly_Systems.Poly_Sys );
   procedure Store_Start_System
+              ( p : in DoblDobl_Complex_Laur_Systems.Laur_Sys );
+  procedure Store_Start_System
               ( p : in QuadDobl_Complex_Poly_Systems.Poly_Sys );
+  procedure Store_Start_System
+              ( p : in QuadDobl_Complex_Laur_Systems.Laur_Sys );
   procedure Store_Start_System
               ( p : in Multprec_Complex_Poly_Systems.Poly_Sys );
   procedure Store_Start_Solutions
@@ -72,9 +81,15 @@ package PHCpack_Operations is
   procedure Store_Target_System
               ( p : in Standard_Complex_Poly_Systems.Poly_Sys );
   procedure Store_Target_System
+              ( p : in Standard_Complex_Laur_Systems.Laur_Sys );
+  procedure Store_Target_System
               ( p : in DoblDobl_Complex_Poly_Systems.Poly_Sys );
   procedure Store_Target_System
+              ( p : in DoblDobl_Complex_Laur_Systems.Laur_Sys );
+  procedure Store_Target_System
               ( p : in QuadDobl_Complex_Poly_Systems.Poly_Sys );
+  procedure Store_Target_System
+              ( p : in QuadDobl_Complex_Laur_Systems.Laur_Sys );
   procedure Store_Target_System
               ( p : in Multprec_Complex_Poly_Systems.Poly_Sys );
   procedure Store_Target_Solutions
@@ -89,9 +104,15 @@ package PHCpack_Operations is
   procedure Retrieve_Start_System
               ( p : out Standard_Complex_Poly_Systems.Link_to_Poly_Sys );
   procedure Retrieve_Start_System
+              ( p : out Standard_Complex_Laur_Systems.Link_to_Laur_Sys );
+  procedure Retrieve_Start_System
               ( p : out DoblDobl_Complex_Poly_Systems.Link_to_Poly_Sys );
   procedure Retrieve_Start_System
+              ( p : out DoblDobl_Complex_Laur_Systems.Link_to_Laur_Sys );
+  procedure Retrieve_Start_System
               ( p : out QuadDobl_Complex_Poly_Systems.Link_to_Poly_Sys );
+  procedure Retrieve_Start_System
+              ( p : out QuadDobl_Complex_Laur_Systems.Link_to_Laur_Sys );
   procedure Retrieve_Start_System
               ( p : out Multprec_Complex_Poly_Systems.Link_to_Poly_Sys );
   procedure Retrieve_Start_Solutions
@@ -105,9 +126,15 @@ package PHCpack_Operations is
   procedure Retrieve_Target_System
               ( p : out Standard_Complex_Poly_Systems.Link_to_Poly_Sys );
   procedure Retrieve_Target_System
+              ( p : out Standard_Complex_Laur_Systems.Link_to_Laur_Sys );
+  procedure Retrieve_Target_System
               ( p : out DoblDobl_Complex_Poly_Systems.Link_to_Poly_Sys );
   procedure Retrieve_Target_System
+              ( p : out DoblDobl_Complex_Laur_Systems.Link_to_Laur_Sys );
+  procedure Retrieve_Target_System
               ( p : out QuadDobl_Complex_Poly_Systems.Link_to_Poly_Sys );
+  procedure Retrieve_Target_System
+              ( p : out QuadDobl_Complex_Laur_Systems.Link_to_Laur_Sys );
   procedure Retrieve_Target_System
               ( p : out Multprec_Complex_Poly_Systems.Link_to_Poly_Sys );
   procedure Retrieve_Target_Solutions
@@ -155,6 +182,31 @@ package PHCpack_Operations is
   -- DESCRIPTION :
   --   Allocated memory for the linear homotopy is cleared.
 
+  procedure Create_Standard_Laurent_Homotopy;
+  procedure Create_Standard_Laurent_Homotopy
+              ( gamma : in Standard_Complex_Numbers.Complex_Number );
+  procedure Create_DoblDobl_Laurent_Homotopy;
+  procedure Create_DoblDobl_Laurent_Homotopy
+              ( gamma : in DoblDobl_Complex_Numbers.Complex_Number );
+  procedure Create_QuadDobl_Laurent_Homotopy;
+  procedure Create_QuadDobl_Laurent_Homotopy
+              ( gamma : in QuadDobl_Complex_Numbers.Complex_Number );
+
+  -- DESCRIPTION :
+  --   Creates a linear homotopy between target and start system,
+  --   which must be already stored.  If no gamma is provided, then
+  --   a random complex constant will be generated.
+
+  -- REQUIRED : start and target system have been stored.
+
+  procedure Clear_Standard_Laurent_Homotopy;
+  procedure Clear_DoblDobl_Laurent_Homotopy;
+  procedure Clear_QuadDobl_Laurent_Homotopy;
+
+  -- DESCRIPTION :
+  --   Allocated memory for the linear homotopy 
+  --   for Laurent systems is cleared.
+
   procedure Standard_Cascade_Homotopy;
   procedure DoblDobl_Cascade_Homotopy;
   procedure QuadDobl_Cascade_Homotopy;
@@ -170,6 +222,22 @@ package PHCpack_Operations is
   --   Otherwise, if there is no start system yet, then the stored 
   --   target system will be used as start system.
 
+  procedure Standard_Cascade_Laurent_Homotopy;
+  procedure DoblDobl_Cascade_Laurent_Homotopy;
+  procedure QuadDobl_Cascade_Laurent_Homotopy;
+
+  -- DESCRIPTION :
+  --   Creates the homotopy to go down one level in the cascade
+  --   to remove one slice from the start system,
+  --   in standard double, double double, or quad double precision,
+  --   for Laurent polynomial systems.
+
+  -- REQUIRED :
+  --   The start system has been stored and contains at least one
+  --   slack variable and at least one slicing hyperplane at the end.
+  --   Otherwise, if there is no start system yet, then the stored 
+  --   target system will be used as start system.
+
   procedure Standard_Diagonal_Homotopy ( a,b : in natural32 );
   procedure DoblDobl_Diagonal_Homotopy ( a,b : in natural32 );
   procedure QuadDobl_Diagonal_Homotopy ( a,b : in natural32 );
@@ -177,6 +245,29 @@ package PHCpack_Operations is
   -- DESCRIPTION :
   --   Creates the homotopy to start the cascade in a diagonal homotopy
   --   to intersect two positive dimensional solution sets,
+  --   defined by ordinary polynomial systems,
+  --   in standard double, double double, or quad double precision.
+
+  -- REQUIRED :
+  --   The target and start system stored internally have their symbols
+  --   matched and the dimensions are sorted: a >= b.
+
+  -- ON ENTRY :
+  --   a        dimension of the first set stored as the target system;
+  --   b        dimension of the second set stored as the start system.
+
+  -- ON RETURN :
+  --   The start system is the system to start the cascade and
+  --   the target system is the system read to perform a cascade on.
+
+  procedure Standard_Diagonal_Laurent_Homotopy ( a,b : in natural32 );
+  procedure DoblDobl_Diagonal_Laurent_Homotopy ( a,b : in natural32 );
+  procedure QuadDobl_Diagonal_Laurent_Homotopy ( a,b : in natural32 );
+
+  -- DESCRIPTION :
+  --   Creates the homotopy to start the cascade in a diagonal homotopy
+  --   to intersect two positive dimensional solution sets,
+  --   defined by Laurent polynomial systems,
   --   in standard double, double double, or quad double precision.
 
   -- REQUIRED :
@@ -446,20 +537,55 @@ package PHCpack_Operations is
   --   The number of decimal places in the working precision for the
   --   multiprecision version equals the value of decimals.
 
+  function Solve_by_Standard_Laurent_Homotopy_Continuation 
+             ( number_of_tasks : natural32 ) return integer32;
+  function Solve_by_DoblDobl_Laurent_Homotopy_Continuation
+             ( number_of_tasks : natural32 ) return integer32;
+  function Solve_by_QuadDobl_Laurent_Homotopy_Continuation
+             ( number_of_tasks : natural32 ) return integer32;
+
+  -- DESCRIPTION :
+  --   Tracks the paths starting a the stored start solutions,
+  --   in standard double, double double, or quad double precision,
+  --   on the defined homotopy for Laurent polynomial systems.
+  --   Multitasking will be applied if number_of_tasks > 0,
+  --   using as many tasks as the value of number_of_tasks.
+
   procedure Standard_Clear;
 
   -- DESCRIPTION :
-  --   Deallocation of the persistent data for standard homotopies.
+  --   Deallocation of the persistent data for standard homotopies,
+  --   target, start system, and the solutions.
+
+  procedure Standard_Laurent_Clear;
+
+  -- DESCRIPTION :
+  --   Deallocation of the persistent data for standard Laurent homotopies,
+  --   target, start system, and the solutions.
 
   procedure DoblDobl_Clear;
 
   -- DESCRIPTION :
-  --   Deallocation of the persistent data for double double homotopies.
+  --   Deallocation of the persistent data for double double homotopies,
+  --   target, start system, and the solutions.
+
+  procedure DoblDobl_Laurent_Clear;
+
+  -- DESCRIPTION :
+  --   Deallocation of the persistent data for double double Laurent
+  --   homotopies, target, start system, and the solutions.
 
   procedure QuadDobl_Clear;
 
   -- DESCRIPTION :
-  --   Deallocation of the persistent data for quad double homotopies.
+  --   Deallocation of the persistent data for quad double homotopies,
+  --   target, start system, and the solutions.
+
+  procedure QuadDobl_Laurent_Clear;
+
+  -- DESCRIPTION :
+  --   Deallocation of the persistent data for quad double Laurent
+  --   homotopies, target, start system, and the solutions.
 
   procedure Multprec_Clear;
 

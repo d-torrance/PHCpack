@@ -50,7 +50,7 @@ package body Standard_Query_Matrices is
 
   procedure Query_Matrix ( a : in Matrix ) is
 
-    row,col : integer32;
+    row,col : integer32 := 0;
 
   begin
     put("Querying a "); put(a'last(1),1); put("-by-");
@@ -76,7 +76,7 @@ package body Standard_Query_Matrices is
 
   procedure Query_Matrices ( a,b : in Matrix ) is
 
-    row,col : integer32;
+    row,col : integer32 := 0;
 
   begin
     put("Querying a pair of "); put(a'last(1),1); put("-by-");

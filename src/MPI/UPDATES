@@ -1,3 +1,49 @@
+Thu 22 Aug 2019 : updated mpi2padcon.c for multi-homogeneous coordinates.
+
+Sat 10 Aug 2019 : updated mpi2padcon.c so the affine system and solutions
+  are written to file.
+
+Thu 8 Aug 2019 : adjusted mpi2padcon.c for homogeneous coordinates.
+
+Sun 13 Jan 2019 : improved verbose level in mpi2padcon.c.
+
+Sat 12 Jan 2019 : in parallel_phcpack.c replaced solcon_retrieve_solution
+  by solcon_retrieve_next_solution, modified mpi2padcon.c for extra output.
+
+Wed 9 Jan 2019 : added wall clock time to mpi2padcon.  In mpi2padcon,
+  initialized the systems container before the broadcast of the start system.
+
+Tue 8 Jan 2019 : added broadcast of start system and parameters to mpi2padcon.
+  Extended parallel_phcpack with distribute and collect functions of
+  solutions in double double and quad double precision, mpi2padcon
+  defines Pade continuation with a static load balancing scheme.
+
+Mon 7 Jan 2019 : new mpi2padcon.c broadcasts the target system.
+
+Sun 6 Jan 2019 : updated mpi2hom.c and parallel_phcpack.c for use_c2phc4c.
+  Improved mpi2hom.c to use the proper interface C functions.
+
+Fri 14 Jul 2017 : normalization of function names in witset changed
+  parallel_monodromy.c, manage_components.c, monodromyMPI.c, mpi2fac.c,
+  mpi2fac_s.c, and mpi2fac_d.c.
+
+Fri 9 Sep 2016 : updates in mpi2cell_d.c and mpi2cell_s.c because of
+  renamings of functions in celcon.
+
+Thu 8 Sep 2016 : because of renaming of functions in celcon,
+  changes in parallel_cells.c, mpi2cell_d.c and mpi2cell_s.c.
+
+Thu 23 Jun 2016 : instead of store_gamma in parallel_monodromy.c,
+  must use store_standard_gamma.
+
+Mon 4 Apr 2016 : added functions to broadcast terms of polynomials in
+  double double and quad double precision.
+
+Sun 3 Apr 2016 : added more broadcasts operations to parallel_phcpack
+  for the double double and quad double versions.
+
+Sat 2 Apr 2016 : added dimensions_broadcast to parallel_phcpack.
+
 Mon 14 Dec 2015 : name changes in solcon changed parallel_phcpack.c,
   parallel_subsystem.c, mpi2cell_s.c, mpi2cell_d.c, and mpi2fac_s.c.
 

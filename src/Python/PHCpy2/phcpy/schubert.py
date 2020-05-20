@@ -14,25 +14,28 @@ def prompt_for_dimensions():
     qdeg = raw_input('give the degree of the solution maps : ')
     return (int(mdim), int(pdim), int(qdeg))
 
-def pieri_root_count(mdim, pdim, qdeg):
-    """
-    Computes the number of pdim-plane producing maps of
-    degree qdeg that meet mdim-planes at mdim*pdim + qdeg*(mdim+pdim) points.
+def pieri_root_count(mdim, pdim, qdeg, verbose=True):
+    r"""
+    Computes the number of *pdim*-plane producing maps of
+    degree *qdeg* that meet *mdim*-planes
+    at mdim*pdim + qdeg*(mdim+pdim) points.
     """
     from phcpy.phcpy2c2 import py2c_schubert_pieri_count
     from phcpy.phcpy2c2 import py2c_schubert_localization_poset
     root_count = py2c_schubert_pieri_count(mdim, pdim, qdeg)
-    print 'Pieri root count for', (mdim, pdim, qdeg), 'is', root_count
-    poset = py2c_schubert_localization_poset(mdim, pdim, qdeg)
-    print 'the localization poset :'
-    print poset
+    if verbose:
+        print 'Pieri root count for', (mdim, pdim, qdeg), 'is', root_count
+        poset = py2c_schubert_localization_poset(mdim, pdim, qdeg)
+        print 'the localization poset :'
+        print poset
+    return root_count
 
 def resolve_schubert_conditions(ndim, kdim, brackets, verbose=True):
-    """
+    r"""
     In n-dimensional space we consider k-dimensional planes,
     subject to intersection conditions represented by brackets.
-    The brackets is a list of brackets.  A bracket is a list
-    of as many natural numbers (in the range 1..ndim) as kdim.
+    The *brackets* is a list of brackets.  A bracket is a list
+    of as many natural numbers (in the range 1..*ndim*) as *kdim*.
     On return is the formal root count, which is sharp for general flags.
     and the coordinates of the flags, stored row wise in a list
     of real and imaginary parts.
@@ -48,16 +51,25 @@ def resolve_schubert_conditions(ndim, kdim, brackets, verbose=True):
     return roco
 
 def standard_littlewood_richardson_homotopies(ndim, kdim, brackets, \
-    verbose=True, vrfcnd=False, outputfilename='/tmp/output'):
-    """
+    verbose=True, vrfcnd=False, minrep=True, tosqr=False, outputfilename=''):
+    r"""
     In n-dimensional space we consider k-dimensional planes,
     subject to intersection conditions represented by brackets.
-    The parameters ndim and kdim give values for n and k respectively.
-    The parameter brackets is a list of brackets.  A bracket is a list
-    of as many natural numbers (in the range 1..ndim) as kdim.
+    The parameters *ndim* and *kdim* give values for n and k respectively.
+    The parameter *brackets* is a list of brackets.  A bracket is a list
+    of as many natural numbers (in the range 1..*ndim*) as *kdim*.
     The Littlewood-Richardson homotopies compute k-planes that
     meet the flags at spaces of dimensions prescribed by the brackets,
-    in standard double precision.
+    in standard double precision.  Four options are passed as Booleans:
+
+    *verbose*: for adding extra output during computations,
+
+    *vrfcnd*: for extra diagnostic verification of Schubert conditions,
+
+    *minrep*: for a minimial representation of the problem formulation,
+
+    *tosqr*: to square the overdetermined systems.
+
     On return is a 4-tuple.  The first item of the tuple is the
     formal root count, sharp for general flags, then as second
     item the coordinates of the flags.  The coordinates of the
@@ -78,8 +90,9 @@ def standard_littlewood_richardson_homotopies(ndim, kdim, brackets, \
         for num in bracket:
             cds = cds + ' ' + str(num)
     # print 'the condition string :', cds
-    (roco, sflags) = stlrhom(ndim, kdim, nbc, len(cds), cds, int(verbose), \
-        int(vrfcnd), len(outputfilename), outputfilename)
+    (roco, sflags) = stlrhom(ndim, kdim, nbc, len(cds), cds, \
+        int(verbose), int(vrfcnd), int(minrep), int(tosqr), \
+        len(outputfilename), outputfilename)
     rflags = eval(sflags)
     flgs = []
     for k in range(len(rflags)/2):
@@ -89,16 +102,25 @@ def standard_littlewood_richardson_homotopies(ndim, kdim, brackets, \
     return (roco, flgs, fsys, sols)
 
 def dobldobl_littlewood_richardson_homotopies(ndim, kdim, brackets, \
-    verbose=True, vrfcnd=False, outputfilename='/tmp/output'):
-    """
+    verbose=True, vrfcnd=False, minrep=True, tosqr=False, outputfilename=''):
+    r"""
     In n-dimensional space we consider k-dimensional planes,
     subject to intersection conditions represented by brackets.
-    The parameters ndim and kdim give values for n and k respectively.
-    The parameter brackets is a list of brackets.  A bracket is a list
-    of as many natural numbers (in the range 1..ndim) as kdim.
+    The parameters *ndim* and *kdim* give values for n and k respectively.
+    The parameter *brackets* is a list of brackets.  A bracket is a list
+    of as many natural numbers (in the range 1..*ndim*) as *kdim*.
     The Littlewood-Richardson homotopies compute k-planes that
     meet the flags at spaces of dimensions prescribed by the brackets,
-    in double double precision.
+    in double double precision.  Four options are passed as Booleans:
+
+    *verbose*: for adding extra output during computations,
+
+    *vrfcnd*: for extra diagnostic verification of Schubert conditions,
+
+    *minrep*: for a minimial representation of the problem formulation,
+
+    *tosqr*: to square the overdetermined systems.
+
     On return is a 4-tuple.  The first item of the tuple is the
     formal root count, sharp for general flags, then as second
     item the coordinates of the flags.  The coordinates of the
@@ -119,8 +141,9 @@ def dobldobl_littlewood_richardson_homotopies(ndim, kdim, brackets, \
         for num in bracket:
             cds = cds + ' ' + str(num)
     # print 'the condition string :', cds
-    (roco, sflags) = ddlrhom(ndim, kdim, nbc, len(cds), cds, int(verbose), \
-        int(vrfcnd), len(outputfilename), outputfilename)
+    (roco, sflags) = ddlrhom(ndim, kdim, nbc, len(cds), cds, \
+        int(verbose), int(vrfcnd), int(minrep), int(tosqr), \
+        len(outputfilename), outputfilename)
     rflags = eval(sflags)
     flgs = []
     for k in range(len(rflags)/4):
@@ -130,16 +153,25 @@ def dobldobl_littlewood_richardson_homotopies(ndim, kdim, brackets, \
     return (roco, flgs, fsys, sols)
 
 def quaddobl_littlewood_richardson_homotopies(ndim, kdim, brackets, \
-    verbose=True, vrfcnd=False, outputfilename='/tmp/output'):
-    """
+    verbose=True, vrfcnd=False, minrep=True, tosqr=False, outputfilename=''):
+    r"""
     In n-dimensional space we consider k-dimensional planes,
     subject to intersection conditions represented by brackets.
-    The parameters ndim and kdim give values for n and k respectively.
+    The parameters *ndim* and *kdim* give values for n and k respectively.
     The parameter brackets is a list of brackets.  A bracket is a list
-    of as many natural numbers (in the range 1..ndim) as kdim.
+    of as many natural numbers (in the range 1..*ndim*) as *kdim*.
     The Littlewood-Richardson homotopies compute k-planes that
     meet the flags at spaces of dimensions prescribed by the brackets,
-    in quad double precision.
+    in quad double precision.  Four options are passed as Booleans:
+
+    *verbose*: for adding extra output during computations,
+
+    *vrfcnd*: for extra diagnostic verification of Schubert conditions,
+
+    *minrep*: for a minimial representation of the problem formulation,
+
+    *tosqr*: to square the overdetermined systems.
+
     On return is a 4-tuple.  The first item of the tuple is the
     formal root count, sharp for general flags, then as second
     item the coordinates of the flags.  The coordinates of the
@@ -160,8 +192,9 @@ def quaddobl_littlewood_richardson_homotopies(ndim, kdim, brackets, \
         for num in bracket:
             cds = cds + ' ' + str(num)
     # print 'the condition string :', cds
-    (roco, sflags) = qdlrhom(ndim, kdim, nbc, len(cds), cds, int(verbose), \
-        int(vrfcnd), len(outputfilename), outputfilename)
+    (roco, sflags) = qdlrhom(ndim, kdim, nbc, len(cds), cds, \
+        int(verbose), int(vrfcnd), int(minrep), int(tosqr), \
+        len(outputfilename), outputfilename)
     rflags = eval(sflags)
     flgs = []
     for k in range(len(rflags)/8):
@@ -171,16 +204,26 @@ def quaddobl_littlewood_richardson_homotopies(ndim, kdim, brackets, \
     return (roco, flgs, fsys, sols)
 
 def littlewood_richardson_homotopies(ndim, kdim, brackets, \
-    verbose=True, vrfcnd=False, precision='d', \
-    outputfilename='/tmp/output'):
-    """
+    verbose=True, vrfcnd=False, minrep=True, tosqr=False, \
+    precision='d', outputfilename=''):
+    r"""
     In n-dimensional space we consider k-dimensional planes,
     subject to intersection conditions represented by brackets.
-    The parameters ndim and kdim give values for n and k respectively.
-    The parameter brackets is a list of brackets.  A bracket is a list
-    of as many natural numbers (in the range 1..ndim) as kdim.
+    The parameters *ndim* and *kdim* give values for n and k respectively.
+    The parameter *brackets* is a list of brackets.  A bracket is a list
+    of as many natural numbers (in the range 1..*ndim*) as *kdim*.
     The Littlewood-Richardson homotopies compute k-planes that
     meet the flags at spaces of dimensions prescribed by the brackets.
+    Four options are passed as Booleans:
+
+    *verbose*: for adding extra output during computations,
+
+    *vrfcnd*: for extra diagnostic verification of Schubert conditions,
+
+    *minrep*: for a minimial representation of the problem formulation,
+
+    *tosqr*: to square the overdetermined systems.
+
     On return is a 4-tuple.  The first item of the tuple is the
     formal root count, sharp for general flags, then as second
     item the coordinates of the flags.  The coordinates of the
@@ -191,21 +234,21 @@ def littlewood_richardson_homotopies(ndim, kdim, brackets, \
     """
     if(precision == 'd'):
         return standard_littlewood_richardson_homotopies(ndim, kdim, \
-                  brackets, verbose, vrfcnd, outputfilename)
+                  brackets, verbose, vrfcnd, minrep, tosqr, outputfilename)
     elif(precision == 'dd'):
         return dobldobl_littlewood_richardson_homotopies(ndim, kdim, \
-                  brackets, verbose, vrfcnd, outputfilename)
+                  brackets, verbose, vrfcnd, minrep, tosqr, outputfilename)
     elif(precision == 'qd'):
         return quaddobl_littlewood_richardson_homotopies(ndim, kdim, \
-                  brackets, verbose, vrfcnd, outputfilename)
+                  brackets, verbose, vrfcnd, minrep, tosqr, outputfilename)
     else:
         print 'wrong level of precision, use d, dd, or qd'
 
 def random_complex_matrix(nbrows, nbcols):
-    """
-    Returns a random nbrows-by-nbcols matrix
+    r"""
+    Returns a random *nbrows*-by-*nbcols* matrix
     with randomly generated complex coefficients
-    on the unit circle, as a list of rows.
+    on the unit circle, as a list of *rows*.
     """
     from math import pi, sin, cos
     from random import uniform as u
@@ -227,9 +270,9 @@ def random_complex_matrices(nbr, nbrows, nbcols):
     return result
 
 def planes_to_string(planes):
-    """
+    r"""
     Returns one long string with all numbers
-    in planes, a list of lists of rows.
+    in *planes*, a list of lists of rows.
     The numbers are the real and imaginary parts,
     separated by space.
     """
@@ -243,8 +286,8 @@ def planes_to_string(planes):
     return result
 
 def points_to_string(pts):
-    """
-    Returns one long string with all numbers in pts,
+    r"""
+    Returns one long string with all numbers in *pts*,
     as sequences of real and imaginary parts,
     every number is separated by one space.
     """
@@ -256,20 +299,28 @@ def points_to_string(pts):
             result = result + ' ' + ('%.17e' % yre)
     return result
 
-def run_pieri_homotopies(mdim, pdim, qdeg, planes, *pts):
-    """
-    Computes the number of pdim-plane producing maps of degree qdeg
-    that meet mdim-planes at mdim*pdim + qdeq*(mdim+pdim) points.
-    For qdeg = 0, there are no interpolation points.
+def run_pieri_homotopies(mdim, pdim, qdeg, planes, *pts, **opt):
+    r"""
+    Computes the number of *pdim*-plane producing maps of degree q*deg*
+    that meet *mdim*-planes at mdim*pdim + qdeq*(mdim+pdim) points.
+    For *qdeg* = 0, there are no interpolation points in *pts*.
+    The last parameter in opt contains the value for 'verbose',
+    which is True by default.
     """
     from phcpy.phcpy2c2 import py2c_schubert_pieri_count
     from phcpy.phcpy2c2 import py2c_schubert_pieri_homotopies
     from phcpy.phcpy2c2 import py2c_syscon_load_standard_polynomial
     from phcpy.phcpy2c2 import py2c_solcon_number_of_standard_solutions
+    from phcpy.phcpy2c2 import py2c_solcon_clear_standard_solutions
     from phcpy.phcpy2c2 import py2c_solcon_length_standard_solution_string
     from phcpy.phcpy2c2 import py2c_solcon_write_standard_solution_string
+    if 'verbose' not in opt:
+        verbose = True        # by default, the function is verbose
+    else:
+        verbose = opt['verbose']
     root_count = py2c_schubert_pieri_count(mdim, pdim, qdeg)
-    print 'Pieri root count for', (mdim, pdim, qdeg), 'is', root_count
+    if verbose:
+        print 'Pieri root count for', (mdim, pdim, qdeg), 'is', root_count
     strplanes = planes_to_string(planes)
     # print 'length of input data :', len(strplanes)
     if(qdeg > 0):
@@ -278,8 +329,10 @@ def run_pieri_homotopies(mdim, pdim, qdeg, planes, *pts):
     else:
         strpts = ''
     # print 'calling py2c_pieri_homotopies ...'
-    print 'passing %d characters for (m, p, q) = (%d,%d,%d)' \
-         % (len(strplanes), mdim, pdim, qdeg)
+    py2c_solcon_clear_standard_solutions()
+    if verbose:
+        print 'passing %d characters for (m, p, q) = (%d, %d, %d)' \
+            % (len(strplanes), mdim, pdim, qdeg)
     py2c_schubert_pieri_homotopies(mdim, pdim, qdeg, \
         len(strplanes), strplanes, strpts)
     # print 'making the system ...'
@@ -290,25 +343,27 @@ def run_pieri_homotopies(mdim, pdim, qdeg, planes, *pts):
     else:
         for i in range(1, mdim*pdim+qdeg*(mdim+pdim)+1):
             pols.append(py2c_syscon_load_standard_polynomial(i))
-    print 'the system :'
-    for poly in pols:
-        print poly
-    print 'root count :', root_count
+    if verbose:
+        print 'the system :'
+        for poly in pols:
+            print poly
+        print 'root count :', root_count
     nbsols = py2c_solcon_number_of_standard_solutions()
     sols = []
     for k in range(1, nbsols+1):
         lns = py2c_solcon_length_standard_solution_string(k)
         sol = py2c_solcon_write_standard_solution_string(k, lns)
         sols.append(sol)
-    print 'the solutions :'
-    for solution in sols:
-        print solution
+    if verbose:
+        print 'the solutions :'
+        for solution in sols:
+            print solution
     return (pols, sols)
 
 def verify(pols, sols):
-    """
-    Verifies whether the solutions in sols
-    satisfy the polynomials of the system in pols.
+    r"""
+    Verifies whether the solutions in *sols*
+    satisfy the polynomials of the system in *pols*.
     """
     from phcpy.solutions import strsol2dict, evaluate
     dictsols = [strsol2dict(sol) for sol in sols]
@@ -320,9 +375,11 @@ def verify(pols, sols):
     print 'the total check sum :', checksum
 
 def real_osculating_planes(mdim, pdim, qdeg):
-    """
-    Returns m*p + qdeg*(m+p) real m-planes osculating
+    r"""
+    Returns m*p + q*(m+p) real m-planes osculating
     a rational normal curves.
+    The values for m, p, and q are provided respectively
+    by *mdim*, *pdim*, and *qdeg*.
     """
     from phcpy.phcpy2c2 import py2c_schubert_osculating_planes
     dim = mdim*pdim + qdeg*(mdim+pdim)
@@ -350,9 +407,9 @@ def real_osculating_planes(mdim, pdim, qdeg):
     return planes
 
 def make_pieri_system(mdim, pdim, qdeg, planes, is_real=False):
-    """
-    Makes the polynomial system defined by the mdim-planes
-    in the list planes.
+    r"""
+    Makes the polynomial system defined by the *mdim*-planes
+    in the list *planes*.
     """
     from phcpy.phcpy2c2 import py2c_schubert_pieri_system
     from phcpy.phcpy2c2 import py2c_syscon_load_standard_polynomial
@@ -371,10 +428,10 @@ def make_pieri_system(mdim, pdim, qdeg, planes, is_real=False):
     return result
 
 def cheater(mdim, pdim, qdeg, start, startsols):
-    """
-    Generates a random Pieri problem of dimensions (mdim,pdim,qdeg)
+    r"""
+    Generates a random Pieri problem of dimensions (*mdim, pdim, qdeg*)
     and solves it with a Cheater's homotopy, starting from
-    the Pieri system in start, at the solutions in startsols.
+    the Pieri system in *start*, at the solutions in *startsols*.
     """
     dim = mdim*pdim + qdeg*(mdim+pdim)
     planes = [random_complex_matrix(mdim+pdim, mdim) for _ in range(0, dim)]
@@ -387,10 +444,10 @@ def cheater(mdim, pdim, qdeg, start, startsols):
     verify(pols, sols)
 
 def osculating_input(mdim, pdim, qdeg, start, startsols):
-    """
-    Generates real mdim-planes osculating a rational normal curve
-    and solves this Pieri problem using the system in start,
-    with corresponding solutions in startsols.
+    r"""
+    Generates real *mdim*-planes osculating a rational normal curve
+    and solves this Pieri problem using the system in *start*,
+    with corresponding solutions in *startsols*.
     """
     target_planes = real_osculating_planes(mdim, pdim, qdeg)
     # print 'real osculating planes :', target_planes
@@ -414,6 +471,7 @@ def test_lrhom(prc='d'):
     brk = [[2, 4, 6], [2, 4, 6], [2, 4, 6]]
     (roco, flags, fsys, sols) \
         = littlewood_richardson_homotopies(6, 3, brk, precision=prc)
+    #  outputfilename='/tmp/testlrhomoutput')
     print 'the root count :', roco
     print 'the flags :', flags
     print 'the solutions :'

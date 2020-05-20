@@ -8,11 +8,17 @@ with QuadDobl_Complex_Vectors;
 with QuadDobl_Complex_VecVecs;
 with Multprec_Complex_VecVecs;
 with Standard_Complex_Polynomials;
+with Standard_Complex_Laurentials;
 with Standard_Complex_Poly_Systems;
+with Standard_Complex_Laur_Systems;
 with DoblDobl_Complex_Polynomials;
+with DoblDobl_Complex_Laurentials;
 with DoblDobl_Complex_Poly_Systems;
+with DoblDobl_Complex_Laur_Systems;
 with QuadDobl_Complex_Polynomials;
+with QuadDobl_Complex_Laurentials;
 with QuadDobl_Complex_Poly_Systems;
+with QuadDobl_Complex_Laur_Systems;
 with Standard_Complex_Solutions;
 with DoblDobl_Complex_Solutions;
 with QuadDobl_Complex_Solutions;
@@ -54,6 +60,12 @@ package Witness_Sets is
                      return DoblDobl_Complex_Polynomials.Poly;
   function Add_Dummy ( n,k,i : natural32 )
                      return QuadDobl_Complex_Polynomials.Poly;
+  function Add_Dummy ( n,k,i : natural32 )
+                     return Standard_Complex_Laurentials.Poly;
+  function Add_Dummy ( n,k,i : natural32 )
+                     return DoblDobl_Complex_Laurentials.Poly;
+  function Add_Dummy ( n,k,i : natural32 )
+                     return QuadDobl_Complex_Laurentials.Poly;
 
   -- DESCRIPTION :
   --   Returns one monomial: "zzi", where i is the number of slack
@@ -71,15 +83,28 @@ package Witness_Sets is
   function Add_Embedding ( p : Standard_Complex_Polynomials.Poly;
                            k : natural32 )
                          return Standard_Complex_Polynomials.Poly;
+  function Add_Embedding ( p : Standard_Complex_Laurentials.Poly;
+                           k : natural32 )
+                         return Standard_Complex_Laurentials.Poly;
   function Add_Embedding ( p : DoblDobl_Complex_Polynomials.Poly;
                            k : natural32 )
                          return DoblDobl_Complex_Polynomials.Poly;
+  function Add_Embedding ( p : DoblDobl_Complex_Laurentials.Poly;
+                           k : natural32 )
+                         return DoblDobl_Complex_Laurentials.Poly;
   function Add_Embedding ( p : QuadDobl_Complex_Polynomials.Poly;
                            k : natural32 )
                          return QuadDobl_Complex_Polynomials.Poly;
+  function Add_Embedding ( p : QuadDobl_Complex_Laurentials.Poly;
+                           k : natural32 )
+                         return QuadDobl_Complex_Laurentials.Poly;
+
   function Add_Embedding ( p : Standard_Complex_Poly_Systems.Poly_Sys;
                            k : natural32 )
                          return Standard_Complex_Poly_Systems.Poly_Sys;
+  function Add_Embedding ( p : Standard_Complex_Laur_Systems.Laur_Sys;
+                           k : natural32 )
+                         return Standard_Complex_Laur_Systems.Laur_Sys;
 
   -- DESCRIPTION :
   --   Does Add_Variables(p,k) and adds to the result k linear terms
@@ -124,10 +149,16 @@ package Witness_Sets is
 
   function Remove_Slice ( p : Standard_Complex_Poly_Systems.Poly_Sys )
                         return Standard_Complex_Poly_Systems.Poly_Sys;
+  function Remove_Slice ( p : Standard_Complex_Laur_Systems.Laur_Sys )
+                        return Standard_Complex_Laur_Systems.Laur_Sys;
   function Remove_Slice ( p : DoblDobl_Complex_Poly_Systems.Poly_Sys )
                         return DoblDobl_Complex_Poly_Systems.Poly_Sys;
+  function Remove_Slice ( p : DoblDobl_Complex_Laur_Systems.Laur_Sys )
+                        return DoblDobl_Complex_Laur_Systems.Laur_Sys;
   function Remove_Slice ( p : QuadDobl_Complex_Poly_Systems.Poly_Sys )
                         return QuadDobl_Complex_Poly_Systems.Poly_Sys;
+  function Remove_Slice ( p : QuadDobl_Complex_Laur_Systems.Laur_Sys )
+                        return QuadDobl_Complex_Laur_Systems.Laur_Sys;
 
   -- DESCRIPTION :
   --   Replaces the last equation of p by x_n = 0, where n = p'last. 
@@ -144,14 +175,20 @@ package Witness_Sets is
 
   function Embed ( p : Standard_Complex_Poly_Systems.Poly_Sys )
                  return Standard_Complex_Poly_Systems.Poly_Sys;
+  function Embed ( p : Standard_Complex_Laur_Systems.Laur_Sys )
+                 return Standard_Complex_Laur_Systems.Laur_Sys;
   function Embed ( p : DoblDobl_Complex_Poly_Systems.Poly_Sys )
                  return DoblDobl_Complex_Poly_Systems.Poly_Sys;
+  function Embed ( p : DoblDobl_Complex_Laur_Systems.Laur_Sys )
+                 return DoblDobl_Complex_Laur_Systems.Laur_Sys;
   function Embed ( p : QuadDobl_Complex_Poly_Systems.Poly_Sys )
                  return QuadDobl_Complex_Poly_Systems.Poly_Sys;
+  function Embed ( p : QuadDobl_Complex_Laur_Systems.Laur_Sys )
+                 return QuadDobl_Complex_Laur_Systems.Laur_Sys;
 
   -- DESCRIPTION :
   --   Augments the number of variables in the polynomials with one,
-  --   in standar double, double double, and quad double precision,
+  --   in standard double, double double, and quad double precision,
   --   every monomial is multiplied with z^0.
 
   function Embed ( p : Standard_Complex_Poly_Systems.Poly_Sys;
@@ -169,18 +206,53 @@ package Witness_Sets is
   --   in standard double, double double, and quad double precision,
   --   where z is a new variable.
 
+  procedure Store_Random_Hyperplanes
+              ( p : in out Standard_Complex_Poly_Systems.Poly_Sys;
+                n,k : in natural32 );
+  procedure Store_Random_Hyperplanes
+              ( p : in out Standard_Complex_Laur_Systems.Laur_Sys;
+                n,k : in natural32 );
+  procedure Store_Random_Hyperplanes
+              ( p : in out DoblDobl_Complex_Poly_Systems.Poly_Sys;
+                n,k : in natural32 );
+  procedure Store_Random_Hyperplanes
+              ( p : in out DoblDobl_Complex_Laur_Systems.Laur_Sys;
+                n,k : in natural32 );
+  procedure Store_Random_Hyperplanes
+              ( p : in out QuadDobl_Complex_Poly_Systems.Poly_Sys;
+                n,k : in natural32 );
+  procedure Store_Random_Hyperplanes
+              ( p : in out QuadDobl_Complex_Laur_Systems.Laur_Sys;
+                n,k : in natural32 );
+
+  -- DESCRIPTION :
+  --   In the last k entries of p, random hyperplanes are stored,
+  --   where n is the last index in p of an input polynomial.
+
   function Slice_and_Embed
               ( p : Standard_Complex_Poly_Systems.Poly_Sys;
                 k : natural32 )
               return Standard_Complex_Poly_Systems.Poly_Sys;
   function Slice_and_Embed
+              ( p : Standard_Complex_Laur_Systems.Laur_Sys;
+                k : natural32 )
+              return Standard_Complex_Laur_Systems.Laur_Sys;
+  function Slice_and_Embed
               ( p : DoblDobl_Complex_Poly_Systems.Poly_Sys;
                 k : natural32 )
               return DoblDobl_Complex_Poly_Systems.Poly_Sys;
   function Slice_and_Embed
+              ( p : DoblDobl_Complex_Laur_Systems.Laur_Sys;
+                k : natural32 )
+              return DoblDobl_Complex_Laur_Systems.Laur_Sys;
+  function Slice_and_Embed
               ( p : QuadDobl_Complex_Poly_Systems.Poly_Sys;
                 k : natural32 )
               return QuadDobl_Complex_Poly_Systems.Poly_Sys;
+  function Slice_and_Embed
+              ( p : QuadDobl_Complex_Laur_Systems.Laur_Sys;
+                k : natural32 )
+              return QuadDobl_Complex_Laur_Systems.Laur_Sys;
 
   -- DESCRIPTION :
   --   Adds k slices and k slack variables to the system p,
@@ -193,13 +265,25 @@ package Witness_Sets is
                 k : natural32 )
               return Standard_Complex_Poly_Systems.Poly_Sys;
   function Embed_with_Dummies
+              ( p : Standard_Complex_Laur_Systems.Laur_Sys;
+                k : natural32 )
+              return Standard_Complex_Laur_Systems.Laur_Sys;
+  function Embed_with_Dummies
               ( p : DoblDobl_Complex_Poly_Systems.Poly_Sys;
                 k : natural32 )
               return DoblDobl_Complex_Poly_Systems.Poly_Sys;
   function Embed_with_Dummies
+              ( p : DoblDobl_Complex_Laur_Systems.Laur_Sys;
+                k : natural32 )
+              return DoblDobl_Complex_Laur_Systems.Laur_Sys;
+  function Embed_with_Dummies
               ( p : QuadDobl_Complex_Poly_Systems.Poly_Sys;
                 k : natural32 )
               return QuadDobl_Complex_Poly_Systems.Poly_Sys;
+  function Embed_with_Dummies
+              ( p : QuadDobl_Complex_Laur_Systems.Laur_Sys;
+                k : natural32 )
+              return QuadDobl_Complex_Laur_Systems.Laur_Sys;
 
   -- DESCRIPTION :
   --   Adds k dummy slack variables with k extra equations setting those
@@ -233,9 +317,15 @@ package Witness_Sets is
 
   function Slices ( p : Standard_Complex_Poly_Systems.Poly_Sys;
                     k : natural32 ) return Standard_Complex_VecVecs.VecVec;
+  function Slices ( p : Standard_Complex_Laur_Systems.Laur_Sys;
+                    k : natural32 ) return Standard_Complex_VecVecs.VecVec;
   function Slices ( p : DoblDobl_Complex_Poly_Systems.Poly_Sys;
                     k : natural32 ) return DoblDobl_Complex_VecVecs.VecVec;
+  function Slices ( p : DoblDobl_Complex_Laur_Systems.Laur_Sys;
+                    k : natural32 ) return DoblDobl_Complex_VecVecs.VecVec;
   function Slices ( p : QuadDobl_Complex_Poly_Systems.Poly_Sys;
+                    k : natural32 ) return QuadDobl_Complex_VecVecs.VecVec;
+  function Slices ( p : QuadDobl_Complex_Laur_Systems.Laur_Sys;
                     k : natural32 ) return QuadDobl_Complex_VecVecs.VecVec;
 
   -- DESCRIPTION :
@@ -245,26 +335,41 @@ package Witness_Sets is
 
   function Square ( p : Standard_Complex_Poly_Systems.Poly_Sys )
                   return Standard_Complex_Poly_Systems.Poly_Sys;
+  function Square ( p : Standard_Complex_Laur_Systems.Laur_Sys )
+                  return Standard_Complex_Laur_Systems.Laur_Sys;
   function Square ( p : DoblDobl_Complex_Poly_Systems.Poly_Sys )
                   return DoblDobl_Complex_Poly_Systems.Poly_Sys;
+  function Square ( p : DoblDobl_Complex_Laur_Systems.Laur_Sys )
+                  return DoblDobl_Complex_Laur_Systems.Laur_Sys;
   function Square ( p : QuadDobl_Complex_Poly_Systems.Poly_Sys )
                   return QUadDobl_Complex_Poly_Systems.Poly_Sys;
+  function Square ( p : QuadDobl_Complex_Laur_Systems.Laur_Sys )
+                  return QUadDobl_Complex_Laur_Systems.Laur_Sys;
 
   -- DESCRIPTION :
   --   The system on return is square, has as many equations as unknowns.
   --   If p is square, then Square(p) = p, otherwise slices or additional
   --   unknowns are added depending on whether p is has too few equations
-  --   or too few unknowns, using the routines "Add_Slice" or "Embed".
+  --   or too few unknowns.
 
   function Remove_Embedding ( p : Standard_Complex_Polynomials.Poly;
                               dim : natural32 )
                             return Standard_Complex_Polynomials.Poly;
+  function Remove_Embedding ( p : Standard_Complex_Laurentials.Poly;
+                              dim : natural32 )
+                            return Standard_Complex_Laurentials.Poly;
   function Remove_Embedding ( p : DoblDobl_Complex_Polynomials.Poly;
                               dim : natural32 )
                             return DoblDobl_Complex_Polynomials.Poly;
+  function Remove_Embedding ( p : DoblDobl_Complex_Laurentials.Poly;
+                              dim : natural32 )
+                            return DoblDobl_Complex_Laurentials.Poly;
   function Remove_Embedding ( p : QuadDobl_Complex_Polynomials.Poly;
                               dim : natural32 )
                             return QuadDobl_Complex_Polynomials.Poly;
+  function Remove_Embedding ( p : QuadDobl_Complex_Laurentials.Poly;
+                              dim : natural32 )
+                            return QuadDobl_Complex_Laurentials.Poly;
 
   -- DESCRIPTION :
   --   Removes all dim added slack  added in the embedding.
@@ -272,12 +377,21 @@ package Witness_Sets is
   function Remove_Embedding1 ( p : Standard_Complex_Poly_Systems.Poly_Sys;
                                dim : natural32 )
                              return Standard_Complex_Poly_Systems.Poly_Sys;
+  function Remove_Embedding1 ( p : Standard_Complex_Laur_Systems.Laur_Sys;
+                               dim : natural32 )
+                             return Standard_Complex_Laur_Systems.Laur_Sys;
   function Remove_Embedding1 ( p : DoblDobl_Complex_Poly_Systems.Poly_Sys;
                                dim : natural32 )
                              return DoblDobl_Complex_Poly_Systems.Poly_Sys;
+  function Remove_Embedding1 ( p : DoblDobl_Complex_Laur_Systems.Laur_Sys;
+                               dim : natural32 )
+                             return DoblDobl_Complex_Laur_Systems.Laur_Sys;
   function Remove_Embedding1 ( p : QuadDobl_Complex_Poly_Systems.Poly_Sys;
                                dim : natural32 )
                              return QuadDobl_Complex_Poly_Systems.Poly_Sys;
+  function Remove_Embedding1 ( p : QuadDobl_Complex_Laur_Systems.Laur_Sys;
+                               dim : natural32 )
+                             return QuadDobl_Complex_Laur_Systems.Laur_Sys;
 
   -- DESCRIPTION :
   --   Removes all dim added variables and the terms added to p in
@@ -287,9 +401,15 @@ package Witness_Sets is
   function Number_of_Zero_Equations 
              ( p : Standard_Complex_Poly_Systems.Poly_Sys ) return natural32;
   function Number_of_Zero_Equations 
+             ( p : Standard_Complex_Laur_Systems.Laur_Sys ) return natural32;
+  function Number_of_Zero_Equations 
              ( p : DoblDobl_Complex_Poly_Systems.Poly_Sys ) return natural32;
   function Number_of_Zero_Equations 
+             ( p : DoblDobl_Complex_Laur_Systems.Laur_Sys ) return natural32;
+  function Number_of_Zero_Equations 
              ( p : QuadDobl_Complex_Poly_Systems.Poly_Sys ) return natural32;
+  function Number_of_Zero_Equations 
+             ( p : QuadDobl_Complex_Laur_Systems.Laur_Sys ) return natural32;
 
   -- DESCRIPTION :
   --   Returns the number of zero equations that may occur at the 
@@ -304,6 +424,29 @@ package Witness_Sets is
   function Complete ( n,k : natural32;
                       p : QuadDobl_Complex_Poly_Systems.Poly_Sys )
                     return QuadDobl_Complex_Poly_Systems.Poly_Sys;
+
+  -- DESCRIPTION :
+  --   When p is not a complete intersection, random multiples of the
+  --   extra polynomials are added to have n-k equations on return.
+
+  -- ON ENTRY :
+  --   n         number of variables;
+  --   k         dimension of the solution component;
+  --   p         polynomial system.
+
+  -- ON RETURN :
+  --   n-k equations which also define the solution component.
+  --   In case p'length is already n-k, a copy of p is returned.
+  
+  function Complete ( n,k : natural32;
+                      p : Standard_Complex_Laur_Systems.Laur_Sys )
+                    return Standard_Complex_Laur_Systems.Laur_Sys;
+  function Complete ( n,k : natural32;
+                      p : DoblDobl_Complex_Laur_Systems.Laur_Sys )
+                    return DoblDobl_Complex_Laur_Systems.Laur_Sys;
+  function Complete ( n,k : natural32;
+                      p : QuadDobl_Complex_Laur_Systems.Laur_Sys )
+                    return QuadDobl_Complex_Laur_Systems.Laur_Sys;
 
   -- DESCRIPTION :
   --   When p is not a complete intersection, random multiples of the

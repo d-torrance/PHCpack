@@ -201,7 +201,8 @@ function use_syscon ( job : integer32;
 --          =  71 : stores a random polynomial system in the container
 --                  for systems with standard complex coefficients,
 --                  the parameters on input should be as follows:
---                    a[0] : n, the dimension of the system;
+--                    a[0] : n, the number of variables in the system;
+--                    a[1] : neq, the number of equations in the system;
 --                    b[0] : m, the number of monomials per equations;
 --                    b[1] : d, the degree bound on the monomials;
 --                    b[2] : c, type of coefficient: 0, 1, or 2:
@@ -242,6 +243,28 @@ function use_syscon ( job : integer32;
 --                    b : characters in the string representation of
 --                        the k-th polynomial in the container,
 --                  this is the reverse of operation 74.   
+--          =  78 : stores a random polynomial system in the container
+--                  for systems with double double complex coefficients,
+--                  the parameters on input should be as follows:
+--                    a[0] : n, the number of variables in the system;
+--                    a[1] : neq, the number of equations in the system;
+--                    b[0] : m, the number of monomials per equations;
+--                    b[1] : d, the degree bound on the monomials;
+--                    b[2] : c, type of coefficient: 0, 1, or 2:
+--                    c = 0 : default complex coefficient on unit circle,
+--                    c = 1 : all coefficients are equal to one,
+--                    c = 2 : real coefficients in [-1,+1].
+--          =  79 : stores a random polynomial system in the container
+--                  for systems with quad double complex coefficients,
+--                  the parameters on input should be as follows:
+--                    a[0] : n, the number of variables in the system;
+--                    a[1] : neq, the number of equations in the system;
+--                    b[0] : m, the number of monomials per equations;
+--                    b[1] : d, the degree bound on the monomials;
+--                    b[2] : c, type of coefficient: 0, 1, or 2:
+--                    c = 0 : default complex coefficient on unit circle,
+--                    c = 1 : all coefficients are equal to one,
+--                    c = 2 : real coefficients in [-1,+1].
 --
 -- the size limit of the string representation of a polynomial :
 -- 
@@ -270,7 +293,7 @@ function use_syscon ( job : integer32;
 --                  the multprec Laurent systems container, returns in b
 --                  the size limit of the k-th multprec Laurent polynomial.
 --
--- the operations to drop variables from a polynomial :
+-- the operations to drop variables from a polynomial system :
 --  
 --   job    =  12 : replaces the system in the standard double container
 --                  by a system with variable of index a[0] removed;
@@ -286,6 +309,24 @@ function use_syscon ( job : integer32;
 --                  number of characters in a[0] removed;
 --          =  17 : replaces the system in the quad double container
 --                  by a system with variable with name in b and
+--                  number of characters in a[0] removed;
+--
+-- the operations to drop variables from a Laurent polynomial system :
+--  
+--   job    =  22 : replaces the Laurent system in the standard dobl container
+--                  by a Laurent system with variable of index a[0] removed;
+--          =  23 : replaces the Laurent system in the double double container
+--                  by a Laurent system with variable of index a[0] removed;
+--          =  24 : replaces the Laurent system in the quad double container
+--                  by a Laurent system with variable of index a[0] removed;
+--          =  25 : replaces the Laurent system in the standard dobl container
+--                  by a Laurent system with variable with name in b and
+--                  number of characters in a[0] removed;
+--          =  26 : replaces the Laurent system in the double double container
+--                  by a Laurent system with variable with name in b and
+--                  number of characters in a[0] removed;
+--          =  27 : replaces the Laurent system in the quad double container
+--                  by a Laurent system with variable with name in b and
 --                  number of characters in a[0] removed;
 --
 -- operations on reading systems with given file name :
@@ -312,6 +353,73 @@ function use_syscon ( job : integer32;
 --   b        memory allocated for array of integers, used for exponents;
 --   c        memory allocated for array of double floating-point numbers,
 --            used for real and imaginary part of complex coefficient.
+--
+-- projective coordinate transformations :
+--
+--   job    = 891 : to the system with double precision coefficients,
+--                  applies a 1-homogeneous projective transformation,
+--                  adding a random linear equation if a[0] == 0,
+--                  or the linear equation z0 - 1 = 0 if a[0]] = 1;
+--          = 892 : to the system with double double precision coefficients,
+--                  applies a 1-homogeneous projective transformation,
+--                  adding a random linear equation if a[0] == 0,
+--                  or the linear equation z0 - 1 = 0 if a[0]] = 1;
+--          = 893 : to the system with quad double precision coefficients,
+--                  applies a 1-homogeneous projective transformation,
+--                  adding a random linear equation if a[0] == 0,
+--                  or the linear equation z0 - 1 = 0 if a[0]] = 1.
+--          = 904 : to the system with double precision coefficients,
+--                  applies a m-homogeneous projective transformation,
+--                  adding a random linear equation if a[2] == 0,
+--                  or the linear equation z0 - 1 = 0 if a[2]] = 1,
+--                  where the number n of variables is in a[0],
+--                  the value of m is in a[1], and the n values of b
+--                  define the index representation of the partition;
+--          = 905 : to the system with double double precision coefficients,
+--                  applies a m-homogeneous projective transformation,
+--                  adding a random linear equation if a[2] == 0,
+--                  or the linear equation z0 - 1 = 0 if a[2]] = 1,
+--                  where the number n of variables is in a[0],
+--                  the value of m is in a[1], and the n values of b
+--                  define the index representation of the partition;
+--          = 906 : to the system with quad double precision coefficients,
+--                  applies a m-homogeneous projective transformation,
+--                  adding a random linear equation if a[2] == 0,
+--                  or the linear equation z0 - 1 = 0 if a[2]] = 1,
+--                  where the number n of variables is in a[0],
+--                  the value of m is in a[1], and the n values of b
+--                  define the index representation of the partition.
+--
+-- adding a symbol passed as string :
+--
+--   job    = 897 : in b are the a[0] characters of the string which
+--                  defines the name of the variable to be added to
+--                  the symbol table, this name represents the variable
+--                  added as the last coordinate in the homogenization.
+--
+-- affine coordinate transformations :
+--
+--   job    = 901 : to the system with double precision coefficients,
+--                  substitutes the last variable by the value one,
+--                  and removes the last linear equation;
+--          = 902 : to the system with double double precision coefficients,
+--                  substitutes the last variable by the value one,
+--                  and removes the last linear equation;
+--          = 903 : to the system with quad double precision coefficients,
+--                  substitutes the last variable by the value one,
+--                  and removes the last linear equation;
+--          = 907 : to the system with double precision coefficients,
+--                  substitutes the last m variables by the value one,
+--                  and removes the last m linear equations,
+--                  where the value of m equals a[0] on input;
+--          = 908 : to the system with double double precision coefficients,
+--                  substitutes the last m variables by the value one,
+--                  and removes the last m linear equations,
+--                  where the value of m equals a[0] on input;
+--          = 909 : to the system with quad double precision coefficients,
+--                  substitutes the last m variables by the value one,
+--                  and removes the last m linear equations,
+--                  where the value of m equals a[0] on input;
 --
 -- ON RETURN :
 --   0 if the operation was successful, otherwise something went wrong,

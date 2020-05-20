@@ -1,3 +1,25 @@
+Mon 10 Feb 2020 : added check in the copy of generic_vecvecs.adb,
+  in case some entries in the original vector of vectors are null.
+  Added two more convertor functions to quaddobl_complex_vectors_cv.
+
+Sun 9 Feb 2020 : added to quaddobl_complex_vectors_cv functions to convert
+  vectors of vectors from quad duoble to double and double double precision.
+
+Sat 25 Jan 2020 : added to quaddobl_complex_vectors_cv to convert a vector
+  of complex numbers in quad double precision into double double precision.
+
+Tue 21 Jan 2020 : added a copy procedure to generic_vecvecs.
+
+Tue 30 Jan 2018 : new package boolean_vectors and boolean_vectors_io
+  to represent vectors of Boolean numbers.
+
+Wed 28 Jun 2017 : new package valid_vector_checks to test if all components
+  of a vector are valid numbers.
+
+Sat 22 Oct 2016 : to standard_random_vectors added random generator generators
+  with given seed to procedure independent sequences.
+  Did the same to dobldobl_random_vectors and quaddobl_random_vectors.
+
 Mon 15 Jun 2015 : new package varbprec_vecvec_conversions to convert various
   types of vectors of vectors, for various levels of precision.
 

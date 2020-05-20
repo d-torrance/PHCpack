@@ -1,10 +1,10 @@
-Factorization into Irreducible Components with PHCv2.4.13
+Factorization into Irreducible Components with PHCv2.4.52
 
 This directory is entirely new in release 2.1.  Changes in release 2.2:
 * random polynomials are now in Math_Lib/Polynomials;
 * black_box_factorization has been added.
 Monodromy in intrinsic coordinates was added in release 2.3.
-A seventh option was added to mainfac (phc -f) in release 3.4.48.
+A seventh option was added to mainfac (phc -f) in release 2.3.48.
 
 There are three algorithms to decompose a pure dimensional solution set
 into irreducible components:
@@ -36,7 +36,10 @@ ts_rwpoly                        : test on rewriting
 combinatorial_factorization      : factorization with linear traces only
 ts_combfac                       : test on combinatorial factorization
 ------------------------------------------------------------------------------
-homotopy_memberhip_tests         : test to decide membership to witness set
+homotopy_membership_target       : make target in homotopy membership test
+homotopy_membership_tests        : test to decide membership to witness set
+homotopy_membership_filters      : splitting solutions with membership test
+random_test_points               : compute a random point for testing
 ts_mbthom                        : test on the homotopy membership test
 ------------------------------------------------------------------------------
 monodromy_partitions             : management of partitions of witness points
@@ -54,8 +57,13 @@ ts_newfac                        : calls monodromy component breakup routines
 ------------------------------------------------------------------------------
 ts_ifactor                       : factorization in intrinsic coordinates
 ------------------------------------------------------------------------------
-homotopy_membership_tests        : membership test using sampling homotopy
+monodromy_homotopies             : exports witness_factor procedures
+monodromy_homotopies_io          : writes the results of monodromy homotopies
+------------------------------------------------------------------------------
+drivers_to_breakup_solutions     : drivers to factor witness sets
 mainfac                          : routine called by main dispatcher
 black_box_factorization          : routine called by black-box solver (phc -b)
 phc_factor                       : Ada routine for C interface
+------------------------------------------------------------------------------
+ts_serwit                        : series developments on curves
 ------------------------------------------------------------------------------

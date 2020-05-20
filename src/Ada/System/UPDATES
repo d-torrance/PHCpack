@@ -1,3 +1,23 @@
+Sun 22 Mar 2020 : adjusted the menu to prompt for the precision in
+  communications_with_user.adb.
+
+Tue 7 Jan 2020 : extracted the instantation of duration_io from 
+  time_stamps.adb to a separate file duration_io.ads.
+
+Tue 31 Dec 2019 : modified time_stamps.adb for compiler warning.
+
+Sun 2 Jun 2019 : in machines.adb, replaced pragma interface by pragma import.
+
+Tue 5 Mar 2019 : commented out the obsolescent feature Interface and
+  replace it with Import in system_call.adb, following a compiler warning.
+
+Tue 20 Mar 2018 : fixed formatting error in time_stamps.adb and fixed the
+  grammatical singular before the time units.  In time_stamps.adb,
+  inserted "wall clock" between the "elapsed" and "time" for clarity.
+
+Mon 19 Mar 2018 : updated time_stamps so the elapsed time also writes the
+  milliseconds and properly truncates.  Changed ts_stamps.adb, ts_clock.adb.
+
 Tue 17 Nov 2015 : moved the prompt_for_precision function from the
   extrinsic_diagonal_solvers.adb into communications_with_user.
 

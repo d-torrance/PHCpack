@@ -1,3 +1,24 @@
+Fri 21 Jun 2019 : applied the verbose parameter to more procedures in
+  black_polyhedral_continuations.adb.
+
+Fri 31 May 2019 : added verbose level parameter to the black box polyhedral
+  continuations in black_polyhedral_continuations.  Removed with/use clause
+  out of babldmvc.adb for a compiler warning.
+
+Thu 30 May 2019 : added verbose level parameter to the black box mixed volume
+  computation procedures in black_mixed_volume_computations.
+
+Tue 25 Sep 2018 : the artificial origin must be removed in the computation
+  of the induced permutation in black_mixed_volume_computations.adb.
+  Extended the package apply_induced_permutations and also exported more
+  in black_mixed_volume_computation for the stable lifting bound.
+
+Fri 31 Aug 2018 : new package apply_induced_permutations with code taken
+  from black_box_root_counters.adb.
+
+Thu 30 Aug 2018 : exported the calculation of the induced permutation,
+  as needed for semi-mixed systems in the pipelined polyhedral homotopies.
+
 Wed 30 Sep 2015 : changed tuning in black_polyhedral_continuations.adb
   back to the original default values for double precision.
 

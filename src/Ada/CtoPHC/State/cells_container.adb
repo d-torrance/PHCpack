@@ -6,7 +6,6 @@ with Arrays_of_Floating_Vector_Lists_io; use Arrays_of_Floating_Vector_Lists_io;
 -- normal dependencies :
 with text_io;                            use text_io;
 with Standard_Integer_Numbers;           use Standard_Integer_Numbers;
-with Standard_Floating_Numbers;          use Standard_Floating_Numbers;
 with Double_Double_Numbers;              use Double_Double_Numbers;
 with Quad_Double_Numbers;                use Quad_Double_Numbers;
 with Standard_Complex_Vectors;
@@ -44,16 +43,22 @@ with QuadDobl_Simpomial_Solvers;
 with Floating_Polyhedral_Continuation;   use Floating_Polyhedral_Continuation;
 with DoblDobl_Polyhedral_Continuation;   use DoblDobl_Polyhedral_Continuation;
 with QuadDobl_Polyhedral_Continuation;   use QuadDobl_Polyhedral_Continuation;
+with Mixed_Volume_Computation;
 with Black_Mixed_Volume_Computations;
+with Standard_Stable_Homotopies;
+with DoblDobl_Stable_Homotopies;
+with QuadDobl_Stable_Homotopies;
 with PHCpack_Operations;
 
 package body Cells_Container is
 
 -- DATA STRUCTURES :
 
+  stable : boolean := false;         -- if stable mixed volume is computed
+  stablebound : double_float := 0.0; -- stable lifting bound
   mix : Standard_Integer_Vectors.Link_to_Vector;
   lifsup,lifsup_last : Link_to_Array_of_Lists;
-  cells,cells_last : Mixed_Subdivision;
+  cells,cells_last,orgcells,stbcells : Mixed_Subdivision;
   st_rndcffsys : Standard_Complex_Poly_Systems.Link_to_Poly_Sys;
   dd_rndcffsys : DoblDobl_Complex_Poly_Systems.Link_to_Poly_Sys;
   qd_rndcffsys : QuadDobl_Complex_Poly_Systems.Link_to_Poly_Sys;
@@ -142,9 +147,25 @@ package body Cells_Container is
                 lifting : in Link_to_Array_of_Lists;
                 mcc : in Mixed_Subdivision ) is
   begin
+    stable := false;
     mix := mixture;
     lifsup := lifting;
     cells := mcc;
+  end Initialize;
+
+  procedure Initialize 
+              ( stlb : in double_float;
+                mixture : in Standard_Integer_Vectors.Link_to_Vector;
+                lifting : in Link_to_Array_of_Lists;
+                mixsub,orgmcc,stbmcc : in Mixed_Subdivision ) is
+  begin
+    stable := true;
+    stablebound := stlb;
+    mix := mixture;
+    lifsup := lifting;
+    cells := mixsub;
+    orgcells := orgmcc;
+    stbcells := stbmcc;
   end Initialize;
 
   procedure Initialize 
@@ -440,6 +461,35 @@ package body Cells_Container is
     end if;
   end Dimension;
 
+  function Is_Stable return boolean is
+  begin
+    return stable;
+  end Is_Stable;
+
+  function Stable_Lifting_Bound return double_float is
+  begin
+    if not stable
+     then return 0.0;
+     else return stablebound;
+    end if;
+  end Stable_Lifting_Bound;
+
+  function Number_of_Original_Cells return natural32 is
+  begin
+    if not stable
+     then return 0;
+     else return Length_Of(orgcells);
+    end if;
+  end Number_of_Original_Cells;
+
+  function Number_of_Stable_Cells return natural32 is
+  begin
+    if not stable
+     then return 0;
+     else return Length_Of(stbcells);
+    end if;
+  end Number_of_Stable_Cells;
+
   function Type_of_Mixture return Standard_Integer_Vectors.Link_to_Vector is
   begin
     return mix;
@@ -453,7 +503,32 @@ package body Cells_Container is
   procedure Retrieve ( k : in natural32; mic : out Mixed_Cell;
                        fail : out boolean ) is
 
-    tmp : Mixed_Subdivision := cells;
+    tmp : Mixed_Subdivision;
+    cnt : natural32 := 0;
+
+  begin
+    if not stable
+     then tmp := cells;
+     else tmp := orgcells;
+    end if;
+    while not Is_Null(tmp) loop
+      cnt := cnt + 1;
+      if cnt = k then
+        mic := Head_Of(tmp);
+        fail := false;
+        return;
+      else
+        tmp := Tail_Of(tmp);
+      end if;
+    end loop;
+    fail := true;
+  end Retrieve;
+
+  procedure Retrieve_Stable_Cell
+              ( k : in natural32; mic : out Mixed_Cell;
+                fail : out boolean ) is
+
+    tmp : Mixed_Subdivision := stbcells;
     cnt : natural32 := 0;
 
   begin
@@ -468,7 +543,7 @@ package body Cells_Container is
       end if;
     end loop;
     fail := true;
-  end Retrieve;
+  end Retrieve_Stable_Cell;
 
   procedure Retrieve_Mixed_Cell
              ( k : in natural32; fail : out boolean;
@@ -504,6 +579,16 @@ package body Cells_Container is
   begin
     return cells;
   end Retrieve;
+
+  function Retrieve_Original_Cells return Mixed_Subdivision is
+  begin
+    return orgcells;
+  end Retrieve_Original_Cells;
+
+  function Retrieve_Stable_Cells return Mixed_Subdivision is
+  begin
+    return stbcells;
+  end Retrieve_Stable_Cells;
 
   function Retrieve_Random_Standard_Coefficient_System
              return Standard_Complex_Poly_Systems.Poly_Sys is
@@ -555,11 +640,18 @@ package body Cells_Container is
   function Retrieve_Standard_Target_Solution
              ( k,i : natural32 )
              return Standard_Complex_Solutions.Link_to_Solution is
+
+    use Standard_Complex_Solutions;
+
   begin
-    if Standard_Complex_Solutions.Is_Null(st_target_sols(integer32(k)))
-     then return null;
-     else return Standard_Complex_Solutions.Retrieve
-                   (st_target_sols(integer32(k)),i);
+    if k > natural32(st_target_sols'last) then
+      return null;
+    elsif Is_Null(st_target_sols(integer32(k))) then
+      return null;
+    elsif i > Length_Of(st_target_sols(integer32(k))) then
+      return null;
+    else 
+      return Retrieve(st_target_sols(integer32(k)),i);
     end if;
   end Retrieve_Standard_Target_Solution;
 
@@ -577,11 +669,18 @@ package body Cells_Container is
   function Retrieve_DoblDobl_Target_Solution
              ( k,i : natural32 )
              return DoblDobl_Complex_Solutions.Link_to_Solution is
+
+    use DoblDobl_Complex_Solutions;
+
   begin
-    if DoblDobl_Complex_Solutions.Is_Null(dd_target_sols(integer32(k)))
-     then return null;
-     else return DoblDobl_Complex_Solutions.Retrieve
-                   (dd_target_sols(integer32(k)),i);
+    if k > natural32(dd_target_sols'last) then
+      return null;
+    elsif Is_Null(dd_target_sols(integer32(k))) then
+      return null;
+    elsif i > Length_Of(dd_target_sols(integer32(k))) then
+      return null;
+    else
+      return Retrieve(dd_target_sols(integer32(k)),i);
     end if;
   end Retrieve_DoblDobl_Target_Solution;
 
@@ -599,11 +698,18 @@ package body Cells_Container is
   function Retrieve_QuadDobl_Target_Solution
              ( k,i : natural32 )
              return QuadDobl_Complex_Solutions.Link_to_Solution is
+
+    use QuadDobl_Complex_Solutions;
+
   begin
-    if QuadDobl_Complex_Solutions.Is_Null(qd_target_sols(integer32(k)))
-     then return null;
-     else return QuadDobl_Complex_Solutions.Retrieve
-                   (qd_target_sols(integer32(k)),i);
+    if k > natural32(qd_target_sols'last) then
+      return null;
+    elsif Is_Null(qd_target_sols(integer32(k))) then
+      return null;
+    elsif i > Length_Of(qd_target_sols(integer32(k))) then
+      return null;
+    else
+      return Retrieve(qd_target_sols(integer32(k)),i);
     end if;
   end Retrieve_QuadDobl_Target_Solution;
 
@@ -819,6 +925,159 @@ package body Cells_Container is
       raise;
   end Solve_QuadDobl_Start_System;
 
+  procedure Solve_Stable_Standard_Start_System
+              ( k : in natural32; mic : in out Mixed_Cell;
+                mv : out natural32 ) is
+
+    use Standard_Complex_Solutions;
+    use Standard_Stable_Homotopies;
+
+    dim : constant integer32 := mic.nor'last-1;
+    ztp : constant Standard_Integer_Vectors.Vector(mic.nor'range)
+        := Zero_Type(mic.nor.all,stablebound,mic.pts.all);
+    nbz : constant integer32 := Number_of_Zeroes(ztp);
+    vol : natural32;
+    ls : Link_to_Solution;
+    sols : Solution_List;
+    idx : constant integer32 := integer32(Length_Of(orgcells) + k);
+
+  begin
+    Mixed_Volume_Computation.Mixed_Volume(dim,mix.all,mic,vol);
+    if nbz = dim then
+      ls := new Solution'(Origin(dim,integer32(vol)));
+      Construct(ls,sols);
+      mv := vol;
+      st_start_sols(idx) := sols;
+      Append(st_target_sols(idx),st_target_last(idx),ls.all);
+    end if;
+  end Solve_Stable_Standard_Start_System;
+
+  procedure Solve_Stable_DoblDobl_Start_System
+              ( k : in natural32; mic : in out Mixed_Cell;
+                mv : out natural32 ) is
+
+    use DoblDobl_Complex_Solutions;
+    use DoblDobl_Stable_Homotopies;
+
+    dim : constant integer32 := mic.nor'last-1;
+    ztp : constant Standard_Integer_Vectors.Vector(mic.nor'range)
+        := Zero_Type(mic.nor.all,stablebound,mic.pts.all);
+    nbz : constant integer32 := Number_of_Zeroes(ztp);
+    vol : natural32;
+    ls : Link_to_Solution;
+    sols : Solution_List;
+    idx : constant integer32 := integer32(Length_Of(orgcells) + k);
+
+  begin
+    Mixed_Volume_Computation.Mixed_Volume(dim,mix.all,mic,vol);
+    if nbz = dim then
+      ls := new Solution'(Origin(dim,integer32(vol)));
+      Construct(ls,sols);
+      mv := vol;
+      dd_start_sols(idx) := sols;
+      Append(dd_target_sols(idx),dd_target_last(idx),ls.all);
+    end if;
+  end Solve_Stable_DoblDobl_Start_System;
+
+  procedure Solve_Stable_QuadDobl_Start_System
+              ( k : in natural32; mic : in out Mixed_Cell;
+                mv : out natural32 ) is
+
+    use QuadDobl_Complex_Solutions;
+    use QuadDobl_Stable_Homotopies;
+
+    dim : constant integer32 := mic.nor'last-1;
+    ztp : constant Standard_Integer_Vectors.Vector(mic.nor'range)
+        := Zero_Type(mic.nor.all,stablebound,mic.pts.all);
+    nbz : constant integer32 := Number_of_Zeroes(ztp);
+    vol : natural32;
+    ls : Link_to_Solution;
+    sols : Solution_List;
+    idx : constant integer32 := integer32(Length_Of(orgcells) + k);
+
+  begin
+    Mixed_Volume_Computation.Mixed_Volume(dim,mix.all,mic,vol);
+    if nbz = dim then
+      ls := new Solution'(Origin(dim,integer32(vol)));
+      Construct(ls,sols);
+      mv := vol;
+      qd_start_sols(idx) := sols;
+      Append(qd_target_sols(idx),qd_target_last(idx),ls.all);
+    end if;
+  end Solve_Stable_QuadDobl_Start_System;
+
+  procedure Solve_Stable_Standard_Start_System
+              ( k : in natural32; mv : out natural32 ) is
+
+    mic : Mixed_Cell;
+    fail : boolean;
+
+  begin
+    Retrieve_Stable_Cell(k,mic,fail);
+    if fail
+     then mv := 0;
+     else Solve_Stable_Standard_Start_System(k,mic,mv);
+    end if;
+  end Solve_Stable_Standard_Start_System;
+
+  procedure Solve_Stable_DoblDobl_Start_System
+              ( k : in natural32; mv : out natural32 ) is
+
+    mic : Mixed_Cell;
+    fail : boolean;
+
+  begin
+    Retrieve_Stable_Cell(k,mic,fail);
+    if fail
+     then mv := 0;
+     else Solve_Stable_DoblDobl_Start_System(k,mic,mv);
+    end if;
+  end Solve_Stable_DoblDobl_Start_System;
+
+  procedure Solve_Stable_QuadDobl_Start_System
+              ( k : in natural32; mv : out natural32 ) is
+
+    mic : Mixed_Cell;
+    fail : boolean;
+
+  begin
+    Retrieve_Stable_Cell(k,mic,fail);
+    if fail
+     then mv := 0;
+     else Solve_Stable_QuadDobl_Start_System(k,mic,mv);
+    end if;
+  end Solve_Stable_QuadDobl_Start_System;
+
+  procedure Solve_Standard_Start_System
+              ( k : in natural32; mv : out natural32;
+                stable : in boolean ) is
+  begin
+    if stable
+     then Solve_Stable_Standard_Start_System(k,mv);
+     else Solve_Standard_Start_System(k,mv);
+    end if;
+  end Solve_Standard_Start_System;
+
+  procedure Solve_DoblDobl_Start_System
+              ( k : in natural32; mv : out natural32;
+                stable : in boolean ) is
+  begin
+    if stable
+     then Solve_Stable_DoblDobl_Start_System(k,mv);
+     else Solve_DoblDobl_Start_System(k,mv);
+    end if;
+  end Solve_DoblDobl_Start_System;
+
+  procedure Solve_QuadDobl_Start_System
+              ( k : in natural32; mv : out natural32;
+                stable : in boolean ) is
+  begin
+    if stable
+     then Solve_Stable_QuadDobl_Start_System(k,mv);
+     else Solve_QuadDobl_Start_System(k,mv);
+    end if;
+  end Solve_QuadDobl_Start_System;
+
   procedure Track_Standard_Solution_Path ( k,i,otp : in natural32 ) is
 
     use Standard_Complex_Solutions;
@@ -959,6 +1218,8 @@ package body Cells_Container is
     Deep_Clear(lifsup);
     lifsup_last := null;
     Deep_Clear(cells);
+    Deep_Clear(orgcells);
+    Deep_Clear(stbcells);
     Standard_Integer_Vectors.Clear(mix);
   end Clear_Cell_Data;
 

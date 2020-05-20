@@ -5,13 +5,14 @@
 
 .. _contents:
 
+******************************
 PHCpack Documentation Contents
-==============================
+******************************
 
 .. toctree::
-   :maxdepth: 2
+   :maxdepth: 3
 
    welcome
    tutorial
-   options
-   about
+   userman
+   refman

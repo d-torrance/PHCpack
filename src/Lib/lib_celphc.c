@@ -3,7 +3,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "phcpack.h"
-#include "solcon.h"
 #include "syscon.h"
 #include "celcon.h"
 
@@ -32,12 +31,14 @@ int write_inner_products ( int n, int r, int k );
  *    with the inner normal to the k-th mixed cell.
  *    The ambient dimension is n and r is the number of different supports. */
 
-int query_cell ( int n, int r, int *cellnb );
+int query_cell ( int n, int r, int *cellnb, int tosolve );
 /*
  * DESCRIPTION :
- *   prompts the user for a cell number and lists the cell,
+ *   Prompts the user for a cell number and lists the cell,
  *   where r is the number of different supports;
  *   returns 0 if no failure occurred, otherwise 1 is returned.
+ *   If tosolve = 1, then the start system corresponding to the cell is
+ *   solve, otherwise (if tosolve /= 1), there is no solving.
  *   The number of the cell that was queried is in cellnb on return. */
 
 int show_mixture ( int dim, int *r );
@@ -124,6 +125,7 @@ int write_inner_products ( int n, int r, int k )
    int fail,i,j,kk;
    int nl[r];
    double normal[n],point[n],prod,minprod;
+   char ch;
 
    fail = celcon_get_inner_normal(n,k,normal);
    if (fail==1)
@@ -132,6 +134,8 @@ int write_inner_products ( int n, int r, int k )
    {
       printf("inner normal for cell %d :\n", k);
       for(i=0;i<n;i++) printf("%.15le\n", normal[i]);
+      printf("Hit enter to continue.");
+      scanf("%c",&ch);
       printf("\ncomputing the inner products with all points ...\n");
       fail = celcon_length_of_supports(&r,nl);
       for(i=0;i<r;i++)
@@ -154,12 +158,19 @@ int write_inner_products ( int n, int r, int k )
    return fail;
 }
 
-int query_cell ( int n, int r, int *cellnb )
+int query_cell ( int n, int r, int *cellnb, int tosolve )
 {
-   int k,fail,*b,i,j,mv,nl[r],kk;
+   int k,fail,*b,i,j,mv,nl[r],kk,mvcell;
    double *c,normal[n],pt[n];
+   char ch;
 
    printf("Give a cell number : "); scanf("%d", &k);
+
+   if(tosolve == 1)
+   {
+      fail = celcon_standard_random_coefficient_system();
+      fail = celcon_standard_polyhedral_homotopy();
+   }
 
    fail = celcon_get_inner_normal(n,k,normal);
    if (fail==1)
@@ -172,6 +183,9 @@ int query_cell ( int n, int r, int *cellnb )
       fail = celcon_number_of_points_in_cell(k,r,nl);
       printf("number of points in supports :");
       for(i=0;i<r;i++) printf(" %d",nl[i]); printf("\n");
+      scanf("%c",&ch); /* get previous new line symbol */
+      printf("Hit enter to continue.");
+      scanf("%c",&ch); /* catch new line symbol */
       printf("points in the supports :\n");
       for(i=0;i<r;i++)
       {
@@ -184,6 +198,15 @@ int query_cell ( int n, int r, int *cellnb )
       }
       fail = celcon_mixed_volume(k,&mv);
       printf("mixed volume : %d\n",mv);
+      printf("Hit enter to continue.");
+      scanf("%c",&ch); /* catch new line symbol */
+      if(tosolve == 1)
+      {
+         fail = celcon_solve_standard_start_system(k,&mvcell);
+         printf("The number of solutions : %d\n", mvcell);
+         printf("Hit enter to continue.");
+         scanf("%c",&ch); /* catch new line symbol */
+      }
       {
          int cl[1+r+2*n];
          double inner_normal[n];
@@ -202,6 +225,8 @@ int query_cell ( int n, int r, int *cellnb )
             printf(" | ");
          }
          printf("\n");
+         printf("Hit enter to continue.");
+         scanf("%c",&ch); /* catch new line symbol */
       }
    }
    return fail;
@@ -247,6 +272,6 @@ void read_and_retrieve ( void )
    fail = show_mixture(dim,&r);
 
    fail = write_lifted_supports(dim);
-   fail = query_cell(dim,r,&cell);
+   fail = query_cell(dim,r,&cell,1);
    fail = write_inner_products(dim,r,cell);
 }

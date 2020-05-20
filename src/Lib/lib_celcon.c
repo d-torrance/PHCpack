@@ -6,6 +6,7 @@
 #include "solcon.h"
 #include "syscon.h"
 #include "celcon.h"
+#include "intcelcon.h"
 
 int compute_mixed_volume ( void );
 /*
@@ -95,6 +96,31 @@ int prompt_for_precision ( void );
  *   prompts the user to select a precision level which is returned
  *   as an int: 0 for double, 1 for double double, and 2 for quad double */
 
+void test_intcelcon ( void );
+/*
+ * DESCRIPTION :
+ *   Interactive test on the operations in the containers for cells
+ *   in a subdivision induced by an integer valued lifting function. */
+
+void check_intcelcon ( int n, int r, int *mix );
+/*
+ * DESCRIPTION :
+ *   Prompts the user for lifted points of size n,
+ *   to fill up r supports with type of mixture in mix. */
+
+void write_integer_lifted_supports ( int n, int r, int *mix );
+/*
+ * DESCRIPTION :
+ *   Given r lifted supports of type of mixture in mix,
+ *   the n coordinates of each point are written to screen. */
+
+void write_integer_mixed_cells ( int n );
+/*
+ * DESCRIPTION :
+ *   Writes the mixed cells in the regular subdivision
+ *   induced by an integer lifting, where n is the length
+ *   of the lifted points. */
+
 int main ( void )
 {
    char ans;
@@ -108,8 +134,9 @@ int main ( void )
    printf("  1. read a mixed-cell configuration, test retrievals;\n");
    printf("  2. create a mixed-cell configuration interactively;\n");
    printf("  3. read a mixed-cell configuration and create start system;\n");
-   printf("  4. polyhedral homotopies solve a random coefficient system.\n");
-   printf("Type 1, 2, 3, or 4 to make your choice : "); 
+   printf("  4. polyhedral homotopies solve a random coefficient system;\n");
+   printf("  5. test operations on integer cells container.\n");
+   printf("Type 1, 2, 3, 4, or 5 to make your choice : "); 
    ans = getchar();
 
    if(ans == '0')
@@ -131,6 +158,11 @@ int main ( void )
       scanf("%c",&ans);
       read_cells_and_solve_start_system();
    }
+   else if(ans == '5')
+   {
+      scanf("%c",&ans);
+      test_intcelcon();
+   }
    else
       printf("\nOption %c unknown.  Please come again.\n\n", ans);
 
@@ -141,12 +173,21 @@ int main ( void )
 
 int compute_mixed_volume( void )
 {
-   int fail,mv,len,dim,r;
+   int fail,mv,len,dim,r,choice;
+
+   printf("\nMENU for mixed volume calculator :\n");
+   printf("  1. use MixedVol;\n");
+   printf("  2. use DEMiCs.\n");
+   printf("Type 1 or 2 to choose : ");
+   scanf("%d",&choice);
 
    fail = syscon_read_standard_system();
    printf("\nThe system in the container : \n");
    fail = syscon_write_standard_system();
-   fail = mixed_volume(&mv);
+   if(choice == 1)
+      fail = mixed_volume(&mv);
+   else
+      fail = mixed_volume_by_demics(&mv);
    printf("\nThe mixed volume : %d\n",mv);
    fail = celcon_number_of_cells(&len);
    printf("\nnumber of mixed cells : %d\n",len);
@@ -380,17 +421,17 @@ void read_cells_and_create_start_system ( void )
    fail = celcon_dimension_of_points(&dim);
    printf("dimension of the lifted points : %d\n",dim);
    fail = show_mixture(dim,&r);
-   fail = celcon_create_random_coefficient_system();
+   fail = celcon_standard_random_coefficient_system();
    printf("The random coefficient start system :\n");
-   fail = celcon_write_random_coefficient_system();
-   fail = celcon_create_polyhedral_homotopy();
+   fail = celcon_write_standard_random_coefficient_system();
+   fail = celcon_standard_polyhedral_homotopy();
 
    fail = celcon_number_of_cells(&len);
    while (ans == 'y')
    {
       printf("Give a number to a mixed cell (<= %d) : ", len);
       scanf("%d",&k);
-      fail = celcon_solve_start_system(k,&nbsols);
+      fail = celcon_solve_standard_start_system(k,&nbsols);
       printf(" -> found %d start solutions from cell %d\n",nbsols,k);
       fail = celcon_mixed_volume(k,&mv);
       if (nbsols == mv)
@@ -409,14 +450,14 @@ void solve_standard_start_system ( int len )
 
    printf("creating a random coefficient system ...\n");
 
-   fail = celcon_create_random_coefficient_system();
-   fail = celcon_create_polyhedral_homotopy();
+   fail = celcon_standard_random_coefficient_system();
+   fail = celcon_standard_polyhedral_homotopy();
 
    printf("solving the binomial start systems ...\n");
    tnb = 0; tmv = 0;
    for(k=1; k<=len; k++)
    {
-      fail = celcon_solve_start_system(k,&nb);
+      fail = celcon_solve_standard_start_system(k,&nb);
       printf(" -> found %d start solutions from cell %d\n",nb,k);
       fail = celcon_mixed_volume(k,&mv);
       if (nb == mv)
@@ -437,7 +478,7 @@ void solve_standard_start_system ( int len )
       for(i=1; i<=mv; i++)
       {
          printf("Tracking path %d corresponding to cell %d ...\n",i,k);
-         fail = celcon_track_solution_path(k,i,0);
+         fail = celcon_track_standard_solution_path(k,i,0);
       }
    }
    printf("copying the target solutions to the solution container ...\n");
@@ -445,10 +486,10 @@ void solve_standard_start_system ( int len )
    {
       fail = celcon_mixed_volume(k,&mv);
       for(i=1; i<=mv; i++)
-         fail = celcon_copy_target_solution_to_container(k,i);
+         fail = celcon_copy_target_standard_solution_to_container(k,i);
    }
    printf("writing random coefficient system and its solutions to file ...\n");
-   fail = celcon_write_random_coefficient_system();
+   fail = celcon_write_standard_random_coefficient_system();
    fail = solcon_write_standard_solutions();
 }
 
@@ -587,4 +628,125 @@ int prompt_for_precision ( void )
    scanf("%d", &result);
 
    return result;
+}
+
+void test_intcelcon ( void )
+{
+   int n,r,i,fail;
+
+   printf("\nTesting the integer cells container ...\n");
+   printf("-> give the size of the lifted points : ");
+   scanf("%d", &n);
+   printf("-> give the number of distinct supports : ");
+   scanf("%d", &r);
+   {
+      int smx;
+      int *mix;
+
+      mix = (int*) calloc(r, sizeof(int));
+
+      if(r == n-1)
+         for(i=0; i<r; i++) mix[i] = 1;
+      else
+      {
+         for(i=0; i<r; i++)
+         {
+            printf("-> give frequency of support %d : ", i+1);
+            scanf("%d",&mix[i]);
+         }
+      }
+      printf("The mixture : ");
+      for(i=0, smx=0; i<r; smx += mix[i++]) printf(" %d", mix[i]);
+      printf(" = %d", smx);
+      if(smx == n-1)
+      {
+         printf("  okay\n");
+         check_intcelcon(n,r,mix);
+         write_integer_lifted_supports(n,r,mix);
+         printf("computing the mixed cells ...\n");
+         fail = intcelcon_make_subdivision();
+         write_integer_mixed_cells(n);
+      }
+      else
+         printf(" != %d\n",n-1);
+   }
+} 
+
+void check_intcelcon ( int n, int r, int *mix )
+{
+   int fail,retr,i,j,k,nb;
+   int retmix[n-1];
+
+   fail = intcelcon_initialize_supports(r);
+   printf("in check_intcelcon, mix = ");
+   for(i=0; i<r; i++) printf(" %d", mix[i]);
+   printf("\n");
+
+   fail = intcelcon_set_type_of_mixture(r,mix);
+   fail = intcelcon_type_of_mixture(&retr,retmix);
+
+   printf("The retrieved number of supports : %d.\n",retr);
+   printf("The retrieved mixture : ");
+   for(i=0; i<retr; i++) printf(" %d", retmix[i]);
+   printf("\n");
+
+   for(i=0; i<r; i++)
+   {
+      printf("How many lifted points for support %d ? ", i);
+      scanf("%d", &nb);
+      for(j=0; j<nb; j++)
+      {
+         int point[n];
+         
+         printf("Give point %d : ", j);
+         for(k=0; k<n; k++) scanf("%d", &point[k]);
+         fail = intcelcon_append_lifted_point(n,i+1,point);
+      }
+   }
+}
+
+void write_integer_lifted_supports ( int n, int r, int *mix )
+{
+   int fail,rr,i,j,k,m;
+   int nb[r];
+
+   fail = intcelcon_length_of_supports(&rr,nb);
+   printf("Number of different supports retrieved : %d.\n", rr);
+   printf("Length of each support :");
+   for(i=0; i<r; i++) printf(" %d", nb[i]);
+   printf("\n");
+
+   for(i=1; i<=r; i++)
+   {
+      printf("Points in support %d :\n", i);
+      for(j=1; j<=nb[i-1]; j++)
+      {
+         int point[n];
+
+         printf("-> point %d of %d :", j, nb[i-1]);
+         fail = intcelcon_get_lifted_point(n,i,j,point);
+         for(k=0; k<n; k++) printf(" %d", point[k]);
+         printf("\n");
+      }
+   }
+}
+
+void write_integer_mixed_cells ( int n )
+{
+   int nbcells,fail,i,j,mv,mixvol;
+   int normal[n];
+
+   fail = intcelcon_number_of_cells(&nbcells);
+   printf("The number of mixed cells : %d\n",nbcells);
+   mixvol = 0;
+   for(i=1; i<=nbcells; i++)
+   {
+      printf("Inner normal for cell %d :",i);
+      fail = intcelcon_get_inner_normal(n,i,normal);
+      for(j=0; j<n; j++) printf(" %d",normal[j]);
+      fail = intcelcon_mixed_volume(i,&mv);
+      printf(", volume : %d \n",mv);
+      mixvol = mixvol + mv;
+   }
+   printf("The mixed volume : %d.\n",mixvol);
 }

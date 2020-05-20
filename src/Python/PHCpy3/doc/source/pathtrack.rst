@@ -230,10 +230,15 @@ because we arrived at the end of the path.
 To test whether at the end of a path, it suffices to check
 whether the value for t equals one.
 
-The image below plots the real parts of the four paths.
+The real parts of the four paths are shown in :numref:`figplotpaths`
 Three of the paths converge to the triple solution (1,2).
 
-.. image:: ./plotpaths.png
+.. _figplotpaths:
+
+.. figure:: ./plotpaths.png
+    :align: center
+
+    The real parts of four solution paths.
 
 The code used to make the plot (using matplotlib) is below:
 
@@ -271,7 +276,7 @@ The code used to make the plot (using matplotlib) is below:
            dictsol = strsol2dict(ns)
            xpoints.append(dictsol['x'])
            ypoints.append(dictsol['y'])
-           tval = eval(dictsol['t'].lstrip().split(' ')[0])
+           tval = dictsol['t'].real
            if(tval == 1.0):
                break
        print(ns)
@@ -284,11 +289,19 @@ The code used to make the plot (using matplotlib) is below:
    fig.canvas.draw()
    ans = raw_input('hit return to exit')
 
-With *False* in
-*initialize_standard_tracker(p, q, False)*
-the option to generate a fixed gamma constant was turned off,
+With ``False`` in
+``initialize_standard_tracker(p, q, False)``
+the option to generate a fixed gamma constant is turned off,
 so rerunning the same code will generate other random constants
 and produce different plots.
+
+To set the value of the gamma constant to a specific value,
+e.g.: ``(-0.853618933016554-0.52089799116111j)``, do the following.
+
+::
+
+    gamma = (-0.853618933016554-0.52089799116111j)
+    initialize_standard_tracker(target, start, False, gamma.real, gamma.imag)
 
 solving with polyhedral homotopies
 ----------------------------------
@@ -508,12 +521,19 @@ tuples \ :math:`(1, 0)` and \ :math:`(-1,0)`.
 
 Geometrically, as the horizontal line moves up, the two solutions
 (the intersection points on the circle and the line), move closer
-to each other to join at a *quadratic turning point*.
-At the left of the picture below we see the line transversally intersecting
-the circle at a perfect right angle.  At the right, the two distinct
+to each other to join at a *quadratic turning point*,
+shown in :numref:`figcircleline`.
+At the left picture of :numref:`figcircleline` we see the line transversally 
+intersecting the circle at a perfect right angle.  
+At the right picture of :numref:`figcircleline`, the two distinct
 solutions have merged into one point where the line is tangent to the circle.
 
-.. image:: ./circles.png
+.. _figcircleline:
+
+.. figure:: ./circles.png
+    :align: center
+
+    Two complex conjugated solutions meet at a quadratic turning point.
 
 The tracking of solution paths in a real sweep homotopy will stop
 at the first singular point it encounters.  
@@ -674,40 +694,3 @@ solutions, and all four paths will diverge to infinity.
 We see that the winding numbers of the four paths are all equal to 3
 and the numerically computed tropisms are approximations of (-1, -1/3),
 or (-3, -1) when presented in normal form.
-
-functions in the module trackers
---------------------------------
-   
-The documentation strings of the functions
-exported by the module ``trackers`` are listed below.
-
-.. automodule:: trackers
-   :members:
-
-functions in the module sweepers
---------------------------------
-   
-The documentation strings of the functions
-exported by the module ``sweepers`` are listed below.
-
-.. automodule:: sweepers
-   :members:
-
-functions in the module tuning
-------------------------------
-
-The documentation strings of the functions
-exported by the module ``tuning`` are listed below.
-
-.. automodule:: tuning
-   :members:
-
-functions in the module tropisms
---------------------------------
-
-The module ``tropisms`` provides access to the numerically computed
-tropisms via a polyhedral end game. 
-The functions exported by the module ``tropisms`` are listed below.
-
-.. automodule:: tropisms
-   :members:

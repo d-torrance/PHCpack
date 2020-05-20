@@ -1,4 +1,4 @@
-Sampling module for positive dimensional solution components with PHCv2.4.13
+Sampling module for positive dimensional solution components with PHCv2.4.75
 
 This directory is entirely new in release 2.1, with no changes in
 release 2.2.  Intrinsic samplers were added in release 2.3.
@@ -81,8 +81,11 @@ sample_point_grids                : grids are lists of sampled point lists
 sample_point_grids_io             : input-output for sampled point grids
 ts_sample                         : interactive testing facility for sampler
 ------------------------------------------------------------------------------
+sampling_laurent_machine          : sampling on Laurent polynomial systems
 dobldobl_sampling_machine         : sampling in double double precision
+dobldobl_sampling_laurent_machine : sampling dobldobl Laurent systems
 quaddobl_sampling_machine         : sampling in quad double precision
+quaddobl_sampling_laurent_machine : sampling quaddobl Laurent systems
 dobldobl_sample_points            : sampled points in double double precision
 dobldobl_sample_grids             : grids of double double precision samples
 dobldobl_sample_lists             : lists of double double sample points

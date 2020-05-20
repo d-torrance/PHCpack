@@ -1,17 +1,16 @@
+with Standard_Natural_Numbers;          use Standard_Natural_Numbers;
 with Standard_Natural_Numbers_io;       use Standard_Natural_Numbers_io;
 with Standard_Integer_Numbers_io;       use Standard_Integer_Numbers_io;
+with Standard_Floating_Numbers;         use Standard_Floating_Numbers;
+with Standard_Complex_Numbers;
 with Double_Double_Numbers;             use Double_Double_Numbers;
 with DoblDobl_Complex_Numbers;
 with Quad_Double_Numbers;               use Quad_Double_Numbers;
 with QuadDobl_Complex_Numbers;
-with Standard_Random_Numbers;           use Standard_Random_Numbers;
-with DoblDobl_Random_Numbers;           use DoblDobl_Random_Numbers;
-with QuadDobl_Random_Numbers;           use QuadDobl_Random_Numbers;
+with Standard_Natural_Matrices;
 with Standard_Complex_Matrices_io;      use Standard_Complex_Matrices_io;
 with DoblDobl_Complex_Matrices_io;      use DoblDobl_Complex_Matrices_io;
 with QuadDobl_Complex_Matrices_io;      use QuadDobl_Complex_Matrices_io;
-with Symbol_Table;
-with Matrix_Indeterminates;
 with Standard_Complex_Polynomials;
 with DoblDobl_Complex_Polynomials;
 with QuadDobl_Complex_Polynomials;
@@ -1405,7 +1404,6 @@ package body Moving_Flag_Homotopies is
    -- nf := nf*nt;
   end Moving_Flag_Homotopy;
 
-
   procedure Moving_Flag_Homotopy
              ( file : in file_type; n,k : in integer32;
                q,p,rows,cols : in Standard_Natural_Vectors.Vector;
@@ -1597,18 +1595,21 @@ package body Moving_Flag_Homotopies is
     nq : constant integer32
        := integer32(Symbolic_Schubert_Conditions.Number_of_Equations
                       (natural32(n),cond));
-    sc : Poly_Sys(1..n);
+    sc : Poly_Sys(1..nq); -- Poly_Sys(1..n);
     locmap : constant Standard_Natural_Matrices.Matrix(1..n,1..k)
            := Column_Pattern(n,k,p,rows,cols);
     nv : constant integer32 := integer32(Degree_of_Freedom(locmap));
-    x,xt : Standard_Complex_Poly_Matrices.Matrix(1..n,1..k);
+    x,xt,mfxt : Standard_Complex_Poly_Matrices.Matrix(1..n,1..k);
     flag : constant Standard_Complex_Poly_Matrices.Matrix(1..n,1..n)
          := Cheater_Homotopy_Flag(nv,start,target);
+    mf : constant Standard_Complex_Matrices.Matrix(1..n,1..n)
+       := Setup_Flag_Homotopies.Moved_Flag(n);
 
   begin
     x := Symbolic_Schubert_Conditions.Symbolic_Form_of_Plane(n,k,locmap);
     xt := Standard_Embed_Polynomials.Add_Variables(x,1);
-    sc := Numeric_Schubert_Conditions.Expand(n,k,nq,cond,xt,flag);
+    mfxt := Setup_Flag_Homotopies.Moving_Flag(mf,xt);
+    sc := Numeric_Schubert_Conditions.Expand(n,k,nq,cond,mfxt,flag);
     f := new Poly_Sys'(Filter_Zero_Equations(sc));
   end Flag_Conditions;
 
@@ -1624,18 +1625,21 @@ package body Moving_Flag_Homotopies is
     nq : constant integer32
        := integer32(Symbolic_Schubert_Conditions.Number_of_Equations
                       (natural32(n),cond));
-    sc : Poly_Sys(1..n);
+    sc : Poly_Sys(1..nq); -- used to be n ??
     locmap : constant Standard_Natural_Matrices.Matrix(1..n,1..k)
            := Column_Pattern(n,k,p,rows,cols);
     nv : constant integer32 := integer32(Degree_of_Freedom(locmap));
-    x,xt : DoblDobl_Complex_Poly_Matrices.Matrix(1..n,1..k);
+    x,xt,mfxt : DoblDobl_Complex_Poly_Matrices.Matrix(1..n,1..k);
     flag : constant DoblDobl_Complex_Poly_Matrices.Matrix(1..n,1..n)
          := Cheater_Homotopy_Flag(nv,start,target);
+    mf : constant DoblDobl_Complex_Matrices.Matrix(1..n,1..n)
+       := Setup_Flag_Homotopies.Moved_Flag(n);
 
   begin
     x := Symbolic_Schubert_Conditions.Symbolic_Form_of_Plane(n,k,locmap);
     xt := DoblDobl_Embed_Polynomials.Add_Variables(x,1);
-    sc := Numeric_Schubert_Conditions.Expand(n,k,nq,cond,xt,flag);
+    mfxt := Setup_Flag_Homotopies.Moving_Flag(mf,xt);
+    sc := Numeric_Schubert_Conditions.Expand(n,k,nq,cond,mfxt,flag);
     f := new Poly_Sys'(Filter_Zero_Equations(sc));
   end Flag_Conditions;
 
@@ -1651,18 +1655,21 @@ package body Moving_Flag_Homotopies is
     nq : constant integer32
        := integer32(Symbolic_Schubert_Conditions.Number_of_Equations
                       (natural32(n),cond));
-    sc : Poly_Sys(1..n);
+    sc : Poly_Sys(1..nq);
     locmap : constant Standard_Natural_Matrices.Matrix(1..n,1..k)
            := Column_Pattern(n,k,p,rows,cols);
     nv : constant integer32 := integer32(Degree_of_Freedom(locmap));
-    x,xt : QuadDobl_Complex_Poly_Matrices.Matrix(1..n,1..k);
+    x,xt,mfxt : QuadDobl_Complex_Poly_Matrices.Matrix(1..n,1..k);
     flag : constant QuadDobl_Complex_Poly_Matrices.Matrix(1..n,1..n)
          := Cheater_Homotopy_Flag(nv,start,target);
+    mf : constant QuadDobl_Complex_Matrices.Matrix(1..n,1..n)
+       := Setup_Flag_Homotopies.Moved_Flag(n);
 
   begin
     x := Symbolic_Schubert_Conditions.Symbolic_Form_of_Plane(n,k,locmap);
     xt := QuadDobl_Embed_Polynomials.Add_Variables(x,1);
-    sc := Numeric_Schubert_Conditions.Expand(n,k,nq,cond,xt,flag);
+    mfxt := Setup_Flag_Homotopies.Moving_Flag(mf,xt);
+    sc := Numeric_Schubert_Conditions.Expand(n,k,nq,cond,mfxt,flag);
     f := new Poly_Sys'(Filter_Zero_Equations(sc));
   end Flag_Conditions;
 

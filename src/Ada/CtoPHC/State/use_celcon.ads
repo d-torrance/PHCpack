@@ -144,12 +144,87 @@ function use_celcon ( job : integer32;
 --                   double complex polynomial and Laurent systems based on
 --                   the induced permutation of the supports.
 --
+-- MOVING START SOLUTIONS TO CONTAINER :
+--
+--   job      = 48 : copy i-th start solution of the k-th cell to the
+--                   standard solutions container, on entry: a = k and b = i;
+--            = 49 : copy i-th start solution of the k-th cell to the
+--                   dobldobl solutions container, on entry: a = k and b = i;
+--            = 50 : copy i-th start solution of the k-th cell to the
+--                   quaddobl solutions container, on entry: a = k and b = i.
+--
 -- MIXED VOLUME CALCULATOR :
 --
 --   job      = 46 : returns in a the mixed volume of the points stored
 --                   in the cells container.
 --            = 47 : initializes the number of different supports with
 --                   the value of a.
+
+-- MIXED SUBDIVISIONS INDUCED BY INTEGER LIFTING :
+
+--   job      = 51 : read an integer mixed-cell configuration from file,
+--                   and initializes the integer cells container;
+--            = 52 : writes the mixed-cell configuration in the container;
+--            = 53 : returns in a the number of cells in the container;
+--            = 54 : returns in a the dimension of the lifted points
+--                   in the container;
+--            = 55 : returns in a the number of different supports
+--                   and in b the number of occurrences of support;
+--            = 56 : returns in a the number of different supports
+--                   and in b the number of points in each support;
+--            = 57 : returns in c the point of support a on place b;
+--            = 58 : returns the inner normal in c for cell number in a;
+--            = 59 : returns in b the number of points of each support
+--                   in cell number a;
+--            = 60 : given in a the cell number and with b = (i,j),
+--                   returns in c the j-th point from the i-th list.
+--            = 61 : returns in b the mixed volume of the cell a;
+--            = 62 : initializes the number of different supports with
+--                   the value of a;
+--            = 63 : sets the number of different supports to a[0],
+--                   and in b[i] the number of occurrences of the
+--                   (i+1)-th support list;
+--            = 64 : appends the point in c to the i-th support, i = a[0],
+--                   b[0] must contain the length of the point;
+--            = 65 : appends a mixed cell to the cells container,
+--                   a[0] = number of different supports, r = a[0],
+--                   a[1] = dimension of the lifted points, n = a[1],
+--                   a[2] = length of the vector b,
+--                   b[0] = total number of points in the cell,
+--                   b[k] = number of points in k-th support,
+--                   b[1+r+k] = label for the k-th point in cell,
+--                   c = coordinates for the inner normal to the cell;
+--            = 66 : clears the cell container;
+--            = 67 : retrieves a mixed cell from the cell container,
+--                   on entry: a[0] = number of the cell, on return
+--                   are b and c, like in job 13, i.e.:
+--                   b[0] = total number of points in the cell,
+--                   b[k] = number of points in k-th support,
+--                   b[1+r+k] = label for the k-th point in cell,
+--                   c = coordinates for the inner normal to the cell;
+--            = 68 : makes the subdivision for the lifted points
+--                   and type of mixture stored in the container.
+
+-- FUNCTIONS FOR STABLE MIXED CELLS :
+
+--   job      = 69 : returns in a[0] the value 1 or 0, depending whether
+--                   stable mixed cells are stored in the cells container
+--                   or not;
+--            = 70 : returns in a[0] the number of original cells,
+--                   the cells without artificial origin; 
+--            = 71 : returns in a[0] the number of stable mixed cells;
+--            = 72 : solve start system corresponding to the k-th stable cell,
+--                   in standard precision,
+--                   where k is given on input as the value of a,
+--                   on return in b is the number of solutions found;
+--            = 73 : solve start system corresponding to the k-th stable cell,
+--                   in double double precision,
+--                   where k is given on input as the value of a,
+--                   on return in b is the number of solutions found;
+--            = 74 : solve start system corresponding to the k-th stable cell,
+--                   in quad double precision,
+--                   where k is given on input as the value of a,
+--                   on return in b is the number of solutions found.
 
 -- ON RETURN :
 --   0 if operation was successful, otherwise something went wrong...

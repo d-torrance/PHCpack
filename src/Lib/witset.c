@@ -29,7 +29,7 @@ int embed_standard_system ( int d )
    int *b;
    double *c;
 
-   fail = _ada_use_c2phc(66,&d,b,c);
+   fail = _ada_use_c2phc4c(66,&d,b,c);
    return fail;
 }
 
@@ -39,7 +39,7 @@ int embed_dobldobl_system ( int d )
    int *b;
    double *c;
 
-   fail = _ada_use_c2phc(129,&d,b,c);
+   fail = _ada_use_c2phc4c(129,&d,b,c);
    return fail;
 }
 
@@ -49,7 +49,37 @@ int embed_quaddobl_system ( int d )
    int *b;
    double *c;
 
-   fail = _ada_use_c2phc(260,&d,b,c);
+   fail = _ada_use_c2phc4c(260,&d,b,c);
+   return fail;
+}
+
+int embed_standard_Laurent_system ( int d )
+{
+   int fail;
+   int *b;
+   double *c;
+
+   fail = _ada_use_c2phc4c(625,&d,b,c);
+   return fail;
+}
+
+int embed_dobldobl_Laurent_system ( int d )
+{
+   int fail;
+   int *b;
+   double *c;
+
+   fail = _ada_use_c2phc4c(626,&d,b,c);
+   return fail;
+}
+
+int embed_quaddobl_Laurent_system ( int d )
+{
+   int fail;
+   int *b;
+   double *c;
+
+   fail = _ada_use_c2phc4c(627,&d,b,c);
    return fail;
 }
 
@@ -59,7 +89,7 @@ int read_witness_set ( int *n, int *dim, int *deg )
    double *c;   
    int d[2];
 
-   fail = _ada_use_c2phc(41,n,d,c);    /* read the witness set */
+   fail = _ada_use_c2phc4c(41,n,d,c);    /* read the witness set */
    *dim = d[0];
    *deg = d[1];
    if(verbose>0) printf("The ambient dimension is %d.\n", *n); 
@@ -84,7 +114,7 @@ int read_dobldobl_witness_set ( int *n, int *dim, int *deg )
    double *c;   
    int d[2];
 
-   fail = _ada_use_c2phc(631,n,d,c);    /* read the witness set */
+   fail = _ada_use_c2phc4c(631,n,d,c);    /* read the witness set */
    *dim = d[0];
    *deg = d[1];
    if(verbose>0) printf("The ambient dimension is %d.\n", *n); 
@@ -109,7 +139,7 @@ int read_quaddobl_witness_set ( int *n, int *dim, int *deg )
    double *c;   
    int d[2];
 
-   fail = _ada_use_c2phc(661,n,d,c);    /* read the witness set */
+   fail = _ada_use_c2phc4c(661,n,d,c);    /* read the witness set */
    *dim = d[0];
    *deg = d[1];
    if(verbose>0) printf("The ambient dimension is %d.\n", *n); 
@@ -136,7 +166,7 @@ int read_witness_set_from_file ( int m, char *s, int *n, int *dim, int *deg )
    for (i=0; i<m; i++) b[i] = (int) s[i];
 
    *n = m;
-   fail = _ada_use_c2phc(64,n,b,c);
+   fail = _ada_use_c2phc4c(64,n,b,c);
    *dim = b[0];
    *deg = b[1];
 
@@ -152,7 +182,7 @@ int read_dobldobl_witness_set_from_file
    for (i=0; i<m; i++) b[i] = (int) s[i];
 
    *n = m;
-   fail = _ada_use_c2phc(654,n,b,c);
+   fail = _ada_use_c2phc4c(654,n,b,c);
    *dim = b[0];
    *deg = b[1];
 
@@ -168,7 +198,130 @@ int read_quaddobl_witness_set_from_file
    for (i=0; i<m; i++) b[i] = (int) s[i];
 
    *n = m;
-   fail = _ada_use_c2phc(684,n,b,c);
+   fail = _ada_use_c2phc4c(684,n,b,c);
+   *dim = b[0];
+   *deg = b[1];
+
+   return fail;
+}
+
+int read_standard_Laurent_witness_set ( int *n, int *dim, int *deg )
+{
+   int fail,m;
+   double *c;   
+   int d[2];
+
+   fail = _ada_use_c2phc4c(798,n,d,c);    /* read the witness set */
+   *dim = d[0];
+   *deg = d[1];
+   if(verbose>0) printf("The ambient dimension is %d.\n", *n); 
+   if(verbose>0) printf("The dimension of the solution set is %d.\n", d[0]); 
+   if(verbose>0) printf("The degree of the solution set is %d.\n", d[1]); 
+   if(verbose>1)
+   {
+      printf("The embedded system :\n");
+      fail = syscon_write_standard_system();
+   }
+   if(verbose>1)
+   {
+      printf("The following solutions are in container :\n");
+      fail = solcon_write_standard_solutions();
+   }
+   return fail;
+}
+
+int read_dobldobl_Laurent_witness_set ( int *n, int *dim, int *deg )
+{
+   int fail,m;
+   double *c;   
+   int d[2];
+
+   fail = _ada_use_c2phc4c(799,n,d,c);    /* read the witness set */
+   *dim = d[0];
+   *deg = d[1];
+   if(verbose>0) printf("The ambient dimension is %d.\n", *n); 
+   if(verbose>0) printf("The dimension of the solution set is %d.\n", d[0]); 
+   if(verbose>0) printf("The degree of the solution set is %d.\n", d[1]); 
+   if(verbose>1)
+   {
+      printf("The embedded system :\n");
+      fail = syscon_write_dobldobl_system();
+   }
+   if(verbose>1)
+   {
+      printf("The following solutions are in container :\n");
+      fail = solcon_write_dobldobl_solutions();
+   }
+   return fail;
+}
+
+int read_quaddobl_Laurent_witness_set ( int *n, int *dim, int *deg )
+{
+   int fail,m;
+   double *c;   
+   int d[2];
+
+   fail = _ada_use_c2phc4c(800,n,d,c);    /* read the witness set */
+   *dim = d[0];
+   *deg = d[1];
+   if(verbose>0) printf("The ambient dimension is %d.\n", *n); 
+   if(verbose>0) printf("The dimension of the solution set is %d.\n", d[0]); 
+   if(verbose>0) printf("The degree of the solution set is %d.\n", d[1]); 
+   if(verbose>1)
+   {
+      printf("The embedded system :\n");
+      fail = syscon_write_quaddobl_system();
+   }
+   if(verbose>1)
+   {
+      printf("The following solutions are in container :\n");
+      fail = solcon_write_quaddobl_solutions();
+   }
+   return fail;
+}
+
+int read_standard_Laurent_witness_set_from_file
+ ( int m, char *s, int *n, int *dim, int *deg )
+{
+   int b[m],i,fail;
+   double *c;
+
+   for (i=0; i<m; i++) b[i] = (int) s[i];
+
+   *n = m;
+   fail = _ada_use_c2phc4c(801,n,b,c);
+   *dim = b[0];
+   *deg = b[1];
+
+   return fail;
+}
+
+int read_dobldobl_Laurent_witness_set_from_file
+ ( int m, char *s, int *n, int *dim, int *deg )
+{
+   int b[m],i,fail;
+   double *c;
+
+   for (i=0; i<m; i++) b[i] = (int) s[i];
+
+   *n = m;
+   fail = _ada_use_c2phc4c(802,n,b,c);
+   *dim = b[0];
+   *deg = b[1];
+
+   return fail;
+}
+
+int read_quaddobl_Laurent_witness_set_from_file
+ ( int m, char *s, int *n, int *dim, int *deg )
+{
+   int b[m],i,fail;
+   double *c;
+
+   for (i=0; i<m; i++) b[i] = (int) s[i];
+
+   *n = m;
+   fail = _ada_use_c2phc4c(803,n,b,c);
    *dim = b[0];
    *deg = b[1];
 
@@ -182,7 +335,7 @@ int write_witness_set_to_file ( int m, char *s )
 
    for (i=0; i<m; i++) b[i] = (int) s[i];
 
-   fail = _ada_use_c2phc(65,&m,b,c);
+   fail = _ada_use_c2phc4c(65,&m,b,c);
 
    return fail;
 }
@@ -194,7 +347,7 @@ int write_dobldobl_witness_set_to_file ( int m, char *s )
 
    for (i=0; i<m; i++) b[i] = (int) s[i];
 
-   fail = _ada_use_c2phc(655,&m,b,c);
+   fail = _ada_use_c2phc4c(655,&m,b,c);
 
    return fail;
 }
@@ -206,7 +359,7 @@ int write_quaddobl_witness_set_to_file ( int m, char *s )
 
    for (i=0; i<m; i++) b[i] = (int) s[i];
 
-   fail = _ada_use_c2phc(685,&m,b,c);
+   fail = _ada_use_c2phc4c(685,&m,b,c);
 
    return fail;
 }
@@ -218,18 +371,18 @@ int read_a_witness_set ( int k, int *n, int *dim, int *deg )
    int d[2];
 
    *n = k;
-   fail = _ada_use_c2phc(166,n,d,c);
+   fail = _ada_use_c2phc4c(166,n,d,c);
    *dim = d[0];
    *deg = d[1];
 
    return fail;
 }
 
-int witness_set_to_system_container ( void )
+int standard_witness_set_to_system_container ( void )
 {
    int *a,*b,fail;
    double *c;
-   fail = _ada_use_c2phc(47,a,b,c);   /* copy system to container */
+   fail = _ada_use_c2phc4c(47,a,b,c);   /* copy system to container */
    return fail;
 }
 
@@ -237,7 +390,7 @@ int dobldobl_witness_set_to_system_container ( void )
 {
    int *a,*b,fail;
    double *c;
-   fail = _ada_use_c2phc(637,a,b,c);   /* copy system to container */
+   fail = _ada_use_c2phc4c(637,a,b,c);   /* copy system to container */
    return fail;
 }
 
@@ -245,7 +398,79 @@ int quaddobl_witness_set_to_system_container ( void )
 {
    int *a,*b,fail;
    double *c;
-   fail = _ada_use_c2phc(667,a,b,c);   /* copy system to container */
+   fail = _ada_use_c2phc4c(667,a,b,c);   /* copy system to container */
+   return fail;
+}
+
+int standard_witness_set_to_Laurent_system_container ( void )
+{
+   int *a,*b,fail;
+   double *c;
+   fail = _ada_use_c2phc4c(807,a,b,c);   /* copy system to container */
+   return fail;
+}
+
+int dobldobl_witness_set_to_Laurent_system_container ( void )
+{
+   int *a,*b,fail;
+   double *c;
+   fail = _ada_use_c2phc4c(808,a,b,c);   /* copy system to container */
+   return fail;
+}
+
+int quaddobl_witness_set_to_Laurent_system_container ( void )
+{
+   int *a,*b,fail;
+   double *c;
+   fail = _ada_use_c2phc4c(809,a,b,c);   /* copy system to container */
+   return fail;
+}
+
+int swap_symbols_for_standard_witness_set ( int nvr, int dim )
+{
+   int fail;
+   double *c;
+   fail = _ada_use_c2phc4c(816,&nvr,&dim,c);
+   return fail;
+}
+
+int swap_symbols_for_dobldobl_witness_set ( int nvr, int dim )
+{
+   int fail;
+   double *c;
+   fail = _ada_use_c2phc4c(817,&nvr,&dim,c);
+   return fail;
+}
+
+int swap_symbols_for_quaddobl_witness_set ( int nvr, int dim )
+{
+   int fail;
+   double *c;
+   fail = _ada_use_c2phc4c(818,&nvr,&dim,c);
+   return fail;
+}
+
+int swap_symbols_for_standard_Laurent_witness_set ( int nvr, int dim )
+{
+   int fail;
+   double *c;
+   fail = _ada_use_c2phc4c(819,&nvr,&dim,c);
+   return fail;
+}
+
+int swap_symbols_for_dobldobl_Laurent_witness_set ( int nvr, int dim )
+{
+   int fail;
+   double *c;
+   fail = _ada_use_c2phc4c(820,&nvr,&dim,c);
+   return fail;
+}
+
+int swap_symbols_for_quaddobl_Laurent_witness_set ( int nvr, int dim )
+{
+   int fail;
+   double *c;
+   fail = _ada_use_c2phc4c(821,&nvr,&dim,c);
    return fail;
 }
 
@@ -253,7 +478,7 @@ int create_cascade_homotopy ( void )
 {
    int *a,*b,fail;
    double *c;
-   fail = _ada_use_c2phc(164,a,b,c);
+   fail = _ada_use_c2phc4c(164,a,b,c);
    return fail;
 }
 
@@ -261,7 +486,7 @@ int create_dobldobl_cascade_homotopy ( void )
 {
    int *a,*b,fail;
    double *c;
-   fail = _ada_use_c2phc(178,a,b,c);
+   fail = _ada_use_c2phc4c(178,a,b,c);
    return fail;
 }
 
@@ -269,7 +494,31 @@ int create_quaddobl_cascade_homotopy ( void )
 {
    int *a,*b,fail;
    double *c;
-   fail = _ada_use_c2phc(188,a,b,c);
+   fail = _ada_use_c2phc4c(188,a,b,c);
+   return fail;
+}
+
+int create_standard_Laurent_cascade_homotopy ( void )
+{
+   int *a,*b,fail;
+   double *c;
+   fail = _ada_use_c2phc4c(789,a,b,c);
+   return fail;
+}
+
+int create_dobldobl_Laurent_cascade_homotopy ( void )
+{
+   int *a,*b,fail;
+   double *c;
+   fail = _ada_use_c2phc4c(790,a,b,c);
+   return fail;
+}
+
+int create_quaddobl_Laurent_cascade_homotopy ( void )
+{
+   int *a,*b,fail;
+   double *c;
+    fail = _ada_use_c2phc4c(791,a,b,c);
    return fail;
 }
 
@@ -279,7 +528,7 @@ int standard_diagonal_homotopy ( int a, int b )
 {
    int fail;
    double *c;
-   fail = _ada_use_c2phc(165,&a,&b,c);
+   fail = _ada_use_c2phc4c(165,&a,&b,c);
    return fail;
 }
 
@@ -287,7 +536,7 @@ int dobldobl_diagonal_homotopy ( int a, int b )
 {
    int fail;
    double *c;
-   fail = _ada_use_c2phc(289,&a,&b,c);
+   fail = _ada_use_c2phc4c(289,&a,&b,c);
    return fail;
 }
 
@@ -295,7 +544,31 @@ int quaddobl_diagonal_homotopy ( int a, int b )
 {
    int fail;
    double *c;
-   fail = _ada_use_c2phc(290,&a,&b,c);
+   fail = _ada_use_c2phc4c(290,&a,&b,c);
+   return fail;
+}
+
+int standard_diagonal_Laurent_homotopy ( int a, int b )
+{
+   int fail;
+   double *c;
+   fail = _ada_use_c2phc4c(810,&a,&b,c);
+   return fail;
+}
+
+int dobldobl_diagonal_Laurent_homotopy ( int a, int b )
+{
+   int fail;
+   double *c;
+   fail = _ada_use_c2phc4c(811,&a,&b,c);
+   return fail;
+}
+
+int quaddobl_diagonal_Laurent_homotopy ( int a, int b )
+{
+   int fail;
+   double *c;
+   fail = _ada_use_c2phc4c(812,&a,&b,c);
    return fail;
 }
 
@@ -303,7 +576,7 @@ int standard_diagonal_cascade_solutions ( int a, int b )
 {
    int fail;
    double *c;
-   fail = _ada_use_c2phc(271,&a,&b,c);
+   fail = _ada_use_c2phc4c(271,&a,&b,c);
    return fail;
 }
 
@@ -311,7 +584,7 @@ int dobldobl_diagonal_cascade_solutions ( int a, int b )
 {
    int fail;
    double *c;
-   fail = _ada_use_c2phc(297,&a,&b,c);
+   fail = _ada_use_c2phc4c(297,&a,&b,c);
    return fail;
 }
 
@@ -319,7 +592,7 @@ int quaddobl_diagonal_cascade_solutions ( int a, int b )
 {
    int fail;
    double *c;
-   fail = _ada_use_c2phc(298,&a,&b,c);
+   fail = _ada_use_c2phc4c(298,&a,&b,c);
    return fail;
 }
 
@@ -331,7 +604,7 @@ int extrinsic_top_diagonal_dimension
    alpha[0] = n1; alpha[1] = n2;
    beta[0] = a; beta[1] = b;
 
-   fail = _ada_use_c2phc(168,alpha,beta,c);
+   fail = _ada_use_c2phc4c(168,alpha,beta,c);
 
    *d = alpha[0];
 
@@ -347,7 +620,7 @@ int hypersurface_witness_set ( int k, int n, char *s )
    a[1] = n;
    for(i=0; i<n; i++) b[i] = (int) s[i];
 
-   fail = _ada_use_c2phc(169,a,b,c);
+   fail = _ada_use_c2phc4c(169,a,b,c);
    
    return fail;
 }
@@ -363,7 +636,7 @@ int standard_witset_of_hypersurface ( int nv, int nc, char *p )
    a[1] = nc;
    for(i=0; i<nc; i++) b[i] = (int) p[i];
 
-   fail = _ada_use_c2phc(270,a,b,c);
+   fail = _ada_use_c2phc4c(270,a,b,c);
 
    return fail;
 }
@@ -379,7 +652,7 @@ int dobldobl_witset_of_hypersurface ( int nv, int nc, char *p )
    a[1] = nc;
    for(i=0; i<nc; i++) b[i] = (int) p[i];
 
-   fail = _ada_use_c2phc(259,a,b,c);
+   fail = _ada_use_c2phc4c(259,a,b,c);
 
    return fail;
 }
@@ -395,7 +668,55 @@ int quaddobl_witset_of_hypersurface ( int nv, int nc, char *p )
    a[1] = nc;
    for(i=0; i<nc; i++) b[i] = (int) p[i];
 
-   fail = _ada_use_c2phc(269,a,b,c);
+   fail = _ada_use_c2phc4c(269,a,b,c);
+
+   return fail;
+}
+
+int standard_witset_of_Laurent_hypersurface ( int nv, int nc, char *p )
+{
+   int i,fail,a[2],b[nc];
+   double *c;
+
+   /* printf("nv = %d, nc = %d\n",nv,nc); */
+   /* printf("p = %s\n",p); */
+   a[0] = nv;
+   a[1] = nc;
+   for(i=0; i<nc; i++) b[i] = (int) p[i];
+
+   fail = _ada_use_c2phc4c(813,a,b,c);
+
+   return fail;
+}
+
+int dobldobl_witset_of_Laurent_hypersurface ( int nv, int nc, char *p )
+{
+   int i,fail,a[2],b[nc];
+   double *c;
+
+   /* printf("nv = %d, nc = %d\n",nv,nc); */
+   /* printf("p = %s\n",p); */
+   a[0] = nv;
+   a[1] = nc;
+   for(i=0; i<nc; i++) b[i] = (int) p[i];
+
+   fail = _ada_use_c2phc4c(814,a,b,c);
+
+   return fail;
+}
+
+int quaddobl_witset_of_Laurent_hypersurface ( int nv, int nc, char *p )
+{
+   int i,fail,a[2],b[nc];
+   double *c;
+
+   /* printf("nv = %d, nc = %d\n",nv,nc); */
+   /* printf("p = %s\n",p); */
+   a[0] = nv;
+   a[1] = nc;
+   for(i=0; i<nc; i++) b[i] = (int) p[i];
+
+   fail = _ada_use_c2phc4c(815,a,b,c);
 
    return fail;
 }
@@ -413,7 +734,7 @@ int diagonal_symbols_doubler ( int n, int d, int nc, char *s )
 
    for(k=0; k<nc; k++) b[k] = (int) s[k];
  
-   fail = _ada_use_c2phc(230,a,b,c);
+   fail = _ada_use_c2phc4c(230,a,b,c);
 
    return fail;
 }
@@ -424,7 +745,7 @@ int standard_collapse_diagonal ( int k, int d )
    double *c;
 
    a[0] = k; a[1] = d;
-   fail = _ada_use_c2phc(170,a,b,c);
+   fail = _ada_use_c2phc4c(170,a,b,c);
 
    return fail;
 }
@@ -435,7 +756,7 @@ int dobldobl_collapse_diagonal ( int k, int d )
    double *c;
 
    a[0] = k; a[1] = d;
-   fail = _ada_use_c2phc(299,a,b,c);
+   fail = _ada_use_c2phc4c(299,a,b,c);
 
    return fail;
 }
@@ -446,7 +767,7 @@ int quaddobl_collapse_diagonal ( int k, int d )
    double *c;
 
    a[0] = k; a[1] = d;
-   fail = _ada_use_c2phc(312,a,b,c);
+   fail = _ada_use_c2phc4c(312,a,b,c);
 
    return fail;
 }
@@ -456,7 +777,7 @@ int remove_last_slack ( int k )
    int *b,fail;
    double *c;
 
-   fail = _ada_use_c2phc(171,&k,b,c);
+   fail = _ada_use_c2phc4c(171,&k,b,c);
 
    return fail;
 }
@@ -510,12 +831,12 @@ int str2list ( int n, char *s, int *d )
    return ind;
 }
 
-int set_state_to_silent ( void )
+int set_standard_state_to_silent ( void )
 {
    int *a,*b,fail;
    double *c;
 
-   fail = _ada_use_c2phc(39,a,b,c);
+   fail = _ada_use_c2phc4c(39,a,b,c);
 
    return fail;
 }
@@ -525,7 +846,7 @@ int set_dobldobl_state_to_silent ( void )
    int *a,*b,fail;
    double *c;
 
-   fail = _ada_use_c2phc(658,a,b,c);
+   fail = _ada_use_c2phc4c(658,a,b,c);
 
    return fail;
 }
@@ -535,7 +856,7 @@ int set_quaddobl_state_to_silent ( void )
    int *a,*b,fail;
    double *c;
 
-   fail = _ada_use_c2phc(688,a,b,c);
+   fail = _ada_use_c2phc4c(688,a,b,c);
 
    return fail;
 }
@@ -545,7 +866,7 @@ int set_standard_state_to_verbose ( void )
    int *a,*b,fail;
    double *c;
 
-   fail = _ada_use_c2phc(630,a,b,c);
+   fail = _ada_use_c2phc4c(630,a,b,c);
 
    return fail;
 }
@@ -555,7 +876,7 @@ int set_dobldobl_state_to_verbose ( void )
    int *a,*b,fail;
    double *c;
 
-   fail = _ada_use_c2phc(660,a,b,c);
+   fail = _ada_use_c2phc4c(660,a,b,c);
 
    return fail;
 }
@@ -565,7 +886,7 @@ int set_quaddobl_state_to_verbose ( void )
    int *a,*b,fail;
    double *c;
 
-   fail = _ada_use_c2phc(690,a,b,c);
+   fail = _ada_use_c2phc4c(690,a,b,c);
 
    return fail;
 }
@@ -624,12 +945,12 @@ int quaddobl_assign_labels ( int n, int nbsols )
    return fail;
 }
 
-int initialize_sampler ( int dim )
+int initialize_standard_sampler ( int dim )
 {
    int *b,fail;
    double *c;
 
-   fail = _ada_use_c2phc(42,&dim,b,c);        /* initialize sampler */
+   fail = _ada_use_c2phc4c(42,&dim,b,c);        /* initialize sampler */
 
    return fail;
 }
@@ -639,7 +960,7 @@ int initialize_dobldobl_sampler ( int dim )
    int *b,fail;
    double *c;
 
-   fail = _ada_use_c2phc(632,&dim,b,c);        /* initialize sampler */
+   fail = _ada_use_c2phc4c(632,&dim,b,c);        /* initialize sampler */
 
    return fail;
 }
@@ -649,12 +970,42 @@ int initialize_quaddobl_sampler ( int dim )
    int *b,fail;
    double *c;
 
-   fail = _ada_use_c2phc(662,&dim,b,c);        /* initialize sampler */
+   fail = _ada_use_c2phc4c(662,&dim,b,c);        /* initialize sampler */
 
    return fail;
 }
 
-int initialize_monodromy ( int n, int d, int k )
+int initialize_standard_Laurent_sampler ( int dim )
+{
+   int *b,fail;
+   double *c;
+
+   fail = _ada_use_c2phc4c(804,&dim,b,c);        /* initialize sampler */
+
+   return fail;
+}
+
+int initialize_dobldobl_Laurent_sampler ( int dim )
+{
+   int *b,fail;
+   double *c;
+
+   fail = _ada_use_c2phc4c(805,&dim,b,c);        /* initialize sampler */
+
+   return fail;
+}
+
+int initialize_quaddobl_Laurent_sampler ( int dim )
+{
+   int *b,fail;
+   double *c;
+
+   fail = _ada_use_c2phc4c(806,&dim,b,c);        /* initialize sampler */
+
+   return fail;
+}
+
+int initialize_standard_monodromy ( int n, int d, int k )
 {
    int fail;
    double *c;
@@ -662,7 +1013,7 @@ int initialize_monodromy ( int n, int d, int k )
 
    dk[0] = d;
    dk[1] = k;
-   fail = _ada_use_c2phc(50,&n,dk,c); /* initialize Monodromy_Permutations */
+   fail = _ada_use_c2phc4c(50,&n,dk,c); /* initialize Monodromy_Permutations */
 
    return fail;
 }
@@ -675,7 +1026,7 @@ int initialize_dobldobl_monodromy ( int n, int d, int k )
 
    dk[0] = d;
    dk[1] = k;
-   fail = _ada_use_c2phc(640,&n,dk,c);
+   fail = _ada_use_c2phc4c(640,&n,dk,c);
 
    return fail;
 }
@@ -688,17 +1039,17 @@ int initialize_quaddobl_monodromy ( int n, int d, int k )
 
    dk[0] = d;
    dk[1] = k;
-   fail = _ada_use_c2phc(670,&n,dk,c);
+   fail = _ada_use_c2phc4c(670,&n,dk,c);
 
    return fail;
 }
 
-int trace_grid_diagnostics ( double *err, double *dis )
+int standard_trace_grid_diagnostics ( double *err, double *dis )
 {
    int *a,*b,fail;
    double c[2];
 
-   fail = _ada_use_c2phc(56,a,b,c);
+   fail = _ada_use_c2phc4c(56,a,b,c);
    *err = c[0];
    *dis = c[1];
 
@@ -710,7 +1061,7 @@ int dobldobl_trace_grid_diagnostics ( double *err, double *dis )
    int *a,*b,fail;
    double c[2];
 
-   fail = _ada_use_c2phc(646,a,b,c);
+   fail = _ada_use_c2phc4c(646,a,b,c);
    *err = c[0];
    *dis = c[1];
 
@@ -722,7 +1073,7 @@ int quaddobl_trace_grid_diagnostics ( double *err, double *dis )
    int *a,*b,fail;
    double c[2];
 
-   fail = _ada_use_c2phc(676,a,b,c);
+   fail = _ada_use_c2phc4c(676,a,b,c);
    *err = c[0];
    *dis = c[1];
 
@@ -741,7 +1092,7 @@ int random_standard_complex ( double *re, double *im )
    int *a,*b,fail;
    double c[2];
    
-   fail = _ada_use_c2phc(280,a,b,c);
+   fail = _ada_use_c2phc4c(280,a,b,c);
    *re = c[0];
    *im = c[1];
 
@@ -753,7 +1104,7 @@ int random_dobldobl_complex ( double *re, double *im )
    int *a,*b,fail;
    double c[4];
    
-   fail = _ada_use_c2phc(659,a,b,c);
+   fail = _ada_use_c2phc4c(659,a,b,c);
    re[0] = c[0]; re[1] = c[1];
    im[0] = c[2]; im[1] = c[3];
 
@@ -765,7 +1116,7 @@ int random_quaddobl_complex ( double *re, double *im )
    int *a,*b,fail;
    double c[8];
    
-   fail = _ada_use_c2phc(689,a,b,c);
+   fail = _ada_use_c2phc4c(689,a,b,c);
    re[0] = c[0]; re[1] = c[1]; re[2] = c[2]; re[3] = c[3];
    im[0] = c[4]; im[1] = c[5]; im[2] = c[6]; im[3] = c[7];
 
@@ -782,7 +1133,7 @@ int store_standard_gamma ( int n, double *re_gamma, double *im_gamma )
    {
       r[0] = re_gamma[i];
       r[1] = im_gamma[i];
-      fail = _ada_use_c2phc(44,&i,b,r);  /* store gamma */
+      fail = _ada_use_c2phc4c(44,&i,b,r);  /* store gamma */
    }
 
    return fail;
@@ -798,7 +1149,7 @@ int store_dobldobl_gamma ( int n, double *re_gamma, double *im_gamma )
    {
       r[0] = re_gamma[2*i]; r[1] = re_gamma[2*i+1];
       r[2] = im_gamma[2*i]; r[3] = im_gamma[2*i+1];
-      fail = _ada_use_c2phc(634,&i,b,r);  /* store gamma */
+      fail = _ada_use_c2phc4c(634,&i,b,r);  /* store gamma */
    }
 
    return fail;
@@ -816,30 +1167,30 @@ int store_quaddobl_gamma ( int n, double *re_gamma, double *im_gamma )
       r[2] = re_gamma[4*i+2]; r[3] = re_gamma[4*i+3];
       r[4] = im_gamma[4*i];   r[5] = im_gamma[4*i+1];
       r[6] = im_gamma[4*i+2]; r[7] = im_gamma[4*i+3];
-      fail = _ada_use_c2phc(664,&i,b,r);  /* store gamma */
+      fail = _ada_use_c2phc4c(664,&i,b,r);  /* store gamma */
    }
 
    return fail;
 }
 
-int assign_coefficient_of_slice ( int i, int j, double *r )
+int assign_standard_coefficient_of_slice ( int i, int j, double *r )
 {
    int fail;
-   fail = _ada_use_c2phc(43,&i,&j,r);
+   fail = _ada_use_c2phc4c(43,&i,&j,r);
    return fail;
 }
 
 int assign_dobldobl_coefficient_of_slice ( int i, int j, double *r )
 {
    int fail;
-   fail = _ada_use_c2phc(633,&i,&j,r);
+   fail = _ada_use_c2phc4c(633,&i,&j,r);
    return fail;
 }
 
 int assign_quaddobl_coefficient_of_slice ( int i, int j, double *r )
 {
    int fail;
-   fail = _ada_use_c2phc(663,&i,&j,r);
+   fail = _ada_use_c2phc4c(663,&i,&j,r);
    return fail;
 }
 
@@ -847,7 +1198,7 @@ int initialize_hyperplane_sections ( int m )
 {
    int *b,fail;
    double *c;
-   fail = _ada_use_c2phc(59,&m,b,c);
+   fail = _ada_use_c2phc4c(59,&m,b,c);
    return fail;
 }
 
@@ -855,7 +1206,7 @@ int store_new_hyperplane_sections ( int m, int k, int n, double *c )
 {
    int a[3],*b,fail;
    a[0] = m; a[1] = k; a[2] = n;
-   fail = _ada_use_c2phc(60,a,b,c);
+   fail = _ada_use_c2phc4c(60,a,b,c);
    return fail;
 }
 
@@ -863,7 +1214,7 @@ int retrieve_hyperplane_sections ( int m, int k, int n, int i, double *c )
 {
    int a[3],fail;
    a[0] = m; a[1] = k; a[2] = n;
-   fail = _ada_use_c2phc(61,a,&i,c);
+   fail = _ada_use_c2phc4c(61,a,&i,c);
    return fail;
 }
 
@@ -871,11 +1222,11 @@ int set_target_hyperplane_sections ( int i )
 {
    int *b,fail;
    double *c;
-   fail = _ada_use_c2phc(62,&i,b,c);
+   fail = _ada_use_c2phc4c(62,&i,b,c);
    return fail;
 }
 
-int new_slices ( int k, int n )
+int new_standard_slices ( int k, int n )
 {
    int i,j,fail;
    double r[2];
@@ -884,7 +1235,7 @@ int new_slices ( int k, int n )
       for(j=0; j<n+1; j++)
       {
           random_complex(&r[0],&r[1]);
-          fail = _ada_use_c2phc(43,&i,&j,r);  /* assign coefficient */
+          fail = _ada_use_c2phc4c(43,&i,&j,r);  /* assign coefficient */
       }
 
    return fail;
@@ -899,7 +1250,7 @@ int new_dobldobl_slices ( int k, int n )
       for(j=0; j<n+1; j++)
       {
           random_dobldobl_complex(&r[0],&r[2]);
-          fail = _ada_use_c2phc(633,&i,&j,r);  /* assign coefficient */
+          fail = _ada_use_c2phc4c(633,&i,&j,r);  /* assign coefficient */
       }
 
    return fail;
@@ -914,17 +1265,17 @@ int new_quaddobl_slices ( int k, int n )
       for(j=0; j<n+1; j++)
       {
           random_quaddobl_complex(&r[0],&r[3]);
-          fail = _ada_use_c2phc(663,&i,&j,r);  /* assign coefficient */
+          fail = _ada_use_c2phc4c(663,&i,&j,r);  /* assign coefficient */
       }
 
    return fail;
 }
 
-int swap_slices ( void )
+int swap_standard_slices ( void )
 {
    double *c;
    int fail,*a,*b;
-   fail = _ada_use_c2phc(46,a,b,c); /* swap start with new slices */
+   fail = _ada_use_c2phc4c(46,a,b,c); /* swap start with new slices */
    return fail;
 }
 
@@ -932,7 +1283,7 @@ int swap_dobldobl_slices ( void )
 {
    double *c;
    int fail,*a,*b;
-   fail = _ada_use_c2phc(636,a,b,c); /* swap start with new slices */
+   fail = _ada_use_c2phc4c(636,a,b,c); /* swap start with new slices */
    return fail;
 }
 
@@ -940,15 +1291,15 @@ int swap_quaddobl_slices ( void )
 {
    double *c;
    int fail,*a,*b;
-   fail = _ada_use_c2phc(666,a,b,c); /* swap start with new slices */
+   fail = _ada_use_c2phc4c(666,a,b,c); /* swap start with new slices */
    return fail;
 }
 
-int store_solutions ( void )
+int store_standard_solutions ( void )
 {
    int *a,*b,fail;
    double *c;
-   fail = _ada_use_c2phc(51,a,b,c);   /* standard sols to permutations */
+   fail = _ada_use_c2phc4c(51,a,b,c);   /* standard sols to permutations */
    return fail;
 }
 
@@ -956,7 +1307,7 @@ int store_dobldobl_solutions ( void )
 {
    int *a,*b,fail;
    double *c;
-   fail = _ada_use_c2phc(641,a,b,c);  /* dobldobl sols to permutations */
+   fail = _ada_use_c2phc4c(641,a,b,c);  /* dobldobl sols to permutations */
    return fail;
 }
 
@@ -964,15 +1315,15 @@ int store_quaddobl_solutions ( void )
 {
    int *a,*b,fail;
    double *c;
-   fail = _ada_use_c2phc(671,a,b,c);  /* quaddobl sols to permutations */
+   fail = _ada_use_c2phc4c(671,a,b,c);  /* quaddobl sols to permutations */
    return fail;
 }
 
-int restore_solutions ( void )
+int restore_standard_solutions ( void )
 {
    int *a,*b,fail;
    double *c;
-   fail = _ada_use_c2phc(48,a,b,c);   /* first solutions to container */ 
+   fail = _ada_use_c2phc4c(48,a,b,c);   /* first solutions to container */ 
    return fail;
 }
 
@@ -980,7 +1331,7 @@ int restore_dobldobl_solutions ( void )
 {
    int *a,*b,fail;
    double *c;
-   fail = _ada_use_c2phc(638,a,b,c);  /* first dobldobl sols to container */ 
+   fail = _ada_use_c2phc4c(638,a,b,c);  /* first dobldobl sols to container */ 
    return fail;
 }
 
@@ -988,7 +1339,7 @@ int restore_quaddobl_solutions ( void )
 {
    int *a,*b,fail;
    double *c;
-   fail = _ada_use_c2phc(668,a,b,c);  /* first quaddobl sols to container */ 
+   fail = _ada_use_c2phc4c(668,a,b,c);  /* first quaddobl sols to container */ 
    return fail;
 }
 
@@ -996,7 +1347,7 @@ int retrieve_solutions_on_grid ( int i )
 {
    int *b,fail;
    double *c;
-   fail = _ada_use_c2phc(49,&i,b,c);
+   fail = _ada_use_c2phc4c(49,&i,b,c);
    return fail;
 }
 
@@ -1007,16 +1358,16 @@ int in_slice ( int label, int slice, int *position )
 
    a[0] = label;
    a[1] = slice;
-   fail = _ada_use_c2phc(58,a,position,c);
+   fail = _ada_use_c2phc4c(58,a,position,c);
 
    return fail;
 }
 
-int sample_to_new_slices ( void )
+int standard_sample_to_new_slices ( void )
 {
    int *a,*b,fail;
    double *c;
-   fail = _ada_use_c2phc(45,a,b,c);   /* track paths */
+   fail = _ada_use_c2phc4c(45,a,b,c);   /* track paths */
    return fail;
 }
 
@@ -1024,7 +1375,7 @@ int dobldobl_sample_to_new_slices ( void )
 {
    int *a,*b,fail;
    double *c;
-   fail = _ada_use_c2phc(635,a,b,c);   /* track paths */
+   fail = _ada_use_c2phc4c(635,a,b,c);   /* track paths */
    return fail;
 }
 
@@ -1032,26 +1383,34 @@ int quaddobl_sample_to_new_slices ( void )
 {
    int *a,*b,fail;
    double *c;
-   fail = _ada_use_c2phc(665,a,b,c);   /* track paths */
+   fail = _ada_use_c2phc4c(665,a,b,c);   /* track paths */
    return fail;
 }
 
-int track_paths ( void )
+int standard_track_paths ( int islaurent )
 {
    int fail;
 
-   fail = sample_to_new_slices();            /* do path tracking */
+   fail = standard_sample_to_new_slices();            /* do path tracking */
    if(verbose>0) printf("Done tracking.\n");
    if(verbose>1) printf("Solutions computed :\n");
    if(verbose>1) fail = solcon_write_standard_solutions();
-   fail = swap_slices();                     /* swap start with new slices */
-   fail = witness_set_to_system_container();
-   fail = validate_solutions();
+   fail = swap_standard_slices();           /* swap start with new slices */
 
+   if(islaurent == 1)
+   {
+      fail = standard_witness_set_to_Laurent_system_container();
+      fail = standard_Newton_Laurent_step();
+   }
+   else
+   {
+      fail = standard_witness_set_to_system_container();
+      fail = standard_Newton_step();
+   }
    return fail;
 }
 
-int dobldobl_track_paths ( void )
+int dobldobl_track_paths ( int islaurent )
 {
    int *a,*b,fail;
    double *c;
@@ -1061,13 +1420,21 @@ int dobldobl_track_paths ( void )
    if(verbose>1) printf("Solutions computed :\n");
    if(verbose>1) fail = solcon_write_dobldobl_solutions();
    fail = swap_dobldobl_slices();            /* swap start with new slices */
-   fail = dobldobl_witness_set_to_system_container();
-   fail = dobldobl_Newton_step();
 
+   if(islaurent == 1) 
+   {
+      fail = dobldobl_witness_set_to_Laurent_system_container();
+      fail = dobldobl_Newton_Laurent_step();
+   }
+   else
+   {
+      fail = dobldobl_witness_set_to_system_container();
+      fail = dobldobl_Newton_step();
+   }
    return fail;
 }
 
-int quaddobl_track_paths ( void )
+int quaddobl_track_paths ( int islaurent )
 {
    int *a,*b,fail;
    double *c;
@@ -1077,14 +1444,23 @@ int quaddobl_track_paths ( void )
    if(verbose>1) printf("Solutions computed :\n");
    if(verbose>1) fail = solcon_write_quaddobl_solutions();
    fail = swap_quaddobl_slices();            /* swap start with new slices */
-   fail = quaddobl_witness_set_to_system_container();
-   fail = quaddobl_Newton_step();
 
+   if(islaurent == 1)
+   {
+      fail = quaddobl_witness_set_to_Laurent_system_container();
+      fail = quaddobl_Newton_Laurent_step();
+   }
+   else
+   {
+      fail = quaddobl_witness_set_to_system_container();
+      fail = quaddobl_Newton_step();
+   }
    return fail;
 }
 
-int sample_loop ( int start_slice, int target_slice,
-                  int start_label, int *target_label )
+int standard_sample_loop
+ ( int start_slice, int target_slice,
+   int start_label, int *target_label )
 {
    int a[2],fail;
    double *c;
@@ -1092,7 +1468,7 @@ int sample_loop ( int start_slice, int target_slice,
    a[0] = start_slice;
    a[1] = target_slice;
    *target_label = start_label;
-   fail = _ada_use_c2phc(63,a,target_label,c);  /* calls sample loop */
+   fail = _ada_use_c2phc4c(63,a,target_label,c);  /* calls sample loop */
 
    return fail;
 }
@@ -1107,7 +1483,7 @@ int dobldobl_sample_loop
    a[0] = start_slice;
    a[1] = target_slice;
    *target_label = start_label;
-   fail = _ada_use_c2phc(653,a,target_label,c);  /* calls sample loop */
+   fail = _ada_use_c2phc4c(653,a,target_label,c);  /* calls sample loop */
 
    return fail;
 }
@@ -1122,38 +1498,38 @@ int quaddobl_sample_loop
    a[0] = start_slice;
    a[1] = target_slice;
    *target_label = start_label;
-   fail = _ada_use_c2phc(683,a,target_label,c);  /* calls sample loop */
+   fail = _ada_use_c2phc4c(683,a,target_label,c);  /* calls sample loop */
 
    return fail;
 }
 
-int trace_sum_difference ( int n, int *f, double *d )
+int standard_trace_sum_difference ( int n, int *f, double *d )
 {
    int fail;
-   fail = _ada_use_c2phc(57,&n,f,d);
+   fail = _ada_use_c2phc4c(57,&n,f,d);
    return fail;
 }
 
 int dobldobl_trace_sum_difference ( int n, int *f, double *d )
 {
    int fail;
-   fail = _ada_use_c2phc(647,&n,f,d);
+   fail = _ada_use_c2phc4c(647,&n,f,d);
    return fail;
 }
 
 int quaddobl_trace_sum_difference ( int n, int *f, double *d )
 {
    int fail;
-   fail = _ada_use_c2phc(677,&n,f,d);
+   fail = _ada_use_c2phc4c(677,&n,f,d);
    return fail;
 }
 
-int number_of_irreducible_factors ( int *nf )
+int number_of_standard_factors ( int *nf )
 {
    int *b,fail;
    double *c;
 
-   fail = _ada_use_c2phc(68,nf,b,c);
+   fail = _ada_use_c2phc4c(68,nf,b,c);
 
    return fail;
 }
@@ -1163,7 +1539,7 @@ int number_of_dobldobl_factors ( int *nf )
    int *b,fail;
    double *c;
 
-   fail = _ada_use_c2phc(656,nf,b,c);
+   fail = _ada_use_c2phc4c(656,nf,b,c);
 
    return fail;
 }
@@ -1173,18 +1549,18 @@ int number_of_quaddobl_factors ( int *nf )
    int *b,fail;
    double *c;
 
-   fail = _ada_use_c2phc(686,nf,b,c);
+   fail = _ada_use_c2phc4c(686,nf,b,c);
 
    return fail;
 }
 
-int witness_points_of_irreducible_factor ( int k, int *d, int *w )
+int witness_points_of_standard_factor ( int k, int *d, int *w )
 {
    int fail;
    double *c;
 
    *d = k;
-   fail = _ada_use_c2phc(69,d,w,c);
+   fail = _ada_use_c2phc4c(69,d,w,c);
 
    return fail;
 }
@@ -1195,7 +1571,7 @@ int witness_points_of_dobldobl_factor ( int k, int *d, int *w )
    double *c;
 
    *d = k;
-   fail = _ada_use_c2phc(657,d,w,c);
+   fail = _ada_use_c2phc4c(657,d,w,c);
 
    return fail;
 }
@@ -1206,17 +1582,17 @@ int witness_points_of_quaddobl_factor ( int k, int *d, int *w )
    double *c;
 
    *d = k;
-   fail = _ada_use_c2phc(687,d,w,c);
+   fail = _ada_use_c2phc4c(687,d,w,c);
 
    return fail;
 }
 
-int permutation_after_loop ( int d, int *permutation )
+int permutation_after_standard_loop ( int d, int *permutation )
 {
    int *a,fail;
    double *c;
 
-   fail = _ada_use_c2phc(52,a,permutation,c);   /* compute permutation */
+   fail = _ada_use_c2phc4c(52,a,permutation,c);   /* compute permutation */
 
    return fail;
 }
@@ -1226,7 +1602,7 @@ int permutation_after_dobldobl_loop ( int d, int *permutation )
    int *a,fail;
    double *c;
 
-   fail = _ada_use_c2phc(642,a,permutation,c);   /* compute permutation */
+   fail = _ada_use_c2phc4c(642,a,permutation,c);   /* compute permutation */
 
    return fail;
 }
@@ -1236,20 +1612,21 @@ int permutation_after_quaddobl_loop ( int d, int *permutation )
    int *a,fail;
    double *c;
 
-   fail = _ada_use_c2phc(672,a,permutation,c);   /* compute permutation */
+   fail = _ada_use_c2phc4c(672,a,permutation,c);   /* compute permutation */
 
    return fail;
 }
 
-int update_decomposition ( int d, int *permutation, int *nf, int *done )
+int update_standard_decomposition
+ ( int d, int *permutation, int *nf, int *done )
 {
    int fail;
    int *b;
    double *c;
 
    nf[0] = d; nf[1] = 0;
-   fail = _ada_use_c2phc(53,nf,permutation,c);
-   fail = _ada_use_c2phc(55,done,b,c);
+   fail = _ada_use_c2phc4c(53,nf,permutation,c);
+   fail = _ada_use_c2phc4c(55,done,b,c);
 
    return fail;
 }
@@ -1262,8 +1639,8 @@ int update_dobldobl_decomposition
    double *c;
 
    nf[0] = d; nf[1] = 0;
-   fail = _ada_use_c2phc(643,nf,permutation,c);
-   fail = _ada_use_c2phc(645,done,b,c);
+   fail = _ada_use_c2phc4c(643,nf,permutation,c);
+   fail = _ada_use_c2phc4c(645,done,b,c);
 
    return fail;
 }
@@ -1276,20 +1653,20 @@ int update_quaddobl_decomposition
    double *c;
 
    nf[0] = d; nf[1] = 0;
-   fail = _ada_use_c2phc(673,nf,permutation,c);
-   fail = _ada_use_c2phc(675,done,b,c);
+   fail = _ada_use_c2phc4c(673,nf,permutation,c);
+   fail = _ada_use_c2phc4c(675,done,b,c);
 
    return fail;
 }
 
-int monodromy_permutation ( int d, int *done )
+int standard_monodromy_permutation ( int d, int *done )
 {
    int *a,*b,fail,i;
    int permutation[d];
    int nf[2];
    double *c;
 
-   fail = _ada_use_c2phc(52,a,permutation,c);   /* compute permutation */
+   fail = _ada_use_c2phc4c(52,a,permutation,c);   /* compute permutation */
    if(verbose>0)
    {
       printf("the permutation :");
@@ -1297,10 +1674,10 @@ int monodromy_permutation ( int d, int *done )
    }
    nf[0] = d;
    nf[1] = 0;
-   fail = _ada_use_c2phc(53,nf,permutation,c);  /* update decomposition */
+   fail = _ada_use_c2phc4c(53,nf,permutation,c);  /* update decomposition */
    if(verbose>0) printf(" : %d -> %d\n",nf[0],nf[1]);
-   fail = _ada_use_c2phc(55,done,b,c);          /* apply linear trace */
-   /* fail = _ada_use_c2phc(54,a,b,c); */       /* write decomposition */
+   fail = _ada_use_c2phc4c(55,done,b,c);          /* apply linear trace */
+   /* fail = _ada_use_c2phc4c(54,a,b,c); */       /* write decomposition */
 
    return fail;
 }
@@ -1312,7 +1689,7 @@ int dobldobl_monodromy_permutation ( int d, int *done )
    int nf[2];
    double *c;
 
-   fail = _ada_use_c2phc(642,a,permutation,c);   /* compute permutation */
+   fail = _ada_use_c2phc4c(642,a,permutation,c);   /* compute permutation */
    if(verbose>0)
    {
       printf("the permutation :");
@@ -1320,10 +1697,10 @@ int dobldobl_monodromy_permutation ( int d, int *done )
    }
    nf[0] = d;
    nf[1] = 0;
-   fail = _ada_use_c2phc(643,nf,permutation,c);  /* update decomposition */
+   fail = _ada_use_c2phc4c(643,nf,permutation,c);  /* update decomposition */
    if(verbose>0) printf(" : %d -> %d\n",nf[0],nf[1]);
-   fail = _ada_use_c2phc(645,done,b,c);          /* apply linear trace */
-   /* fail = _ada_use_c2phc(644,a,b,c); */       /* write decomposition */
+   fail = _ada_use_c2phc4c(645,done,b,c);          /* apply linear trace */
+   /* fail = _ada_use_c2phc4c(644,a,b,c); */       /* write decomposition */
 
    return fail;
 }
@@ -1335,7 +1712,7 @@ int quaddobl_monodromy_permutation ( int d, int *done )
    int nf[2];
    double *c;
 
-   fail = _ada_use_c2phc(672,a,permutation,c);   /* compute permutation */
+   fail = _ada_use_c2phc4c(672,a,permutation,c);   /* compute permutation */
    if(verbose>0)
    {
       printf("the permutation :");
@@ -1343,30 +1720,31 @@ int quaddobl_monodromy_permutation ( int d, int *done )
    }
    nf[0] = d;
    nf[1] = 0;
-   fail = _ada_use_c2phc(673,nf,permutation,c);  /* update decomposition */
+   fail = _ada_use_c2phc4c(673,nf,permutation,c);  /* update decomposition */
    if(verbose>0) printf(" : %d -> %d\n",nf[0],nf[1]);
-   fail = _ada_use_c2phc(675,done,b,c);          /* apply linear trace */
-   /* fail = _ada_use_c2phc(674,a,b,c); */       /* write decomposition */
+   fail = _ada_use_c2phc4c(675,done,b,c);          /* apply linear trace */
+   /* fail = _ada_use_c2phc4c(674,a,b,c); */       /* write decomposition */
 
    return fail;
 }
 
 int standard_homotopy_membership_test
  ( int vrb, int nvr, int dim, double restol, double homtol,
-   double *tpt, int *onsys, int *onset )
+   double *tpt, int *onsys, int *onset, int nbtasks )
 {
    int fail,k,idx;
-   int dims[2];
+   int dims[3];
    double cffs[2+2*nvr];
 
    dims[0] = nvr;
    dims[1] = dim;
+   dims[2] = nbtasks;
    cffs[0] = restol;
    cffs[1] = homtol;
    idx = 2;
    for(k=0; k<2*nvr; k++) cffs[idx++] = tpt[k];
 
-   fail = _ada_use_c2phc(537,&vrb,dims,cffs);
+   fail = _ada_use_c2phc4c(537,&vrb,dims,cffs);
 
    *onsys = vrb;
    *onset = dims[0];
@@ -1376,20 +1754,21 @@ int standard_homotopy_membership_test
 
 int dobldobl_homotopy_membership_test
  ( int vrb, int nvr, int dim, double restol, double homtol,
-   double *tpt, int *onsys, int *onset )
+   double *tpt, int *onsys, int *onset, int nbtasks )
 {
    int fail,k,idx;
-   int dims[2];
+   int dims[3];
    double cffs[2+4*nvr];
 
    dims[0] = nvr;
    dims[1] = dim;
+   dims[2] = nbtasks;
    cffs[0] = restol;
    cffs[1] = homtol;
    idx = 2;
    for(k=0; k<4*nvr; k++) cffs[idx++] = tpt[k];
 
-   fail = _ada_use_c2phc(538,&vrb,dims,cffs);
+   fail = _ada_use_c2phc4c(538,&vrb,dims,cffs);
 
    *onsys = vrb;
    *onset = dims[0];
@@ -1399,23 +1778,258 @@ int dobldobl_homotopy_membership_test
 
 int quaddobl_homotopy_membership_test
  ( int vrb, int nvr, int dim, double restol, double homtol,
-   double *tpt, int *onsys, int *onset )
+   double *tpt, int *onsys, int *onset, int nbtasks )
 {
    int fail,k,idx;
-   int dims[2];
+   int dims[3];
    double cffs[2+8*nvr];
 
    dims[0] = nvr;
    dims[1] = dim;
+   dims[2] = nbtasks;
    cffs[0] = restol;
    cffs[1] = homtol;
    idx = 2;
    for(k=0; k<8*nvr; k++) cffs[idx++] = tpt[k];
 
-   fail = _ada_use_c2phc(539,&vrb,dims,cffs);
+   fail = _ada_use_c2phc4c(539,&vrb,dims,cffs);
 
    *onsys = vrb;
    *onset = dims[0];
+
+   return fail;
+}
+
+int standard_Laurent_homotopy_membership_test
+ ( int vrb, int nvr, int dim, double restol, double homtol,
+   double *tpt, int *onsys, int *onset, int nbtasks )
+{
+   int fail,k,idx;
+   int dims[3];
+   double cffs[2+2*nvr];
+
+   dims[0] = nvr;
+   dims[1] = dim;
+   dims[2] = nbtasks;
+   cffs[0] = restol;
+   cffs[1] = homtol;
+   idx = 2;
+   for(k=0; k<2*nvr; k++) cffs[idx++] = tpt[k];
+
+   fail = _ada_use_c2phc4c(795,&vrb,dims,cffs);
+
+   *onsys = vrb;
+   *onset = dims[0];
+
+   return fail;
+}
+
+int dobldobl_Laurent_homotopy_membership_test
+ ( int vrb, int nvr, int dim, double restol, double homtol,
+   double *tpt, int *onsys, int *onset, int nbtasks )
+{
+   int fail,k,idx;
+   int dims[3];
+   double cffs[2+4*nvr];
+
+   dims[0] = nvr;
+   dims[1] = dim;
+   dims[2] = nbtasks;
+   cffs[0] = restol;
+   cffs[1] = homtol;
+   idx = 2;
+   for(k=0; k<4*nvr; k++) cffs[idx++] = tpt[k];
+
+   fail = _ada_use_c2phc4c(796,&vrb,dims,cffs);
+
+   *onsys = vrb;
+   *onset = dims[0];
+
+   return fail;
+}
+
+int quaddobl_Laurent_homotopy_membership_test
+ ( int vrb, int nvr, int dim, double restol, double homtol,
+   double *tpt, int *onsys, int *onset, int nbtasks )
+{
+   int fail,k,idx;
+   int dims[3];
+   double cffs[2+8*nvr];
+
+   dims[0] = nvr;
+   dims[1] = dim;
+   dims[2] = nbtasks;
+   cffs[0] = restol;
+   cffs[1] = homtol;
+   idx = 2;
+   for(k=0; k<8*nvr; k++) cffs[idx++] = tpt[k];
+
+   fail = _ada_use_c2phc4c(797,&vrb,dims,cffs);
+
+   *onsys = vrb;
+   *onset = dims[0];
+
+   return fail;
+}
+
+int standard_homotopy_ismember
+ ( int vrb, int nvr, int dim, int nbc, char *tpt,
+   double restol, double homtol, int *onsys, int *onset, int nbtasks )
+{
+   int fail,k,idx;
+   int dims[5];
+   double tols[2];
+   int testsol[nbc];
+
+   dims[0] = vrb;
+   dims[1] = nvr;
+   dims[2] = dim;
+   dims[3] = nbc;
+   dims[4] = nbtasks;
+   tols[0] = restol;
+   tols[1] = homtol;
+
+   for(k=0; k<nbc; k++) testsol[k] = (int) tpt[k];
+
+   fail = _ada_use_c2phc4c(822,dims,testsol,tols);
+
+   *onsys = dims[0];
+   *onset = testsol[0];
+
+   return fail;
+}
+
+int dobldobl_homotopy_ismember
+ ( int vrb, int nvr, int dim, int nbc, char *tpt,
+   double restol, double homtol, int *onsys, int *onset, int nbtasks )
+{
+   int fail,k,idx;
+   int dims[5];
+   double tols[2];
+   int testsol[nbc];
+
+   dims[0] = vrb;
+   dims[1] = nvr;
+   dims[2] = dim;
+   dims[3] = nbc;
+   dims[4] = nbtasks;
+   tols[0] = restol;
+   tols[1] = homtol;
+
+   for(k=0; k<nbc; k++) testsol[k] = (int) tpt[k];
+
+   fail = _ada_use_c2phc4c(823,dims,testsol,tols);
+
+   *onsys = dims[0];
+   *onset = testsol[0];
+
+   return fail;
+}
+
+int quaddobl_homotopy_ismember
+ ( int vrb, int nvr, int dim, int nbc, char *tpt,
+   double restol, double homtol, int *onsys, int *onset, int nbtasks )
+{
+   int fail,k,idx;
+   int dims[5];
+   double tols[2];
+   int testsol[nbc];
+
+   dims[0] = vrb;
+   dims[1] = nvr;
+   dims[2] = dim;
+   dims[3] = nbc;
+   dims[4] = nbtasks;
+   tols[0] = restol;
+   tols[1] = homtol;
+
+   for(k=0; k<nbc; k++) testsol[k] = (int) tpt[k];
+
+   fail = _ada_use_c2phc4c(824,dims,testsol,tols);
+
+   *onsys = dims[0];
+   *onset = testsol[0];
+
+   return fail;
+}
+
+int standard_Laurent_homotopy_ismember
+ ( int vrb, int nvr, int dim, int nbc, char *tpt,
+   double restol, double homtol, int *onsys, int *onset, int nbtasks )
+{
+   int fail,k,idx;
+   int dims[5];
+   double tols[2];
+   int testsol[nbc];
+
+   dims[0] = vrb;
+   dims[1] = nvr;
+   dims[2] = dim;
+   dims[3] = nbc;
+   dims[4] = nbtasks;
+   tols[0] = restol;
+   tols[1] = homtol;
+
+   for(k=0; k<nbc; k++) testsol[k] = (int) tpt[k];
+
+   fail = _ada_use_c2phc4c(825,dims,testsol,tols);
+
+   *onsys = dims[0];
+   *onset = testsol[0];
+
+   return fail;
+}
+
+int dobldobl_Laurent_homotopy_ismember
+ ( int vrb, int nvr, int dim, int nbc, char *tpt,
+   double restol, double homtol, int *onsys, int *onset, int nbtasks )
+{
+   int fail,k,idx;
+   int dims[5];
+   double tols[2];
+   int testsol[nbc];
+
+   dims[0] = vrb;
+   dims[1] = nvr;
+   dims[2] = dim;
+   dims[3] = nbc;
+   dims[4] = nbtasks;
+   tols[0] = restol;
+   tols[1] = homtol;
+
+   for(k=0; k<nbc; k++) testsol[k] = (int) tpt[k];
+
+   fail = _ada_use_c2phc4c(826,dims,testsol,tols);
+
+   *onsys = dims[0];
+   *onset = testsol[0];
+
+   return fail;
+}
+
+int quaddobl_Laurent_homotopy_ismember
+ ( int vrb, int nvr, int dim, int nbc, char *tpt,
+   double restol, double homtol, int *onsys, int *onset, int nbtasks )
+{
+   int fail,k,idx;
+   int dims[5];
+   double tols[2];
+   int testsol[nbc];
+
+   dims[0] = vrb;
+   dims[1] = nvr;
+   dims[2] = dim;
+   dims[3] = nbc;
+   dims[4] = nbtasks;
+   tols[0] = restol;
+   tols[1] = homtol;
+
+   for(k=0; k<nbc; k++) testsol[k] = (int) tpt[k];
+
+   fail = _ada_use_c2phc4c(827,dims,testsol,tols);
+
+   *onsys = dims[0];
+   *onset = testsol[0];
 
    return fail;
 }

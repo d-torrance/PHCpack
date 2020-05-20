@@ -1,4 +1,5 @@
 with Standard_Natural_Numbers;          use Standard_Natural_Numbers;
+with Standard_Floating_Numbers;         use Standard_Floating_Numbers;
 with Standard_Integer_Vectors;
 with Standard_Floating_Vectors;
 with Arrays_of_Floating_Vector_Lists;   use Arrays_of_Floating_Vector_Lists;
@@ -32,6 +33,23 @@ package Cells_Container is
   -- DESCRIPTION :
   --   Initializes the container with a mixed-cell configuration.
   --   On entry are the type of mixture, lifted supports and the cells.
+
+  procedure Initialize 
+              ( stlb : in double_float;
+                mixture : in Standard_Integer_Vectors.Link_to_Vector;
+                lifting : in Link_to_Array_of_Lists;
+                mixsub,orgmcc,stbmcc : in Mixed_Subdivision );
+
+  -- DESCRIPTION :
+  --   Initializes the container when the stable mixed volume is computed.
+
+  -- ON ENTRY :
+  --   stlb     the stable lifting bound;
+  --   mixture  type of mixture;
+  --   lifting  the lifted supports;
+  --   mixsub   a regular mixed-cell configuration;
+  --   orgmcc   original mixed cells, without artifical origin;
+  --   stbmcc   extra stable mixed cells.
 
   procedure Initialize
               ( mixture : in Standard_Integer_Vectors.Link_to_Vector );
@@ -104,6 +122,32 @@ package Cells_Container is
   --   dimension of lifted points in the cells are returned.
   --   This dimension is the length of the lifted points.
 
+  function Is_Stable return boolean;
+
+  -- DESCRIPTION :
+  --   Returns true if the cell container was initialized with a mixed cell
+  --   configuration computed with a stable lifting bound.
+  --   Returns false otherwise.
+
+  function Stable_Lifting_Bound return double_float;
+
+  -- DESCRIPTION :
+  --   Returns 0.0 if not Is_Stable,
+  --   otherwise returns the stable lifting bound.
+
+  function Number_of_Original_Cells return natural32;
+
+  -- DESCRIPTION :
+  --   Returns the number of original cells,
+  --   the cells without artificial origin, if Is_Stable,
+  --   otherwise 0 is returned.
+
+  function Number_of_Stable_Cells return natural32;
+
+  -- DESCRIPTION :
+  --   Returns the number of stable mixed cells if Is_Stable,
+  --   otherwise 0 is returned.
+
   function Type_of_Mixture return Standard_Integer_Vectors.Link_to_Vector;
 
   -- DESCRIPTION :
@@ -118,7 +162,16 @@ package Cells_Container is
                        fail : out boolean );
 
   -- DESCRIPTION : 
-  --   Returns the k-th cell in the subdivision in mic if not fail.
+  --   Returns in mic the k-th cell in the subdivision if not fail.
+  --   If there is no k-th cell, then fail is true on return.
+
+  procedure Retrieve_Stable_Cell
+             ( k : in natural32; mic : out Mixed_Cell;
+               fail : out boolean );
+
+  -- DESCRIPTION : 
+  --   Returns in mic the k-th stable cell if not fail.
+  --   If there is no k-th stable cell, then fail is true on return.
 
   procedure Retrieve_Mixed_Cell
              ( k : in natural32; fail : out boolean;
@@ -143,6 +196,17 @@ package Cells_Container is
 
   -- DESCRIPTION :
   --   Returns the mixed subdivision stored in the container.
+
+  function Retrieve_Original_Cells return Mixed_Subdivision;
+
+  -- DESCRIPTION :
+  --   Returns the original mixed cells, the cells without artificial origin,
+  --   if initialized.
+
+  function Retrieve_Stable_Cells return Mixed_Subdivision;
+
+  -- DESCRIPTION :
+  --   Returns the stable mixed cells, if initialized.
 
   function Retrieve_Random_Standard_Coefficient_System
              return Standard_Complex_Poly_Systems.Poly_Sys;
@@ -233,9 +297,26 @@ package Cells_Container is
 
   procedure Solve_Standard_Start_System
               ( k : in natural32; mv : out natural32 );
+  procedure Solve_Standard_Start_System
+              ( k : in natural32; mv : out natural32; stable : in boolean );
 
   -- DESCRIPTION :
   --   Solves the start system defined by the k-th mixed cell in
+  --   standard precision.  Returns in "mv" the number of solutions,
+  --   which should equal the mixed volume of the cell.
+  --   If stable, then the start system for the k-th stable cell is solved.
+
+  -- REQUIRED :
+  --   The standard polyhedral homotopy has been created.
+
+  procedure Solve_Stable_Standard_Start_System
+              ( k : in natural32; mv : out natural32 );
+  procedure Solve_Stable_Standard_Start_System
+              ( k : in natural32; mic : in out Mixed_Cell;
+                mv : out natural32 );
+
+  -- DESCRIPTION :
+  --   Solves the start system defined by the k-th stable mixed cell mic in
   --   standard precision.  Returns in "mv" the number of solutions,
   --   which should equal the mixed volume of the cell.
 
@@ -244,9 +325,26 @@ package Cells_Container is
 
   procedure Solve_DoblDobl_Start_System
               ( k : in natural32; mv : out natural32 );
+  procedure Solve_DoblDobl_Start_System
+              ( k : in natural32; mv : out natural32; stable : in boolean );
 
   -- DESCRIPTION :
   --   Solves the start system defined by the k-th mixed cell in
+  --   double double precision.  Returns in "mv" the number of solutions,
+  --   which should equal the mixed volume of the cell.
+  --   If stable, then the start system for the k-th stable cell is solved.
+
+  -- REQUIRED :
+  --   The dobldobl polyhedral homotopy has been created.
+
+  procedure Solve_Stable_DoblDobl_Start_System
+              ( k : in natural32; mv : out natural32 );
+  procedure Solve_Stable_DoblDobl_Start_System
+              ( k : in natural32; mic : in out Mixed_Cell;
+                mv : out natural32 );
+
+  -- DESCRIPTION :
+  --   Solves the start system defined by the k-th stable mixed cell mic in
   --   double double precision.  Returns in "mv" the number of solutions,
   --   which should equal the mixed volume of the cell.
 
@@ -255,10 +353,27 @@ package Cells_Container is
 
   procedure Solve_QuadDobl_Start_System
               ( k : in natural32; mv : out natural32 );
+  procedure Solve_QuadDobl_Start_System
+              ( k : in natural32; mv : out natural32; stable : in boolean );
 
   -- DESCRIPTION :
   --   Solves the start system defined by the k-th mixed cell in
   --   quad double precision.  Returns in "mv" the number of solutions,
+  --   which should equal the mixed volume of the cell.
+  --   If stable, then the start system for the k-th stable cell is solved.
+
+  -- REQUIRED :
+  --   The quaddobl polyhedral homotopy has been created.
+
+  procedure Solve_Stable_QuadDobl_Start_System
+              ( k : in natural32; mv : out natural32 );
+  procedure Solve_Stable_QuadDobl_Start_System
+              ( k : in natural32; mic : in out Mixed_Cell;
+                mv : out natural32 );
+
+  -- DESCRIPTION :
+  --   Solves the start system defined by the k-th stable mixed cell mic
+  --   in quad double precision.  Returns in "mv" the number of solutions,
   --   which should equal the mixed volume of the cell.
 
   -- REQUIRED :

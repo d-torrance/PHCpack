@@ -1,8 +1,8 @@
 positive dimensional solution sets
 ==================================
 
-The module sets.py provides some functionality of PHCpack
-to work with positive dimensional solution sets.
+The module **sets**, **cascades**, **factor**, and **diagonal** provide 
+some functionality to work with positive dimensional solution sets.
 
 For isolated solutions, the main outcome of the numerical solver is 
 a list of points, given as tuples of values for the coordinates.
@@ -36,13 +36,19 @@ point belongs to any given factor in the decomposition.
 witness sets
 ------------
 
-A witness set is a data structure to represent a positive dimensional
-solution set.  A witness set consists of an embedding of the polynomial
-equations that define the solution set, augmented with as many generic
-linear equations as the dimension of the solution set.
-Witness points are solutions in the intersection of the original
-polynomial equations and the generic linear equations.
-The number of witness points equals the degree of the solution set.
+A *witness set* is a data structure to represent a positive dimensional
+solution set, which is stored as a tuple of two items:
+
+1. An *embedding* of the polynomial equations that define the solution set,
+   augmented with as many generic linear equations as the dimension of 
+   the solution set.
+   To every linear equation corresponds one *slack variable*.
+
+2. Witness points are solutions in the intersection of the original
+   polynomial equations and the generic linear equations.
+   For generic coefficients of the added linear equations,
+   we obtain *generic points* on the solution set.
+   The number of witness points equals the degree of the solution set.
 
 In the example below we consider the twisted cubic:
 
@@ -57,7 +63,9 @@ In the example below we consider the twisted cubic:
    'x^3 - z + (9.35464826338593E-01-3.53419805165623E-01*i)*zz1;'
 
 The last equation of the embedded system is a linear equation
-with randomly generated complex coefficient.  Continuing the session:
+with randomly generated complex coefficient.
+The ``zz1`` denotes the slack variable.
+Continuing the session:
 
 ::
 
@@ -105,6 +113,25 @@ Adding the slack variable via an embedding is a general technique
 to make overdetermined polynomial systems *square*,
 that is: having as many equations as unknowns.
 Only solutions with zero slack variables matter.
+
+There are four homotopies which involve witness sets.
+
+1. Given a witness set and a point, a *homotopy membership test*
+   decides whether the point lies on the solution set represented
+   by the witness set.
+
+2. Given all solutions with nonzero values for the slack variables
+   of an embedded system, a *cascade homotopy* takes those solutions
+   as the start points of solution paths leading to generic points
+   on lower dimensional solution sets.
+
+3. Given a witness set, a *monodromy homotopy* separates the
+   generic points in the witness set according to the irreducible
+   factors of the solution set.
+
+4. Given two witness sets, a *diagonal homotopy* computes witness set
+   representations for all components of the intersection of the two
+   given witness sets.
 
 homotopy membership test
 ------------------------
@@ -228,6 +255,10 @@ inverse condition number drops to ``1.343E-14`` (see the ``rco`` field).
 To perform the membership test in quad double precision,
 invoke ``membertest`` with ``precision='qd'``.
 
+For solution sets of large degree, the homotopy membership test will
+run faster in its multitasked version.  To run the membership test
+with 8 tasks, add ``tasks=8`` as last argument of the call to the function. 
+
 cascade of homotopies
 ---------------------
 
@@ -271,7 +302,6 @@ We filter the solutions, as follows:
 
 ::
 
-
    >>> from phcpy.solutions import filter_zero_coordinates as filter
    >>> topsols0 = filter(topsols, 'zz2', 1.0e-8, 'select')
    >>> topsols1 = filter(topsols, 'zz2', 1.0e-8, 'remove')
@@ -286,8 +316,8 @@ the lower dimensional components of the solution set.
 
 ::
 
-   >>> from phcpy.sets import cascade_step
-   >>> lvl1sols = cascade_step(topemb, topsols1)
+   >>> from phcpy.cascades import cascade_step
+   >>> lvl1sols = cascade_step(2, topemb, topsols1)
 
 After the filtering, we must drop variables, coordinates,
 and hyperplane for the next level in the cascade.
@@ -320,13 +350,18 @@ previous cascade.
 
 ::
 
-   >>> lvl2sols = cascade_step(lvl1emb, lvl1sols1)
+   >>> lvl2sols = cascade_step(1, lvl1emb, lvl1sols1)
    >>> lvl2solsdrop = drop1sols(lvl2sols, len(lvl1emb), 'zz1')
    >>> for sol in reglvl2solsdrop:
    ...     print sol
 
-To perform the filtering of the solutions properly, we apply
-a membership test.
+To perform the filtering of the solutions properly,
+we apply a membership test, defined in the **sets** module.
+
+The function ``run_cascade()`` takes on input the number of variables
+in the polynomials and the top dimenion of the solution set.
+Starting at the top dimension, a witness set representation for
+each pure dimensional component of the solution set is computed.
 
 factoring into irreducibles
 ---------------------------
@@ -366,7 +401,7 @@ we see ``3`` as the outcome of ``len(s)``.
 
 ::
 
-   >>> from phcpy.sets import factor
+   >>> from phcpy.factor import factor
    >>> f = factor(1, w, s)
    >>> f
 
@@ -395,6 +430,40 @@ respectively in double double and quad double precision:
 
 The witness set ``(w, s)`` should also have been computed in
 double double and quad double precision.
+
+The function ``decompose()`` takes the output of the ``run_cascade()``
+function of the *cascades* module and factors every witness set for
+the pure dimensional components into irreducible factors.
+The functions ``run_cascade()`` and ``decompose()`` lead to a
+numerical irreducible decomposition of the solution set.
+
+numerical irreducible decomposition
+-----------------------------------
+
+Consider the polynomials defined by the list ``pols`` as follows:
+
+::
+
+    >>> pols = ['(x1-1)*(x1-2)*(x1-3)*(x1-4);', \
+                '(x1-1)*(x2-1)*(x2-2)*(x2-3);', \
+                '(x1-1)*(x1-2)*(x3-1)*(x3-2);', \
+                '(x1-1)*(x2-1)*(x3-1)*(x4-1);']
+    >>> from phcpy.factor import solve, write_decomposition
+    >>> deco = solve(4, 3, pols, verbose=False)
+    >>> write_decomposition(deco)
+
+We see the common factor ``x1-1`` which defines a three dimensional
+solution plane.  The factor ``x1-2`` leads to a two dimensional
+solution plane, with the additional factor ``x2-1``.
+Furthermore, the system in ``pols`` has twelve lines as solutions
+and four isolated solution points.
+
+The first argument ``4`` in the ``solve(4, 3, pols, verbose=False)`` is the
+number of variables in the polynomials in ``pols``.
+The second argument ``3`` equals the top dimension of the solution set.
+The ``write_decomposition()`` confirms there is one three dimensional
+linear component, one two dimensional linear component, twelve lines,
+and four isolated solutions.
 
 diagonal homotopies
 -------------------
@@ -438,9 +507,3 @@ method to compute a witness set for the intersection:
    ...     print pol
    >>> for sol in quapts:
    ...     print sol
-
-functions in the module
------------------------
-
-.. automodule:: sets
-   :members:

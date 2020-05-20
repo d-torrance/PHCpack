@@ -1,3 +1,408 @@
+Tue 28 Apr 2020 : updated use_sweep.adb to pass the target values for a
+  real sweep correctly.  Also passed the target value to the complex sweep
+  correctly, in use_sweep, in case the start solution is not fully real.
+
+Wed 1 Jan 2020 : for compiler warnings, modified use_reduction.adb,
+  {standard,dobldobl,quaddobl}_polysys_container.adb, phcpack_operations.adb,
+  use_sweep.adb.
+
+Sat 7 Sep 2019 : added 3 jobs to use_solcon and use_c2phc4c to read solutions
+  from file, given a file name.
+
+Wed 21 Aug 2019 : updated use_padcon.adb to take in the multi-homogeneous
+  input parameters.
+
+Tue 20 Aug 2019 : added multi-homogeneous coordinate transformations to
+  use_solcon, use_syscon, and use_c2phc4c.  Updates in use_padcon.adb
+  for the passing of the (mhom, idz) parameters in the Standard_Track
+  procedure of drivers_to_series_trackers.  Updated use_padcon for changes
+  in DoblDobl_Track and QuadDobl_Track in drivers_to_series_trackers.
+
+Tue 13 Aug 2019 : use_padcon takes the homogeneous coordinates option for
+  the initialization of the step-by-step Pade tracker, updated use_c2phc4c.ads.
+
+Mon 12 Aug 2019 : added a default value for the homogeneous argument
+  of the step-by-step Pade tracker in use_padcon.adb.
+
+Sat 10 Aug 2019 : added jobs to use_syscon and use_c2phc4c to transform a
+  polynomial system into affine coordinates.  In use_padcon.adb, used the
+  output_file of PHCpack_Operations instead of a local file variable.
+  Added an extra parameter to use_padcon, a flag to indicate whether the
+  file is local or the defined output file.
+
+Fri 9 Aug 2019 : extended use_solcon and use_c2phc4c with jobs to transform
+  solutions into affine coordinates.
+
+Thu 8 Aug 2019 : use_syscon and use_c2phc4c have a function to add a symbol.
+  Bug fix in use_c2phc4c.adb, called use_syscon instead of use_solcon.
+  Extended use_padcon with an extra parameter to indicate that homogeneous
+  coordinates will be applied.  Updated the documentation in use_c2phc4c.ads
+  accordingly to the line added in use_padcon.ads.
+
+Wed 7 Aug 2019 : in use_padcon.adb, added the instructions to write the
+  target, start, and start solutions when the output file name is given.
+  Added jobs to use_syscon, use_solcon, and use_c2phc4c for projective
+  coordinate transformations.  Updated use_padcon.adb for the elimination
+  of the sbeta homotopy continuation parameter.
+
+Sat 27 Jul 2019 : added jobs to use_syscon and use_c2phc4c to generate 
+  random polynomial systems in double double and quad double precision.
+
+Fri 26 Jul 2019 : extended the job to make random systems in use_syscon.adb to 
+  allow for systems with a different number of polynomials than variables.
+
+Sat 13 Jul 2019 : added job to use_tabform and use_c2phc4c to return the
+  dimensions of the tableau form of the system stored in the standard
+  systems container.
+
+Fri 12 Jul 2019 : fixed bug in use_tabform.adb for the total number of terms.
+
+Tue 9 Jul 2019 : new use_tabform procedure to process tableau forms,
+  updated use_c2phc4c with an additional job.  Updated use_c2phc4.ads
+  and use_tabform with initialization of the systems container, given
+  the data in tableau form.
+
+Sun 7 Jul 2019 : improved use_syscon.adb for the output of systems with
+  different number of equations than variables.
+
+Wed 3 Jul 2019 : extended use_padcon and use_c2phc4c with four jobs to
+  retrieve values of the step sizes and the estimated distance eta.
+
+Tue 25 Jun 2019 : extended use_padcon with the tuning of the cbeta parameter,
+  the multiplication factor for the curvature step size control.
+
+Fri 21 Jun 2019 : added explicit range checks in cells_container.adb to
+  the procedure to copy a target solution, in use_celcon.adb added the
+  explicit check whether a target solution is null before appending.
+
+Thu 20 Jun 2019 : extended cells_container.adb to add the solutions with
+  all coordinates equal to zero, for the stable mixed volume case.
+
+Tue 18 Jun 2019 : added a function to the cells_container to retrieve
+  the k-th stable cell.  Removed a use clause from use_celcon.adb.
+  Added procedures to the cells container to solve a start system
+  corresponding to a stable mixed cell.
+  Corresponding jobs added to use_celcon and use_c2phc4c.
+
+Mon 17 Jun 2019 : updated cells_container with two retrieve functions
+  and fixed the retrieval of mixed cells for stable mixed volumes.
+
+Sun 16 Jun 2019 : added an extra initialize procedure to cells_container,
+  called in job 79 of use_c2phc4c.adb, to store the stable mixed cells.
+  Added functions to query the stable cells in cells_container,
+  with added jobs to use_celcon and use_c2phc4c.
+
+Sat 11 May 2019 : commented out the printing of the parsed solution in
+  use_solcon.adb, with the append of a solution string in double precision.
+
+Wed 27 Mar 2019 : adjusted use_nxtsol.adb for passing of the gamma constant.
+
+Mon 21 Jan 2019 : bug fix in assignments_in_ada_and_c.adb, modifications in
+  use_syscon.adb, use_solcon.adb, use_track.adb, use_series.adb, 
+  use_padcon.adb, use_c2phc4c.adb, and use_c2phc.adb.
+
+Sun 20 Jan 2019 : extra jobs to set the continuation parameter of solutions
+  to zero, in use_solcon, use_c2phc4c; some modifications to use_padcon.adb.
+  Added jobs to use_padcon and use_c2phc4c to initialize the natural parameter
+  homotopy for the step-by-step Pade continuation.
+
+Tue 8 Jan 2019 : added flushing of file in phcpack_operations_io.adb.
+  Added job to write the homotopy continuation parameters to the defined
+  output file in use_padcon and use_c2phc4c.
+
+Mon 7 Jan 2019 : added procedures to phcpack_operations_io to read
+  a target system in double double and quad double precision without
+  its solutions, addded 2 jobs to use_track and use_c2phc4c.
+
+Fri 28 Dec 2018 : added a function to use_padcon and use_c2phc4c to
+  get the poles one after the other, for the C interface.
+
+Thu 27 Dec 2018 : added functions to use_padcon and use_c2phc4c to pass
+  the t value and the step size of the series-Pade tracker to C.
+  Added functions to use_padcon and use_c2phc4c to pass the coefficients
+  of the series and the Pade approximants to C.
+
+Wed 26 Dec 2018 : added new functions to use_padcon and use_c2phc4c to
+  pass the pole radius and the closest pole to the C interface.
+
+Mon 24 Dec 2018 : added new_line after writing of solution in use_padcon.adb,
+  at initialization time in verbose mode.
+
+Sun 23 Dec 2018 : added 5 jobs in use_padcon and use_c2phc4c for the
+  step-by-step Pade continuation.
+
+Mon 10 Dec 2018 : in use_padcon.adb, added a close(file) at the end of
+  the track procedures to ensure all output ended up on file.
+
+Tue 4 Dec 2018 : fixed bug with getting the file name in use_padcon.adb,
+  added verbose flag, documented in use_padcon.ads and use_c2phc4c.ads.
+  Updated use_padcon.adb, so the verbose, not-to-file options writes all
+  extra output to the standard output.
+
+Mon 3 Dec 2018 : added calling the path trackers in use_padcon.adb.
+  In use_padcon.adb, captured the name of the file.
+
+Sun 2 Dec 2018 : added a job to use_padcon and use_c2phc4c to track paths
+  with the new Pade predictors.
+
+Sat 1 Dec 2018 : added jobs to use_padcon, use_padcon, with modifications
+  to use_c2phc4c for tuning the homotopy continuation parameters.
+
+Fri 30 Nov 2018 : new procedure use_padcon for Pade continuation,
+  with updates in use_c2phc4c.adb, documented in use_c2phc4c.ads.
+
+Fri 9 Nov 2018 : added constant degree bounds in use_series.adb; and then
+  extracted the degree bound from the parameters, updated use_series.adb,
+  as well as the specifications in use_series.ads.
+
+Wed 7 Nov 2018 : adjusted use_series.adb for the new definitions of
+  the series.
+
+Thu 27 Sep 2018 : in calling the blackbox solver in use_c2phc4c.adb,
+  treated the case for ntasks = 0 separately because deflation does not
+  work yet properly with multitasking.
+
+Fri 24 Aug 2018 : added 9 jobs to use_c2phc4c, for the witness solution data
+  computed by the blackbox numerical irreducible decomposition.
+
+Thu 23 Aug 2018 : the solver procedures in use_witsols.adb work.
+  Added operations in use_witsols to load the witness solutions into
+  the systems and solutions containers and to clear all witness solutions.
+
+Wed 22 Aug 2018 : new use_witsols to interface to the witness solutions,
+  as output of a numerical irreducible decomposition.
+  Separated use_outdata (for DEMiCs) from use_c2phc4c.adb, so that
+  use_c2phc4c is for all C main programs and use_c2phc for everything,
+  including the C++ interface to DEMiCs.
+  Added code to use_witsols.adb, to show the polynomial system on input.
+
+Sat 18 Aug 2018 : removed declaration of pointer type to an array of
+  polynomial systems in the {standard,dobldobl,quaddobl}_systems_pool.adb.
+
+Thu 31 May 2018 : new job 844 in c2phc to compute the stable mixed volume
+  by demics.
+
+Tue 15 May 2018 : added job 843 to c2phc to call demics to compute 
+  the mixed volume.
+
+Sun 13 May 2018 : jobs added to use_c2phc to store the mixed volume.
+
+Sat 12 May 2018 : added job to use_c2phc.ads and use_c2phc.adb.
+
+Fri 11 May 2018 : updated use_c2phc with jobs to add cell indices,
+  computed by DEMiCs.
+
+Thu 10 May 2018 : to use_c2phc, added job codes to process the output data
+  of DEMiCs.
+
+Tue 1 May 2018 : in use_multip.adb, added printing to screen if verbose.
+
+Thu 26 Apr 2018 : new use_multip to export computation of the multiplicity
+  structure of an isolated solution of a polynomial system.
+  Added job codes in use_c2phc and added return values to use_multip.
+
+Tue 10 Apr 2018 : improved the documentation in use_c2mbt.adb.
+
+Fri 6 Apr 2018 : use_c2phc.adb changed because of extra deflate parameter
+  in the blackbox solver.
+
+Wed 4 Apr 2018 : added multitasked homotopy membership tests to use_c2mbt.adb
+  and updated the documentation in use_c2mbt.ads.
+
+Tue 3 Apr 2018 : extended use_c2mbt.adb to extract the number of tasks
+  from the input parameters.
+
+Sat 3 Mar 2018 : added some extra verbose information to use_series.adb.
+
+Mon 16 Oct 2017 : fixed miscount in job number in use_c2phc.adb, in calling
+  use_celcon for the double double and quad double polyhedral homotopy.
+
+Sat 23 Sep 2017 : added job for nonlinear reduction to use_reduction and to
+  use_c2phc.  Fixed error message in exception handler in use_reduction.adb.
+
+Tue 19 Sep 2017 : added two jobs to use_reduction and use_c2phc to apply
+  linear reduction in double double and quad double precision.
+
+Sun 17 Sep 2017 : added job code in use_c2phc for the linear reduction.
+
+Fri 15 Sep 2017 : new procedure use_reduction, to interface the reduction
+  of the coefficient matrix of a polynomial system.
+
+Sun 10 Sep 2017 : in use_c2phc.adb, tested the root counters output string
+  for null before further processing.
+
+Sat 9 Sep 2017 : in the blackbox solver, called the link_to_string to prepare
+  moving the writing the root counters output to the Python code, and then
+  changed use_c2phc.adb more so all blackbox solvers return the string in b;
+  fixed the documentation in use_c2phc.ads, describing the input and output
+  parameters for the blackbox solvers.
+
+Sun 6 Aug 2017 : added jobs to use_syscon and use_c2phc to drop variables
+  of Laurent polynomial systems.
+
+Sat 5 Aug 2017 : added print statements to use_c2mbt.adb if verbose is true.
+  Fixed a bug in the get_input_integers of use_c2mbt.adb.
+  Added 5 jobs to use_c2mbt and use_c2phc for the double double, quad double,
+  and versions for witness sets defined by Laurent polynomial systems.
+
+Fri 4 Aug 2017 : extended use_c2mbt and use_c2phc with a job for a homotopy
+  membership test, taking a solution string on input.
+
+Wed 2 Aug 2017 : uncommented the calls to the jobs to swap slack variables
+  for witness sets defined by Laurent systems.
+
+Tue 1 Aug 2017 : to use_c2phc.adb added six jobs to swap slack variables to
+  the end for witness set processing.
+
+Sun 30 Jul 2017 : added jobs to use_track and use_c2phc to make witness sets
+  for hypersurfaces defined by Laurent polynomials.
+
+Mon 24 Jul 2017 : defined procedures in phcpack_operations to define a
+  diagonal homotopy for Laurent systems, added jobs to use_track & use_c2phc.
+
+Mon 17 Jul 2017 : added initialization of the polynomial type to the
+  standard_sampling_operations.adb.
+
+Thu 13 Jul 2017 : extended {standard,dobldobl,quaddobl}_sampling_operations
+  with initializer for Laurent systems, and added the initializer jobs to
+  use_c2fac and use_c2phc.  Renaming of Laurent_Systems_Container into
+  Standard_LaurSys_Container changed use_c2fac.adb, use_c2phc.adb,
+  use_c2mbt.adb, use_celcon.adb, use_giftwrap.adb, use_mapcon.adb,
+  use_syscon.adb, and ts_syscon.adb.  Jobs added to use_c2fac
+  and use_c2phc to copy embedded systems from sampler to container.
+  Bug fix in use_c2phc.adb with misaligned job codes.
+  The standard Newton Laurent step (job 326 in use_c2phc.adb) must
+  make a copy of the solution list, otherwise lib_factor does not work.
+
+Mon 10 Jul 2017 : extended use_c2mbt with jobs to run homotopy membership
+  tests on witness sets defined by Laurent polynomial systems.
+  Copied the corresponding jobs to use_c2phc.
+  Added jobs to use_c2fac and use_c2phc to read a witness set defined
+  by a Laurent polynomial system.
+
+Sat 8 Jul 2017 : swapping the embed symbols must occur in the systems and
+  in the start solutions, fixed in phcpack_operations.adb.
+
+Fri 7 Jul 2017 : fixed passing of number of tasks in use_c2phc.adb in the
+  jobs which call the solve by Laurent homotopy continuation.
+  Added jobs to use_c2phc to define Laurent homotopies.
+
+Wed 5 Jul 2017 : to use_track.adb and use_c2phc.adb, added jobs to create
+  cascade homotopy for Laurent systems in double, double double, and
+  quad double precision.  Adjusted initialization in use_c2phc.adb because
+  the default value of 1024 led to an unacceptable memory leak.
+
+Tue 4 Jul 2017 : added jobs to use_c2phc.ads and use_c2phc.adb to copy
+  from and into the contains for Laurent systems.
+
+Mon 3 Jul 2017 : defined three jobs in c_to_phcpack and use_c2phc to solve
+  a Laurent system with homotopy continuation.
+  Define solve_by_*laurent*_continuation in phcpack_operations.adb.
+
+Sun 2 Jul 2017 : added definition of cascade homotopies for Laurent systems
+  in phcpack_operations.  Reading and writing of start and target systems
+  in homotopies of Laurent systems added to phcpack_operations_io.
+  Add 15 jobs to c_to_phcpack and use_c2phc.
+
+Sat 1 Jul 2017 : added operations to phcpack_operations to store and
+  retrieve start and target Laurent systems.  To phcpack_operations,
+  added procedure to create and clear homotopies for Laurent systems.
+
+Fri 30 Jun 2017 : fixed memory leak in Job439 of use_c2phc.adb.
+  Fixed bug in size_limit function for Laurent polynomials in standard
+  double precision in use_syscon.adb.
+
+Thu 29 Jun 2017 : to use_c2phc, added jobs to embed Laurent systems.
+
+Sat 10 Jun 2017 : added job codes for the crude path trackers in use_track
+  and use_c2phc.
+
+Fri 9 Jun 2017 : updated ts_runtrack.adb with append to solutions container.
+  New package crude_path_trackers, with code factored out from ts_runtrack.
+
+Thu 8 Jun 2017 : new ts_runtrack.adb to develop path trackers which
+  immediately allow to check the progress of the trackers.
+
+Mon 5 Jun 2017 : adjusted use_series.adb to work with indices which are
+  different from the last coordinate.
+
+Sun 4 Jun 2017 : fixed bugs in use_series.adb for double double and
+  the quad double precision.
+
+Fri 2 Jun 2017 : more verbose job in use_series.adb for bug hunting.
+
+Thu 1 Jun 2017 : misaligned job numbers is use_c2phc to call use_series.
+  Fixed extraction of the parameters for the Pade approximant and made
+  progress for the correct construction with a natural parameter homotopy.
+
+Wed 31 May 2017 : added the job numbers in use_c2phc for Pade approximants.
+  Completed the Pade approximant computations in use_series.adb.
+
+Tue 30 May 2017 : added documentation to jobs 3, 4, and 5 in use_series.ads.
+  Provided skeleton for the jobs to compute a Pade approximant in use_series.
+
+Sat 22 Apr 2017 : commented out the Show_Input_Planes_and_Points in the
+  running of the Pieri homotopies in use_c2pieri.adb.
+
+Tue 21 Mar 2017 : in use_c2phc.adb, captured the silent option in the
+  blackbox solvers for regular polynomial systems.
+
+Mon 19 Dec 2016 : added five jobs to use_syspool and use_c2phc;
+  and two more jobs to make systems in the pool.  Bug fix in use_c2phc.adb,
+  in the initialization of the quad double system pool.
+
+Sat 17 Dec 2016 : extended use_series.adb with methods to compute series
+  starting a series with more terms, using the echelon Newton method.
+  Added three operations to use_c2phc.
+
+Sun 20 Nov 2016 : fixed use_c2lrhom.adb for the extra parameter nt
+  (number of tasks) in the Resolve procedure of Schubert problems.
+
+Sun 16 Oct 2016 : bug fix in Job61 in use_celcon.adb with dimension
+  retrieved from Cells_Container instead of Integer_Cells_Container.
+
+Thu 13 Oct 2016 : added make subdivision job to use_celcon and use_c2phc.
+
+Wed 12 Oct 2016 : fixed job numbers in use_celcon, inserting a job.
+
+Tue 11 Oct 2016 : extended integer_cells_container with a make_subdivision
+  procedure, tested by ts_celcon, for user defined integer lifting.
+  Added jobs 49 to 50 to the case of use_celcon.adb.
+  New jobs in use_celcon.adb to interface to integer_cells_container.
+  Added job codes to use_c2phc, to export to the C interface.
+
+Thu 6 Oct 2016 : new package integer_cells_container, tested by ts_celcon.
+  Extended ts_celcon.adb with more tests.
+
+Wed 7 Sep 2016 : added jobs to move start solutions from the cells container
+  to the solutions container, in use_celcon and use_c2phc.
+
+Fri 1 Jul 2016 : added size jobs to use_syspool and use_c2phc.
+
+Thu 30 Jun 2016 : added call to quaddobl Run_Newton in use_series.adb.
+  Renamed systems_pool into standard_systems_pool, which changed use_syspool
+  and ts_syspool.  New packages {dobldobl,quaddobl}_systems_pool with
+  added tests to ts_syspool.  Used the new packages in use_series.adb.
+  Added copy operations to copy from the systems pool to the container,
+  to use_syspool and use_c2phc.
+
+Wed 29 Jun 2016 : new procedure use_series to define the gateway of the
+  power series Newton method to the C interface, added jobs to use_c2phc.
+
+Sat 21 May 2016 : defined matrix symbols in use_c2lrhom.adb.
+
+Fri 20 May 2016 : improved documentation in use_c2lrhom.adb, and added
+  silent mode of running the Littlewood-Richardson homotopies, which runs
+  without output to file.  Options 'minrep' and 'tosquare' recognized.
+  In silent mode, use_c2lrhom.adb must intialize symbol table...
+
+Thu 19 May 2016 : updated use_c2lrhom.adb for the extra flag on whether to
+  square overdetermined homotopies or not.
+
+Sat 26 Mar 2016 : changed use_c2phc.adb to prepare for passing the numerical
+  tolerances to the deflation methods.  In use_c2phc.ads Updated the 
+  documentation for the parameters and tolerances passed through.
+
 Fri 25 Mar 2016 : modified use_c2phc.adb to enable the application of Newton's
   method on overdetermined ordinary and Laurent polynomial systems.
 

@@ -9,11 +9,11 @@
 
 #ifdef compilewgpp
 extern "C" void adainit( void );
-extern "C" int _ada_use_c2phc ( int task, int *a, int *b, double *c );
+extern "C" int _ada_use_c2phc4c ( int task, int *a, int *b, double *c );
 extern "C" void adafinal( void );
 #else
 extern void adainit( void );
-extern int _ada_use_c2phc ( int task, int *a, int *b, double *c );
+extern int _ada_use_c2phc4c ( int task, int *a, int *b, double *c );
 extern void adafinal( void );
 #endif
 
@@ -23,6 +23,14 @@ int solcon_read_standard_solutions ( void );
  *   Prompts the user for a file, reads solutions from file, and puts the
  *   solutions in the container; returns 0 if okay, otherwise fail value. */
 
+int solcon_read_standard_solutions_from_file ( int nc, char *filename );
+/*
+ * DESCRIPTION :
+ *   Reads the solutions from the file with name filename, where nc is the
+ *   number of characters in the string filename.  The solutions are stored
+ *   in the container for the solutions in standard double precision.
+ *   Returns 0 if okay, otherwise returns the fail value. */
+
 int solcon_read_dobldobl_solutions ( void );
 /* 
  * DESCRIPTION :
@@ -30,12 +38,28 @@ int solcon_read_dobldobl_solutions ( void );
  *   and puts the solutions in the container for double doubles;
  *   returns 0 if okay, otherwise fail value. */
 
+int solcon_read_dobldobl_solutions_from_file ( int nc, char *filename );
+/*
+ * DESCRIPTION :
+ *   Reads the solutions from the file with name filename, where nc is the
+ *   number of characters in the string filename.  The solutions are stored
+ *   in the container for the solutions in double double precision.
+ *   Returns 0 if okay, otherwise returns the fail value. */
+
 int solcon_read_quaddobl_solutions ( void );
 /* 
  * DESCRIPTION :
  *   Prompts the user for a file, reads solutions from file,
  *   and puts the solutions in the container for quad doubles;
  *   returns 0 if okay, otherwise fail value. */
+
+int solcon_read_quaddobl_solutions_from_file ( int nc, char *filename );
+/*
+ * DESCRIPTION :
+ *   Reads the solutions from the file with name filename, where nc is the
+ *   number of characters in the string filename.  The solutions are stored
+ *   in the container for the solutions in quad double precision.
+ *   Returns 0 if okay, otherwise returns the fail value. */
 
 int solcon_read_multprec_solutions ( void );
 /* 
@@ -928,5 +952,101 @@ int solcon_quaddobl_drop_coordinate_by_name ( int nc, char *s );
  *   Replaces the solutions in the quad double precision container 
  *   with the same solutions that have their coordinate dropped
  *   corresponding to the name in the string s of nc characters long. */
+
+int solcon_standard_set_continuation_parameter ( void );
+/*
+ * DESCRIPTION :
+ *   Sets the value of the continuation parameter to zero for all solutions
+ *   in the standard double precision solutions container. */
+
+int solcon_dobldobl_set_continuation_parameter ( void );
+/*
+ * DESCRIPTION :
+ *   Sets the value of the continuation parameter to zero for all solutions
+ *   in the double double precision solutions container. */
+
+int solcon_quaddobl_set_continuation_parameter ( void );
+/*
+ * DESCRIPTION :
+ *   Sets the value of the continuation parameter to zero for all solutions
+ *   in the quad double precision solutions container. */
+
+int solcon_standard_one_homogenization ( void );
+/*
+ * DESCRIPTION :
+ *   Add one extra coordinate one to every solution in the container
+ *   for solutions in standard double precision. */
+
+int solcon_dobldobl_one_homogenization ( void );
+/*
+ * DESCRIPTION :
+ *   Add one extra coordinate one to every solution in the container
+ *   for solutions in double double precision. */
+
+int solcon_quaddobl_one_homogenization ( void );
+/*
+ * DESCRIPTION :
+ *   Add one extra coordinate one to every solution in the container
+ *   for solutions in double double precision. */
+
+int solcon_standard_multi_homogenization ( int m );
+/*
+ * DESCRIPTION :
+ *   Add m extra coordinates with value all equal to one to every solution
+ *   in the container for solutions in standard double precision. */
+
+int solcon_dobldobl_multi_homogenization ( int m );
+/*
+ * DESCRIPTION :
+ *   Add m extra coordinates with value all equal to one to every solution
+ *   in the container for solutions in double double precision. */
+
+int solcon_quaddobl_multi_homogenization ( int m );
+/*
+ * DESCRIPTION :
+ *   Add m extra coordinates with value all equal to one to every solution
+ *   in the container for solutions in quad double precision. */
+
+int solcon_standard_one_affinization ( void );
+/*
+ * DESCRIPTION :
+ *   Divides every coordinate by the last coordinate of every solution
+ *   in the container for solutions in standard double precision. */
+
+int solcon_dobldobl_one_affinization ( void );
+/*
+ * DESCRIPTION :
+ *   Divides every coordinate by the last coordinate of every solution
+ *   in the container for solutions in double double precision. */
+
+int solcon_quaddobl_one_affinization ( void );
+/*
+ * DESCRIPTION :
+ *   Divides every coordinate by the last coordinate of every solution
+ *   in the container for solutions in quad double precision. */
+
+int solcon_standard_multi_affinization ( int n, int m, int *z );
+/*
+ * DESCRIPTION :
+ *   For the solutions in the container in standard double precision,
+ *   divides coordinates by their corresponding m-homogeneous coordinate.
+ *   The number of variables is n, which equals the number of integers
+ *   in the index representation z of the partition of the variables. */
+
+int solcon_dobldobl_multi_affinization ( int n, int m, int *z );
+/*
+ * DESCRIPTION :
+ *   For the solutions in the container in double double precision,
+ *   divides coordinates by their corresponding m-homogeneous coordinate.
+ *   The number of variables is n, which equals the number of integers
+ *   in the index representation z of the partition of the variables. */
+
+int solcon_quaddobl_multi_affinization ( int n, int m, int *z );
+/*
+ * DESCRIPTION :
+ *   For the solutions in the container in quad double precision,
+ *   divides coordinates by their corresponding m-homogeneous coordinate.
+ *   The number of variables is n, which equals the number of integers
+ *   in the index representation z of the partition of the variables. */
 
 #endif

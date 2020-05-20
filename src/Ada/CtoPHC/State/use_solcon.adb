@@ -5,6 +5,9 @@ with Standard_Natural_Numbers;          use Standard_Natural_Numbers;
 with Standard_Natural_Numbers_io;       use Standard_Natural_Numbers_io;
 with Standard_Floating_Numbers;         use Standard_Floating_Numbers;
 with Multprec_Floating_Numbers;
+with Standard_Complex_Numbers;
+with DoblDobl_Complex_Numbers;
+with QuadDobl_Complex_Numbers;
 with Standard_Natural_Vectors;
 with Standard_Integer_Vectors;
 with Standard_Complex_Vectors;
@@ -34,6 +37,8 @@ with Multprec_System_and_Solutions_io;
 with Total_Degree_Start_Systems;        use Total_Degree_Start_Systems;
 with Lexicographic_Root_Enumeration;    use Lexicographic_Root_Enumeration;
 with Drivers_to_Track_Standard_Paths;   use Drivers_to_Track_Standard_Paths;
+with Projective_Transformations;
+with Multi_Projective_Transformations;
 with PHCpack_Operations;
 with Standard_PolySys_Container;
 with DoblDobl_PolySys_Container;
@@ -164,7 +169,8 @@ function use_solcon ( job : integer32;
 
     use Standard_Complex_Solutions;
     ls : Link_to_Solution;
-    v : constant C_Integer_Array := C_intarrs.Value(a);
+    v : constant C_Integer_Array
+      := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
     k : constant natural32 := natural32(v(v'first));
     fail : boolean;
 
@@ -180,7 +186,8 @@ function use_solcon ( job : integer32;
 
     use DoblDobl_Complex_Solutions;
     ls : Link_to_Solution;
-    v : constant C_Integer_Array := C_intarrs.Value(a);
+    v : constant C_Integer_Array
+      := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
     k : constant natural32 := natural32(v(v'first));
     fail : boolean;
 
@@ -196,7 +203,8 @@ function use_solcon ( job : integer32;
 
     use QuadDobl_Complex_Solutions;
     ls : Link_to_Solution;
-    v : constant C_Integer_Array := C_intarrs.Value(a);
+    v : constant C_Integer_Array
+      := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
     k : constant natural32 := natural32(v(v'first));
     fail : boolean;
 
@@ -212,7 +220,8 @@ function use_solcon ( job : integer32;
 
     use Standard_Complex_Solutions;
     ls : Link_to_Solution := Convert_to_Solution(b,c);
-    v : constant C_Integer_Array := C_intarrs.Value(a);
+    v : constant C_Integer_Array
+      := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
     k : constant natural32 := natural32(v(v'first));
     fail : boolean;
 
@@ -229,7 +238,8 @@ function use_solcon ( job : integer32;
 
     use DoblDobl_Complex_Solutions;
     ls : Link_to_Solution := Convert_to_Solution(b,c);
-    v : constant C_Integer_Array := C_intarrs.Value(a);
+    v : constant C_Integer_Array
+      := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
     k : constant natural32 := natural32(v(v'first));
     fail : boolean;
 
@@ -246,7 +256,8 @@ function use_solcon ( job : integer32;
 
     use QuadDobl_Complex_Solutions;
     ls : Link_to_Solution := Convert_to_Solution(b,c);
-    v : constant C_Integer_Array := C_intarrs.Value(a);
+    v : constant C_Integer_Array
+      := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
     k : constant natural32 := natural32(v(v'first));
     fail : boolean;
 
@@ -1075,7 +1086,8 @@ function use_solcon ( job : integer32;
 
   function Job8 return integer32 is -- drop by index from solution list
 
-    v_a : constant C_Integer_Array := C_intarrs.Value(a);
+    v_a : constant C_Integer_Array
+        := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
     ind : constant natural32 := natural32(v_a(v_a'first));
     use Standard_Complex_Solutions;
     sols : constant Solution_List := Standard_Solutions_Container.Retrieve;
@@ -1089,7 +1101,8 @@ function use_solcon ( job : integer32;
 
   function Job9 return integer32 is -- drop by name from solution list
 
-    v_a : constant C_Integer_Array := C_intarrs.Value(a);
+    v_a : constant C_Integer_Array
+        := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
     nc : constant integer := integer(v_a(v_a'first));
     vb : constant C_Integer_Array(0..Interfaces.C.size_t(nc))
        := C_Intarrs.Value(b,Interfaces.C.ptrdiff_t(nc+1));
@@ -1116,7 +1129,8 @@ function use_solcon ( job : integer32;
 
   function Job48 return integer32 is -- drop by index from solution list
 
-    v_a : constant C_Integer_Array := C_intarrs.Value(a);
+    v_a : constant C_Integer_Array
+        := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
     ind : constant natural32 := natural32(v_a(v_a'first));
     use DoblDobl_Complex_Solutions;
     sols : constant Solution_List := DoblDobl_Solutions_Container.Retrieve;
@@ -1130,7 +1144,8 @@ function use_solcon ( job : integer32;
 
   function Job49 return integer32 is -- drop by name from solution list
 
-    v_a : constant C_Integer_Array := C_intarrs.Value(a);
+    v_a : constant C_Integer_Array
+        := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
     nc : constant integer := integer(v_a(v_a'first));
     vb : constant C_Integer_Array(0..Interfaces.C.size_t(nc))
        := C_Intarrs.Value(b,Interfaces.C.ptrdiff_t(nc+1));
@@ -1157,7 +1172,8 @@ function use_solcon ( job : integer32;
 
   function Job88 return integer32 is -- drop by index from solution list
 
-    v_a : constant C_Integer_Array := C_intarrs.Value(a);
+    v_a : constant C_Integer_Array
+        := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
     ind : constant natural32 := natural32(v_a(v_a'first));
     use QuadDobl_Complex_Solutions;
     sols : constant Solution_List := QuadDobl_Solutions_Container.Retrieve;
@@ -1171,7 +1187,8 @@ function use_solcon ( job : integer32;
 
   function Job89 return integer32 is -- drop by name from solution list
 
-    v_a : constant C_Integer_Array := C_intarrs.Value(a);
+    v_a : constant C_Integer_Array
+        := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
     nc : constant integer := integer(v_a(v_a'first));
     vb : constant C_Integer_Array(0..Interfaces.C.size_t(nc))
        := C_Intarrs.Value(b,Interfaces.C.ptrdiff_t(nc+1));
@@ -1200,7 +1217,8 @@ function use_solcon ( job : integer32;
 
     use Standard_Complex_Solutions;
     ls : Link_to_Solution;
-    v : constant C_Integer_Array := C_intarrs.Value(a);
+    v : constant C_Integer_Array
+      := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
     k : constant natural32 := natural32(v(v'first));
     idx : natural32;
 
@@ -1222,7 +1240,8 @@ function use_solcon ( job : integer32;
 
     use DoblDobl_Complex_Solutions;
     ls : Link_to_Solution;
-    v : constant C_Integer_Array := C_intarrs.Value(a);
+    v : constant C_Integer_Array
+      := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
     k : constant natural32 := natural32(v(v'first));
     idx : natural32;
 
@@ -1244,7 +1263,8 @@ function use_solcon ( job : integer32;
 
     use QuadDobl_Complex_Solutions;
     ls : Link_to_Solution;
-    v : constant C_Integer_Array := C_intarrs.Value(a);
+    v : constant C_Integer_Array
+      := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
     k : constant natural32 := natural32(v(v'first));
     idx : natural32;
 
@@ -1391,7 +1411,8 @@ function use_solcon ( job : integer32;
   function Job308 return integer32 is -- current standard solution string
 
     use Standard_Complex_Solutions;
-    v_a : constant C_Integer_Array := C_intarrs.Value(a);
+    v_a : constant C_Integer_Array
+        := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
     len : constant natural32 := natural32(v_a(v_a'first));
     ind : natural32;
     ls : Link_to_Solution;
@@ -1416,7 +1437,8 @@ function use_solcon ( job : integer32;
   function Job309 return integer32 is -- current dobldobl solution string
 
     use DoblDobl_Complex_Solutions;
-    v_a : constant C_Integer_Array := C_intarrs.Value(a);
+    v_a : constant C_Integer_Array
+        := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
     len : constant natural32 := natural32(v_a(v_a'first));
     ind : natural32;
     ls : Link_to_Solution;
@@ -1441,7 +1463,8 @@ function use_solcon ( job : integer32;
   function Job310 return integer32 is -- current quaddobl solution string
 
     use QuadDobl_Complex_Solutions;
-    v_a : constant C_Integer_Array := C_intarrs.Value(a);
+    v_a : constant C_Integer_Array
+        := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
     len : constant natural32 := natural32(v_a(v_a'first));
     ind : natural32;
     ls : Link_to_Solution;
@@ -1466,7 +1489,8 @@ function use_solcon ( job : integer32;
   function Job311 return integer32 is -- current multprec solution string
 
     use Multprec_Complex_Solutions;
-    v_a : constant C_Integer_Array := C_intarrs.Value(a);
+    v_a : constant C_Integer_Array
+        := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
     len : constant natural32 := natural32(v_a(v_a'first));
     ind : natural32;
     ls : Link_to_Solution;
@@ -1490,7 +1514,8 @@ function use_solcon ( job : integer32;
 
   function Job544 return integer32 is -- read standard sys+sols from file
 
-    v_a : constant C_Integer_Array := C_intarrs.Value(a);
+    v_a : constant C_Integer_Array
+        := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
     nc : constant natural := natural(v_a(v_a'first));
     vb : constant C_Integer_Array(0..Interfaces.C.size_t(nc))
        := C_Intarrs.Value(b,Interfaces.C.ptrdiff_t(nc+1));
@@ -1523,7 +1548,8 @@ function use_solcon ( job : integer32;
 
   function Job545 return integer32 is -- read double double sys+sols from file
 
-    v_a : constant C_Integer_Array := C_intarrs.Value(a);
+    v_a : constant C_Integer_Array
+        := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
     nc : constant natural := natural(v_a(v_a'first));
     vb : constant C_Integer_Array(0..Interfaces.C.size_t(nc))
        := C_Intarrs.Value(b,Interfaces.C.ptrdiff_t(nc+1));
@@ -1556,7 +1582,8 @@ function use_solcon ( job : integer32;
 
   function Job546 return integer32 is -- read quad double sys+sols from file
 
-    v_a : constant C_Integer_Array := C_intarrs.Value(a);
+    v_a : constant C_Integer_Array
+        := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
     nc : constant natural := natural(v_a(v_a'first));
     vb : constant C_Integer_Array(0..Interfaces.C.size_t(nc))
        := C_Intarrs.Value(b,Interfaces.C.ptrdiff_t(nc+1));
@@ -1589,9 +1616,9 @@ function use_solcon ( job : integer32;
 
   function Job547 return integer32 is -- read multiprecision sys+sols from file
 
-    v_a : constant C_Integer_Array := C_intarrs.Value(a);
+    v_a : constant C_Integer_Array
+        := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
     nc : constant natural := natural(v_a(v_a'first));
-    use Interfaces.C;
     nbdeci : constant natural32 := natural32(v_a(v_a'first+1));
     vb : constant C_Integer_Array(0..Interfaces.C.size_t(nc))
        := C_Intarrs.Value(b,Interfaces.C.ptrdiff_t(nc+1));
@@ -1624,6 +1651,312 @@ function use_solcon ( job : integer32;
     end;
     return 0;
   end Job547;
+
+  function Job916 return integer32 is -- read standard sols from file
+
+    v_a : constant C_Integer_Array
+        := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
+    nc : constant natural := natural(v_a(v_a'first));
+    vb : constant C_Integer_Array(0..Interfaces.C.size_t(nc))
+       := C_Intarrs.Value(b,Interfaces.C.ptrdiff_t(nc+1));
+    sv : constant String(1..nc) := C_Integer_Array_to_String(natural32(nc),vb);
+
+  begin
+   -- new_line;
+   -- put_line("Opening the file with name " & sv & " ...");
+    declare
+      file : file_type;
+      sols : Standard_Complex_Solutions.Solution_List;
+    begin
+      Open(file,in_file,sv);
+      Standard_Complex_Solutions_io.get(file,sols);
+      Standard_Solutions_Container.Clear;
+      Standard_Solutions_Container.Initialize(sols);
+      exception 
+        when NAME_ERROR =>
+          put_line("File with name " & sv & " could not be found!");
+          return 916;
+        when USE_ERROR =>
+          put_line("File with name " & sv & " could not be read!");
+          return 916;
+    end;
+    return 0;
+  end Job916;
+
+  function Job917 return integer32 is -- read dobldobl sols from file
+
+    v_a : constant C_Integer_Array
+        := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
+    nc : constant natural := natural(v_a(v_a'first));
+    vb : constant C_Integer_Array(0..Interfaces.C.size_t(nc))
+       := C_Intarrs.Value(b,Interfaces.C.ptrdiff_t(nc+1));
+    sv : constant String(1..nc) := C_Integer_Array_to_String(natural32(nc),vb);
+
+  begin
+   -- new_line;
+   -- put_line("Opening the file with name " & sv & " ...");
+    declare
+      file : file_type;
+      sols : DoblDobl_Complex_Solutions.Solution_List;
+    begin
+      Open(file,in_file,sv);
+      DoblDobl_Complex_Solutions_io.get(file,sols);
+      DoblDobl_Solutions_Container.Clear;
+      DoblDobl_Solutions_Container.Initialize(sols);
+      exception 
+        when NAME_ERROR =>
+          put_line("File with name " & sv & " could not be found!");
+          return 917;
+        when USE_ERROR =>
+          put_line("File with name " & sv & " could not be read!");
+          return 917;
+    end;
+    return 0;
+  end Job917;
+
+  function Job918 return integer32 is -- read quaddobl sols from file
+
+    v_a : constant C_Integer_Array
+        := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
+    nc : constant natural := natural(v_a(v_a'first));
+    vb : constant C_Integer_Array(0..Interfaces.C.size_t(nc))
+       := C_Intarrs.Value(b,Interfaces.C.ptrdiff_t(nc+1));
+    sv : constant String(1..nc) := C_Integer_Array_to_String(natural32(nc),vb);
+
+  begin
+   -- new_line;
+   -- put_line("Opening the file with name " & sv & " ...");
+    declare
+      file : file_type;
+      sols : QuadDobl_Complex_Solutions.Solution_List;
+    begin
+      Open(file,in_file,sv);
+      QuadDobl_Complex_Solutions_io.get(file,sols);
+      QuadDobl_Solutions_Container.Clear;
+      QuadDobl_Solutions_Container.Initialize(sols);
+      exception 
+        when NAME_ERROR =>
+          put_line("File with name " & sv & " could not be found!");
+          return 918;
+        when USE_ERROR =>
+          put_line("File with name " & sv & " could not be read!");
+          return 917;
+    end;
+    return 0;
+  end Job918;
+
+  function Job875 return integer32 is -- set t = 0 for standard solutions
+
+    use Standard_Complex_Solutions;
+    sols : Solution_List := Standard_Solutions_Container.Retrieve;
+    zero : constant Standard_Complex_Numbers.Complex_Number
+         := Standard_Complex_Numbers.Create(0.0);
+
+  begin
+    if not Is_Null(sols)
+     then Set_Continuation_Parameter(sols,zero);
+    end if;
+    return 0;
+  end Job875;
+
+  function Job876 return integer32 is -- set t = 0 for dobldobl solutions
+
+    use DoblDobl_Complex_Solutions;
+    sols : Solution_List := DoblDobl_Solutions_Container.Retrieve;
+    zero : constant DoblDobl_Complex_Numbers.Complex_Number
+         := DoblDobl_Complex_Numbers.Create(integer32(0));
+
+  begin
+    if not Is_Null(sols)
+     then Set_Continuation_Parameter(sols,zero);
+    end if;
+    return 0;
+  end Job876;
+
+  function Job877 return integer32 is -- set t = 0 for quaddobl solutions
+
+    use QuadDobl_Complex_Solutions;
+    sols : Solution_List := QuadDobl_Solutions_Container.Retrieve;
+    zero : constant QuadDobl_Complex_Numbers.Complex_Number
+         := QuadDobl_Complex_Numbers.Create(integer32(0));
+
+  begin
+    if not Is_Null(sols)
+     then Set_Continuation_Parameter(sols,zero);
+    end if;
+    return 0;
+  end Job877;
+
+  function Job894 return integer32 is -- 1-homogeneous standard solutions
+
+    sols : Standard_Complex_Solutions.Solution_List
+         := Standard_Solutions_Container.Retrieve;
+
+  begin
+    if not Standard_Complex_Solutions.Is_Null(sols)
+     then Projective_Transformations.Projective_Transformation(sols);
+    end if;
+    return 0;
+  end Job894;
+
+  function Job895 return integer32 is -- 1-homogeneous dobldobl solutions
+
+    sols : DoblDobl_Complex_Solutions.Solution_List
+         := DoblDobl_Solutions_Container.Retrieve;
+
+  begin
+    if not DoblDobl_Complex_Solutions.Is_Null(sols)
+     then Projective_Transformations.Projective_Transformation(sols);
+    end if;
+    return 0;
+  end Job895;
+
+  function Job896 return integer32 is -- 1-homogeneous quaddobl solutions
+
+    sols : QuadDobl_Complex_Solutions.Solution_List
+         := QuadDobl_Solutions_Container.Retrieve;
+
+  begin
+    if not QuadDobl_Complex_Solutions.Is_Null(sols)
+     then Projective_Transformations.Projective_Transformation(sols);
+    end if;
+    return 0;
+  end Job896;
+
+  function Job910 return integer32 is -- m-homogeneous standard solutions
+
+    v_a : constant C_Integer_Array
+        := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
+    m : constant natural32 := natural32(v_a(v_a'first));
+    sols : Standard_Complex_Solutions.Solution_List
+         := Standard_Solutions_Container.Retrieve;
+
+  begin
+    if not Standard_Complex_Solutions.Is_Null(sols)
+     then Multi_Projective_Transformations.Add_Ones(sols,m);
+    end if;
+    return 0;
+  end Job910;
+
+  function Job911 return integer32 is -- m-homogeneous dobldobl solutions
+
+    v_a : constant C_Integer_Array
+        := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
+    m : constant natural32 := natural32(v_a(v_a'first));
+    sols : DoblDobl_Complex_Solutions.Solution_List
+         := DoblDobl_Solutions_Container.Retrieve;
+
+  begin
+    if not DoblDobl_Complex_Solutions.Is_Null(sols)
+     then Multi_Projective_Transformations.Add_Ones(sols,m);
+    end if;
+    return 0;
+  end Job911;
+
+  function Job912 return integer32 is -- m-homogeneous quaddobl solutions
+
+    v_a : constant C_Integer_Array
+        := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
+    m : constant natural32 := natural32(v_a(v_a'first));
+    sols : QuadDobl_Complex_Solutions.Solution_List
+         := QuadDobl_Solutions_Container.Retrieve;
+
+  begin
+    if not QuadDobl_Complex_Solutions.Is_Null(sols)
+     then Multi_Projective_Transformations.Add_Ones(sols,m);
+    end if;
+    return 0;
+  end Job912;
+
+  function Job898 return integer32 is -- double affine transformations
+
+    sols : Standard_Complex_Solutions.Solution_List
+         := Standard_Solutions_Container.Retrieve;
+
+  begin
+    if not Standard_Complex_Solutions.Is_Null(sols)
+     then Projective_Transformations.Affine_Transformation(sols);
+    end if;
+    return 0;
+  end Job898;
+
+  function Job899 return integer32 is -- dobldobl affine transformations
+
+    sols : DoblDobl_Complex_Solutions.Solution_List
+         := DoblDobl_Solutions_Container.Retrieve;
+
+  begin
+    if not DoblDobl_Complex_Solutions.Is_Null(sols)
+     then Projective_Transformations.Affine_Transformation(sols);
+    end if;
+    return 0;
+  end Job899;
+
+  function Job900 return integer32 is -- quaddobl affine transformations
+
+    sols : QuadDobl_Complex_Solutions.Solution_List
+         := QuadDobl_Solutions_Container.Retrieve;
+
+  begin
+    if not QuadDobl_Complex_Solutions.Is_Null(sols)
+     then Projective_Transformations.Affine_Transformation(sols);
+    end if;
+    return 0;
+  end Job900;
+
+  function Job913 return integer32 is -- standard m-hom to affine
+
+    v_a : constant C_Integer_Array
+        := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(2));
+    nvr : constant natural32 := natural32(v_a(v_a'first));
+    mhom : constant natural32 := natural32(v_a(v_a'first+1));
+    idz : Standard_Natural_Vectors.Vector(1..integer32(nvr));
+    sols : Standard_Complex_Solutions.Solution_List
+         := Standard_Solutions_Container.Retrieve;
+
+  begin
+    Assign(nvr,b,idz);
+    if not Standard_Complex_Solutions.Is_Null(sols)
+     then Multi_Projective_Transformations.Make_Affine(sols,mhom,idz);
+    end if;
+    return 0;
+  end Job913;
+
+  function Job914 return integer32 is -- dobldobl m-hom to affine
+
+    v_a : constant C_Integer_Array
+        := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(2));
+    nvr : constant natural32 := natural32(v_a(v_a'first));
+    mhom : constant natural32 := natural32(v_a(v_a'first+1));
+    idz : Standard_Natural_Vectors.Vector(1..integer32(nvr));
+    sols : DoblDobl_Complex_Solutions.Solution_List
+         := DoblDobl_Solutions_Container.Retrieve;
+
+  begin
+    Assign(nvr,b,idz);
+    if not DoblDobl_Complex_Solutions.Is_Null(sols)
+     then Multi_Projective_Transformations.Make_Affine(sols,mhom,idz);
+    end if;
+    return 0;
+  end Job914;
+
+  function Job915 return integer32 is -- quaddobl m-hom to affine
+
+    v_a : constant C_Integer_Array
+        := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(2));
+    nvr : constant natural32 := natural32(v_a(v_a'first));
+    mhom : constant natural32 := natural32(v_a(v_a'first+1));
+    idz : Standard_Natural_Vectors.Vector(1..integer32(nvr));
+    sols : QuadDobl_Complex_Solutions.Solution_List
+         := QuadDobl_Solutions_Container.Retrieve;
+
+  begin
+    Assign(nvr,b,idz);
+    if not QuadDobl_Complex_Solutions.Is_Null(sols)
+     then Multi_Projective_Transformations.Make_Affine(sols,mhom,idz);
+    end if;
+    return 0;
+  end Job915;
 
   function Handle_Jobs return integer32 is
   begin
@@ -1734,6 +2067,28 @@ function use_solcon ( job : integer32;
       when 545 => return Job545; -- read double double system and solutions
       when 546 => return Job546; -- read quad double system and solutions
       when 547 => return Job547; -- read multiprecision system and solutions
+     -- setting value of continuation parameter of the solutions to zero
+      when 875 => return Job875; -- for standard solutions, set t = 0
+      when 876 => return Job876; -- for dobldobl solutions, set t = 0
+      when 877 => return Job877; -- for quaddobl solutions, set t = 0
+     -- add one to each solution in 1-homogeneous coordinate transformation
+      when 894 => return Job894; -- 1-homogeneous standard solutions
+      when 895 => return Job895; -- 1-homogeneous dobldobl solutions
+      when 896 => return Job896; -- 1-homogeneous quaddobl solutions
+     -- add ones to each solution in m-homogeneous coordinate transformation
+      when 910 => return Job910; -- m-homogeneous standard solutions
+      when 911 => return Job911; -- m-homogeneous dobldobl solutions
+      when 912 => return Job912; -- m-homogeneous quaddobl solutions
+     -- affine transformations of the solutions
+      when 898 => return Job898; -- double solutions to affine
+      when 899 => return Job899; -- double double solutions to affine
+      when 900 => return Job900; -- quad double solutions to affine
+      when 913 => return Job913; -- double m-hom sols to affine
+      when 914 => return Job914; -- double double m-hom sols to affine
+      when 915 => return Job915; -- quad double m-hom sols to affine
+      when 916 => return Job916; -- read standard sols, given file name
+      when 917 => return Job917; -- read standard sols, given file name
+      when 918 => return Job918; -- read standard sols, given file name
       when others => put_line("invalid operation"); return 1;
     end case;
   end Handle_Jobs;

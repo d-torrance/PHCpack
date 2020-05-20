@@ -14,16 +14,19 @@ from distutils.sysconfig import get_python_lib
 setup(
     name = 'PHCpy' ,
     author = 'Jan Verschelde' ,
-    author_email = 'jan@math.uic.edu' ,
+    author_email = 'janv@uic.edu' ,
     description = 'a package for Polynomial Homotopy Continuation' ,
     url = 'https://github.com/janverschelde/PHCpack' ,
-    version = '0.4.3' ,
+    version = '1.0.3' ,
     packages = ['phcpy'] ,
-    py_modules = ['phcpy/interface', 'phcpy/solver', 'phcpy/solutions', \
-        'phcpy/trackers', 'phcpy/sweepers', 'phcpy/tuning', 'phcpy/tropisms', \
-        'phcpy/sets', 'phcpy/maps', 'phcpy/schubert' , 'phcpy/polytopes', \
-        'phcpy/phcwulf', 'phcpy/examples', 'phcpy/families' ] ,
-    license = 'GNU GENERAL PUBLIC LICENSE version 2 or higher' ,
+    py_modules = ['phcpy/interface', 'phcpy/solver', \
+        'phcpy/solutions', 'phcpy/polynomials', \
+        'phcpy/trackers', 'phcpy/sweepers', 'phcpy/tuning', \
+        'phcpy/sets', 'phcpy/cascades', 'phcpy/factor', 'phcpy/diagonal', \
+        'phcpy/polytopes', 'phcpy/tropisms', 'phcpy/maps', 'phcpy/series', \
+        'phcpy/curves', 'phcpy/schubert', 'phcpy/examples', \
+        'phcpy/families', 'phcpy/dashboard', 'phcpy/server' ] ,
+    license = 'GNU GENERAL PUBLIC LICENSE version 3' ,
     data_files = [(get_python_lib()+'/phcpy', ['phcpy/phcpy2c2.so'])] ,
     platforms = ['linux2'] ,
     long_description=open('README.txt').read()

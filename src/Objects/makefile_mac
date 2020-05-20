@@ -1,17 +1,41 @@
-# This makefile starts off with the general directory structure
-# of the library of PHCpack, then comes the MPI set up, followed
-# by a listing of all the targets, grouped by library.
+# The beginning of this makefile defines the names of the locations
+# of the Python development headers for phcpy, followed by the home
+# of MPI (message passing), and the QD library (with its GPU version).
+# The next set of names defines by this makefile refers to the
+# general directory structure of the library of PHCpack.
+# The targets are then listed, grouped by each directory.
 
 # This makefile is specific for Mac OS X, mainly because of the
 # Python bindings and the use of MPI.
 
 PYTHON=/Library/Frameworks/Python.framework/Versions/2.7/include/python2.7
-PYTHON3=/Library/Frameworks/Python.framework/Versions/3.5/include/python3.5m
-PYTHON3lib=/Library/Frameworks/Python.framework/Versions/3.5/lib
+# PYTHON=/usr/include/python2.7
+PYTHON37=/Library/Frameworks/Python.framework/Versions/3.7/include/python3.7m
+PYTHON37lib=/Library/Frameworks/Python.framework/Versions/3.7/lib
+PYTHON36=/Library/Frameworks/Python.framework/Versions/3.6/include/python3.6m
+PYTHON36lib=/Library/Frameworks/Python.framework/Versions/3.6/lib
+PYTHON35=/Library/Frameworks/Python.framework/Versions/3.5/include/python3.5m
+PYTHON35lib=/Library/Frameworks/Python.framework/Versions/3.5/lib
 MPI_HOME=/usr/local
 
-QD_ROOT=/usr/local/qd-2.3.14
+# which gcc to use
+gcc=/usr/bin/gcc
+# which g++ to use
+gpp=/usr/bin/g++
+# gpp=g++
+# gpp=/usr/bin/clang++
+
+# To extend sage on Mac OS X with python, we must link with the python
+# of the Sage distribution, which is defined here:
+
+SAGEPYTHONLIB=/Users/jan/sage-8.5/local/lib
+
+# The location of the QD library
+
+QD_ROOT=/usr/local/qd-2.3.17
 QD_LIB=/usr/local/lib
+
+# Definitions of the PHCpack specific names start here:
 
 PHCLib=../Lib
 PHCAda=../Ada
@@ -24,6 +48,7 @@ INCLULIBS=-I$(PHCAda)/System -I$(PHCAda)/System/Unix_Timer \
  -I$(PHCAda)/Math_Lib/Divisors -I$(PHCAda)/Math_Lib/Reduction \
  -I$(PHCAda)/Math_Lib/Polynomials -I$(PHCAda)/Math_Lib/Functions \
  -I$(PHCAda)/Math_Lib/Supports -I$(PHCAda)/Math_Lib/Circuits \
+ -I$(PHCAda)/Math_Lib/Series -I$(PHCAda)/Math_Lib/AD \
  -I$(PHCAda)/Deformations/Solutions -I$(PHCAda)/Deformations/Homotopy \
  -I$(PHCAda)/Deformations/Newton -I$(PHCAda)/Deformations/Curves \
  -I$(PHCAda)/Deformations/End_Games -I$(PHCAda)/Deformations/Sweep \
@@ -31,7 +56,8 @@ INCLULIBS=-I$(PHCAda)/System -I$(PHCAda)/System/Unix_Timer \
  -I$(PHCAda)/Root_Counts/Product -I$(PHCAda)/Root_Counts/Binomials \
  -I$(PHCAda)/Root_Counts/Implift -I$(PHCAda)/Root_Counts/Stalift \
  -I$(PHCAda)/Root_Counts/Dynlift -I$(PHCAda)/Root_Counts/Symmetry \
- -I$(PHCAda)/Root_Counts/MixedVol -I$(PHCAda)/Root_Counts/Puiseux \
+ -I$(PHCAda)/Root_Counts/MixedVol -I$(PHCAda)/Root_Counts/DEMiCs \
+ -I$(PHCAda)/Root_Counts/Puiseux \
  -I$(PHCAda)/Schubert/SAGBI -I$(PHCAda)/Schubert/Pieri \
  -I$(PHCAda)/Schubert/Induction \
  -I$(PHCAda)/Components/Samplers -I$(PHCAda)/Components/Interpolators \
@@ -40,31 +66,69 @@ INCLULIBS=-I$(PHCAda)/System -I$(PHCAda)/System/Unix_Timer \
  -I$(PHCAda)/CtoPHC/Funky -I$(PHCAda)/CtoPHC/State -I$(MPILib) \
  -I$(PHCAda)/PHCtoC -I$(PHCAda)/Tasking -I$(PHCAda)/Main
 # flags with full optimization
-GNATOPTFLAGS=-gnatv -O3 -gnatp -gnatf --GNATBIND="gnatbind -static"
+# GNATFLAGS=-gnatv -O3 -gnatp -gnatf
+# GNATOPTFLAGS=-gnatv -O3 -gnatp -gnatf --GNATBIND="gnatbind -static"
 # flags to turn on all warnings and validity checks
-# GNATOPTFLAGS=-gnatv -gnatwa -gnatVa
 GNATNOPFLAGS=-gnatv -gnatwa -gnatVa
+GNATOPTFLAGS=-gnatv -gnatwa -gnatVa
+GNATFLAGS=-gnatv -gnatwa -gnatVa
 # GNATFLAGS=-gnatv --GNATBIND="gnatbind -static"
 
 COFLAGS = -O2
 
-# the main executable 
-
-phc: lib.a feedback.o get_clock.o get_clocks_per_sec.o
-	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) pieri_solver.adb
-	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) dispatch.adb
-	gnatmake -o $(BIN)/phc $(INCLULIBS) $(GNATOPTFLAGS) dispatch.adb \
-                 -largs lib.a pieri_solver.o feedback.o \
-                        get_clock.o get_clocks_per_sec.o -lm
-
 # Very likely the value for MPIR_HOME needs adjusting :
 
-MCC = /usr/bin/gcc
+MCC=/usr/bin/gcc
+# gpp=/usr/bin/g++
+# gpp=g++
 
 CC          = $(MPI_HOME)/bin/mpicc
 CLINKER     = $(CC)
 CCC         = $(MPI_HOME)/bin/mpiCC
 CCLINKER    = $(CCC)
+
+# the main executable 
+
+phc: lib.a parameter.o lib2path.o feedback.o get_clock.o get_clocks_per_sec.o \
+     inputData.o outputData.o iTest.o fTest.o reltab.o \
+     simplex4phc.o mvc4phc.o demicsrun4phc.o corecount.o
+	$(gpp) -O2 -Dcompilewgpp=1 -c $(PHCLib)/syscon.c
+	$(gpp) -O2 -Dcompilewgpp=1 -c $(PHCLib)/solcon.c
+	$(gpp) -O2 -Dcompilewgpp=1 -c $(PHCLib)/phcpack.c
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) pieri_solver.adb
+	gnatmake -c $(INCLULIBS) -I$(PHCAda)/PHCtoC/Main_full \
+                    $(GNATOPTFLAGS) phctop.adb
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
+	gnatbind phctop use_c2phc pieri_solver
+	gnatlink phctop syscon.o solcon.o phcpack.o feedback.o \
+                 parameter.o lib2path.o corecount.o \
+                 inputData.o outputData.o iTest.o fTest.o reltab.o \
+                 simplex4phc.o mvc4phc.o demicsrun4phc.o \
+                 lib.a $(QD_LIB)/libqd.a \
+                 /usr/lib/libc++.dylib /usr/lib/libstdc++.dylib \
+                 get_clock.o get_clocks_per_sec.o \
+                 -Wl,-stack_size -Wl,0x10000000 -Wl,-no_compact_unwind \
+              -o $(BIN)/phc -lm --LINK=$(gpp)
+
+phc_noqd: lib.a feedback.o get_clock.o get_clocks_per_sec.o \
+     inputData.o outputData.o iTest.o fTest.o reltab.o parameter.o \
+     simplex4phc.o mvc4phc.o demicsrun4phc.o corecount.o lib2path_d.o
+	$(gpp) -O2 -Dcompilewgpp=1 -c $(PHCLib)/syscon.c
+	$(gpp) -O2 -Dcompilewgpp=1 -c $(PHCLib)/solcon.c
+	$(gpp) -O2 -Dcompilewgpp=1 -c $(PHCLib)/phcpack.c
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) pieri_solver.adb
+	gnatmake -c $(INCLULIBS) -I$(PHCAda)/PHCtoC/Main_noqd \
+                    $(GNATOPTFLAGS) phctop.adb
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
+	gnatbind phctop use_c2phc pieri_solver
+	gnatlink phctop syscon.o solcon.o phcpack.o feedback.o \
+                 corecount.o parameter.o lib2path_d.o \
+                 inputData.o outputData.o iTest.o fTest.o reltab.o \
+                 simplex4phc.o mvc4phc.o demicsrun4phc.o lib.a \
+                 /usr/lib/libc++.dylib /usr/lib/libstdc++.dylib \
+                 get_clock.o get_clocks_per_sec.o \
+                 -Wl,-stack_size -Wl,0x10000000 -Wl,-no_compact_unwind \
+              -o $(BIN)/phc -lm --LINK=$(gpp)
 
 # Test program to see if compiler works, "hello world" :
 
@@ -86,10 +150,10 @@ ts_timer:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_timer.adb -o $(BIN)/ts_timer
 
 get_clock.o:
-	gcc -c $(PHCAda)/System/Basic_Timer/get_clock.c
+	$(gcc) -c $(PHCAda)/System/Basic_Timer/get_clock.c
 
 get_clocks_per_sec.o:
-	gcc -c $(PHCAda)/System/Basic_Timer/get_clocks_per_sec.c
+	$(gcc) -c $(PHCAda)/System/Basic_Timer/get_clocks_per_sec.c
 
 ts_ctimer: get_clock.o get_clocks_per_sec.o
 	gnatmake -o $(BIN)/ts_ctimer $(INCLULIBS) ts_ctimer.adb \
@@ -181,6 +245,9 @@ ts_mpcst:
 
 ts_numbio:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_numbio.adb -o $(BIN)/ts_numbio
+
+ts_isnan:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_isnan.adb -o $(BIN)/ts_isnan
 
 # Test programs for QD :
 
@@ -384,6 +451,10 @@ ts_nbrvar:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_nbrvar.adb \
               -o $(BIN)/ts_nbrvar
 
+ts_hessian:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_hessian.adb \
+              -o $(BIN)/ts_hessian
+
 # Test programs for Math_Lib/Functions :
 
 ts_evaline:
@@ -441,6 +512,33 @@ ts_vmpdiff:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_vmpdiff.adb \
               -o $(BIN)/ts_vmpdiff
 
+ts_speelser:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_speelser.adb \
+              -o $(BIN)/ts_speelser
+
+ts_speelcnv:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_speelcnv.adb \
+              -o $(BIN)/ts_speelcnv
+
+ts_fabry:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_fabry.adb -o $(BIN)/ts_fabry
+
+ts_evalcnv:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_evalcnv.adb \
+              -o $(BIN)/ts_evalcnv
+
+ts_hesscnv:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_hesscnv.adb \
+              -o $(BIN)/ts_hesscnv
+
+ts_jacocnv:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_jacocnv.adb \
+              -o $(BIN)/ts_jacocnv
+
+ts_shiftcnv:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_shiftcnv.adb \
+              -o $(BIN)/ts_shiftcnv
+
 # Test programs for Math_Lib/Supports :
 
 ts_basex:
@@ -463,21 +561,153 @@ ts_lstvec:
 
 ts_fvector:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_fvector.adb \
-                 -o $(BIN)/ts_fvector
+              -o $(BIN)/ts_fvector
 
 ts_giftwrap:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_giftwrap.adb \
-                 -o $(BIN)/ts_giftwrap
+              -o $(BIN)/ts_giftwrap
 
 ts_giftwcon:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_giftwcon.adb \
-                 -o $(BIN)/ts_giftwcon
+              -o $(BIN)/ts_giftwcon
+
+# Test programs for the Math_Lib/Series library :
+
+ts_pstrunc:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_pstrunc.adb \
+              -o $(BIN)/ts_pstrunc
+
+ts_bincff:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_bincff.adb \
+              -o $(BIN)/ts_bincff
+
+ts_series:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_series.adb \
+              -o $(BIN)/ts_series
+
+ts_series2:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_series2.adb \
+              -o $(BIN)/ts_series2
+
+ts_cseries:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_cseries.adb \
+              -o $(BIN)/ts_cseries
+
+ts_servec:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_servec.adb \
+              -o $(BIN)/ts_servec
+
+ts_servec2:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_servec2.adb \
+              -o $(BIN)/ts_servec2
+
+ts_cservec:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_cservec.adb \
+              -o $(BIN)/ts_cservec
+
+ts_sermat:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_sermat.adb \
+              -o $(BIN)/ts_sermat
+
+ts_sermat2:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_sermat2.adb \
+              -o $(BIN)/ts_sermat2
+
+ts_csermat:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_csermat.adb \
+              -o $(BIN)/ts_csermat
+
+ts_seritp:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_seritp.adb \
+              -o $(BIN)/ts_seritp
+
+ts_seritp2:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_seritp2.adb \
+              -o $(BIN)/ts_seritp2
+
+ts_cseritp:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_cseritp.adb \
+              -o $(BIN)/ts_cseritp
+
+ts_sersin:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_sersin.adb \
+              -o $(BIN)/ts_sersin
+
+ts_sersin2:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_sersin2.adb \
+              -o $(BIN)/ts_sersin2
+
+ts_csersin:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_csersin.adb \
+              -o $(BIN)/ts_csersin
+
+ts_serlin:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_serlin.adb \
+              -o $(BIN)/ts_serlin
+
+ts_serlin2:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_serlin2.adb \
+              -o $(BIN)/ts_serlin2
+
+ts_cserlin:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_cserlin.adb \
+              -o $(BIN)/ts_cserlin
+
+ts_cserlin2:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_cserlin2.adb \
+              -o $(BIN)/ts_cserlin2
+
+ts_serinv:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_serinv.adb \
+              -o $(BIN)/ts_serinv
+
+ts_cserinv:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_cserinv.adb \
+              -o $(BIN)/ts_cserinv
+
+ts_serpol:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_serpol.adb \
+              -o $(BIN)/ts_serpol
+
+ts_cserpol:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_cserpol.adb \
+              -o $(BIN)/ts_cserpol
+
+ts_sersys:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_sersys.adb \
+              -o $(BIN)/ts_sersys
+
+ts_csersys:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_csersys.adb \
+              -o $(BIN)/ts_csersys
+
+ts_sercffpol:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_sercffpol.adb \
+              -o $(BIN)/ts_sercffpol
+
+# Test programs for the Math_Lib/AD library :
+
+ts_monom:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_monom.adb \
+              -o $(BIN)/ts_monom
+
+ts_monvec:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_monvec.adb \
+              -o $(BIN)/ts_monvec
+
+ts_polvec:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_polvec.adb \
+              -o $(BIN)/ts_polvec
+
+ts_sys2vec:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_sys2vec.adb \
+              -o $(BIN)/ts_sys2vec
 
 # Test programs for the Deformations/Solutions library :
 
 ts_solfilt:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_solfilt.adb \
-                 -o $(BIN)/ts_solfilt
+              -o $(BIN)/ts_solfilt
 
 ts_sols:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_sols.adb -o $(BIN)/ts_sols
@@ -530,6 +760,13 @@ ts_ptlists:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_ptlists.adb \
               -o $(BIN)/ts_ptlists
 
+ts_trasols_io:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_trasols_io.adb \
+              -o $(BIN)/ts_trasols_io
+
+ts_mixres:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_mixres.adb -o $(BIN)/ts_mixres
+
 # Test programs for the Deformations/Homotopy library :
 
 ts_drivscal:
@@ -566,6 +803,18 @@ ts_evalhomt:
 
 ts_vmphom:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_vmphom.adb -o $(BIN)/ts_vmphom
+
+ts_scalplane:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_scalplane.adb \
+              -o $(BIN)/ts_scalplane
+
+ts_multproj:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_multproj.adb \
+              -o $(BIN)/ts_multproj
+
+ts_homcnv:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_homcnv.adb \
+              -o $(BIN)/ts_homcnv
 
 # Test programs for the Deformations/Newton library :
 
@@ -641,6 +890,82 @@ ts_extrapol:
 ts_extrapts:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_extrapts.adb \
                  -o $(BIN)/ts_extrapts
+
+ts_sernew:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_sernew.adb \
+                 -o $(BIN)/ts_sernew
+
+ts_sersol:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_sersol.adb \
+                 -o $(BIN)/ts_sersol
+
+ts_serhom:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_serhom.adb \
+                 -o $(BIN)/ts_serhom
+
+ts_serpred:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_serpred.adb \
+                 -o $(BIN)/ts_serpred
+
+ts_serpath:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_serpath.adb \
+                 -o $(BIN)/ts_serpath
+
+ts_serpade:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_serpade.adb \
+                 -o $(BIN)/ts_serpade
+
+ts_padepred:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_padepred.adb \
+                 -o $(BIN)/ts_padepred
+
+ts_padepcnv:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_padepcnv.adb \
+                 -o $(BIN)/ts_padepcnv
+
+ts_jacrabin:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_jacrabin.adb \
+                 -o $(BIN)/ts_jacrabin
+
+ts_nxtpadsol:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_nxtpadsol.adb \
+                 -o $(BIN)/ts_nxtpadsol
+
+ts_hesscrit:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_hesscrit.adb \
+                 -o $(BIN)/ts_hesscrit
+
+ts_hesspred:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_hesspred.adb \
+                 -o $(BIN)/ts_hesspred
+
+ts_hesspcnv:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_hesspcnv.adb \
+                 -o $(BIN)/ts_hesspcnv
+
+ts_predstep:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_predstep.adb \
+                 -o $(BIN)/ts_predstep
+
+ts_sernewcnv:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_sernewcnv.adb \
+                 -o $(BIN)/ts_sernewcnv
+
+ts_ratapp:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_ratapp.adb \
+                 -o $(BIN)/ts_ratapp
+
+ts_corcnv:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_corcnv.adb \
+                 -o $(BIN)/ts_corcnv
+
+ts_pcscnv:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_pcscnv.adb \
+                 -o $(BIN)/ts_pcscnv
+
+ts_scalecnv:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_scalecnv.adb \
+                 -o $(BIN)/ts_scalecnv
 
 # Test programs for the Deformations/End_Games library :
 
@@ -741,6 +1066,10 @@ ts_strset:
 ts_permstar:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_permstar.adb \
               -o $(BIN)/ts_permstar
+
+ts_pivsel:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_pivsel.adb \
+              -o $(BIN)/ts_pivsel
 
 # Test programs in the Root_Counts/Binomials library :
 
@@ -858,6 +1187,22 @@ ts_balance:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_balance.adb \
               -o $(BIN)/ts_balance
 
+ts_userlift:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_userlift.adb \
+              -o $(BIN)/ts_userlift
+
+ts_demics: inputData.o outputData.o iTest.o fTest.o simplex4phc.o \
+           reltab.o mvc4phc.o demicsrun4phc.o
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) ts_demics.adb
+	gnatbind ts_demics use_c2phc
+	gnatlink ts_demics inputData.o outputData.o iTest.o fTest.o \
+                 simplex4phc.o reltab.o mvc4phc.o demicsrun4phc.o \
+                 -o $(BIN)/ts_demics \
+                 /usr/lib/libc++.dylib \
+                 /usr/lib/libstdc++.dylib \
+                 --LINK=g++
+
 # Test programs for the Root_Counts/Dynlift library :
 
 ts_dyntri:
@@ -889,15 +1234,15 @@ convsub:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) convsub.adb -o $(BIN)/convsub
 
 ts_mv2c:
-	gcc -c $(PHCAda)/Root_Counts/MixedVol/mv.c
-	gcc -c $(PHCAda)/Root_Counts/MixedVol/cell_stack.c
-	gcc -c $(PHCAda)/Root_Counts/MixedVol/form_lp.c 
-	gcc -c $(PHCAda)/Root_Counts/MixedVol/index_tree_lp.c 
-	gcc -c $(PHCAda)/Root_Counts/MixedVol/zero_index_tree.c
-	gcc -c $(PHCAda)/Root_Counts/MixedVol/one_level_lp.c
-	gcc -c $(PHCAda)/Root_Counts/MixedVol/mixed_volume.c
-	gcc -c $(PHCAda)/Root_Counts/MixedVol/relation_table.c
-	gcc -c $(PHCAda)/Root_Counts/MixedVol/prepare_for_mv.c
+	$(gcc) -c $(PHCAda)/Root_Counts/MixedVol/mv.c
+	$(gcc) -c $(PHCAda)/Root_Counts/MixedVol/cell_stack.c
+	$(gcc) -c $(PHCAda)/Root_Counts/MixedVol/form_lp.c 
+	$(gcc) -c $(PHCAda)/Root_Counts/MixedVol/index_tree_lp.c 
+	$(gcc) -c $(PHCAda)/Root_Counts/MixedVol/zero_index_tree.c
+	$(gcc) -c $(PHCAda)/Root_Counts/MixedVol/one_level_lp.c
+	$(gcc) -c $(PHCAda)/Root_Counts/MixedVol/mixed_volume.c
+	$(gcc) -c $(PHCAda)/Root_Counts/MixedVol/relation_table.c
+	$(gcc) -c $(PHCAda)/Root_Counts/MixedVol/prepare_for_mv.c
 	gnatmake -o $(BIN)/ts_mv2c $(INCLULIBS) $(GNATOPTFLAGS) ts_mv2c.adb \
                  -largs mv.o cell_stack.o form_lp.o index_tree_lp.o \
                         zero_index_tree.o one_level_lp.o mixed_volume.o \
@@ -909,11 +1254,106 @@ ts_mv:
 ts_mva:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_mva.adb -o $(BIN)/ts_mva
 
+# Test programs for the Root_Counts/DEMiCs library :
+
+ts_calldemics:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_calldemics.adb \
+              -o $(BIN)/ts_calldemics
+
+DEMiCs_CFLAGS = -O3 -DNDEBUG
+
+inputData.o:
+	$(gpp) $(DEMiCs_CFLAGS) -c $(PHCAda)/Root_Counts/DEMiCs/inputData.cpp
+
+iTest.o:
+	$(gpp) $(DEMiCs_CFLAGS) -c $(PHCAda)/Root_Counts/DEMiCs/iTest.cpp
+
+fTest.o:
+	$(gpp) $(DEMiCs_CFLAGS) -c $(PHCAda)/Root_Counts/DEMiCs/fTest.cpp
+
+simplex.o:
+	$(gpp) $(DEMiCs_CFLAGS) -c $(PHCAda)/Root_Counts/DEMiCs/simplex.cpp
+
+reltab.o:
+	$(gpp) $(DEMiCs_CFLAGS) -c $(PHCAda)/Root_Counts/DEMiCs/reltab.cpp
+
+mvc.o:
+	$(gpp) $(DEMiCs_CFLAGS) -c $(PHCAda)/Root_Counts/DEMiCs/mvc.cpp
+
+main.o:
+	$(gpp) $(DEMiCs_CFLAGS) -c $(PHCAda)/Root_Counts/DEMiCs/main.cpp
+
+demics_objects = inputData.o iTest.o fTest.o simplex.o reltab.o mvc.o main.o
+
+demics: $(demics_objects)
+	$(gpp) -o $(BIN)/demics $(DEMiCs_CFLAGS) $(demics_objects) -lm
+
+ts_inputData:
+	$(gpp) $(DEMiCs_CFLAGS) -c \
+               $(PHCAda)/Root_Counts/DEMiCs/inputData.cpp
+	$(gpp) $(DEMiCs_CFLAGS) -c \
+               $(PHCAda)/Root_Counts/DEMiCs/ts_inputData.cpp
+	$(gpp) -o $(BIN)/ts_inputData $(DEMiCs_CFLAGS) ts_inputData.o \
+                  inputData.o -lm
+
+ts_outdata:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_outdata.adb \
+                 -o $(BIN)/ts_outdata
+
+ts_outputData:
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
+	$(gpp) -O2 -Dcompilewgpp=1 \
+               -c $(PHCAda)/Root_Counts/DEMiCs/outputData.cpp
+	$(gpp) -O2 -Dcompilewgpp=1 \
+	       -c $(PHCAda)/Root_Counts/DEMiCs/ts_outputData.cpp
+	gnatbind -n use_c2phc
+	gnatlink -C use_c2phc ts_outputData.o outputData.o \
+                 -o $(BIN)/ts_outputData \
+                 /usr/lib/libc++.dylib \
+                 /usr/lib/libstdc++.dylib \
+                 -lm --LINK=g++
+
+outputData.o:
+	$(gpp) -O2 -Dcompilewgpp=1 \
+               -c $(PHCAda)/Root_Counts/DEMiCs/outputData.cpp
+
+simplex4phc.o:
+	$(gpp) $(DEMiCs_CFLAGS) -Dcompile4phc=1 -Dcompilewgpp=1 \
+            -c $(PHCAda)/Root_Counts/DEMiCs/simplex.cpp -o simplex4phc.o
+
+mvc4phc.o:
+	$(gpp) $(DEMiCs_CFLAGS) -Dcompile4phc=1 -Dcompilewgpp=1 \
+            -c $(PHCAda)/Root_Counts/DEMiCs/mvc.cpp -o mvc4phc.o
+
+demicsrun4phc.o:
+	$(gpp) $(DEMiCs_CFLAGS) -Dcompile4phc=1 -Dcompilewgpp=1 \
+            -c $(PHCAda)/Root_Counts/DEMiCs/demicsrun.cpp -o demicsrun4phc.o
+
+demicsrun.o:
+	$(gpp) $(DEMiCs_CFLAGS) -c $(PHCAda)/Root_Counts/DEMiCs/demicsrun.cpp
+
+ts_demicsrun: inputData.o outputData.o iTest.o fTest.o simplex4phc.o \
+              reltab.o mvc4phc.o demicsrun4phc.o
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) ts_demicsrun.adb \
+                 -o ts_demicsrun.o
+	gnatbind ts_demicsrun use_c2phc
+	gnatlink ts_demicsrun inputData.o outputData.o iTest.o fTest.o \
+                 simplex4phc.o reltab.o mvc4phc.o demicsrun4phc.o \
+                 -o $(BIN)/ts_demicsrun \
+                 /usr/lib/libc++.dylib \
+                 /usr/lib/libstdc++.dylib \
+                 --LINK=g++
+
 # Test programs for the Root_Counts/Puiseux library :
 
 ts_degcurve:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_degcurve.adb \
                  -o $(BIN)/ts_degcurve
+
+ts_puiseux:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_puiseux.adb \
+                 -o $(BIN)/ts_puiseux
 
 # Test programs for SAGBI library in numerical Schubert calculus :
 
@@ -1169,6 +1609,9 @@ ts_hypfac:
 ts_monfac:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_monfac.adb -o $(BIN)/ts_monfac
 
+ts_serwit:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_serwit.adb -o $(BIN)/ts_serwit
+
 # Test programs in the Components/Decomposition library :
 
 ts_irdeco:
@@ -1213,6 +1656,10 @@ ts_fillit:
 
 ts_jmpdia:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_jmpdia.adb -o $(BIN)/ts_jmpdia
+
+ts_witsols:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_witsols.adb \
+              -o $(BIN)/ts_witsols
 
 # Test programs in the Components/Solver library :
 
@@ -1280,7 +1727,7 @@ ts_arrays:
 
 pass_poly:
 	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) print_poly.adb
-	gcc -c $(PHCAda)/CtoPHC/Funky/pass_poly.c
+	$(gcc) -c $(PHCAda)/CtoPHC/Funky/pass_poly.c
 	gnatbind -n print_poly
 	gnatlink -C print_poly pass_poly.o -o $(BIN)/pass_poly
 
@@ -1289,42 +1736,42 @@ ts_cosup:
 
 ts_cosupoly:
 	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) cosupoly.adb
-	gcc -c $(PHCAda)/CtoPHC/Funky/ts_cosupoly.c
+	$(gcc) -c $(PHCAda)/CtoPHC/Funky/ts_cosupoly.c
 	gnatbind -n cosupoly
 	gnatlink -C cosupoly ts_cosupoly.o -o $(BIN)/ts_cosupoly
 
 ts_cosupsys:
 	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) cosupsys.adb
-	gcc -c $(PHCAda)/CtoPHC/Funky/ts_cosupsys.c
+	$(gcc) -c $(PHCAda)/CtoPHC/Funky/ts_cosupsys.c
 	gnatbind -n cosupsys
 	gnatlink -C cosupsys ts_cosupsys.o -o $(BIN)/ts_cosupsys
 
 cosupoly_to_c.o:
-	gcc -c $(PHCAda)/CtoPHC/Funky/cosupoly_to_c.c
+	$(gcc) -c $(PHCAda)/CtoPHC/Funky/cosupoly_to_c.c
 
 cosupsys_to_c.o:
-	gcc -c $(PHCAda)/CtoPHC/Funky/cosupsys_to_c.c
+	$(gcc) -c $(PHCAda)/CtoPHC/Funky/cosupsys_to_c.c
 
 ts_cosuptoc: cosupoly_to_c.o cosupsys_to_c.o
 	gnatmake -o $(BIN)/ts_cosuptoc $(INCLULIBS) $(GNATOPTFLAGS) \
                   ts_cosuptoc.adb -largs cosupoly_to_c.o cosupsys_to_c.o
 
 ts_getsys:
-	gcc -c $(PHCAda)/CtoPHC/Funky/getsys2.c
-	gcc -c $(PHCAda)/CtoPHC/Funky/ts_getsys.c
+	$(gcc) -c $(PHCAda)/CtoPHC/Funky/getsys2.c
+	$(gcc) -c $(PHCAda)/CtoPHC/Funky/ts_getsys.c
 	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) getsys1.adb
 	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) getsys3.adb
 	gnatbind -n getsys1 getsys3
 	gnatlink -C getsys3 ts_getsys.o getsys2.o -o $(BIN)/ts_getsys
 
 ts_phc_sys_rw:
-	gcc -c $(PHCAda)/CtoPHC/Funky/ts_phc_sys_rw.c
+	$(gcc) -c $(PHCAda)/CtoPHC/Funky/ts_phc_sys_rw.c
 	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) phc_sys_rw.adb
 	gnatbind -n phc_sys_rw
 	gnatlink -C phc_sys_rw ts_phc_sys_rw.o -o $(BIN)/ts_phc_sys_rw
 
 ts_phc_sol_rw:
-	gcc -c $(PHCAda)/CtoPHC/Funky/ts_phc_sol_rw.c
+	$(gcc) -c $(PHCAda)/CtoPHC/Funky/ts_phc_sol_rw.c
 	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) phc_sol_rw.adb
 	gnatbind -n phc_sol_rw
 	gnatlink -C phc_sol_rw ts_phc_sol_rw.o -o $(BIN)/ts_phc_sol_rw
@@ -1334,22 +1781,22 @@ ts_cpm:
 
 ts_pieri_count:
 	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) pieri_count.adb
-	gcc -c $(PHCAda)/CtoPHC/Funky/ts_pieri_count.c
+	$(gcc) -c $(PHCAda)/CtoPHC/Funky/ts_pieri_count.c
 	gnatbind -n pieri_count
 	gnatlink -C pieri_count ts_pieri_count.o -o $(BIN)/ts_pieri_count
 
 ts_pieri_solver:
 	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) pieri_solver.adb
-	gcc -c $(PHCAda)/CtoPHC/Funky/ts_pieri_solver.c
-	gcc -c $(PHCAda)/CtoPHC/Funky/pieri_sols.c
+	$(gcc) -c $(PHCAda)/CtoPHC/Funky/ts_pieri_solver.c
+	$(gcc) -c $(PHCAda)/CtoPHC/Funky/pieri_sols.c
 	gnatbind -n pieri_solver
 	gnatlink -C pieri_solver ts_pieri_solver.o pieri_sols.o \
                  -o $(BIN)/ts_pieri_solver -lm
 
 ts_phc_solver:
 	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) phc_solver.adb
-	gcc -c $(PHCAda)/CtoPHC/Funky/ts_phc_solver.c
-	gcc -c $(PHCAda)/CtoPHC/Funky/phc_sols.c
+	$(gcc) -c $(PHCAda)/CtoPHC/Funky/ts_phc_solver.c
+	$(gcc) -c $(PHCAda)/CtoPHC/Funky/phc_sols.c
 	gnatbind -n phc_solver
 	gnatlink -C phc_solver ts_phc_solver.o phc_sols.o \
                  -o $(BIN)/ts_phc_solver
@@ -1370,13 +1817,13 @@ ts_solpool:
                  -o $(BIN)/ts_solpool
 
 ts_use_solcon:
-	gcc -c $(PHCAda)/CtoPHC/State/ts_use_solcon.c
+	$(gcc) -c $(PHCAda)/CtoPHC/State/ts_use_solcon.c
 	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_solcon.adb
 	gnatbind -n use_solcon
 	gnatlink -C use_solcon ts_use_solcon.o -o $(BIN)/ts_use_solcon
 
 ts_use_solpool:
-	gcc -c $(PHCAda)/CtoPHC/State/ts_use_solpool.c
+	$(gcc) -c $(PHCAda)/CtoPHC/State/ts_use_solpool.c
 	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_solpool.adb
 	gnatbind -n use_solpool
 	gnatlink -C use_solpool ts_use_solpool.o -o $(BIN)/ts_use_solpool
@@ -1389,47 +1836,61 @@ ts_syspool:
                  -o $(BIN)/ts_syspool
 
 ts_use_syscon:
-	gcc -c $(PHCAda)/CtoPHC/State/ts_use_syscon.c
+	$(gcc) -c $(PHCAda)/CtoPHC/State/ts_use_syscon.c
 	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_syscon.adb
 	gnatbind -n use_syscon
 	gnatlink -C use_syscon ts_use_syscon.o -o $(BIN)/ts_use_syscon
 
 ts_use_syspool:
-	gcc -c $(PHCAda)/CtoPHC/State/ts_use_syspool.c
+	$(gcc) -c $(PHCAda)/CtoPHC/State/ts_use_syspool.c
 	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_syspool.adb
 	gnatbind -n use_syspool
 	gnatlink -C use_syspool ts_use_syspool.o -o $(BIN)/ts_use_syspool
 
 ts_c2phc:
 	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) c_to_phcpack.adb
-	gcc -c $(PHCAda)/CtoPHC/State/ts_c2phc.c
+	$(gcc) -c $(PHCAda)/CtoPHC/State/ts_c2phc.c
 	gnatbind -n c_to_phcpack
 	gnatlink -C c_to_phcpack ts_c2phc.o -o $(BIN)/ts_c2phc
 
-ts_c2str:
+ts_c2str: inputData.o outputData.o iTest.o fTest.o simplex4phc.o \
+          reltab.o mvc4phc.o demicsrun4phc.o
 	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
-	gcc -c $(PHCAda)/CtoPHC/State/ts_c2str.c
+	$(gcc) -c $(PHCAda)/CtoPHC/State/ts_c2str.c
 	gnatbind -n use_c2phc
-	gnatlink -C use_c2phc ts_c2str.o -o $(BIN)/ts_c2str
+	gnatlink -C use_c2phc ts_c2str.o \
+                 inputData.o outputData.o iTest.o fTest.o \
+                 simplex4phc.o reltab.o mvc4phc.o demicsrun4phc.o \
+                 -o $(BIN)/ts_c2str \
+                 /usr/lib/libc++.dylib \
+                 /usr/lib/libstdc++.dylib \
+                 --LINK=g++
 
-ts_use_c2phc:
+ts_use_c2phc: inputData.o outputData.o iTest.o fTest.o simplex4phc.o \
+              reltab.o mvc4phc.o demicsrun4phc.o
 	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
-	gcc -c $(PHCAda)/CtoPHC/State/ts_use_c2phc.c
+	$(gcc) -c $(PHCAda)/CtoPHC/State/ts_use_c2phc.c
 	gnatbind -n use_c2phc
-	gnatlink -C use_c2phc ts_use_c2phc.o -o $(BIN)/ts_use_c2phc
+	gnatlink -C use_c2phc ts_use_c2phc.o \
+                 inputData.o outputData.o iTest.o fTest.o \
+                 simplex4phc.o reltab.o mvc4phc.o demicsrun4phc.o \
+                 -o $(BIN)/ts_use_c2phc \
+                 /usr/lib/libc++.dylib \
+                 /usr/lib/libstdc++.dylib \
+                 --LINK=g++
 
 ts_pirhom:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_pirhom.adb -o $(BIN)/ts_pirhom
 
 ts_use_c2pieri:
 	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2pieri.adb
-	gcc -c $(PHCAda)/CtoPHC/State/ts_use_c2pieri.c
+	$(gcc) -c $(PHCAda)/CtoPHC/State/ts_use_c2pieri.c
 	gnatbind -n use_c2pieri
 	gnatlink -C use_c2pieri ts_use_c2pieri.o -o $(BIN)/ts_use_c2pieri
 
 ts_use_c2fac:
 	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2fac.adb
-	gcc -c $(PHCAda)/CtoPHC/State/ts_use_c2fac.c
+	$(gcc) -c $(PHCAda)/CtoPHC/State/ts_use_c2fac.c
 	gnatbind -n use_c2fac
 	gnatlink -C use_c2fac ts_use_c2fac.o -o $(BIN)/ts_use_c2fac
 
@@ -1437,7 +1898,7 @@ ts_celcon:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_celcon.adb -o $(BIN)/ts_celcon
 
 ts_use_celcon:
-	gcc -c $(PHCAda)/CtoPHC/State/ts_use_celcon.c
+	$(gcc) -c $(PHCAda)/CtoPHC/State/ts_use_celcon.c
 	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_celcon.adb
 	gnatbind -n use_celcon
 	gnatlink -C use_celcon ts_use_celcon.o -o $(BIN)/ts_use_celcon
@@ -1454,10 +1915,14 @@ ts_use_sweep:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_use_sweep.adb \
               -o $(BIN)/ts_use_sweep
 
+ts_runtrack:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_runtrack.adb \
+              -o $(BIN)/ts_runtrack
+
 # files in feedback :
 
 lib.a:$(PHCAda)/../Feedback/*.c $(PHCAda)/../Feedback/*.h
-	gcc -c $(PHCAda)/../Feedback/*.c
+	$(gcc) -c $(PHCAda)/../Feedback/*.c
 	ar ruv lib.a    dc_interpolation.o  dcmplx.o       poly_matrix.o\
        append_dcmatrix.o    dc_inverse.o        pieri_sols.o   poly_smith.o\
        c2ada_dc_matrix.o    dc_matrix.o         poly_dcmplx.o  realization.o\
@@ -1473,41 +1938,58 @@ ts_feedback: lib.a get_clock.o get_clocks_per_sec.o
                  get_clock.o get_clocks_per_sec.o
 
 feedback.o:
-	gcc -c $(PHCAda)/../Feedback/feedback.c
+	$(gcc) -c $(PHCAda)/../Feedback/feedback.c
 
 # Test program to test the C interface to GPU acceleration :
 
 ts_cpu2norm_d:
-	gcc -c $(PHCAda)/PHCtoC/cpu2norm_d_in_c.c -o cpu2norm_d_in_c.o
+	$(gcc) -c $(PHCAda)/PHCtoC/cpu2norm_d_in_c.c -o cpu2norm_d_in_c.o
 	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_cpu2norm_d.adb \
               -o $(BIN)/ts_cpu2norm_d -largs cpu2norm_d_in_c.o -lm
 
 ts_cpu2norm_dd:
-	gcc -I $(PHCAda)/Math_Lib/QD \
-            -c $(PHCAda)/Math_Lib/QD/double_double.c -o double_double.o
-	gcc -I $(PHCAda)/Math_Lib/QD \
-            -c $(PHCAda)/PHCtoC/cpu2norm_dd_in_c.c \
-            -o cpu2norm_dd_in_c.o
+	$(gcc) -I $(PHCAda)/Math_Lib/QD \
+               -c $(PHCAda)/Math_Lib/QD/double_double.c -o double_double.o
+	$(gcc) -I $(PHCAda)/Math_Lib/QD \
+               -c $(PHCAda)/PHCtoC/cpu2norm_dd_in_c.c \
+               -o cpu2norm_dd_in_c.o
 	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_cpu2norm_dd.adb \
               -o $(BIN)/ts_cpu2norm_dd \
               -largs double_double.o cpu2norm_dd_in_c.o -lm
 
 ts_cpu2norm_qd:
-	gcc -I $(PHCAda)/Math_Lib/QD \
-            -c $(PHCAda)/Math_Lib/QD/double_double.c -o double_double.o
-	gcc -I $(PHCAda)/Math_Lib/QD \
-            -c $(PHCAda)/Math_Lib/QD/quad_double.c -o quad_double.o
-	gcc -I $(PHCAda)/Math_Lib/QD \
-            -c $(PHCAda)/PHCtoC/cpu2norm_qd_in_c.c \
-            -o cpu2norm_qd_in_c.o
+	$(gcc) -I $(PHCAda)/Math_Lib/QD \
+               -c $(PHCAda)/Math_Lib/QD/double_double.c -o double_double.o
+	$(gcc) -I $(PHCAda)/Math_Lib/QD \
+               -c $(PHCAda)/Math_Lib/QD/quad_double.c -o quad_double.o
+	$(gcc) -I $(PHCAda)/Math_Lib/QD \
+               -c $(PHCAda)/PHCtoC/cpu2norm_qd_in_c.c \
+               -o cpu2norm_qd_in_c.o
 	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_cpu2norm_qd.adb \
               -o $(BIN)/ts_cpu2norm_qd \
               -largs double_double.o quad_double.o cpu2norm_qd_in_c.o -lm
 
+ts_cpu2norm:
+	$(gcc) -c $(PHCAda)/PHCtoC/cpu2norm_d_in_c.c -o cpu2norm_d_in_c.o
+	$(gcc) -I $(PHCAda)/Math_Lib/QD \
+               -c $(PHCAda)/Math_Lib/QD/double_double.c -o double_double.o
+	$(gcc) -I $(PHCAda)/Math_Lib/QD \
+               -c $(PHCAda)/PHCtoC/cpu2norm_dd_in_c.c \
+               -o cpu2norm_dd_in_c.o
+	$(gcc) -I $(PHCAda)/Math_Lib/QD \
+               -c $(PHCAda)/Math_Lib/QD/quad_double.c -o quad_double.o
+	$(gcc) -I $(PHCAda)/Math_Lib/QD \
+               -c $(PHCAda)/PHCtoC/cpu2norm_qd_in_c.c \
+               -o cpu2norm_qd_in_c.o
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_cpu2norm.adb \
+              -o $(BIN)/ts_cpu2norm -largs cpu2norm_d_in_c.o \
+                 double_double.o cpu2norm_dd_in_c.o \
+                 quad_double.o cpu2norm_qd_in_c.o -lm
+
 ts_gpu2norm_Cmain:
-	g++ -c $(PHCAda)/PHCtoC/callGPUnorm.cpp -o callGPUnorm.o
-	gcc $(PHCAda)/PHCtoC/ts_gpu2norm_Cmain.c callGPUnorm.o \
-         -o $(BIN)/ts_gpu2norm_Cmain -lm
+	$(gpp) -c $(PHCAda)/PHCtoC/callGPUnorm.cpp -o callGPUnorm.o
+	$(gcc) $(PHCAda)/PHCtoC/ts_gpu2norm_Cmain.c callGPUnorm.o \
+              -o $(BIN)/ts_gpu2norm_Cmain -lm
 
 ts_gpunewton:
 	gnatmake -c $(INCLULIBS) $(GNATFLAGS) use_c2phc.adb
@@ -1527,185 +2009,185 @@ ts_gpunewton:
                  -o $(BIN)/ts_gpunewton --LINK=g++
 
 utilities_d.o:
-	g++ -O2 -I$(PHCgpu)/Path/DefineTypesD -I$(QD_ROOT)/include \
+	$(gpp) -O2 -I$(PHCgpu)/Path/DefineTypesD -I$(QD_ROOT)/include \
                 -c $(PHCgpu)/Path/Poly/utilities.cpp -o utilities_d.o
 utilities_dd.o:
-	g++ -O2 -I$(PHCgpu)/Path/DefineTypesDD -I$(QD_ROOT)/include \
+	$(gpp) -O2 -I$(PHCgpu)/Path/DefineTypesDD -I$(QD_ROOT)/include \
                 -c $(PHCgpu)/Path/Poly/utilities.cpp -o utilities_dd.o
 utilities_qd.o:
-	g++ -O2 -I$(PHCgpu)/Path/DefineTypesQD -I$(QD_ROOT)/include \
+	$(gpp) -O2 -I$(PHCgpu)/Path/DefineTypesQD -I$(QD_ROOT)/include \
                 -c $(PHCgpu)/Path/Poly/utilities.cpp -o utilities_qd.o
 
 poly_d.o:
-	g++ -O2 -I$(PHCgpu)/Path/DefineTypesD -I$(QD_ROOT)/include \
+	$(gpp) -O2 -I$(PHCgpu)/Path/DefineTypesD -I$(QD_ROOT)/include \
                 -c $(PHCgpu)/Path/Poly/poly.cpp -o poly_d.o
 poly_dd.o:
-	g++ -O2 -I$(PHCgpu)/Path/DefineTypesDD -I$(QD_ROOT)/include \
+	$(gpp) -O2 -I$(PHCgpu)/Path/DefineTypesDD -I$(QD_ROOT)/include \
                 -c $(PHCgpu)/Path/Poly/poly.cpp -o poly_dd.o
 poly_qd.o:
-	g++ -O2 -I$(PHCgpu)/Path/DefineTypesQD -I$(QD_ROOT)/include \
+	$(gpp) -O2 -I$(PHCgpu)/Path/DefineTypesQD -I$(QD_ROOT)/include \
                 -c $(PHCgpu)/Path/Poly/poly.cpp -o poly_qd.o
 
 polysol_d.o:
-	g++ -O2 -I$(PHCgpu)/Path/DefineTypesD -I$(QD_ROOT)/include \
+	$(gpp) -O2 -I$(PHCgpu)/Path/DefineTypesD -I$(QD_ROOT)/include \
                 -c $(PHCgpu)/Path/Poly/polysol.cpp -o polysol_d.o
 polysol_dd.o:
-	g++ -O2 -I$(PHCgpu)/Path/DefineTypesDD -I$(QD_ROOT)/include \
+	$(gpp) -O2 -I$(PHCgpu)/Path/DefineTypesDD -I$(QD_ROOT)/include \
                 -c $(PHCgpu)/Path/Poly/polysol.cpp -o polysol_dd.o
 polysol_qd.o:
-	g++ -O2 -I$(PHCgpu)/Path/DefineTypesQD -I$(QD_ROOT)/include \
+	$(gpp) -O2 -I$(PHCgpu)/Path/DefineTypesQD -I$(QD_ROOT)/include \
                 -c $(PHCgpu)/Path/Poly/polysol.cpp -o polysol_qd.o
 
 workspace_host_d.o:
-	g++ -O2 -I$(PHCgpu)/Path/DefineTypesD -I$(QD_ROOT)/include \
+	$(gpp) -O2 -I$(PHCgpu)/Path/DefineTypesD -I$(QD_ROOT)/include \
                 -c $(PHCgpu)/Path/Path_CPU/workspace_host.cpp \
                 -o workspace_host_d.o
 workspace_host_dd.o:
-	g++ -O2 -I$(PHCgpu)/Path/DefineTypesDD -I$(QD_ROOT)/include \
+	$(gpp) -O2 -I$(PHCgpu)/Path/DefineTypesDD -I$(QD_ROOT)/include \
                 -c $(PHCgpu)/Path/Path_CPU/workspace_host.cpp \
                 -o workspace_host_dd.o
 workspace_host_qd.o:
-	g++ -O2 -I$(PHCgpu)/Path/DefineTypesQD -I$(QD_ROOT)/include \
+	$(gpp) -O2 -I$(PHCgpu)/Path/DefineTypesQD -I$(QD_ROOT)/include \
                 -c $(PHCgpu)/Path/Path_CPU/workspace_host.cpp \
                 -o workspace_host_qd.o
 
 eval_host_d.o:
-	g++ -O2 -I$(PHCgpu)/Path/DefineTypesD -I$(QD_ROOT)/include \
+	$(gpp) -O2 -I$(PHCgpu)/Path/DefineTypesD -I$(QD_ROOT)/include \
                 -I$(PHCgpu)/Path/Poly -I$(PHCgpu)/Path/Main \
                 -c $(PHCgpu)/Path/Path_CPU/eval_host.cpp \
                 -o eval_host_d.o
 eval_host_dd.o:
-	g++ -O2 -I$(PHCgpu)/Path/DefineTypesDD -I$(QD_ROOT)/include \
+	$(gpp) -O2 -I$(PHCgpu)/Path/DefineTypesDD -I$(QD_ROOT)/include \
                 -I$(PHCgpu)/Path/Poly -I$(PHCgpu)/Path/Main \
                 -c $(PHCgpu)/Path/Path_CPU/eval_host.cpp \
                 -o eval_host_dd.o
 eval_host_qd.o:
-	g++ -O2 -I$(PHCgpu)/Path/DefineTypesQD -I$(QD_ROOT)/include \
+	$(gpp) -O2 -I$(PHCgpu)/Path/DefineTypesQD -I$(QD_ROOT)/include \
                 -I$(PHCgpu)/Path/Poly -I$(PHCgpu)/Path/Main \
                 -c $(PHCgpu)/Path/Path_CPU/eval_host.cpp \
                 -o eval_host_qd.o
 
 mgs_host_d.o:
-	g++ -O2 -I$(PHCgpu)/Path/DefineTypesD -I$(QD_ROOT)/include \
+	$(gpp) -O2 -I$(PHCgpu)/Path/DefineTypesD -I$(QD_ROOT)/include \
                 -I$(PHCgpu)/Path/Poly -I$(PHCgpu)/Path/Main \
                 -c $(PHCgpu)/Path/Path_CPU/mgs_host.cpp \
                 -o mgs_host_d.o
 mgs_host_dd.o:
-	g++ -O2 -I$(PHCgpu)/Path/DefineTypesDD -I$(QD_ROOT)/include \
+	$(gpp) -O2 -I$(PHCgpu)/Path/DefineTypesDD -I$(QD_ROOT)/include \
                 -I$(PHCgpu)/Path/Poly -I$(PHCgpu)/Path/Main \
                 -c $(PHCgpu)/Path/Path_CPU/mgs_host.cpp \
                 -o mgs_host_dd.o
 mgs_host_qd.o:
-	g++ -O2 -I$(PHCgpu)/Path/DefineTypesQD -I$(QD_ROOT)/include \
+	$(gpp) -O2 -I$(PHCgpu)/Path/DefineTypesQD -I$(QD_ROOT)/include \
                 -I$(PHCgpu)/Path/Poly -I$(PHCgpu)/Path/Main \
                 -c $(PHCgpu)/Path/Path_CPU/mgs_host.cpp \
                 -o mgs_host_qd.o
 
 newton_host_d.o:
-	g++ -O2 -I$(PHCgpu)/Path/DefineTypesD -I$(QD_ROOT)/include \
+	$(gpp) -O2 -I$(PHCgpu)/Path/DefineTypesD -I$(QD_ROOT)/include \
                 -I$(PHCgpu)/Path/Poly -I$(PHCgpu)/Path/Main \
                 -c $(PHCgpu)/Path/Path_CPU/newton_host.cpp \
                 -o newton_host_d.o
 newton_host_dd.o:
-	g++ -O2 -I$(PHCgpu)/Path/DefineTypesDD -I$(QD_ROOT)/include \
+	$(gpp) -O2 -I$(PHCgpu)/Path/DefineTypesDD -I$(QD_ROOT)/include \
                 -I$(PHCgpu)/Path/Poly -I$(PHCgpu)/Path/Main \
                 -c $(PHCgpu)/Path/Path_CPU/newton_host.cpp \
                 -o newton_host_dd.o
 newton_host_qd.o:
-	g++ -O2 -I$(PHCgpu)/Path/DefineTypesQD -I$(QD_ROOT)/include \
+	$(gpp) -O2 -I$(PHCgpu)/Path/DefineTypesQD -I$(QD_ROOT)/include \
                 -I$(PHCgpu)/Path/Poly -I$(PHCgpu)/Path/Main \
                 -c $(PHCgpu)/Path/Path_CPU/newton_host.cpp \
                 -o newton_host_qd.o
 
 ada_test.o:
-	g++ -O2 -I$(PHCgpu)/Path/DefineTypesD -I$(QD_ROOT)/include \
+	$(gpp) -O2 -I$(PHCgpu)/Path/DefineTypesD -I$(QD_ROOT)/include \
                 -I$(PHCLib) -I$(PHCgpu)/Path/Poly \
                 -c $(PHCgpu)/Path/Main/ada_test.cpp -o ada_test.o
 ada_test_dd.o:
-	g++ -O2 -I$(PHCgpu)/Path/DefineTypesDD -I$(QD_ROOT)/include \
+	$(gpp) -O2 -I$(PHCgpu)/Path/DefineTypesDD -I$(QD_ROOT)/include \
                 -I$(PHCLib) -I$(PHCgpu)/Path/Poly \
                 -c $(PHCgpu)/Path/Main/ada_test_dd.cpp -o ada_test_dd.o
 ada_test_qd.o:
-	g++ -O2 -I$(PHCgpu)/Path/DefineTypesQD -I$(QD_ROOT)/include \
+	$(gpp) -O2 -I$(PHCgpu)/Path/DefineTypesQD -I$(QD_ROOT)/include \
                 -I$(PHCLib) -I$(PHCgpu)/Path/Poly \
                 -c $(PHCgpu)/Path/Main/ada_test_qd.cpp -o ada_test_qd.o
 
 adenewton_d.o: 
-	g++ -c $(PHCAda)/PHCtoC/adenewton_d.cpp -I$(PHCLib) \
+	$(gpp) -c $(PHCAda)/PHCtoC/adenewton_d.cpp -I$(PHCLib) \
             -I $(PHCgpu)/Path/DefineTypesD -I $(PHCgpu)/Path/Main \
             -I $(PHCgpu)/Path/Poly -I$(PHCgpu)/Path/Path_CPU \
             -o adenewton_d.o
 adenewton_dd.o: 
-	g++ -c $(PHCAda)/PHCtoC/adenewton_dd.cpp -I$(PHCLib) \
+	$(gpp) -c $(PHCAda)/PHCtoC/adenewton_dd.cpp -I$(PHCLib) \
             -I $(PHCgpu)/Path/DefineTypesDD -I $(PHCgpu)/Path/Main \
             -I $(PHCgpu)/Path/Poly -I$(PHCgpu)/Path/Path_CPU \
             -o adenewton_dd.o
 adenewton_qd.o: 
-	g++ -c $(PHCAda)/PHCtoC/adenewton_qd.cpp -I$(PHCLib) \
+	$(gpp) -c $(PHCAda)/PHCtoC/adenewton_qd.cpp -I$(PHCLib) \
             -I $(PHCgpu)/Path/DefineTypesQD -I $(PHCgpu)/Path/Main \
             -I $(PHCgpu)/Path/Poly -I$(PHCgpu)/Path/Path_CPU \
             -o adenewton_qd.o
 
 predictor_host_d.o:
-	g++ -O2 -I$(PHCgpu)/Path/DefineTypesD -I$(QD_ROOT)/include \
+	$(gpp) -O2 -I$(PHCgpu)/Path/DefineTypesD -I$(QD_ROOT)/include \
                 -I$(PHCgpu)/Path/Poly -I$(PHCgpu)/Path/Main \
                 -c $(PHCgpu)/Path/Path_CPU/predictor_host.cpp \
                 -o predictor_host_d.o
 predictor_host_dd.o:
-	g++ -O2 -I$(PHCgpu)/Path/DefineTypesDD -I$(QD_ROOT)/include \
+	$(gpp) -O2 -I$(PHCgpu)/Path/DefineTypesDD -I$(QD_ROOT)/include \
                 -I$(PHCgpu)/Path/Poly -I$(PHCgpu)/Path/Main \
                 -c $(PHCgpu)/Path/Path_CPU/predictor_host.cpp \
                 -o predictor_host_dd.o
 predictor_host_qd.o:
-	g++ -O2 -I$(PHCgpu)/Path/DefineTypesQD -I$(QD_ROOT)/include \
+	$(gpp) -O2 -I$(PHCgpu)/Path/DefineTypesQD -I$(QD_ROOT)/include \
                 -I$(PHCgpu)/Path/Poly -I$(PHCgpu)/Path/Main \
                 -c $(PHCgpu)/Path/Path_CPU/predictor_host.cpp \
                 -o predictor_host_qd.o
 
 path_host_d.o:
-	g++ -O2 -I$(PHCgpu)/Path/DefineTypesD -I$(QD_ROOT)/include \
+	$(gpp) -O2 -I$(PHCgpu)/Path/DefineTypesD -I$(QD_ROOT)/include \
                 -I$(PHCgpu)/Path/Poly -I$(PHCgpu)/Path/Main \
                 -c $(PHCgpu)/Path/Path_CPU/path_host.cpp \
                 -o path_host_d.o
 path_host_dd.o:
-	g++ -O2 -I$(PHCgpu)/Path/DefineTypesDD -I$(QD_ROOT)/include \
+	$(gpp) -O2 -I$(PHCgpu)/Path/DefineTypesDD -I$(QD_ROOT)/include \
                 -I$(PHCgpu)/Path/Poly -I$(PHCgpu)/Path/Main \
                 -c $(PHCgpu)/Path/Path_CPU/path_host.cpp \
                 -o path_host_dd.o
 path_host_qd.o:
-	g++ -O2 -I$(PHCgpu)/Path/DefineTypesQD -I$(QD_ROOT)/include \
+	$(gpp) -O2 -I$(PHCgpu)/Path/DefineTypesQD -I$(QD_ROOT)/include \
                 -I$(PHCgpu)/Path/Poly -I$(PHCgpu)/Path/Main \
                 -c $(PHCgpu)/Path/Path_CPU/path_host.cpp \
                 -o path_host_qd.o
 
 adeonepath_d.o: 
-	g++ -c $(PHCAda)/PHCtoC/adeonepath_d.cpp -I$(PHCLib) \
+	$(gpp) -c $(PHCAda)/PHCtoC/adeonepath_d.cpp -I$(PHCLib) \
             -I $(PHCgpu)/Path/DefineTypesD -I $(PHCgpu)/Path/Main \
             -I $(PHCgpu)/Path/Poly -I$(PHCgpu)/Path/Path_CPU \
             -o adeonepath_d.o
 adeonepath_dd.o: 
-	g++ -c $(PHCAda)/PHCtoC/adeonepath_dd.cpp -I$(PHCLib) \
+	$(gpp) -c $(PHCAda)/PHCtoC/adeonepath_dd.cpp -I$(PHCLib) \
             -I $(PHCgpu)/Path/DefineTypesDD -I $(PHCgpu)/Path/Main \
             -I $(PHCgpu)/Path/Poly -I$(PHCgpu)/Path/Path_CPU \
             -o adeonepath_dd.o
 adeonepath_qd.o: 
-	g++ -c $(PHCAda)/PHCtoC/adeonepath_qd.cpp -I$(PHCLib) \
+	$(gpp) -c $(PHCAda)/PHCtoC/adeonepath_qd.cpp -I$(PHCLib) \
             -I $(PHCgpu)/Path/DefineTypesQD -I $(PHCgpu)/Path/Main \
             -I $(PHCgpu)/Path/Poly -I$(PHCgpu)/Path/Path_CPU \
             -o adeonepath_qd.o
 
 ademanypaths_d.o: 
-	g++ -c $(PHCAda)/PHCtoC/ademanypaths_d.cpp -I$(PHCLib) \
+	$(gpp) -c $(PHCAda)/PHCtoC/ademanypaths_d.cpp -I$(PHCLib) \
             -I$(PHCgpu)/Path/DefineTypesD -I$(PHCgpu)/Path/Main \
             -I$(PHCgpu)/Path/Poly -I$(PHCgpu)/Path/Path_CPU \
             -o ademanypaths_d.o
 ademanypaths_dd.o: 
-	g++ -c $(PHCAda)/PHCtoC/ademanypaths_dd.cpp -I$(PHCLib) \
+	$(gpp) -c $(PHCAda)/PHCtoC/ademanypaths_dd.cpp -I$(PHCLib) \
             -I$(PHCgpu)/Path/DefineTypesDD -I$(PHCgpu)/Path/Main \
             -I$(PHCgpu)/Path/Poly -I$(PHCgpu)/Path/Path_CPU \
             -o ademanypaths_dd.o
 ademanypaths_qd.o: 
-	g++ -c $(PHCAda)/PHCtoC/ademanypaths_qd.cpp -I$(PHCLib) \
+	$(gpp) -c $(PHCAda)/PHCtoC/ademanypaths_qd.cpp -I$(PHCLib) \
             -I$(PHCgpu)/Path/DefineTypesQD -I$(PHCgpu)/Path/Main \
             -I$(PHCgpu)/Path/Poly -I$(PHCgpu)/Path/Path_CPU \
             -o ademanypaths_qd.o
@@ -1716,19 +2198,21 @@ ts_adepath_d: utilities_d.o poly_d.o polysol_d.o workspace_host_d.o \
               path_host_d.o adenewton_d.o adeonepath_d.o ademanypaths_d.o
 	gnatmake -c $(INCLULIBS) $(GNATFLAGS) use_c2phc.adb
 	@-echo ">>> compiling code for the containers ..."
-	g++ -O2 -Dcompilewgpp=1 -c $(PHCLib)/syscon.c
-	g++ -O2 -Dcompilewgpp=1 -c $(PHCLib)/solcon.c
-	g++ -O2 -Dcompilewgpp=1 -c $(PHCLib)/phcpack.c
+	$(gpp) -O2 -Dcompilewgpp=1 -c $(PHCLib)/syscon.c
+	$(gpp) -O2 -Dcompilewgpp=1 -c $(PHCLib)/solcon.c
+	$(gpp) -O2 -Dcompilewgpp=1 -c $(PHCLib)/phcpack.c
 	@-echo ">>> compiling the main Ada procedure ..."
 	gnatmake -c $(INCLULIBS) $(GNATFLAGS) ts_adepath_d.adb \
                  -o ts_adepath_d.o
 	gnatbind ts_adepath_d use_c2phc
 	@-echo ">>> linking ..."
 	gnatlink ts_adepath_d adenewton_d.o adeonepath_d.o \
-               ademanypaths_d.o syscon.o solcon.o phcpack.o ada_test.o \
-               utilities_d.o poly_d.o polysol_d.o workspace_host_d.o \
-               eval_host_d.o mgs_host_d.o newton_host_d.o \
-               predictor_host_d.o path_host_d.o \
+                 ademanypaths_d.o syscon.o solcon.o phcpack.o ada_test.o \
+                 utilities_d.o poly_d.o polysol_d.o workspace_host_d.o \
+                 eval_host_d.o mgs_host_d.o newton_host_d.o \
+                 predictor_host_d.o path_host_d.o \
+                 /usr/lib/libc++.dylib \
+                 /usr/lib/libstdc++.dylib \
                  -o $(BIN)/ts_adepath_d -lm --LINK=g++
 
 ts_adepath_dd: utilities_dd.o poly_dd.o polysol_dd.o workspace_host_dd.o \
@@ -1737,9 +2221,9 @@ ts_adepath_dd: utilities_dd.o poly_dd.o polysol_dd.o workspace_host_dd.o \
                adenewton_dd.o adeonepath_dd.o ademanypaths_dd.o
 	gnatmake -c $(INCLULIBS) $(GNATFLAGS) use_c2phc.adb
 	@-echo ">>> compiling code for the containers ..."
-	g++ -O2 -Dcompilewgpp=1 -c $(PHCLib)/syscon.c
-	g++ -O2 -Dcompilewgpp=1 -c $(PHCLib)/solcon.c
-	g++ -O2 -Dcompilewgpp=1 -c $(PHCLib)/phcpack.c
+	$(gpp) -O2 -Dcompilewgpp=1 -c $(PHCLib)/syscon.c
+	$(gpp) -O2 -Dcompilewgpp=1 -c $(PHCLib)/solcon.c
+	$(gpp) -O2 -Dcompilewgpp=1 -c $(PHCLib)/phcpack.c
 	@-echo ">>> compiling the main Ada procedure ..."
 	gnatmake -c $(INCLULIBS) $(GNATFLAGS) ts_adepath_dd.adb \
                  -o ts_adepath_dd.o
@@ -1751,6 +2235,8 @@ ts_adepath_dd: utilities_dd.o poly_dd.o polysol_dd.o workspace_host_dd.o \
                  eval_host_dd.o mgs_host_dd.o newton_host_dd.o \
                  predictor_host_dd.o path_host_dd.o \
                  $(QD_LIB)/libqd.a \
+                 /usr/lib/libc++.dylib \
+                 /usr/lib/libstdc++.dylib \
                  -o $(BIN)/ts_adepath_dd -lm --LINK=g++
 
 ts_adepath_qd: utilities_qd.o poly_qd.o polysol_qd.o workspace_host_qd.o \
@@ -1759,9 +2245,9 @@ ts_adepath_qd: utilities_qd.o poly_qd.o polysol_qd.o workspace_host_qd.o \
                adenewton_qd.o adeonepath_qd.o ademanypaths_qd.o
 	gnatmake -c $(INCLULIBS) $(GNATFLAGS) use_c2phc.adb
 	@-echo ">>> compiling code for the containers ..."
-	g++ -O2 -Dcompilewgpp=1 -c $(PHCLib)/syscon.c
-	g++ -O2 -Dcompilewgpp=1 -c $(PHCLib)/solcon.c
-	g++ -O2 -Dcompilewgpp=1 -c $(PHCLib)/phcpack.c
+	$(gpp) -O2 -Dcompilewgpp=1 -c $(PHCLib)/syscon.c
+	$(gpp) -O2 -Dcompilewgpp=1 -c $(PHCLib)/solcon.c
+	$(gpp) -O2 -Dcompilewgpp=1 -c $(PHCLib)/phcpack.c
 	@-echo ">>> compiling the main Ada procedure ..."
 	gnatmake -c $(INCLULIBS) $(GNATFLAGS) ts_adepath_qd.adb \
                  -o ts_adepath_qd.o
@@ -1773,9 +2259,98 @@ ts_adepath_qd: utilities_qd.o poly_qd.o polysol_qd.o workspace_host_qd.o \
                  eval_host_qd.o mgs_host_qd.o newton_host_qd.o \
                  predictor_host_qd.o path_host_qd.o \
                  $(QD_LIB)/libqd.a \
+                 /usr/lib/libc++.dylib \
+                 /usr/lib/libstdc++.dylib \
                  -o $(BIN)/ts_adepath_qd -lm --LINK=g++
 
+ts_adepath: utilities_d.o utilities_dd.o poly_d.o poly_dd.o \
+            polysol_d.o polysol_dd.o \
+            workspace_host_d.o workspace_host_dd.o \
+            eval_host_d.o eval_host_dd.o mgs_host_d.o mgs_host_dd.o \
+            newton_host_d.o newton_host_dd.o ada_test.o \
+            predictor_host_d.o predictor_host_dd.o \
+            path_host_d.o path_host_dd.o \
+            adenewton_d.o adenewton_dd.o \
+            adeonepath_d.o adeonepath_dd.o \
+            ademanypaths_d.o ademanypaths_dd.o
+	gnatmake -c $(INCLULIBS) $(GNATFLAGS) use_c2phc.adb
+	@-echo ">>> compiling code for the containers ..."
+	g++ -O2 -Dcompilewgpp=1 -c $(PHCLib)/syscon.c
+	g++ -O2 -Dcompilewgpp=1 -c $(PHCLib)/solcon.c
+	g++ -O2 -Dcompilewgpp=1 -c $(PHCLib)/phcpack.c
+	@-echo ">>> compiling the main Ada procedure ..."
+	gnatmake -c $(INCLULIBS) $(GNATFLAGS) ts_adepath.adb \
+                 -o ts_adepath.o
+	gnatbind ts_adepath use_c2phc
+	@-echo ">>> linking ..."
+	gnatlink ts_adepath adenewton_d.o adenewton_dd.o \
+               adeonepath_d.o adeonepath_dd.o \
+               ademanypaths_d.o ademanypaths_dd.o \
+               syscon.o solcon.o phcpack.o ada_test.o \
+               utilities_d.o utilities_dd.o \
+               poly_d.o poly_dd.o polysol_d.o polysol_dd.o \
+               workspace_host_d.o workspace_host_dd.o \
+               eval_host_d.o eval_host_dd.o mgs_host_d.o mgs_host_dd.o \
+               newton_host_d.o newton_host_dd.o \
+               predictor_host_d.o predictor_host_dd.o \
+               path_host_d.o path_host_dd.o \
+               $(QD_LIB)/libqd.a \
+               /usr/lib/libc++.dylib \
+               /usr/lib/libstdc++.dylib \
+            -o $(BIN)/ts_adepath -lm --LINK=g++
+
+parameter.o:
+	$(gpp) -O3 -I$(PHCgpu)/Path/Host2 \
+               -c $(PHCgpu)/Path/Host2/parameter.cpp -o parameter.o
+
+lib2path_d.o:
+	$(gpp) -O3 -I$(PHCLib) \
+                   -I$(PHCgpu)/Path/Complex -I$(PHCgpu)/Path/Poly3 \
+                   -I$(PHCgpu)/Path/Host2 \
+               -c $(PHCgpu)/Path/Host2/lib2path_d.cpp -o lib2path_d.o
+
+lib2path.o:
+	$(gpp) -O3 -I$(PHCLib) -I$(QD_ROOT)/include \
+                   -I$(PHCgpu)/Path/Complex -I$(PHCgpu)/Path/Poly3 \
+                   -I$(PHCgpu)/Path/Host2 \
+               -c $(PHCgpu)/Path/Host2/lib2path.cpp -o lib2path.o
+
+ademanypaths.o:
+	$(gpp) -O2 -I$(PHCLib) -I$(QD_ROOT)/include \
+                   -I$(PHCgpu)/Path/Complex -I$(PHCgpu)/Path/Poly3 \
+                   -I$(PHCgpu)/Path/Host2 \
+               -c $(PHCAda)/PHCtoC/ademanypaths.cpp -o ademanypaths.o
+
+ts_ademanypaths: lib2path.o
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
+	@-echo ">>> compiling code for the containers ..."
+	$(gpp) -O2 -Dcompilewgpp=1 -c $(PHCLib)/syscon.c
+	$(gpp) -O2 -Dcompilewgpp=1 -c $(PHCLib)/solcon.c
+	$(gpp) -O2 -Dcompilewgpp=1 -c $(PHCLib)/phcpack.c
+	@-echo ">>> compiling the main Ada procedure ..."
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) ts_ademanypaths.adb \
+                 -o ts_ademanypaths.o
+	gnatbind ts_ademanypaths use_c2phc
+	@-echo ">>> linking ..."
+	gnatlink ts_ademanypaths syscon.o solcon.o phcpack.o \
+                 lib2path.o $(QD_LIB)/libqd.a \
+                 /usr/lib/libc++.dylib \
+                 /usr/lib/libstdc++.dylib \
+              -o $(BIN)/ts_ademanypaths -lm --LINK=g++
+
+ts_pathpars:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_pathpars.adb \
+                 -o $(BIN)/ts_pathpars
+
 # Test programs for the Tasking :
+
+corecount.o:
+	$(gcc) -c $(PHCAda)/Tasking/corecount.c -o corecount.o
+
+ts_corecount: corecount.o
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) ts_corecount.adb
+	gnatbind ts_corecount
+	gnatlink ts_corecount corecount.o -o $(BIN)/ts_corecount
 
 ts_mtmatvec:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_mtmatvec.adb \
@@ -1862,11 +2437,75 @@ ts_mtverify:
 ts_mtmva:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_mtmva.adb -o $(BIN)/ts_mtmva
 
+ts_mtperm:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_mtperm.adb -o $(BIN)/ts_mtperm
+
+ts_mtpermtrol:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_mtpermtrol.adb \
+              -o $(BIN)/ts_mtpermtrol
+
+ts_mtmbthom:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_mtmbthom.adb \
+              -o $(BIN)/ts_mtmbthom
+
+ts_mtcelidx: inputData.o outputData.o iTest.o fTest.o simplex4phc.o \
+             reltab.o mvc4phc.o demicsrun4phc.o
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) ts_mtcelidx.adb \
+                 -o ts_demicsrun.o
+	gnatbind ts_mtcelidx use_c2phc
+	gnatlink ts_mtcelidx inputData.o outputData.o iTest.o fTest.o \
+                 simplex4phc.o reltab.o mvc4phc.o demicsrun4phc.o \
+                 -o $(BIN)/ts_mtcelidx \
+                 /usr/lib/libc++.dylib /usr/lib/libstdc++.dylib \
+                 --LINK=g++
+
+ts_mtadcnv:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_mtadcnv.adb \
+              -o $(BIN)/ts_mtadcnv
+
+ts_mtserlin:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_mtserlin.adb \
+              -o $(BIN)/ts_mtserlin
+
+ts_mtnewton:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_mtnewton.adb \
+              -o $(BIN)/ts_mtnewton
+
+ts_mthessian:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_mthessian.adb \
+              -o $(BIN)/ts_mthessian
+
+ts_mtratapp:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_mtratapp.adb \
+              -o $(BIN)/ts_mtratapp
+
+ts_mtshiftcnv:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_mtshiftcnv.adb \
+              -o $(BIN)/ts_mtshiftcnv
+
+ts_mtpcscnv:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_mtpcscnv.adb \
+              -o $(BIN)/ts_mtpcscnv
+
 # Test programs for the Main interactive drivers :
 
-ts_drivroco:
-	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_drivroco.adb \
-              -o $(BIN)/ts_drivroco
+ts_drivroco: inputData.o outputData.o iTest.o fTest.o simplex4phc.o \
+             reltab.o mvc4phc.o demicsrun4phc.o
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) ts_drivroco.adb \
+                 -o ts_drivroco.o
+	gnatbind ts_drivroco use_c2phc
+	gnatlink ts_drivroco inputData.o outputData.o iTest.o fTest.o \
+                 simplex4phc.o reltab.o mvc4phc.o demicsrun4phc.o \
+                 -o $(BIN)/ts_drivroco \
+                 /usr/lib/libc++.dylib \
+                 /usr/lib/libstdc++.dylib \
+                 --LINK=g++
+
+ts_blkroco:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_blkroco.adb \
+              -o $(BIN)/ts_blkroco
 
 use_phc:
 	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_phc.adb -o $(BIN)/use_phc
@@ -1875,408 +2514,595 @@ ts_greet:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_greet.adb \
               -o $(BIN)/ts_greet
 
+ts_actopt: corecount.o
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) ts_actopt.adb
+	gnatbind ts_actopt
+	gnatlink ts_actopt corecount.o -o $(BIN)/ts_actopt
+
+ts_opthand: corecount.o inputData.o outputData.o iTest.o fTest.o \
+            simplex4phc.o reltab.o mvc4phc.o demicsrun4phc.o mvc4phc.o \
+            parameter.o lib2path.o feedback.o lib.a
+	$(gpp) -O2 -Dcompilewgpp=1 -c $(PHCLib)/syscon.c
+	$(gpp) -O2 -Dcompilewgpp=1 -c $(PHCLib)/solcon.c
+	$(gpp) -O2 -Dcompilewgpp=1 -c $(PHCLib)/phcpack.c
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) ts_opthand.adb
+	gnatmake -c $(INCLULIBS) $(GNATFLAGS) use_c2phc.adb
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) pieri_solver.adb
+	gnatbind ts_opthand use_c2phc mainfeed pieri_solver
+	gnatlink ts_opthand corecount.o inputData.o outputData.o iTest.o \
+                            fTest.o simplex4phc.o reltab.o mvc4phc.o \
+                            demicsrun4phc.o lib2path.o $(QD_LIB)/libqd.a \
+                            syscon.o solcon.o phcpack.o parameter.o \
+                            lib.a feedback.o \
+                 /usr/lib/libc++.dylib /usr/lib/libstdc++.dylib \
+                 -o $(BIN)/ts_opthand --LINK=g++
 
 # Test programs for the Library Lib :
 
 phcpack.o:
-	gcc -c $(PHCLib)/phcpack.c
+	$(gcc) -c $(PHCLib)/phcpack.c
 
 use_c2phc.o:
 	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
 
 ts_list2str:
-	gcc -c $(PHCLib)/lists_and_strings.c
-	gcc -c $(PHCLib)/ts_list2str.c
-	gcc lists_and_strings.o ts_list2str.o -o $(BIN)/ts_list2str
+	$(gcc) -c $(PHCLib)/lists_and_strings.c
+	$(gcc) -c $(PHCLib)/ts_list2str.c
+	$(gcc) lists_and_strings.o ts_list2str.o -o $(BIN)/ts_list2str
 
 lib_syscon:
-	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
-	gcc -c $(PHCLib)/syscon.c
-	gcc -c $(PHCLib)/lib_syscon.c
-	gnatbind -n use_c2phc
-	gnatlink -C use_c2phc syscon.o lib_syscon.o -o $(BIN)/lib_syscon
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	$(gcc) -c $(PHCLib)/syscon.c
+	$(gcc) -c $(PHCLib)/lib_syscon.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c syscon.o lib_syscon.o \
+                 -o $(BIN)/lib_syscon --LINK=$(gcc) -Wl,-no_compact_unwind
 
 lib_syscon_cpp:
-	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/syscon.c
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/lib_syscon.c
-	gnatbind -n use_c2phc
-	gnatlink -C use_c2phc syscon.o lib_syscon.o -o $(BIN)/lib_syscon \
-                 --LINK=g++
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/syscon.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/lib_syscon.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c syscon.o lib_syscon.o \
+                    /usr/lib/libc++.dylib /usr/lib/libstdc++.dylib \
+                 -o $(BIN)/lib_syscon --LINK=$(gpp) -Wl,-no_compact_unwind 
+
+lib_tabform:
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	$(gcc) -c $(PHCLib)/syscon.c
+	$(gcc) -c $(PHCLib)/tabform.c
+	$(gcc) -c $(PHCLib)/lib_tabform.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c syscon.o tabform.o lib_tabform.o \
+                 -o $(BIN)/lib_tabform --LINK=$(gcc) -Wl,-no_compact_unwind 
+
+lib_tabform_cpp:
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/syscon.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/tabform.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/lib_tabform.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c syscon.o tabform.o lib_tabform.o \
+                    /usr/lib/libc++.dylib /usr/lib/libstdc++.dylib \
+                 -o $(BIN)/lib_tabform --LINK=$(gpp) -Wl,-no_compact_unwind 
 
 lib_solcon:
-	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
-	gcc -c $(PHCLib)/solcon.c
-	gcc -c $(PHCLib)/lib_solcon.c
-	gnatbind -n use_c2phc
-	gnatlink -C use_c2phc solcon.o lib_solcon.o -o $(BIN)/lib_solcon
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	$(gcc) -c $(PHCLib)/solcon.c
+	$(gcc) -c $(PHCLib)/lib_solcon.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c solcon.o lib_solcon.o \
+                 -o $(BIN)/lib_solcon --LINK=$(gcc) -Wl,-no_compact_unwind 
 
 lib_solcon_cpp:
-	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
-	g++ -Dcompilewgpp=1  -c $(PHCLib)/solcon.c
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/lib_solcon.c
-	gnatbind -n use_c2phc
-	gnatlink -C use_c2phc solcon.o lib_solcon.o -o $(BIN)/lib_solcon \
-                 --LINK=g++
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	$(gpp) -Dcompilewgpp=1  -c $(PHCLib)/solcon.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/lib_solcon.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c solcon.o lib_solcon.o \
+                    /usr/lib/libc++.dylib /usr/lib/libstdc++.dylib \
+                 -o $(BIN)/lib_solcon --LINK=$(gpp) -Wl,-no_compact_unwind 
 
 lib_read:
-	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
-	gcc -c $(PHCLib)/phcpack.c
-	gcc -c $(PHCLib)/solcon.c
-	gcc -c $(PHCLib)/lib_read.c
-	gnatbind -n use_c2phc
-	gnatlink -C use_c2phc phcpack.o solcon.o lib_read.o \
-                 -o $(BIN)/lib_read -lm
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	$(gcc) -c $(PHCLib)/phcpack.c
+	$(gcc) -c $(PHCLib)/solcon.c
+	$(gcc) -c $(PHCLib)/lib_read.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c phcpack.o solcon.o lib_read.o \
+                 -o $(BIN)/lib_read -lm --LINK=$(gcc) -Wl,-no_compact_unwind 
 
 lib_read_cpp:
-	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/phcpack.c
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/solcon.c
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/lib_read.c
-	gnatbind -n use_c2phc
-	gnatlink -C use_c2phc phcpack.o solcon.o lib_read.o \
-                 -o $(BIN)/lib_read -lm --LINK=g++
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/phcpack.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/solcon.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/lib_read.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c phcpack.o solcon.o lib_read.o \
+                    /usr/lib/libc++.dylib /usr/lib/libstdc++.dylib \
+                 -o $(BIN)/lib_read -lm --LINK=$(gpp) -Wl,-no_compact_unwind 
 
 lib_newton:
-	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
-	gcc -c $(PHCLib)/phcpack.c
-	gcc -c $(PHCLib)/syscon.c
-	gcc -c $(PHCLib)/solcon.c
-	gcc -c $(PHCLib)/lib_newton.c
-	gnatbind -n use_c2phc
-	gnatlink -C use_c2phc phcpack.o syscon.o solcon.o lib_newton.o \
-                 -o $(BIN)/lib_newton -lm
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	$(gcc) -c $(PHCLib)/phcpack.c
+	$(gcc) -c $(PHCLib)/syscon.c
+	$(gcc) -c $(PHCLib)/solcon.c
+	$(gcc) -c $(PHCLib)/lib_newton.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c phcpack.o syscon.o solcon.o lib_newton.o \
+                 -o $(BIN)/lib_newton -lm --LINK=$(gcc) -Wl,-no_compact_unwind 
 
 lib_newton_cpp:
-	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/phcpack.c
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/syscon.c
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/solcon.c
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/lib_newton.c
-	gnatbind -n use_c2phc
-	gnatlink -C use_c2phc phcpack.o syscon.o solcon.o lib_newton.o \
-                 -o $(BIN)/lib_newton -lm --LINK=g++
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/phcpack.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/syscon.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/solcon.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/lib_newton.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c phcpack.o syscon.o solcon.o lib_newton.o \
+                    /usr/lib/libc++.dylib /usr/lib/libstdc++.dylib \
+                 -o $(BIN)/lib_newton -lm --LINK=$(gpp) -Wl,-no_compact_unwind 
+
+lib_multip:
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	$(gcc) -c $(PHCLib)/phcpack.c
+	$(gcc) -c $(PHCLib)/syscon.c
+	$(gcc) -c $(PHCLib)/solcon.c
+	$(gcc) -c $(PHCLib)/multiplicity.c
+	$(gcc) -c $(PHCLib)/lib_multip.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c phcpack.o syscon.o solcon.o multiplicity.o \
+                    lib_multip.o -o $(BIN)/lib_multip \
+                 -lm --LINK=$(gcc) -Wl,-no_compact_unwind 
+
+lib_multip_cpp:
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/phcpack.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/syscon.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/solcon.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/multiplicity.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/lib_multip.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c phcpack.o syscon.o solcon.o multiplicity.o \
+                    /usr/lib/libc++.dylib /usr/lib/libstdc++.dylib \
+                    lib_multip.o -o $(BIN)/lib_multip \
+                 -lm --LINK=g++ -Wl,-no_compact_unwind 
 
 lib_roco:
-	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
-	gcc -c $(PHCLib)/phcpack.c
-	gcc -c $(PHCLib)/syscon.c
-	gcc -c $(PHCLib)/solcon.c
-	gcc -c $(PHCLib)/product.c
-	gcc -c $(PHCLib)/lib_roco.c
-	gnatbind -n use_c2phc
-	gnatlink -C use_c2phc phcpack.o syscon.o solcon.o product.o \
-                    lib_roco.o -o $(BIN)/lib_roco -lm
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	$(gcc) -c $(PHCLib)/phcpack.c
+	$(gcc) -c $(PHCLib)/syscon.c
+	$(gcc) -c $(PHCLib)/solcon.c
+	$(gcc) -c $(PHCLib)/product.c
+	$(gcc) -c $(PHCLib)/lib_roco.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c phcpack.o syscon.o solcon.o product.o \
+                    lib_roco.o -o $(BIN)/lib_roco \
+                 -lm --LINK=$(gcc) -Wl,-no_compact_unwind 
 
 lib_roco_cpp:
-	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/phcpack.c
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/syscon.c
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/solcon.c
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/product.c
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/lib_roco.c
-	gnatbind -n use_c2phc
-	gnatlink -C use_c2phc phcpack.o syscon.o solcon.o product.o \
-                    lib_roco.o -o $(BIN)/lib_roco -lm --LINK=g++
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/phcpack.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/syscon.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/solcon.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/product.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/lib_roco.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c phcpack.o syscon.o solcon.o product.o \
+                    /usr/lib/libc++.dylib /usr/lib/libstdc++.dylib \
+                    lib_roco.o -o $(BIN)/lib_roco \
+                 -lm --LINK=$(gpp) -Wl,-no_compact_unwind 
 
 lib_celcon:
-	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
-	gcc -c $(PHCLib)/phcpack.c
-	gcc -c $(PHCLib)/syscon.c
-	gcc -c $(PHCLib)/solcon.c
-	gcc -c $(PHCLib)/celcon.c
-	gcc -c $(PHCLib)/lib_celcon.c
-	gnatbind -n use_c2phc
-	gnatlink -C use_c2phc phcpack.o syscon.o solcon.o celcon.o \
-                    lib_celcon.o -o $(BIN)/lib_celcon -lm
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	$(gcc) -c $(PHCLib)/phcpack.c
+	$(gcc) -c $(PHCLib)/syscon.c
+	$(gcc) -c $(PHCLib)/solcon.c
+	$(gcc) -c $(PHCLib)/celcon.c
+	$(gcc) -c $(PHCLib)/intcelcon.c
+	$(gcc) -c $(PHCLib)/lib_celcon.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c phcpack.o syscon.o solcon.o celcon.o \
+                    intcelcon.o lib_celcon.o -o $(BIN)/lib_celcon \
+                 -lm --LINK=$(gcc) -Wl,-no_compact_unwind 
 
 lib_celcon_cpp:
-	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/phcpack.c
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/syscon.c
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/solcon.c
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/celcon.c
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/lib_celcon.c
-	gnatbind -n use_c2phc
-	gnatlink -C use_c2phc phcpack.o syscon.o solcon.o celcon.o \
-                    lib_celcon.o -o $(BIN)/lib_celcon -lm --LINK=g++
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/phcpack.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/syscon.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/solcon.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/celcon.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/intcelcon.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/lib_celcon.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c phcpack.o syscon.o solcon.o celcon.o \
+                    intcelcon.o lib_celcon.o \
+                    /usr/lib/libc++.dylib /usr/lib/libstdc++.dylib \
+                 -o $(BIN)/lib_celcon \
+                 -lm --LINK=$(gpp) -Wl,-no_compact_unwind 
 
 lib_celphc:
-	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
-	gcc -c $(PHCLib)/phcpack.c
-	gcc -c $(PHCLib)/syscon.c
-	gcc -c $(PHCLib)/celcon.c
-	gcc -c $(PHCLib)/lib_celphc.c
-	gnatbind -n use_c2phc
-	gnatlink -C use_c2phc phcpack.o syscon.o celcon.o \
-                    lib_celphc.o -o $(BIN)/lib_celphc -lm
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	$(gcc) -c $(PHCLib)/phcpack.c
+	$(gcc) -c $(PHCLib)/syscon.c
+	$(gcc) -c $(PHCLib)/celcon.c
+	$(gcc) -c $(PHCLib)/lib_celphc.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c phcpack.o syscon.o celcon.o \
+                    lib_celphc.o -o $(BIN)/lib_celphc \
+                 -lm --LINK=$(gcc) -Wl,-no_compact_unwind 
 
 lib_celphc_cpp:
-	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/phcpack.c
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/syscon.c
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/celcon.c
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/lib_celphc.c
-	gnatbind -n use_c2phc
-	gnatlink -C use_c2phc phcpack.o syscon.o celcon.o \
-                    lib_celphc.o -o $(BIN)/lib_celphc -lm --LINK=g++
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/phcpack.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/syscon.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/celcon.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/lib_celphc.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c phcpack.o syscon.o celcon.o \
+                    /usr/lib/libc++.dylib /usr/lib/libstdc++.dylib \
+                    lib_celphc.o -o $(BIN)/lib_celphc \
+                 -lm --LINK=$(gpp) -Wl,-no_compact_unwind 
 
 lib_scale:
-	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
-	gcc -c $(PHCLib)/phcpack.c
-	gcc -c $(PHCLib)/syscon.c
-	gcc -c $(PHCLib)/scalers.c
-	gcc -c $(PHCLib)/lib_scale.c
-	gnatbind -n use_c2phc
-	gnatlink -C use_c2phc phcpack.o syscon.o scalers.o lib_scale.o \
-                 -o $(BIN)/lib_scale -lm
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	$(gcc) -c $(PHCLib)/phcpack.c
+	$(gcc) -c $(PHCLib)/syscon.c
+	$(gcc) -c $(PHCLib)/scalers.c
+	$(gcc) -c $(PHCLib)/lib_scale.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c phcpack.o syscon.o scalers.o lib_scale.o \
+                 -o $(BIN)/lib_scale -lm --LINK=$(gcc) -Wl,-no_compact_unwind 
 
 lib_scale_cpp:
-	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/phcpack.c
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/syscon.c
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/scalers.c
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/lib_scale.c
-	gnatbind -n use_c2phc
-	gnatlink -C use_c2phc phcpack.o syscon.o scalers.o lib_scale.o \
-                 -o $(BIN)/lib_scale -lm --LINK=g++
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/phcpack.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/syscon.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/scalers.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/lib_scale.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c phcpack.o syscon.o scalers.o lib_scale.o \
+                    /usr/lib/libc++.dylib /usr/lib/libstdc++.dylib \
+                 -o $(BIN)/lib_scale -lm --LINK=$(gpp) -Wl,-no_compact_unwind 
+
+lib_reduce:
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	$(gcc) -c $(PHCLib)/phcpack.c
+	$(gcc) -c $(PHCLib)/syscon.c
+	$(gcc) -c $(PHCLib)/reducers.c
+	$(gcc) -c $(PHCLib)/lib_reduce.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c phcpack.o syscon.o reducers.o lib_reduce.o \
+                 -o $(BIN)/lib_reduce -lm --LINK=$(gcc) -Wl,-no_compact_unwind 
+
+lib_reduce_cpp:
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/phcpack.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/syscon.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/reducers.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/lib_reduce.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c phcpack.o syscon.o reducers.o lib_reduce.o \
+                    /usr/lib/libc++.dylib /usr/lib/libstdc++.dylib \
+                 -o $(BIN)/lib_reduce -lm --LINK=$(gpp) -Wl,-no_compact_unwind 
 
 lib_conpar:
-	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
-	gcc -c $(PHCLib)/phcpack.c
-	gcc -c $(PHCLib)/lib_conpar.c
-	gnatbind -n use_c2phc
-	gnatlink -C use_c2phc phcpack.o lib_conpar.o -o $(BIN)/lib_conpar -lm
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	$(gcc) -c $(PHCLib)/phcpack.c
+	$(gcc) -c $(PHCLib)/lib_conpar.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c phcpack.o lib_conpar.o \
+                 -o $(BIN)/lib_conpar -lm --LINK=$(gpp) -Wl,-no_compact_unwind 
 
 lib_conpar_cpp:
-	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/phcpack.c
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/lib_conpar.c
-	gnatbind -n use_c2phc
-	gnatlink -C use_c2phc phcpack.o lib_conpar.o -o $(BIN)/lib_conpar -lm \
-                 --LINK=g++
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/phcpack.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/lib_conpar.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c phcpack.o lib_conpar.o \
+                    /usr/lib/libc++.dylib /usr/lib/libstdc++.dylib \
+                 -o $(BIN)/lib_conpar -lm --LINK=$(gpp) -Wl,-no_compact_unwind 
 
 lib_poco:
-	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
-	gcc -c $(PHCLib)/phcpack.c
-	gcc -c $(PHCLib)/lib_poco.c
-	gnatbind -n use_c2phc
-	gnatlink -C use_c2phc phcpack.o lib_poco.o -o $(BIN)/lib_poco -lm
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	$(gcc) -c $(PHCLib)/phcpack.c
+	$(gcc) -c $(PHCLib)/lib_poco.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c phcpack.o lib_poco.o \
+                 -o $(BIN)/lib_poco -lm --LINK=$(gcc) -Wl,-no_compact_unwind 
 
 lib_poco_cpp:
-	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/phcpack.c
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/lib_poco.c
-	gnatbind -n use_c2phc
-	gnatlink -C use_c2phc phcpack.o lib_poco.o -o $(BIN)/lib_poco -lm \
-                 --LINK=g++
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/phcpack.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/lib_poco.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c phcpack.o lib_poco.o \
+                    /usr/lib/libc++.dylib /usr/lib/libstdc++.dylib \
+                 -o $(BIN)/lib_poco -lm --LINK=$(gpp) -Wl,-no_compact_unwind 
 
 lib_track:
-	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
-	gcc -c $(PHCLib)/phcpack.c
-	gcc -c $(PHCLib)/syscon.c
-	gcc -c $(PHCLib)/solcon.c
-	gcc -c $(PHCLib)/jump_track.c
-	gcc -c $(PHCLib)/witset.c
-	gcc -c $(PHCLib)/lib_track.c
-	gnatbind -n use_c2phc
-	gnatlink -C use_c2phc phcpack.o syscon.o solcon.o witset.o \
-                 jump_track.o lib_track.o -o $(BIN)/lib_track -lm
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	$(gcc) -c $(PHCLib)/phcpack.c
+	$(gcc) -c $(PHCLib)/syscon.c
+	$(gcc) -c $(PHCLib)/solcon.c
+	$(gcc) -c $(PHCLib)/jump_track.c
+	$(gcc) -c $(PHCLib)/witset.c
+	$(gcc) -c $(PHCLib)/lib_track.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c phcpack.o syscon.o solcon.o witset.o \
+                    jump_track.o lib_track.o \
+                 -o $(BIN)/lib_track -lm --LINK=$(gpp) -Wl,-no_compact_unwind 
 
 lib_track_cpp:
-	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/phcpack.c
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/syscon.c
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/solcon.c
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/jump_track.c
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/witset.c
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/lib_track.c
-	gnatbind -n use_c2phc
-	gnatlink -C use_c2phc phcpack.o syscon.o solcon.o witset.o \
-                 jump_track.o lib_track.o -o $(BIN)/lib_track -lm \
-                 --LINK=g++
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/phcpack.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/syscon.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/solcon.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/jump_track.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/witset.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/lib_track.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c phcpack.o syscon.o solcon.o witset.o \
+                    jump_track.o lib_track.o \
+                    /usr/lib/libc++.dylib /usr/lib/libstdc++.dylib \
+                 -o $(BIN)/lib_track -lm --LINK=$(gpp) -Wl,-no_compact_unwind 
 
 lib_nxtsol:
-	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
-	gcc -c $(PHCLib)/phcpack.c
-	gcc -c $(PHCLib)/syscon.c
-	gcc -c $(PHCLib)/solcon.c
-	gcc -c $(PHCLib)/jump_track.c
-	gcc -c $(PHCLib)/next_track.c
-	gcc -c $(PHCLib)/lib_nxtsol.c
-	gnatbind -n use_c2phc
-	gnatlink -C use_c2phc phcpack.o solcon.o syscon.o jump_track.o \
-                    next_track.o lib_nxtsol.o -o $(BIN)/lib_nxtsol
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	$(gcc) -c $(PHCLib)/phcpack.c
+	$(gcc) -c $(PHCLib)/syscon.c
+	$(gcc) -c $(PHCLib)/solcon.c
+	$(gcc) -c $(PHCLib)/jump_track.c
+	$(gcc) -c $(PHCLib)/next_track.c
+	$(gcc) -c $(PHCLib)/lib_nxtsol.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c phcpack.o solcon.o syscon.o jump_track.o \
+                    next_track.o lib_nxtsol.o \
+                 -o $(BIN)/lib_nxtsol --LINK=$(gcc) -Wl,-no_compact_unwind 
 
 lib_nxtsol_cpp:
-	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/phcpack.c
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/syscon.c
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/solcon.c
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/jump_track.c
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/next_track.c
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/lib_nxtsol.c
-	gnatbind -n use_c2phc
-	gnatlink -C use_c2phc phcpack.o solcon.o syscon.o jump_track.o \
-                    next_track.o lib_nxtsol.o -o $(BIN)/lib_nxtsol \
-                 --LINK=g++
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/phcpack.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/syscon.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/solcon.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/jump_track.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/next_track.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/lib_nxtsol.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c phcpack.o solcon.o syscon.o jump_track.o \
+                    next_track.o lib_nxtsol.o \
+                    /usr/lib/libc++.dylib /usr/lib/libstdc++.dylib \
+                 -o $(BIN)/lib_nxtsol --LINK=$(gpp) -Wl,-no_compact_unwind 
 
 lib_sweep:
-	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
-	gcc -c $(PHCLib)/sweep.c
-	gcc -c $(PHCLib)/lib_sweep.c
-	gnatbind -n use_c2phc
-	gnatlink -C use_c2phc sweep.o lib_sweep.o -o $(BIN)/lib_sweep
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	$(gcc) -c $(PHCLib)/sweep.c
+	$(gcc) -c $(PHCLib)/lib_sweep.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c sweep.o lib_sweep.o \
+                 -o $(BIN)/lib_sweep --LINK=$(gcc) -Wl,-no_compact_unwind 
 
 lib_sweep_cpp:
-	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/sweep.c
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/lib_sweep.c
-	gnatbind -n use_c2phc
-	gnatlink -C use_c2phc sweep.o lib_sweep.o -o $(BIN)/lib_sweep \
-                 --LINK=g++
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/sweep.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/lib_sweep.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c sweep.o lib_sweep.o \
+                    /usr/lib/libc++.dylib /usr/lib/libstdc++.dylib \
+                 -o $(BIN)/lib_sweep --LINK=$(gpp) -Wl,-no_compact_unwind 
 
 lib_pieri:
 	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2pieri.adb
-	gcc -c -O2 $(PHCLib)/lib_pieri.c
+	$(gcc) -c -O2 $(PHCLib)/lib_pieri.c
 	gnatbind -n use_c2pieri
-	gnatlink -C use_c2pieri lib_pieri.o -o $(BIN)/lib_pieri
+	gnatlink -C use_c2pieri lib_pieri.o -o $(BIN)/lib_pieri \
+                 --LINK=$(gcc) -Wl,-no_compact_unwind 
 
 lib_pieri_cpp:
 	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2pieri.adb
-	g++ -Dcompilewgpp=1 -c -O2 $(PHCLib)/lib_pieri.c
+	$(gpp) -Dcompilewgpp=1 -c -O2 $(PHCLib)/lib_pieri.c
 	gnatbind -n use_c2pieri
 	gnatlink -C use_c2pieri lib_pieri.o -o $(BIN)/lib_pieri \
-                 --LINK=g++
+                 --LINK=$(gpp) -Wl,-no_compact_unwind 
 
 lib_lrhom:
-	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
-	gcc -c -O2 $(PHCLib)/schubert.c
-	gcc -c -O2 $(PHCLib)/lib_lrhom.c
-	gnatbind -n use_c2phc
-	gnatlink -C use_c2phc schubert.o lib_lrhom.o -o $(BIN)/lib_lrhom -lm
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	$(gcc) -c -O2 $(PHCLib)/syscon.c
+	$(gcc) -c -O2 $(PHCLib)/solcon.c
+	$(gcc) -c -O2 $(PHCLib)/schubert.c
+	$(gcc) -c -O2 $(PHCLib)/lib_lrhom.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c syscon.o solcon.o schubert.o lib_lrhom.o \
+                 -o $(BIN)/lib_lrhom \
+                 -lm --LINK=$(gcc) -Wl,-no_compact_unwind 
 
 lib_lrhom_cpp:
-	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
-	g++ -Dcompilewgpp=1 -c -O2 $(PHCLib)/schubert.c
-	g++ -Dcompilewgpp=1 -c -O2 $(PHCLib)/lib_lrhom.c
-	gnatbind -n use_c2phc
-	gnatlink -C use_c2phc schubert.o lib_lrhom.o -o $(BIN)/lib_lrhom -lm \
-                 --LINK=g++
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	$(gpp) -Dcompilewgpp=1 -c -O2 $(PHCLib)/syscon.c
+	$(gpp) -Dcompilewgpp=1 -c -O2 $(PHCLib)/solcon.c
+	$(gpp) -Dcompilewgpp=1 -c -O2 $(PHCLib)/schubert.c
+	$(gpp) -Dcompilewgpp=1 -c -O2 $(PHCLib)/lib_lrhom.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c syscon.o solcon.o schubert.o lib_lrhom.o \
+                    /usr/lib/libc++.dylib /usr/lib/libstdc++.dylib \
+                 -o $(BIN)/lib_lrhom \
+                 -lm --LINK=$(gpp) -Wl,-no_compact_unwind 
 
 lib_factor:
-	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
-	gcc -c $(PHCLib)/phcpack.c
-	gcc -c $(PHCLib)/syscon.c
-	gcc -c $(PHCLib)/solcon.c
-	gcc -c $(PHCLib)/witset.c
-	gcc -c $(PHCLib)/lib_factor.c
-	gnatbind -n use_c2phc
-	gnatlink -C use_c2phc phcpack.o syscon.o solcon.o witset.o \
-                              lib_factor.o -o $(BIN)/lib_factor -lm
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	$(gcc) -c $(PHCLib)/phcpack.c
+	$(gcc) -c $(PHCLib)/syscon.c
+	$(gcc) -c $(PHCLib)/solcon.c
+	$(gcc) -c $(PHCLib)/witset.c
+	$(gcc) -c $(PHCLib)/lib_factor.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c phcpack.o syscon.o solcon.o witset.o \
+                    lib_factor.o -o $(BIN)/lib_factor \
+                 -lm --LINK=$(gcc) -Wl,-no_compact_unwind 
 
 lib_factor_cpp:
-	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/phcpack.c
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/syscon.c
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/solcon.c
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/witset.c
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/lib_factor.c
-	gnatbind -n use_c2phc
-	gnatlink -C use_c2phc phcpack.o syscon.o solcon.o witset.o \
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/phcpack.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/syscon.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/solcon.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/witset.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/lib_factor.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c phcpack.o syscon.o solcon.o witset.o \
                     lib_factor.o \
-                 -o $(BIN)/lib_factor -lm --LINK=g++
+                    /usr/lib/libc++.dylib /usr/lib/libstdc++.dylib \
+                 -o $(BIN)/lib_factor \
+                 -lm --LINK=$(gpp) -Wl,-no_compact_unwind 
 
 lib_member:
-	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
-	gcc -c $(PHCLib)/phcpack.c
-	gcc -c $(PHCLib)/syscon.c
-	gcc -c $(PHCLib)/solcon.c
-	gcc -c $(PHCLib)/witset.c
-	gcc -c $(PHCLib)/lib_member.c
-	gnatbind -n use_c2phc
-	gnatlink -C use_c2phc phcpack.o syscon.o solcon.o witset.o \
-                    lib_member.o -o $(BIN)/lib_member -lm
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	$(gcc) -c $(PHCLib)/phcpack.c
+	$(gcc) -c $(PHCLib)/syscon.c
+	$(gcc) -c $(PHCLib)/solcon.c
+	$(gcc) -c $(PHCLib)/witset.c
+	$(gcc) -c $(PHCLib)/lib_member.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c phcpack.o syscon.o solcon.o witset.o \
+                    lib_member.o -o $(BIN)/lib_member \
+                 -lm --LINK=$(gcc) -Wl,-no_compact_unwind 
 
 lib_member_cpp:
-	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/phcpack.c
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/syscon.c
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/solcon.c
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/witset.c
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/lib_member.c
-	gnatbind -n use_c2phc
-	gnatlink -C use_c2phc phcpack.o syscon.o solcon.o witset.o \
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/phcpack.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/syscon.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/solcon.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/witset.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/lib_member.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c phcpack.o syscon.o solcon.o witset.o \
                     lib_member.o \
-                 -o $(BIN)/lib_member -lm --LINK=g++
+                    /usr/lib/libc++.dylib /usr/lib/libstdc++.dylib \
+                 -o $(BIN)/lib_member \
+                 -lm --LINK=$(gpp) -Wl,-no_compact_unwind 
 
 lib_usolve:
-	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
-	gcc -c $(PHCLib)/syscon.c
-	gcc -c $(PHCLib)/solcon.c
-	gcc -c $(PHCLib)/unisolvers.c
-	gcc -c $(PHCLib)/lib_usolve.c
-	gnatbind -n use_c2phc
-	gnatlink -C use_c2phc syscon.o solcon.o unisolvers.o lib_usolve.o \
-                 -o $(BIN)/lib_usolve -lm
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	$(gcc) -c $(PHCLib)/syscon.c
+	$(gcc) -c $(PHCLib)/solcon.c
+	$(gcc) -c $(PHCLib)/unisolvers.c
+	$(gcc) -c $(PHCLib)/lib_usolve.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c syscon.o solcon.o unisolvers.o lib_usolve.o \
+                 -o $(BIN)/lib_usolve -lm --LINK=$(gcc) -Wl,-no_compact_unwind 
 
 lib_usolve_cpp:
-	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/syscon.c
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/solcon.c
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/unisolvers.c
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/lib_usolve.c
-	gnatbind -n use_c2phc
-	gnatlink -C use_c2phc syscon.o solcon.o unisolvers.o lib_usolve.o \
-                 -o $(BIN)/lib_usolve -lm --LINK=g++
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/syscon.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/solcon.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/unisolvers.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/lib_usolve.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c syscon.o solcon.o unisolvers.o lib_usolve.o \
+                    /usr/lib/libc++.dylib /usr/lib/libstdc++.dylib \
+                 -o $(BIN)/lib_usolve -lm --LINK=$(gpp) -Wl,-no_compact_unwind 
 
 lib_giftwrap:
-	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
-	gcc -c $(PHCLib)/giftwrappers.c
-	gcc -c $(PHCLib)/lib_giftwrap.c
-	gnatbind -n use_c2phc
-	gnatlink -C use_c2phc giftwrappers.o lib_giftwrap.o \
-                 -o $(BIN)/lib_giftwrap -lm
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	$(gcc) -c $(PHCLib)/giftwrappers.c
+	$(gcc) -c $(PHCLib)/lib_giftwrap.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c giftwrappers.o lib_giftwrap.o \
+                 -o $(BIN)/lib_giftwrap \
+                 -lm --LINK=$(gcc) -Wl,-no_compact_unwind 
 
 lib_giftwrap_cpp:
-	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/giftwrappers.c
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/lib_giftwrap.c
-	gnatbind -n use_c2phc
-	gnatlink -C use_c2phc giftwrappers.o lib_giftwrap.o \
-                 -o $(BIN)/lib_giftwrap -lm --LINK=g++
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/giftwrappers.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/lib_giftwrap.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c giftwrappers.o lib_giftwrap.o \
+                    /usr/lib/libc++.dylib /usr/lib/libstdc++.dylib \
+                 -o $(BIN)/lib_giftwrap \
+                 -lm --LINK=$(gpp) -Wl,-no_compact_unwind 
 
 lib_numbtrop:
-	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
-	gcc -c $(PHCLib)/numbtrop.c
-	gcc -c $(PHCLib)/lib_numbtrop.c
-	gnatbind -n use_c2phc
-	gnatlink -C use_c2phc numbtrop.o lib_numbtrop.o \
-                 -o $(BIN)/lib_numbtrop -lm
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	$(gcc) -c $(PHCLib)/numbtrop.c
+	$(gcc) -c $(PHCLib)/lib_numbtrop.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c numbtrop.o lib_numbtrop.o \
+                 -o $(BIN)/lib_numbtrop \
+                  -lm --LINK=$(gcc) -Wl,-no_compact_unwind 
 
 lib_numbtrop_cpp:
-	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/numbtrop.c
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/lib_numbtrop.c
-	gnatbind -n use_c2phc
-	gnatlink -C use_c2phc numbtrop.o lib_numbtrop.o \
-                 -o $(BIN)/lib_numbtrop -lm --LINK=g++
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/numbtrop.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/lib_numbtrop.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c numbtrop.o lib_numbtrop.o \
+                    /usr/lib/libc++.dylib /usr/lib/libstdc++.dylib \
+                 -o $(BIN)/lib_numbtrop \
+                 -lm --LINK=$(gpp) -Wl,-no_compact_unwind 
+
+lib_series:
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	$(gcc) -c $(PHCLib)/phcpack.c
+	$(gcc) -c $(PHCLib)/syscon.c
+	$(gcc) -c $(PHCLib)/syspool.c
+	$(gcc) -c $(PHCLib)/series.c
+	$(gcc) -c $(PHCLib)/lib_series.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c \
+                    phcpack.o syscon.o syspool.o series.o lib_series.o \
+                 -o $(BIN)/lib_series -lm --LINK=$(gcc) -Wl,-no_compact_unwind 
+
+lib_series_cpp:
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/phcpack.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/syscon.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/syspool.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/series.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/lib_series.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c \
+                    phcpack.o syscon.o syspool.o series.o lib_series.o \
+                    /usr/lib/libc++.dylib /usr/lib/libstdc++.dylib \
+                 -o $(BIN)/lib_series -lm --LINK=$(gpp) -Wl,-no_compact_unwind 
+
+lib_padcon:
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	$(gcc) -c $(PHCLib)/syscon.c
+	$(gcc) -c $(PHCLib)/solcon.c
+	$(gcc) -c $(PHCLib)/phcpack.c
+	$(gcc) -c $(PHCLib)/padcon.c
+	$(gcc) -c $(PHCLib)/lib_padcon.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c syscon.o solcon.o phcpack.o padcon.o \
+                    lib_padcon.o \
+                 -o $(BIN)/lib_padcon -lm --LINK=$(gpp) -Wl,-no_compact_unwind 
+
+lib_padcon_cpp:
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/solcon.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/phcpack.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/padcon.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/lib_padcon.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c solcon.o phcpack.o padcon.o lib_padcon.o \
+                    /usr/lib/libc++.dylib /usr/lib/libstdc++.dylib \
+                 -o $(BIN)/lib_padcon -lm --LINK=$(gpp) -Wl,-no_compact_unwind 
 
 lib_nbrvar:
-	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
-	gcc -c $(PHCLib)/phcpack.c
-	gcc -c $(PHCLib)/lib_nbrvar.c
-	gnatbind -n use_c2phc
-	gnatlink -C use_c2phc phcpack.o lib_nbrvar.o \
-                 -o $(BIN)/lib_nbrvar -lm
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	$(gcc) -c $(PHCLib)/phcpack.c
+	$(gcc) -c $(PHCLib)/lib_nbrvar.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c phcpack.o lib_nbrvar.o \
+                 -o $(BIN)/lib_nbrvar -lm --LINK=$(gcc) -Wl,-no_compact_unwind 
 
 lib_nbrvar_cpp:
-	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/phcpack.c
-	g++ -Dcompilewgpp=1 -c $(PHCLib)/lib_nbrvar.c
-	gnatbind -n use_c2phc
-	gnatlink -C use_c2phc phcpack.o lib_nbrvar.o \
-                 -o $(BIN)/lib_nbrvar -lm --LINK=g++
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/phcpack.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/lib_nbrvar.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c phcpack.o lib_nbrvar.o \
+                    /usr/lib/libc++.dylib /usr/lib/libstdc++.dylib \
+                 -o $(BIN)/lib_nbrvar -lm --LINK=$(gpp) -Wl,-no_compact_unwind 
 
 adepath_d.o: adenewton_d.o adeonepath_d.o ademanypaths_d.o
 	g++ -O2 -Dcompilewgpp=1 -I$(PHCAda)/PHCtoC \
@@ -2297,7 +3123,7 @@ adepath_qd.o: adenewton_qd.o adeonepath_qd.o ademanypaths_qd.o
 lib_adepath_d: utilities_d.o poly_d.o polysol_d.o workspace_host_d.o \
                eval_host_d.o mgs_host_d.o newton_host_d.o ada_test.o \
                predictor_host_d.o path_host_d.o adepath_d.o
-	gnatmake -c $(INCLULIBS) $(GNATFLAGS) use_c2phc.adb
+	gnatmake -c $(INCLULIBS) $(GNATFLAGS) use_c2phc4c.adb
 	@-echo ">>> compiling code for the containers ..."
 	g++ -O2 -Dcompilewgpp=1 -c $(PHCLib)/syscon.c
 	g++ -O2 -Dcompilewgpp=1 -c $(PHCLib)/solcon.c
@@ -2305,40 +3131,42 @@ lib_adepath_d: utilities_d.o poly_d.o polysol_d.o workspace_host_d.o \
 	@-echo ">>> compiling the main C program ..."
 	g++ -O2 -Dcompilewgpp=1 -c $(PHCLib)/lib_adepath_d.c
 	@-echo ">>> linking ..."
-	gnatbind -n use_c2phc
-	gnatlink -C use_c2phc lib_adepath_d.o adepath_d.o \
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c lib_adepath_d.o adepath_d.o \
                     adenewton_d.o adeonepath_d.o ademanypaths_d.o \
                     syscon.o solcon.o phcpack.o ada_test.o \
                     utilities_d.o poly_d.o polysol_d.o workspace_host_d.o \
                     eval_host_d.o mgs_host_d.o newton_host_d.o \
                     predictor_host_d.o path_host_d.o \
+                    /usr/lib/libc++.dylib /usr/lib/libstdc++.dylib \
                  -o $(BIN)/lib_adepath_d -lm --LINK=g++
 
 lib_adepath_dd: utilities_dd.o poly_dd.o polysol_dd.o workspace_host_dd.o \
                 eval_host_dd.o mgs_host_dd.o newton_host_dd.o ada_test_dd.o \
                 predictor_host_dd.o path_host_dd.o adepath_dd.o
-	gnatmake -c $(INCLULIBS) $(GNATFLAGS) use_c2phc.adb
+	gnatmake -c $(INCLULIBS) $(GNATFLAGS) use_c2phc4c.adb
 	@-echo ">>> compiling code for the containers ..."
-	g++ -O2 -Dcompilewgpp=1 -c $(PHCLib)/syscon.c
-	g++ -O2 -Dcompilewgpp=1 -c $(PHCLib)/solcon.c
-	g++ -O2 -Dcompilewgpp=1 -c $(PHCLib)/phcpack.c
+	/usr/bin/g++ -O2 -Dcompilewgpp=1 -c $(PHCLib)/syscon.c
+	/usr/bin/g++ -O2 -Dcompilewgpp=1 -c $(PHCLib)/solcon.c
+	/usr/bin/g++ -O2 -Dcompilewgpp=1 -c $(PHCLib)/phcpack.c
 	@-echo ">>> compiling the main C program ..."
-	g++ -O2 -Dcompilewgpp=1 -c $(PHCLib)/lib_adepath_dd.c
+	/usr/bin/g++ -O2 -Dcompilewgpp=1 -c $(PHCLib)/lib_adepath_dd.c
 	@-echo ">>> linking ..."
-	gnatbind -n use_c2phc
-	gnatlink -C use_c2phc lib_adepath_dd.o adepath_dd.o \
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c lib_adepath_dd.o adepath_dd.o \
                     adenewton_dd.o adeonepath_dd.o ademanypaths_dd.o \
                     syscon.o solcon.o phcpack.o ada_test_dd.o \
                     utilities_dd.o poly_dd.o polysol_dd.o workspace_host_dd.o \
                     eval_host_dd.o mgs_host_dd.o newton_host_dd.o \
                     predictor_host_dd.o path_host_dd.o \
                     $(QD_LIB)/libqd.a \
-                 -o $(BIN)/lib_adepath_dd -lm --LINK=g++
+                    /usr/lib/libc++.dylib /usr/lib/libstdc++.dylib \
+                 -o $(BIN)/lib_adepath_dd -lm -lqd --LINK=g++
 
 lib_adepath_qd: utilities_qd.o poly_qd.o polysol_qd.o workspace_host_qd.o \
                 eval_host_qd.o mgs_host_qd.o newton_host_qd.o ada_test_qd.o \
                 predictor_host_qd.o path_host_qd.o adepath_qd.o
-	gnatmake -c $(INCLULIBS) $(GNATFLAGS) use_c2phc.adb
+	gnatmake -c $(INCLULIBS) $(GNATFLAGS) use_c2phc4c.adb
 	@-echo ">>> compiling code for the containers ..."
 	g++ -O2 -Dcompilewgpp=1 -c $(PHCLib)/syscon.c
 	g++ -O2 -Dcompilewgpp=1 -c $(PHCLib)/solcon.c
@@ -2346,17 +3174,19 @@ lib_adepath_qd: utilities_qd.o poly_qd.o polysol_qd.o workspace_host_qd.o \
 	@-echo ">>> compiling the main C program ..."
 	g++ -O2 -Dcompilewgpp=1 -c $(PHCLib)/lib_adepath_qd.c
 	@-echo ">>> linking ..."
-	gnatbind -n use_c2phc
-	gnatlink -C use_c2phc lib_adepath_qd.o adepath_qd.o \
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c lib_adepath_qd.o adepath_qd.o \
                     adenewton_qd.o adeonepath_qd.o ademanypaths_qd.o \
                     syscon.o solcon.o phcpack.o ada_test_qd.o \
                     utilities_qd.o poly_qd.o polysol_qd.o workspace_host_qd.o \
                     eval_host_qd.o mgs_host_qd.o newton_host_qd.o \
                     predictor_host_qd.o path_host_qd.o \
                     $(QD_LIB)/libqd.a \
+                    /usr/lib/libc++.dylib /usr/lib/libstdc++.dylib \
                  -o $(BIN)/lib_adepath_qd -lm --LINK=g++
 
-phc_solve:
+phc_solve: inputData.o outputData.o iTest.o fTest.o simplex4phc.o \
+           reltab.o mvc4phc.o demicsrun4phc.o
 	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
 	gcc -c $(PHCLib)/syscon.c
 	gcc -c $(PHCLib)/solcon.c
@@ -2364,9 +3194,13 @@ phc_solve:
 	gcc -c $(PHCLib)/phc_solve.c
 	gnatbind -n use_c2phc
 	gnatlink -C use_c2phc syscon.o solcon.o phcpack.o phc_solve.o \
-                 -o $(BIN)/phc_solve -lm
+                    inputData.o outputData.o iTest.o fTest.o \
+                    simplex4phc.o reltab.o mvc4phc.o demicsrun4phc.o \
+                    /usr/lib/libc++.dylib /usr/lib/libstdc++.dylib \
+                 -o $(BIN)/phc_solve -lm --LINK=g++
 
-phc_solve_cpp:
+phc_solve_cpp: inputData.o outputData.o iTest.o fTest.o simplex4phc.o \
+               reltab.o mvc4phc.o demicsrun4phc.o
 	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
 	g++ -Dcompilewgpp=1 -c $(PHCLib)/syscon.c
 	g++ -Dcompilewgpp=1 -c $(PHCLib)/solcon.c
@@ -2374,84 +3208,231 @@ phc_solve_cpp:
 	g++ -Dcompilewgpp=1 -c $(PHCLib)/phc_solve.c
 	gnatbind -n use_c2phc
 	gnatlink -C use_c2phc syscon.o solcon.o phcpack.o phc_solve.o \
+                    inputData.o outputData.o iTest.o fTest.o \
+                    simplex4phc.o reltab.o mvc4phc.o demicsrun4phc.o \
+                    /usr/lib/libc++.dylib /usr/lib/libstdc++.dylib \
                  -o $(BIN)/phc_solve -lm --LINK=g++
 
-phcpy2c2.so:
-	gcc -c -O2 $(PHCLib)/syscon.c
-	gcc -c -O2 $(PHCLib)/solcon.c
-	gcc -c -O2 $(PHCLib)/product.c
-	gcc -c -O2 $(PHCLib)/lists_and_strings.c
-	gcc -c -O2 $(PHCLib)/celcon.c
-	gcc -c -O2 $(PHCLib)/scalers.c
-	gcc -c -O2 $(PHCLib)/numbtrop.c
-	gcc -c -O2 $(PHCLib)/sweep.c
-	gcc -c -O2 $(PHCLib)/witset.c
-	gcc -c -O2 $(PHCLib)/schubert.c
-	gcc -c -O2 $(PHCLib)/unisolvers.c
-	gcc -c -O2 $(PHCLib)/giftwrappers.c
-	gcc -c -O2 $(PHCLib)/phcpack.c
-	gcc -c -O2 $(PHCLib)/mapcon.c
-	gcc -c -O2 $(PHCLib)/next_track.c
-	$(MCC) -c -I$(PYTHON) -I$(PYTHON)/Include $(PHCLib)/phcpy2c2.c
-	#gcc -c -I$(PYTHON) -I$(PYTHON)/Include $(PHCLib)/phcpy2c2.c
-	gnatmake -c -static $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
+lib_witsols:
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	gcc -c $(PHCLib)/syscon.c
+	gcc -c $(PHCLib)/solcon.c
+	gcc -c $(PHCLib)/witsols.c
+	gcc -c $(PHCLib)/lib_witsols.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c syscon.o solcon.o witsols.o lib_witsols.o \
+                 -o $(BIN)/lib_witsols -lm
+
+lib_witsols_cpp:
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	g++ -Dcompilewgpp=1 -c $(PHCLib)/syscon.c
+	g++ -Dcompilewgpp=1 -c $(PHCLib)/solcon.c
+	g++ -Dcompilewgpp=1 -c $(PHCLib)/witsols.c
+	g++ -Dcompilewgpp=1 -c $(PHCLib)/lib_witsols.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c syscon.o solcon.o witsols.o lib_witsols.o \
+                    /usr/lib/libc++.dylib /usr/lib/libstdc++.dylib \
+                 -o $(BIN)/lib_witsols -lm --LINK=g++
+
+phcpy2c2.so: lib2path.o parameter.o inputData.o outputData.o iTest.o fTest.o \
+             simplex4phc.o reltab.o mvc4phc.o demicsrun4phc.o
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/syscon.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/tabform.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/solcon.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/product.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/lists_and_strings.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/celcon.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/intcelcon.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/scalers.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/reducers.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/numbtrop.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/sweep.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/multiplicity.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/witset.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/witsols.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/schubert.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/unisolvers.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/giftwrappers.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/phcpack.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/mapcon.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/jump_track.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/next_track.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/syspool.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/series.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/padcon.c
+	$(gpp) -Dcompilewgpp=1 -c -I$(PYTHON) -I$(PYTHON)/Include \
+            $(PHCLib)/phcpy2c2.c
+	gnatmake -c -static -O3 $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
 	gnatbind -n use_c2phc
 	gnatlink -dynamiclib -C use_c2phc phcpy2c2.o phcpack.o syscon.o \
-            witset.o mapcon.o next_track.o unisolvers.o giftwrappers.o \
-            solcon.o product.o lists_and_strings.o celcon.o scalers.o \
-            numbtrop.o sweep.o schubert.o \
-                 -o ../Python/PHCpy2/phcpy/phcpy2c2.so -framework Python
+            solcon.o witset.o mapcon.o jump_track.o next_track.o unisolvers.o \
+            giftwrappers.o product.o lists_and_strings.o celcon.o intcelcon.o \
+            scalers.o reducers.o numbtrop.o sweep.o multiplicity.o schubert.o \
+            syspool.o series.o witsols.o padcon.o tabform.o \
+            inputData.o outputData.o iTest.o fTest.o \
+            simplex4phc.o reltab.o mvc4phc.o demicsrun4phc.o \
+            parameter.o lib2path.o $(QD_LIB)/libqd.a \
+                 -o ../Python/PHCpy2/phcpy/phcpy2c2.so \
+                 /usr/lib/libc++.dylib /usr/lib/libstdc++.dylib \
+                 -lm --LINK=$(gpp) -Wl,-no_compact_unwind \
+-L/Library/Frameworks/Python.framework/Versions/2.7/lib/python2.7/config \
+-lpython2.7 -ldl -framework CoreFoundation
 
-phcpy2c3.so:
-	gcc -c -O2 $(PHCLib)/syscon.c
-	gcc -c -O2 $(PHCLib)/solcon.c
-	gcc -c -O2 $(PHCLib)/product.c
-	gcc -c -O2 $(PHCLib)/lists_and_strings.c
-	gcc -c -O2 $(PHCLib)/celcon.c
-	gcc -c -O2 $(PHCLib)/scalers.c
-	gcc -c -O2 $(PHCLib)/sweep.c
-	gcc -c -O2 $(PHCLib)/numbtrop.c
-	gcc -c -O2 $(PHCLib)/witset.c
-	gcc -c -O2 $(PHCLib)/schubert.c
-	gcc -c -O2 $(PHCLib)/unisolvers.c
-	gcc -c -O2 $(PHCLib)/giftwrappers.c
-	gcc -c -O2 $(PHCLib)/phcpack.c
-	gcc -c -O2 $(PHCLib)/mapcon.c
-	gcc -c -O2 $(PHCLib)/next_track.c
-	$(MCC) -c -I$(PYTHON3) -I$(PYTHON3)/Include $(PHCLib)/phcpy2c3.c
-	#gcc -c -I$(PYTHON3) -I$(PYTHON3)/Include $(PHCLib)/phcpy2c3.c
-	gnatmake -c -static $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
-	gnatbind -n use_c2phc
+# The above last two lines are the output of python-config --ldflags,
+# where python is the default python2.7 interpreter.
+# As gpp, the /usr/bin/clang++ was used for python2.
+
+# to extend the Python interpreter of Sage with phcpy2c2.so :
+
+sage_phcpy2c2.so: parameter.o lib2path.o inputData.o outputData.o iTest.o \
+                  fTest.o simplex4phc.o reltab.o mvc4phc.o demicsrun4phc.o
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/syscon.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/tabform.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/solcon.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/product.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/lists_and_strings.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/celcon.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/intcelcon.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/scalers.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/reducers.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/numbtrop.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/sweep.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/multiplicity.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/witset.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/witsols.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/schubert.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/unisolvers.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/giftwrappers.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/phcpack.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/mapcon.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/jump_track.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/next_track.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/syspool.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/series.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/padcon.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 \
+            -I$(PYTHON) -I$(PYTHON)/Include $(PHCLib)/phcpy2c2.c
+	gnatmake -c -O3 -static $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
+	gnatbind -n -static use_c2phc
+	gnatlink -dynamiclib -C use_c2phc phcpy2c2.o phcpack.o syscon.o \
+            solcon.o witset.o mapcon.o jump_track.o next_track.o unisolvers.o \
+            giftwrappers.o product.o lists_and_strings.o celcon.o intcelcon.o \
+            scalers.o reducers.o numbtrop.o sweep.o multiplicity.o schubert.o \
+            syspool.o series.o padcon.o parameter.o lib2path.o witsols.o \
+            inputData.o outputData.o iTest.o fTest.o tabform.o \
+            simplex4phc.o reltab.o mvc4phc.o demicsrun4phc.o \
+                 $(QD_LIB)/libqd.a \
+                 /usr/lib/libc++.dylib /usr/lib/libstdc++.dylib \
+            -o sage_phcpy2c2.so \
+            -lm --LINK=$(gpp) -Wl,-no_compact_unwind \
+            $(SAGEPYTHONLIB)/libpython2.7.dylib \
+-L/Library/Frameworks/Python.framework/Versions/2.7/lib/python2.7/config \
+            -lpython2.7 -ldl -framework CoreFoundation
+
+# not to be omitted from the linking?
+# $(SAGEPYTHONLIB)/libpython2.7.dylib
+# replace by the output of the ./python-config --ldflags,
+# executed in the local/bin folder of the sage distribution
+
+# Use sage_phcpy2c2.so as follows:
+# (1) Rename into phcpy2c2.so and with the python interpreter of sage,
+#     check if import phcpy2c2 works at the python shell prompt.
+# (2) If (1) gave no errors, then move phcpy2c2.so into the phcpy folder
+#     of the source directory Python/PHCpy2.
+# (3) Uncomment two lines in the try block of the __init__.py to do
+#     init_cysignals() after the import of phcpy2c2
+# (4) With the sage python interpreter do 'python setup.py install'
+#     and then check if import phcpy works at the sage prompt.
+
+phcpy2c36.so: parameter.o lib2path.o inputData.o outputData.o iTest.o fTest.o \
+             simplex4phc.o reltab.o mvc4phc.o demicsrun4phc.o
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/syscon.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/tabform.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/solcon.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/product.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/lists_and_strings.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/celcon.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/intcelcon.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/scalers.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/reducers.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/sweep.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/multiplicity.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/numbtrop.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/witset.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/witsols.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/schubert.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/unisolvers.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/giftwrappers.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/phcpack.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/mapcon.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/jump_track.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/next_track.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/syspool.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/series.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/padcon.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 -I$(PYTHON36) \
+               -I$(PYTHON36)/Include $(PHCLib)/phcpy2c3.c
+	gnatmake -c -O3 -static $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
+	gnatbind -n -static use_c2phc
 	gnatlink -dynamiclib -C use_c2phc phcpy2c3.o phcpack.o syscon.o \
-            witset.o mapcon.o next_track.o unisolvers.o giftwrappers.o \
-            solcon.o product.o lists_and_strings.o celcon.o scalers.o \
-            sweep.o numbtrop.o schubert.o \
-                 -o ../Python/PHCpy3/phcpy/phcpy2c3.so \
-                 $(PYTHON3lib)/libpython3.5m.dylib
+            solcon.o witset.o mapcon.o jump_track.o next_track.o unisolvers.o \
+            giftwrappers.o product.o lists_and_strings.o celcon.o intcelcon.o \
+            scalers.o reducers.o sweep.o multiplicity.o numbtrop.o schubert.o \
+            syspool.o series.o witsols.o padcon.o tabform.o \
+            inputData.o outputData.o iTest.o fTest.o \
+            simplex4phc.o reltab.o mvc4phc.o demicsrun4phc.o \
+            parameter.o lib2path.o $(QD_LIB)/libqd.a \
+                  /usr/lib/libc++.dylib /usr/lib/libstdc++.dylib \
+               -o ../Python/PHCpy3/phcpy/phcpy2c3.so \
+               $(PYTHON36lib)/libpython3.6m.dylib \
+               -lm --LINK=$(gpp) -Wl,-no_compact_unwind
 
-phcpy2c.a:
-	gcc -static -c -O2 $(PHCLib)/syscon.c
-	gcc -static -c -O2 $(PHCLib)/solcon.c
-	gcc -static -c -O2 $(PHCLib)/product.c
-	gcc -static -c -O2 $(PHCLib)/lists_and_strings.c
-	gcc -static -c -O2 $(PHCLib)/celcon.c
-	gcc -static -c -O2 $(PHCLib)/scalers.c
-	gcc -static -c -O2 $(PHCLib)/witset.c
-	gcc -static -c -O2 $(PHCLib)/unisolvers.c
-	gcc -static -c -O2 $(PHCLib)/giftwrappers.c
-	gcc -static -c -O2 $(PHCLib)/phcpack.c
-	gcc -static -c -O2 $(PHCLib)/schubert.c
-	gcc -static -c -O2 $(PHCLib)/mapcon.c
-	gcc -static -c -O2 $(PHCLib)/next_track.c
-	gcc -static -c -O2 -I$(PYTHON) -I$(PYTHON)/Include \
-                             $(PHCLib)/phcpy2c.c
-	gnatmake -static -c $(INCLULIBS) $(GNATFLAGS) use_c2phc.adb
-	gnatbind -static -n $(INCLULIBS) use_c2phc
-	gnatlink -v -static -C use_c2phc syscon.o solcon.o product.o celcon.o \
-            lists_and_strings.o phcpack.o witset.o schubert.o mapcon.o \
-            next_track.o phcpy2c.o -framework Python \
-            unisolvers.o giftwrappers.o scalers.o \
-            -lm -o phcpy2c.a
+phcpy2c37.so: parameter.o lib2path.o inputData.o outputData.o iTest.o fTest.o \
+             simplex4phc.o reltab.o mvc4phc.o demicsrun4phc.o
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/syscon.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/tabform.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/solcon.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/product.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/lists_and_strings.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/celcon.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/intcelcon.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/scalers.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/reducers.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/sweep.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/multiplicity.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/numbtrop.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/witset.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/witsols.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/schubert.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/unisolvers.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/giftwrappers.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/phcpack.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/mapcon.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/jump_track.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/next_track.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/syspool.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/series.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/padcon.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 -I$(PYTHON36) \
+               -I$(PYTHON37)/Include $(PHCLib)/phcpy2c3.c
+	gnatmake -c -O3 -static $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
+	gnatbind -n -static use_c2phc
+	gnatlink -dynamiclib -C use_c2phc phcpy2c3.o phcpack.o syscon.o \
+            solcon.o witset.o mapcon.o jump_track.o next_track.o unisolvers.o \
+            giftwrappers.o product.o lists_and_strings.o celcon.o intcelcon.o \
+            scalers.o reducers.o sweep.o multiplicity.o numbtrop.o schubert.o \
+            syspool.o series.o witsols.o padcon.o tabform.o \
+            inputData.o outputData.o iTest.o fTest.o \
+            simplex4phc.o reltab.o mvc4phc.o demicsrun4phc.o \
+            parameter.o lib2path.o $(QD_LIB)/libqd.a \
+                /usr/lib/libc++.dylib /usr/lib/libstdc++.dylib \
+               -o ../Python/PHCpy3/phcpy/phcpy2c3.so \
+               -lm --LINK=$(gpp) -Wl,-no_compact_unwind \
+-L/Users/jan/miniconda3/lib/python3.7/config-3.7m-darwin -lpython3.7m -ldl \
+-framework CoreFoundation
+
+# The last lines above were gotten from the output of
+# python3-config --ldflags
 
 # phcpy2c with double version of Path library :
 
@@ -2511,28 +3492,46 @@ mpi2sol:
                  --LINK=$(CLINKER)
 
 mpi2hom:
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	gcc -c $(PHCLib)/syscon.c
+	gcc -c $(PHCLib)/solcon.c
+	gcc -c $(PHCLib)/phcpack.c
+	gcc -c $(PHCLib)/jump_track.c
+	gcc -c $(MPILib)/parallel_phcpack.c
 	gcc -c $(MPILib)/mpi2hom.c
-	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
-	gnatbind -n use_c2phc
-	gnatlink -C use_c2phc mpi2hom.o -o ../bin/mpi2hom \
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c mpi2hom.o syscon.o solcon.o phcpack.o \
+                    jump_track.o parallel_phcpack.o \
+                 -o $(BIN)/mpi2hom \
                  --LINK=$(CLINKER)
 
-mpi2phc_s:
+mpi2phc_s: inputData.o outputData.o iTest.o fTest.o simplex4phc.o \
+           reltab.o mvc4phc.o demicsrun4phc.o
 	gcc -c $(MPILib)/mpi2phc_s.c
 	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
 	gnatbind -n use_c2phc
-	gnatlink -C use_c2phc mpi2phc_s.o -o ../bin/mpi2phc_s \
+	gnatlink -C use_c2phc mpi2phc_s.o \
+                 inputData.o outputData.o iTest.o fTest.o \
+                 simplex4phc.o reltab.o mvc4phc.o demicsrun4phc.o \
+                 -o ../bin/mpi2phc_s \
+                 /usr/lib/libc++.dylib \
+                 /usr/lib/libstdc++.dylib \
                  --LINK=$(CLINKER)
 
-mpi2phc_d2: standard_solutions_container.o
+mpi2phc_d2: inputData.o outputData.o iTest.o fTest.o simplex4phc.o \
+            reltab.o mvc4phc.o demicsrun4phc.o
 	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
 	gcc -c $(PHCLib)/phcpack.c
 	gcc -c $(PHCLib)/syscon.c
 	gcc -c $(PHCLib)/solcon.c
 	gcc -c $(MPILib)/mpi2phc_d2.c
 	gnatbind -n use_c2phc
-	gnatlink -C use_c2phc phcpack.o solcon.o syscon.o \
-                    mpi2phc_d2.o -o ../bin/mpi2phc_d2 \
+	gnatlink -C use_c2phc phcpack.o solcon.o syscon.o mpi2phc_d2.o \
+                 inputData.o outputData.o iTest.o fTest.o \
+                 simplex4phc.o reltab.o mvc4phc.o demicsrun4phc.o \
+                 -o ../bin/mpi2phc_d2 \
+                 /usr/lib/libc++.dylib \
+                 /usr/lib/libstdc++.dylib \
                  --LINK=$(CLINKER)
 
 double_double.o:
@@ -2543,7 +3542,9 @@ quad_double.o:
 	gcc -c -I$(PHCAda)/Math_Lib/QD $(PHCAda)/Math_Lib/QD/quad_double.c \
             -o quad_double.o
 
-mpi2phc_dd: standard_solutions_container.o double_double.o
+mpi2phc_dd: double_double.o \
+            inputData.o outputData.o iTest.o fTest.o simplex4phc.o \
+            reltab.o mvc4phc.o demicsrun4phc.o
 	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
 	gcc -c $(PHCLib)/phcpack.c
 	gcc -c $(PHCLib)/syscon.c
@@ -2551,10 +3552,17 @@ mpi2phc_dd: standard_solutions_container.o double_double.o
 	gcc -c -I$(PHCAda)/Math_Lib/QD $(MPILib)/mpi2phc_dd.c
 	gnatbind -n use_c2phc
 	gnatlink -C use_c2phc phcpack.o solcon.o syscon.o double_double.o \
-                    mpi2phc_dd.o -o ../bin/mpi2phc_dd \
+                    mpi2phc_dd.o \
+                 inputData.o outputData.o iTest.o fTest.o \
+                 simplex4phc.o reltab.o mvc4phc.o demicsrun4phc.o \
+                 -o ../bin/mpi2phc_dd \
+                 /usr/lib/libc++.dylib \
+                 /usr/lib/libstdc++.dylib \
                  --LINK=$(CLINKER) -lm
 
-mpi2phc_qd: standard_solutions_container.o double_double.o quad_double.o
+mpi2phc_qd: double_double.o quad_double.o \
+            inputData.o outputData.o iTest.o fTest.o simplex4phc.o \
+            reltab.o mvc4phc.o demicsrun4phc.o
 	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
 	gcc -c $(PHCLib)/phcpack.c
 	gcc -c $(PHCLib)/syscon.c
@@ -2562,10 +3570,16 @@ mpi2phc_qd: standard_solutions_container.o double_double.o quad_double.o
 	gcc -c $(MPILib)/mpi2phc_qd.c
 	gnatbind -n use_c2phc
 	gnatlink -C use_c2phc phcpack.o solcon.o syscon.o double_double.o \
-                    quad_double.o mpi2phc_qd.o -o ../bin/mpi2phc_qd \
+                    quad_double.o mpi2phc_qd.o \
+                 inputData.o outputData.o iTest.o fTest.o \
+                 simplex4phc.o reltab.o mvc4phc.o demicsrun4phc.o \
+                 -o ../bin/mpi2phc_qd \
+                 /usr/lib/libc++.dylib \
+                 /usr/lib/libstdc++.dylib \
                  --LINK=$(CLINKER)
 
-mpi2track: standard_solutions_container.o
+mpi2track: inputData.o outputData.o iTest.o fTest.o simplex4phc.o \
+           reltab.o mvc4phc.o demicsrun4phc.o
 	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
 	gcc -c $(COFLAGS) $(PHCLib)/phcpack.c
 	gcc -c $(COFLAGS) $(PHCLib)/syscon.c
@@ -2577,7 +3591,11 @@ mpi2track: standard_solutions_container.o
 	gnatbind -n use_c2phc
 	gnatlink -C use_c2phc phcpack.o solcon.o syscon.o witset.o \
                     jump_track.o parallel_phcpack.o mpi2track.o \
+                 inputData.o outputData.o iTest.o fTest.o \
+                 simplex4phc.o reltab.o mvc4phc.o demicsrun4phc.o \
                  -o ../bin/mpi2track \
+                 /usr/lib/libc++.dylib \
+                 /usr/lib/libstdc++.dylib \
                  --LINK=$(CLINKER)
 
 parallel_pieri:
@@ -2588,7 +3606,8 @@ parallel_pieri:
 	gnatlink -C use_c2pieri parallel_pieri.o parallel_tree.o queue.o \
                  -o $(BIN)/parallel_pieri --LINK=$(CLINKER)
 
-parallel_subsystem:
+parallel_subsystem: inputData.o outputData.o iTest.o fTest.o simplex4phc.o \
+                    reltab.o mvc4phc.o demicsrun4phc.o
 	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
 	gcc -c $(PHCLib)/phcpack.c
 	gcc -c $(PHCLib)/syscon.c
@@ -2604,17 +3623,28 @@ parallel_subsystem:
 	gnatlink -C use_c2phc phcpack.o solcon.o syscon.o witset.o \
                     jump_track.o from_mpi2track.o parallel_phcpack.o \
                     job_queue.o idle_queue.o parallel_subsystem.o \
-                 -o ../bin/parallel_subsystem --LINK=$(CLINKER)
+                 inputData.o outputData.o iTest.o fTest.o \
+                 simplex4phc.o reltab.o mvc4phc.o demicsrun4phc.o \
+                 -o ../bin/parallel_subsystem \
+                 /usr/lib/libc++.dylib \
+                 /usr/lib/libstdc++.dylib \
+                 --LINK=$(CLINKER)
 
-mpi2fac:
-#	mpicc -c $(MPILib)/mpi2fac.c
+mpi2fac: inputData.o outputData.o iTest.o fTest.o simplex4phc.o \
+         reltab.o mvc4phc.o demicsrun4phc.o
 	gcc -c $(MPILib)/mpi2fac.c
 	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
 	gnatbind -n use_c2phc
-	gnatlink -C use_c2phc mpi2fac.o -o ../bin/mpi2fac \
+	gnatlink -C use_c2phc mpi2fac.o \
+                 inputData.o outputData.o iTest.o fTest.o \
+                 simplex4phc.o reltab.o mvc4phc.o demicsrun4phc.o \
+                 -o ../bin/mpi2fac \
+                 /usr/lib/libc++.dylib \
+                 /usr/lib/libstdc++.dylib \
                  --LINK=$(CLINKER)
 
-mpi2fac_s:
+mpi2fac_s: inputData.o outputData.o iTest.o fTest.o simplex4phc.o \
+           reltab.o mvc4phc.o demicsrun4phc.o
 	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
 	gcc -c $(PHCLib)/phcpack.c
 	gcc -c $(PHCLib)/syscon.c
@@ -2628,9 +3658,15 @@ mpi2fac_s:
 	gnatlink -C use_c2phc phcpack.o solcon.o syscon.o witset.o \
                     jump_track.o parallel_phcpack.o parallel_monodromy.o \
                     mpi2fac_s.o \
-                 -o ../bin/mpi2fac_s --LINK=$(CLINKER)
+                 inputData.o outputData.o iTest.o fTest.o \
+                 simplex4phc.o reltab.o mvc4phc.o demicsrun4phc.o \
+                 -o ../bin/mpi2fac_s \
+                 /usr/lib/libc++.dylib \
+                 /usr/lib/libstdc++.dylib \
+                 --LINK=$(CLINKER)
 
-mpi2fac_d:
+mpi2fac_d: inputData.o outputData.o iTest.o fTest.o simplex4phc.o \
+           reltab.o mvc4phc.o demicsrun4phc.o
 	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
 	gcc -c $(PHCLib)/phcpack.c
 	gcc -c $(PHCLib)/syscon.c
@@ -2645,9 +3681,15 @@ mpi2fac_d:
 	gnatlink -C use_c2phc phcpack.o solcon.o syscon.o witset.o \
                     jump_track.o parallel_phcpack.o parallel_monodromy.o \
 		    manage_components.o mpi2fac_d.o \
-                 -o ../bin/mpi2fac_d --LINK=$(CLINKER)
+                 inputData.o outputData.o iTest.o fTest.o \
+                 simplex4phc.o reltab.o mvc4phc.o demicsrun4phc.o \
+                 -o ../bin/mpi2fac_d \
+                 /usr/lib/libc++.dylib \
+                 /usr/lib/libstdc++.dylib \
+                 --LINK=$(CLINKER)
 
-monodromyMPI:
+monodromyMPI: inputData.o outputData.o iTest.o fTest.o simplex4phc.o \
+              reltab.o mvc4phc.o demicsrun4phc.o
 	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
 	gcc -c $(PHCLib)/phcpack.c
 	gcc -c $(PHCLib)/syscon.c
@@ -2662,9 +3704,15 @@ monodromyMPI:
 	gnatlink -C use_c2phc phcpack.o solcon.o syscon.o witset.o \
                     jump_track.o parallel_phcpack.o parallel_monodromy.o \
 		    manage_components.o monodromyMPI.o \
-                 -o ../bin/monodrom --LINK=$(CLINKER)
+                 inputData.o outputData.o iTest.o fTest.o \
+                 simplex4phc.o reltab.o mvc4phc.o demicsrun4phc.o \
+                 -o ../bin/monodrom \
+                 /usr/lib/libc++.dylib \
+                 /usr/lib/libstdc++.dylib \
+                 --LINK=$(CLINKER)
 
-mpi2cell_s:
+mpi2cell_s: inputData.o outputData.o iTest.o fTest.o simplex4phc.o \
+            reltab.o mvc4phc.o demicsrun4phc.o
 	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
 	gcc -c $(PHCLib)/phcpack.c
 	gcc -c $(PHCLib)/syscon.c
@@ -2678,9 +3726,15 @@ mpi2cell_s:
 	gnatlink -C use_c2phc phcpack.o solcon.o syscon.o celcon.o \
                     jump_track.o parallel_phcpack.o parallel_cells.o \
                     mpi2cell_s.o \
-		-o ../bin/mpi2cell_s --LINK=$(CLINKER)
+                 inputData.o outputData.o iTest.o fTest.o \
+                 simplex4phc.o reltab.o mvc4phc.o demicsrun4phc.o \
+                 -o ../bin/mpi2cell_s \
+                 /usr/lib/libc++.dylib \
+                 /usr/lib/libstdc++.dylib \
+                 --LINK=$(CLINKER)
 
-mpi2cell_d:
+mpi2cell_d: inputData.o outputData.o iTest.o fTest.o simplex4phc.o \
+            reltab.o mvc4phc.o demicsrun4phc.o
 	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
 	gcc -c $(PHCLib)/phcpack.c
 	gcc -c $(PHCLib)/syscon.c
@@ -2694,7 +3748,27 @@ mpi2cell_d:
 	gnatlink -C use_c2phc phcpack.o solcon.o syscon.o celcon.o \
                     jump_track.o parallel_phcpack.o parallel_cells.o \
                     mpi2cell_d.o \
-		-o ../bin/mpi2cell_d --LINK=$(CLINKER)
+                 inputData.o outputData.o iTest.o fTest.o \
+                 simplex4phc.o reltab.o mvc4phc.o demicsrun4phc.o \
+                 -o ../bin/mpi2cell_d \
+                 /usr/lib/libc++.dylib \
+                 /usr/lib/libstdc++.dylib \
+                 --LINK=$(CLINKER)
+
+mpi2padcon:
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc4c.adb
+	gcc -c $(PHCLib)/syscon.c
+	gcc -c $(PHCLib)/solcon.c
+	gcc -c $(PHCLib)/phcpack.c
+	gcc -c $(PHCLib)/jump_track.c
+	gcc -c $(PHCLib)/padcon.c
+	gcc -c $(MPILib)/parallel_phcpack.c
+	gcc -c -I$(PHCLib) $(MPILib)/mpi2padcon.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c mpi2padcon.o syscon.o solcon.o phcpack.o \
+                    jump_track.o padcon.o parallel_phcpack.o \
+                 -o $(BIN)/mpi2padcon \
+                 --LINK=$(CLINKER)
 
 # cleaning up the object files :
 

@@ -23,17 +23,30 @@ solutions
    solutions of phcpy.solve are lists of PHCpack solution strings
    and this module exports operations to convert the solution
    strings into Python dictionaries, e.g. for evaluation.
+polynomials
+   the object oriented interface starts with the class Polynomials,
+   which represents a system of polynomials and provides a solve method.
 interface
    data transfer from string representations of polynomials and solutions
    as the interface between Python and the C interface of PHCpack.
 trackers
    offers functions to track solution paths defined by a homotopy between
    a given start system with known solutions and a target system.
-maps
-   module to work with monomial maps, defined as solution of systems
-   that have exactly two monomials in every equation (binomial systems).
+sweepers
+   homotopies to sweep a real parameter range in natural parameter homotopies.
+tuning
+   parameters and numerical tolerances of the trackers and sweepers
+   are tuned by the functions in the tuning module.
 sets
    offers tools to work with positive dimensional solution sets.
+cascades
+   homotopies to compute candidate generic points on all components.
+factor
+   separates generic points in a witness set according to the
+   irreducible factors in a solution set.
+diagonal
+   given two witness sets, diagonal homotopies compute the intersection
+   of the given sets.
 examples
    defines some interesting examples taken from the research literature,
    the test() solves all systems, performing a regression test.
@@ -46,7 +59,19 @@ schubert
 polytopes
    functions to work with Newton polytopes, to compute mixed volumes
    of Newton polytopes, given by tuples of support sets.
-phcwulf
+tropisms
+   tropisms are the leading exponents of the power series solutions
+   and can be computed by polyhedral end games.
+maps
+   module to work with monomial maps, defined as solution of systems
+   that have exactly two monomials in every equation (binomial systems).
+series
+   Newton's method on truncated power series solutions.
+curves
+   approximate algebraic curves with rational expressions: Pade approximants
+dashboard
+   prototype of a graphical user interface with Tkinter.
+server
    defines a simple client/server interaction to solve random trinomials.
 
 Calling the blackbox solver
@@ -85,11 +110,31 @@ each string represents a solution that makes the polynomials in f vanish.
 The module solutions offers function to evaluate the solutions
 in the polynomials given as strings.
 """
+def cite():
+    """
+    Displays the citation information for phcpy.
+    """
+    print """
+    To cite phcpy in publications use:
+
+    Jan Verschelde: Modernizing PHCpack through phcpy.
+    In Proceedings of the 6th European Conference on Python in Science
+    (EuroSciPy 2013), edited by Pierre de Buyl and Nelle Varoquaux,
+    pages 71-76, 2014, available at http://arxiv.org/abs/1310.0056.
+    """
+
 try:
     from phcpy2c2 import py2c_PHCpack_version_string
     print py2c_PHCpack_version_string() + ' works!'
+    from phcpy import solver, solutions, interface, trackers, sweepers, tuning
+    from phcpy import sets, cascades, factor, diagonal, schubert
+    from phcpy import polytopes, polynomials, tropisms, maps, series, curves
+    from phcpy import examples, families
+    # for Sage, uncomment the following two lines
+    # from cysignals import init_cysignals
+    # init_cysignals()
 except:
     print 'Is the phcpy2c2.so not suited for this platform?'
 
 # The version number is defined as a data attribute.
-__version__ = '0.4.3'
+__version__ = '1.0.3'

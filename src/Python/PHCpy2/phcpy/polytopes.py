@@ -3,10 +3,10 @@ This module exports routines of PHCpack to work with Newton polytopes.
 """
 
 def random_points(dim, nbr, low, upp):
-    """
+    r"""
     Generates a list of random integer points.
-    Returns a list of nbr points in dimension dim,
-    with integer coordinates in the range low..upp.
+    Returns a list of *nbr* points in dimension *dim*,
+    with integer coordinates in between *low* and *upp*.
     """
     from random import randint
     result = []
@@ -17,13 +17,14 @@ def random_points(dim, nbr, low, upp):
     return result
 
 def support(nvr, pol):
-    """
+    r"""
     The support of a multivariate polynomial is a set of exponents
     of the monomials that appear with nonzero coefficient.
-    Given in nvr the number of variables and in pol a string
-    representation of a polynomial in nvr variables,
+    Given in *nvr* the number of variables and in *pol* a string
+    representation of a polynomial in *nvr* variables,
     returns the support of the polynomial as a list of tuples.
     """
+    from ast import literal_eval
     from phcpy.phcpy2c2 import py2c_syscon_clear_standard_Laurent_system
     from phcpy.phcpy2c2 \
     import py2c_syscon_initialize_number_of_standard_Laurentials
@@ -46,13 +47,13 @@ def support(nvr, pol):
         supp = py2c_giftwrap_support_string(size)
         # print 'support string :', supp
         py2c_giftwrap_clear_support_string()
-        result = eval(supp)
+        result = literal_eval(supp)
         return result
 
 def initial_form(pols, normal):
-    """
-    Returns the initial form of the polynomials in pols
-    with respect to the inner normal with coordinates in normal.
+    r"""
+    Returns the initial form of the polynomials in *pols*
+    with respect to the inner normal with coordinates in *normal*.
     """
     from phcpy.phcpy2c2 import py2c_syscon_clear_standard_Laurent_system
     from phcpy.phcpy2c2 \
@@ -75,10 +76,10 @@ def initial_form(pols, normal):
 
 def initial_support(points, normal):
     """
-    Returns the list of elements in points that make the minimal inner
-    product with the given normal, as the second element in a tuple.
+    Returns the list of elements in *points* that make the minimal inner
+    product with the given *normal*, as the second element in a tuple.
     The first element is the value of that minimal inner product.
-    Every tuple in points must have the same length as normal.
+    Every tuple in points must have the same length as *normal*.
     """
     inprod = lambda x, y: sum([a*b for (a, b) in zip(x, y)])
     vals = [inprod(point, normal) for point in points]
@@ -88,8 +89,8 @@ def initial_support(points, normal):
     return (minv, result)
 
 def planar_hull_checkout(vertices, normals, verbose=True):
-    """
-    Given a list of vertices and a list of normals as output
+    r"""
+    Given a list of *vertices* and a list of *normals* as output
     of a convex hull algorithm in the plane, this function checks
     whether the initial support of every normal consists of
     exactly two points that appear with consecutive indices
@@ -129,10 +130,10 @@ def planar_hull_checkout(vertices, normals, verbose=True):
         return False
 
 def convex_hull_checkin(dim, points):
-    """
+    r"""
     Checks whether the input arguments satisfy the requirements:
-    points is a list of tuples that each contain as many integer
-    numbers as the value of dim.
+    *points* is a list of tuples that each contain as many integer
+    numbers as the value of *dim*.
     Returns True if the requirements are satisfied,
     returns False otherwise.
     """
@@ -154,8 +155,8 @@ def convex_hull_checkin(dim, points):
     return True
 
 def convex_hull_checkout(dim, points, facets, verbose=True):
-    """
-    Checks whether for each facet in the list of facets,
+    r"""
+    Checks whether for each facet in the list of *facets*,
     the facet is supported on the points defined by the
     computed inner normal and the minimal value.
     Returns True if the check passes, returns False otherwise.
@@ -189,8 +190,8 @@ def convex_hull_checkout(dim, points, facets, verbose=True):
     return True
 
 def vertices_in_facets(facets):
-    """
-    Given the list of facets, returns the list of indices
+    r"""
+    Given the list of *facets*, returns the list of indices
     to the vertices, to the points that span the facets.
     """
     result = []
@@ -202,8 +203,8 @@ def vertices_in_facets(facets):
     return result
 
 def edges_in_facets(facets):
-    """
-    Given the the list of facets, returns the list of tuples
+    r"""
+    Given the the list of *facets*, returns the list of tuples
     of indices to the point that span the edges of the facets. 
     """
     result = []
@@ -223,13 +224,15 @@ def edges_in_facets(facets):
     return result
 
 def planar_convex_hull(points, checkin=True, checkout=True):
-    """
+    r"""
     The convex hull of a point configuration in the plane
-    consists of an ordered list of vertex points, ordered
+    consists of an ordered list of vertex *points*, ordered
     such that any two consecutive points span an edge,
     with the list of corresponding inner normals.
-    If checkin (by default), the type of the input is checked.
+    If *checkin* (by default), the type of the input is checked.
+    If *checkout* (by default), the output is checked.
     """
+    from ast import literal_eval
     if checkin:
         if not convex_hull_checkin(2, points):
             print 'the input is not correct'
@@ -237,18 +240,20 @@ def planar_convex_hull(points, checkin=True, checkout=True):
     from phcpy.phcpy2c2 import py2c_giftwrap_planar
     strpoints = str(points)
     strhull = py2c_giftwrap_planar(len(strpoints), strpoints)
-    hull = eval(strhull)
+    hull = literal_eval(strhull)
     if checkout:
         if not planar_hull_checkout(hull[0], hull[1]):
             print 'the output is not correct'
     return hull
 
 def convex_hull(dim, points, checkin=True, checkout=True):
+    r"""
+    Returns the list of facets of the convex hull of the *points*,
+    given in points.  The dimension of the ambient space is in *dim*.
+    If *checkin* (by default), the type of the input is checked.
+    If *checkout* (by default), the output is checked.
     """
-    Returns the list of facets of the convex hull of the points,
-    given in points.  The dimension of the ambient space is in dim.
-    If checkin (by default), the type of the input is checked.
-    """
+    from ast import literal_eval
     if checkin:
         if not convex_hull_checkin(dim, points):
             return None
@@ -262,7 +267,7 @@ def convex_hull(dim, points, checkin=True, checkout=True):
     result = []
     for k in range(nbrfacets):
         strfacet = py2c_giftwrap_retrieve_facet(dim, k)
-        facet = eval(strfacet)
+        facet = literal_eval(strfacet)
         result.append(facet)
     if(dim == 3):
         from phcpy.phcpy2c2 import py2c_giftwrap_clear_3d_facets
@@ -275,21 +280,58 @@ def convex_hull(dim, points, checkin=True, checkout=True):
             print 'the list of facets is not correct'
     return result
 
-def mixed_volume(mixture, points):
+def check_mixture(mixture, points):
     """
-    Returns the mixed volume of the tuple in points.
-    Both mixture and points have the same length.
-    The list mixture counts the number of times each support
-    in points should be counted.
+    The sum of the integers in the list mixture equal
+    the dimension of each point in points.
+    Returns True if the mixture type passes the test,
+    otherwise, prints an error message and returns False.
+    """
+    if not isinstance(mixture, list):
+        print 'the argument mixture is not a list'
+        return False
+    if not isinstance(points, list):
+        print 'the argument points is not a list'
+        return False
+    if len(mixture) != len(points):
+        print 'mixture length is not equal to points length'
+        return False
+    dim = sum(mixture)
+    for sup in points:
+        for point in sup:
+           if len(point) != dim:
+              print 'mixture does not match length of point'
+              return False
+    return True
+
+def mixed_volume(mixture, points, checkin=True):
+    r"""
+    Returns the mixed volume of the list of lists in *points*.
+    Both *mixture* and *points* have the same length.
+    The list *mixture* counts the number of times each support
+    in *points* should be counted.
     For example, to compute the volume of a three dimensional polytope,
-    the mixture is [3].  In general, the mixture determines the powers
+    the *mixture* is [3].  In general, the mixture determines the powers
     of the unknowns in the Minkowski polynomial of which the computed
     mixed volume is its coefficient.
+    If checkin, then the mixture will be tested to match the length
+    of each point in points.
+    Examples:
+    >>> q1 = [(1, 1), (1, 0), (0, 1), (0, 0)]
+    >>> q2 = [(2, 2), (1, 0), (0, 1)]
+    >>> mv([1, 1], [q1, q2])
+    4
+    >>> mv([2], [q1])
+    2
     """
     from phcpy.phcpy2c2 import py2c_celcon_initialize_supports as init
     from phcpy.phcpy2c2 import py2c_celcon_set_type_of_mixture as setmix
     from phcpy.phcpy2c2 import py2c_celcon_append_lifted_point as applft
     from phcpy.phcpy2c2 import py2c_celcon_mixed_volume_of_supports as mixvol
+    if checkin:
+        if not check_mixture(mixture, points):
+            print 'incorrect type of mixture'
+            return -1
     nbr = len(mixture)
     init(nbr)
     setmix(nbr, str(mixture))
@@ -316,13 +358,13 @@ def test_planar_hull(nbr=7, size=9):
     print 'inner normals :', normals
 
 def test_convex_hull(dim=3, nbr=10, size=9):
-    """
+    r"""
     Generates a random point configuration in 3-space by default
-    (although also dim = 4 works) and then computes its convex hull.
+    (although also *dim* = 4 works) and then computes its convex hull.
     By default, 10 points are generated, while in general,
-    the number of points in the configurations equals nbr.
+    the number of points in the configurations equals *nbr*.
     The range of the coordinates in the point is defined
-    by the value of size, as -size..size.
+    by the value of *size*, from -*size* to *size*.
     """
     pts = random_points(dim, nbr, -size, size)
     print 'the points :', pts
@@ -341,7 +383,115 @@ def test_convex_hull(dim=3, nbr=10, size=9):
                + '%d - %d + %d' % eultup \
                + ' = %d' % eulsum
         print streul
+
+def integer_mixed_cell(dim, nbr, idx, verbose=True):
+    r"""
+    Given are three integers and one boolean, respectively:
+
+    *dim*: the number of coordinates in the inner normal,
+
+    *nbr*: the number of distinct supports,
+
+    *idx*: the index to the cell (starts at one, instead of at zero), and
+
+    *verbose*: the verbose flag.
+
+    Returns the extracted data for the mixed cell with index *idx*.
+    If *verbose*, the data is written to screen.
+    """
+    from ast import literal_eval
+    from phcpy.phcpy2c2 import py2c_intcelcon_get_inner_normal as getnormal
+    from phcpy.phcpy2c2 import py2c_intcelcon_mixed_volume as mixvol
+    from phcpy.phcpy2c2 import py2c_intcelcon_number_of_points_in_cell as npts
+    from phcpy.phcpy2c2 import py2c_intcelcon_get_point_in_cell as getpoint
+    normal = literal_eval(getnormal(dim, idx))
+    mv = mixvol(idx)
+    lenpts = literal_eval(npts(idx, nbr))
+    if verbose:
+        print 'inner normal :', normal
+        print 'mixed volume :', mv
+        print 'number of points :', lenpts
+    supp = [ [] for _ in range(nbr)]
+    for i in range(nbr):  # scan the i-th support
+        if verbose:
+            print 'points in support', i+1, ':'
+        for j in range(lenpts[i]): # get j-th point in i-th support
+            point = getpoint(dim, idx, i+1, j+1)
+            if verbose:
+                print eval(point)
+            supp[i].append(eval(point))
+    return (normal, mv, tuple(supp))
         
+def integer_mixed_cells(mixture, points, verbose=True):
+    r"""
+    Given a tuple of lifted support sets, computes all mixed cells
+    in the regular subdivision defined by the integer lifting values
+    given as the last coordinate of every point in the lifted supports.
+    If *verbose*, then output is written to screen.
+    Returns the mixed volume as the sum of the volumes of the cells.
+    """
+    from ast import literal_eval
+    from phcpy.phcpy2c2 import py2c_intcelcon_set_type_of_mixture as setmix
+    from phcpy.phcpy2c2 import py2c_intcelcon_type_of_mixture as getmix
+    from phcpy.phcpy2c2 import py2c_intcelcon_initialize_supports as initsup
+    from phcpy.phcpy2c2 import py2c_intcelcon_append_lifted_point as applpt
+    from phcpy.phcpy2c2 import py2c_intcelcon_get_lifted_point as getlpt
+    from phcpy.phcpy2c2 import py2c_intcelcon_length_of_supports as lensup
+    from phcpy.phcpy2c2 import py2c_intcelcon_make_subdivision as makesub
+    from phcpy.phcpy2c2 import py2c_intcelcon_number_of_cells as nbrcells
+    from phcpy.phcpy2c2 import py2c_intcelcon_get_inner_normal as getnormal
+    from phcpy.phcpy2c2 import py2c_intcelcon_mixed_volume as mixvol
+    from phcpy.phcpy2c2 import py2c_intcelcon_write_mixed_cell_configuration
+    setmix(len(mixture), str(mixture))
+    if verbose:
+        print 'the type of mixture stored :', getmix()
+    initsup(len(mixture))
+    for k in range(len(points)):
+        if verbose:
+            print 'points', k, points[k]
+        for point in points[k]:
+            if verbose:
+                print 'append lifted point :', point
+            applpt(len(point), k+1, str(point))
+    lenpts = literal_eval(lensup())
+    if verbose:
+        dim = len(points[0][0])
+        print 'lengths of supports :', lenpts
+        for i in range(len(lenpts)):
+            print 'lifted points in support', i, ':'
+            for j in range(lenpts[k]):
+                print getlpt(dim,i+1,j+1)
+    makesub()
+    if verbose:
+        py2c_intcelcon_write_mixed_cell_configuration()
+    number = nbrcells()
+    totmv = 0
+    if verbose:
+        dim = len(points[0][0])
+        print 'number of cells :', number
+        for k in range(number):
+            print 'cell', k+1, 'has normal :', getnormal(dim, k+1),
+            mv = mixvol(k+1)
+            print 'mixed volume :', mv
+            totmv = totmv + mv
+    else:
+        totmv = 0
+        for k in range(number):
+            totmv = totmv + mixvol(k+1)
+    return totmv;
+
+def test_integer_mixed_volume():
+    """
+    Tests mixed volume computation via integer valued lifting functions.
+    """
+    pts = ([[1, 0, 0, 1], [0, 1, 0, -1], [0, 0, 1, 2], [0, 0, 0, 0]], \
+           [[2, 0, 1, 2], [1, 1, 1, 0], [0, 1, 2, 4], [2, 1, 0, 0], \
+            [0, 0, 0, 3]]) 
+    mv = integer_mixed_cells([1, 2], pts) 
+    print 'the mixed volume :', mv
+    dim = len(pts[0][0])
+    firstcell = integer_mixed_cell(dim, len(pts), 1)
+    print 'the first cell :\n', firstcell
 
 def test_mixed_volume():
     """
@@ -368,5 +518,6 @@ def test_mixed_volume():
     print 'the mixed volume of the cyclic 5-roots problem is', mixvol
 
 if __name__ == "__main__":
-    test_planar_hull()
-    test_convex_hull()
+    # test_planar_hull()
+    # test_convex_hull()
+    test_integer_mixed_volume()

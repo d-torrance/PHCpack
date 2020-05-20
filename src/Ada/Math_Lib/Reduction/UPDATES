@@ -1,3 +1,15 @@
+Sun 5 Apr 2020 : to {standard,dobldobl,quaddobl}_complex_singular_values.a*,
+  added a SVD procedure with a work vector to make it thread safe.
+
+Mon 2 Mar 2020 : added another solve() to *_complex_singular_values.a* for
+  a thread safe application in the multitasked solvers.
+
+Wed 19 Dec 2018 : defined the max norm for complex matrices in the packages
+  {standard,dobldobl,quaddobl}_complex_matrix_norms.
+
+Thu 23 Jun 2016 : bug fix in range of wrk in Basis() procedure of all 
+  eight *qr_least_squares.adb files.
+
 Sun 25 Oct 2015 : new packages {double, quad}_double_two_norms and
   {double, quad}_double_eigenvales, tested by ts_eigval, to compute eigenvalues
   and eigenvectors of real matrices in double double and quad double precision.

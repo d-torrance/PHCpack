@@ -1,4 +1,4 @@
-Generalized Bezout numbers and linear-product start systems in PHCv2.3.87
+Generalized Bezout numbers and linear-product start systems in PHCv2.4.72
 
 Four types of start systems are implemented, based on total degree,
 m-homogeneous, multi-homegenous, and generalized Bezout number.
@@ -7,6 +7,11 @@ Release v2.3.07 involved a rewrite of the total degree and linear-product
 start systems to allow the jumpstarting of homotopies.  This was made
 available in phc -r in release v2.3.16.  New in v2.3.50 is the use of 64-bit
 arithmetic in the computation of m-homogeneous Bezout numbers.
+
+In release 2.4.49, code was added to compute the generalized permanent
+for a supporting set structure, with maximum bipartite matching.
+The formal root count based on a set structure in phc -r is then
+computed much faster than with the previous permanent computation.
 
 ------------------------------------------------------------------------------
 file name                          : short description
@@ -47,11 +52,15 @@ multi_homogeneous_start_systems    : construct multi-homogeneous start systems
 drivers_for_multi_homogenization   : menu-driver for multi-homogenization
 ts_drivmuho                        : calls the driver for multi-homogenization
 ------------------------------------------------------------------------------
+pivot_selection                    : algorithms for pivot selection
+ts_pivsel                          : test pivot selection problem
+------------------------------------------------------------------------------
 set_structure                      : model of general degree structure
 set_structure_io                   : input/output of set structures
 set_structure_strings              : string representations of set structures
 supporting_set_structure           : does set structure support polynomials?
 degree_sets_tables                 : generalized permanents
+degree_sets_tables_io              : output of degree sets tables
 random_product_start_systems       : construct random linear-product systems
 drivers_for_set_structures         : menu-driver for set structures
 ts_strset                          : test on set structures as strings

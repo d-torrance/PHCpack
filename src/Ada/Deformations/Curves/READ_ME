@@ -1,4 +1,4 @@
-Univariate solvers and plane algebraic curves in PHCpack version 2.4.02
+Univariate solvers and algebraic curves in PHCpack version 2.4.76
 
 The numerical treatment of plane algebraic curves needs the solution of
 polynomial equations in one variable.  To solve univariate polynomials,
@@ -9,6 +9,14 @@ quad double versions were provided in version 2.3.79.
 For plane algebraic curves, no particular homotopy is needed and sampling
 curves provides good development and testing cases for the predictors.
 New in 2.3.79 is the introduction of higher-order extrapolators.
+
+The addition of Newton's method to compute power series solutions
+is entirely new in release 2.4.21.  The power series are the input
+to the algorithms to compute rational, Pade approximants for the
+solution paths in a polynomial homotopy.  Since version 2.4.61,
+phc -u provides access to a robust path tracker, with a priori step
+control and detection of the nearest singularity via the application
+of the theorem of Fabry.
 
 -------------------------------------------------------------------------------
 file name                        : short description
@@ -28,4 +36,82 @@ multprec_extrapolators           : extrapolation at any precision
 sample_plane_curves              : tools to compute points on curves
 ts_extrapol                      : test on extrapolation
 ts_extrapts                      : points on skew line
+-------------------------------------------------------------------------------
+standard_newton_series           : Newton's method to compute series solutions
+standard_newton_matrix_series    : linearization in Newton on series matrices
+dobldobl_newton_series           : Newton on series in double double precision
+dobldobl_newton_matrix_series    : linearization in Newton with double doubles
+quaddobl_newton_series           : Newton on series in quad double precision
+quaddobl_newton_matrix_series    : linearization in Newton with quad doubles
+ts_sernew                        : test on the Newton series packages
+series_and_solutions             : making series from solution vectors
+power_series_methods             : Newton's method on power series solutions
+ts_sersol                        : test on series and solutions
+-------------------------------------------------------------------------------
+newton_power_convolutions        : Newton on power series with convolutions
+ts_sernewcnv                     : test on Newton power series convolutions
+-------------------------------------------------------------------------------
+series_and_homotopies            : homotopies as systems with series coeffs
+ts_serhom                        : test on series and homotopies
+homotopy_series_readers          : reads a homotopy for power series
+-------------------------------------------------------------------------------
+standard_rational_approximations : definition of a rational approximation
+dobldobl_rational_approximations : rational approximations with double doubles
+quaddobl_rational_approximations : rational approximations with quad doubles
+homotopy_coefficient_scaling     : scale coefficients for homogenization
+standard_pade_approximants       : Pade approximants in double precision
+standard_pade_approximants_io    : output of double Pade approximants
+dobldobl_pade_approximants       : Pade approximants with double doubles
+dobldobl_pade_approximants_io    : output of double double Pade approximants
+quaddobl_pade_approximants       : Pade approximants with quad doubles
+quaddobl_pade_approximants_io    : output of quad double Pade approximants
+homotopy_pade_approximants       : wraps series Newton and Pade creators
+ts_serpade                       : test rational approximations given series
+ts_ratapp                        : test on thread safe constructions
+------------------------------------------------------------------------------
+standard_homotopy_convolutions_io : prompts for double homotopy convolutions
+dobldobl_homotopy_convolutions_io : prompts for dobldobl homotopy convolutions
+quaddobl_homotopy_convolutions_io : prompts for quaddobl homotopy convolutions
+singular_values_of_hessians       : wraps SVD for the Hessian criterion
+series_and_predictors             : apply power series to predict solutions
+test_series_predictors            : procedure to help in the testing
+ts_hesscrit                       : test development of the Hessian criterion
+ts_hesspred                       : test step size based on nearest solution
+ts_hesspcnv                       : test on Hessian criterion on convolutions
+corrector_convolutions            : apply Newton's method at a point
+ts_corcnv                         : tests corrector convolutions
+ts_serpred                        : test on series predictor
+test_pade_predictors              : procedure to help testing Pade predictors
+jacobian_rabinowitsch_trick       : application of the Rabinowitsch trick
+ts_jacrabin                       : test application of Rabinowitsch trick
+ts_padepred                       : test the Pade predictors
+three_way_minima                  : minima of three numbers
+standard_predictor_convolutions   : double predictor convolution homotopies
+dobldobl_predictor_convolutions   : dobldobl predictor convolution homotopies
+quaddobl_predictor_convolutions   : quaddobl predictor convolution homotopies
+test_predictor_convolutions       : checks start solutions
+ts_padepcnv                       : Pade predictors for convolution circuits
+ts_predstep                       : test setting of step size
+predictor_corrector_loops         : tracking paths with predictor-corrector
+ts_pcscnv                         : test predictor-corrector-shift step
+hyperplane_convolution_scaling    : scaling homogeneous convolution circuits
+ts_scalecnv                       : test scaling of solutions
+-------------------------------------------------------------------------------
+homotopy_continuation_parameters    : parameters and tolerances
+homotopy_continuation_parameters_io : output and tuning of arameters 
+homotopy_newton_steps               : defines the correctors
+standard_pade_trackers              : pade trackers in double precision
+dobldobl_pade_trackers              : pade trackers in double double precision
+quaddobl_pade_trackers              : pade trackers in quad double precision
+series_and_trackers                 : power series predictor in path tracker
+drivers_to_series_trackers          : helps to launch series trackers
+series_path_trackers                : runs the series path trackers
+ts_serpath                          : test on series path tracker
+mainseries                          : defines the phc -u
+-------------------------------------------------------------------------------
+standard_seriespade_tracker      : provides a get_next() method tracker
+dobldobl_seriespade_tracker      : a get_next() tracker with double doubles
+quaddobl_seriespade_tracker      : a get_next() tracker with quad doubles
+interactive_pade_trackers        : calls the step-by-step path trackers
+ts_nxtpadsol                     : test on the get_next() trackers
 -------------------------------------------------------------------------------

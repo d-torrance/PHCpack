@@ -40,6 +40,9 @@ package Generic_Matrices is
   function "-" ( a : Matrix ) return Matrix;               -- return -a
   function "*" ( a,b : Matrix ) return Matrix;             -- return a*b
 
+  procedure Add ( a : in out Matrix; b : in Matrix );      -- a := a+b
+  procedure Sub ( a : in out Matrix; b : in Matrix );      -- a := a-b
+
   procedure Mul1 ( a : in out Matrix; b : in Matrix );     -- a := a*b    
   procedure Mul2 ( a : in Matrix; b : in out Matrix );     -- b := a*b
 
@@ -50,6 +53,13 @@ package Generic_Matrices is
 
   procedure Mul ( a : in Matrix; v : in out Vector );      -- v := a*v
   procedure Mul ( v : in out Vector; a : in Matrix );      -- v := a*v
+
+-- SCALING A MATRIX :
+
+  function "*" ( a : Matrix; x : number ) return Matrix;   -- return x*a
+  function "*" ( x : number; a : Matrix ) return Matrix;   -- return a*x
+
+  procedure Mul ( a : in out Matrix; x : in number );      -- a := a*x
 
 -- DESTRUCTORS :
 

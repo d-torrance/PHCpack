@@ -50,10 +50,8 @@ with QuadDobl_Solution_Diagnostics;
 with Standard_Parameter_Systems;
 with Standard_Parameter_Solutions;
 with Standard_Quad_Sweepers;
-with DoblDobl_Parameter_Systems;
 with DoblDobl_Parameter_Solutions;
 with DoblDobl_Quad_Sweepers;
-with QuadDobl_Parameter_Systems;
 with QuadDobl_Parameter_Solutions;
 with QuadDobl_Quad_Sweepers;
 with Complex_Convex_Continuation;
@@ -66,10 +64,12 @@ with QuadDobl_PolySys_Container;
 with QuadDobl_Solutions_Container;
 -- output for debugging purposes:
 --with Symbol_Table_io;
-with Standard_Natural_Numbers_io; use Standard_Natural_Numbers_io;
-with Standard_Integer_Numbers_io; use Standard_Integer_Numbers_io;
 --with Standard_Integer_Vectors_io; use Standard_Integer_Vectors_io;
 --with Standard_Complex_Solutions_io; use Standard_Complex_Solutions_io;
+
+with text_io; use text_io;
+with standard_floating_numbers_io;
+use standard_floating_numbers_io;
 
 function use_sweep ( job : integer32;
                      a : C_intarrs.Pointer;
@@ -298,7 +298,7 @@ function use_sweep ( job : integer32;
     precision : constant natural32 := natural32(v_a(v_a'first));
     startortarget : constant natural32 := natural32(v_a(v_a'first+1));
     v_b : constant C_Integer_Array := C_intarrs.Value(b);
-    dim : constant integer32 := integer32(v_b(v_b'first));
+   -- dim : constant integer32 := integer32(v_b(v_b'first));
 
     use Standard_Complex_Vectors;
     use DoblDobl_Complex_Vectors;
@@ -367,14 +367,14 @@ function use_sweep ( job : integer32;
 
     lp : constant Standard_Complex_Poly_Systems.Link_to_Poly_Sys
        := Standard_PolySys_Container.Retrieve;
-    sols : Standard_Complex_Solutions.Solution_List
+    sols : constant Standard_Complex_Solutions.Solution_List
          := Standard_Solutions_Container.Retrieve;
-    nb_equ : constant integer32
-           := Parameter_Homotopy_State.Get_Number_of_Equations;
+   -- nb_equ : constant integer32
+   --        := Parameter_Homotopy_State.Get_Number_of_Equations;
     nb_var : constant integer32
            := Parameter_Homotopy_State.Get_Number_of_Variables;
-    nb_par : constant integer32
-           := Parameter_Homotopy_State.Get_Number_of_Parameters;
+   -- nb_par : constant integer32
+   --        := Parameter_Homotopy_State.Get_Number_of_Parameters;
     indpar : constant Standard_Integer_Vectors.Link_to_Vector
            := Parameter_Homotopy_State.Get_Indices;
     indvar : constant Standard_Integer_Vectors.Vector
@@ -382,9 +382,9 @@ function use_sweep ( job : integer32;
     nv : constant integer32 := indvar'last;
     vrsols : Standard_Complex_Solutions.Solution_List
            := Standard_Parameter_Solutions.Select_Variables(sols,nv,indvar);
-    startv : Standard_Complex_Vectors.Link_to_Vector
+    startv : constant Standard_Complex_Vectors.Link_to_Vector
            := Parameter_Homotopy_State.Get_Start;
-    target : Standard_Complex_Vectors.Link_to_Vector
+    target : constant Standard_Complex_Vectors.Link_to_Vector
            := Parameter_Homotopy_State.Get_Target;
     gamma : constant Standard_Complex_Numbers.Complex_Number
           := Standard_Random_Numbers.Random1;
@@ -407,8 +407,6 @@ function use_sweep ( job : integer32;
 
     procedure Par_Con is
       new Standard_Silent_Parameter_Continuation(Eval_Pars,Diff_Pars);
-
-    use Standard_Complex_Solutions;
 
   begin
   -- put("The number of equations : "); put(nb_equ,1); new_line;
@@ -440,14 +438,14 @@ function use_sweep ( job : integer32;
 
     lp : constant DoblDobl_Complex_Poly_Systems.Link_to_Poly_Sys
        := DoblDobl_PolySys_Container.Retrieve;
-    sols : DoblDobl_Complex_Solutions.Solution_List
+    sols : constant DoblDobl_Complex_Solutions.Solution_List
          := DoblDobl_Solutions_Container.Retrieve;
-    nb_equ : constant integer32
-           := Parameter_Homotopy_State.Get_Number_of_Equations;
+   -- nb_equ : constant integer32
+   --        := Parameter_Homotopy_State.Get_Number_of_Equations;
     nb_var : constant integer32
            := Parameter_Homotopy_State.Get_Number_of_Variables;
-    nb_par : constant integer32
-           := Parameter_Homotopy_State.Get_Number_of_Parameters;
+   -- nb_par : constant integer32
+   --        := Parameter_Homotopy_State.Get_Number_of_Parameters;
     indpar : constant Standard_Integer_Vectors.Link_to_Vector
            := Parameter_Homotopy_State.Get_Indices;
     indvar : constant Standard_Integer_Vectors.Vector
@@ -455,9 +453,9 @@ function use_sweep ( job : integer32;
     nv : constant integer32 := indvar'last;
     vrsols : DoblDobl_Complex_Solutions.Solution_List
            := DoblDobl_Parameter_Solutions.Select_Variables(sols,nv,indvar);
-    startv : DoblDobl_Complex_Vectors.Link_to_Vector
+    startv : constant DoblDobl_Complex_Vectors.Link_to_Vector
            := Parameter_Homotopy_State.Get_Start;
-    target : DoblDobl_Complex_Vectors.Link_to_Vector
+    target : constant DoblDobl_Complex_Vectors.Link_to_Vector
            := Parameter_Homotopy_State.Get_Target;
     gamma : constant DoblDobl_Complex_Numbers.Complex_Number
           := DoblDobl_Random_Numbers.Random1;
@@ -504,14 +502,14 @@ function use_sweep ( job : integer32;
 
     lp : constant QuadDobl_Complex_Poly_Systems.Link_to_Poly_Sys
        := QuadDobl_PolySys_Container.Retrieve;
-    sols : QuadDobl_Complex_Solutions.Solution_List
+    sols : constant QuadDobl_Complex_Solutions.Solution_List
          := QuadDobl_Solutions_Container.Retrieve;
-    nb_equ : constant integer32
-           := Parameter_Homotopy_State.Get_Number_of_Equations;
+   -- nb_equ : constant integer32
+   --        := Parameter_Homotopy_State.Get_Number_of_Equations;
     nb_var : constant integer32
            := Parameter_Homotopy_State.Get_Number_of_Variables;
-    nb_par : constant integer32
-           := Parameter_Homotopy_State.Get_Number_of_Parameters;
+   -- nb_par : constant integer32
+   --        := Parameter_Homotopy_State.Get_Number_of_Parameters;
     indpar : constant Standard_Integer_Vectors.Link_to_Vector
            := Parameter_Homotopy_State.Get_Indices;
     indvar : constant Standard_Integer_Vectors.Vector
@@ -519,9 +517,9 @@ function use_sweep ( job : integer32;
     nv : constant integer32 := indvar'last;
     vrsols : QuadDobl_Complex_Solutions.Solution_List
            := QuadDobl_Parameter_Solutions.Select_Variables(sols,nv,indvar);
-    startv : QuadDobl_Complex_Vectors.Link_to_Vector
+    startv : constant QuadDobl_Complex_Vectors.Link_to_Vector
            := Parameter_Homotopy_State.Get_Start;
-    target : QuadDobl_Complex_Vectors.Link_to_Vector
+    target : constant QuadDobl_Complex_Vectors.Link_to_Vector
            := Parameter_Homotopy_State.Get_Target;
     gamma : constant QuadDobl_Complex_Numbers.Complex_Number
           := QuadDobl_Random_Numbers.Random1;
@@ -607,20 +605,21 @@ function use_sweep ( job : integer32;
 
     lp : constant Standard_Complex_Poly_Systems.Link_to_Poly_Sys
        := Standard_PolySys_Container.Retrieve;
-    sols : Standard_Complex_Solutions.Solution_List
+    sols : constant Standard_Complex_Solutions.Solution_List
          := Standard_Solutions_Container.Retrieve;
     nb_equ : constant integer32
            := Parameter_Homotopy_State.Get_Number_of_Equations;
     nb_var : constant integer32
            := Parameter_Homotopy_State.Get_Number_of_Variables;
-    nb_par : constant integer32
-           := Parameter_Homotopy_State.Get_Number_of_Parameters;
-    indpar : constant Standard_Integer_Vectors.Link_to_Vector
-           := Parameter_Homotopy_State.Get_Indices;
-    startv : Standard_Complex_Vectors.Link_to_Vector
+   -- nb_par : constant integer32
+   --        := Parameter_Homotopy_State.Get_Number_of_Parameters;
+   -- indpar : constant Standard_Integer_Vectors.Link_to_Vector
+   --        := Parameter_Homotopy_State.Get_Indices;
+    startv : constant Standard_Complex_Vectors.Link_to_Vector
            := Parameter_Homotopy_State.Get_Start;
-    target : Standard_Complex_Vectors.Link_to_Vector
+    target : constant Standard_Complex_Vectors.Link_to_Vector
            := Parameter_Homotopy_State.Get_Target;
+    tgt : double_float;
     dx : Standard_Complex_Vectors.Vector(1..nb_var);
     rx,rdx : Standard_Floating_Vectors.Vector(1..nb_var);
 
@@ -665,13 +664,14 @@ function use_sweep ( job : integer32;
           realvals := Standard_Solution_Diagnostics.Is_Real(ls.all,1.0E-14);
         end if;
       end if;
+      tgt := REAL_PART(target(target'first));
       if realvals then
         for i in ls.v'range loop
           rx(i) := REAL_PART(ls.v(i));
           rdx(i) := 0.0;
         end loop;
         Silent_Real_Sweep
-          (true,natural32(nb_equ),natural32(nb_var),1.0,rpf,rjf,rx,rdx);
+          (true,natural32(nb_equ),natural32(nb_var),tgt,rpf,rjf,rx,rdx);
         for i in rx'range loop
           ls.v(i) := Create(rx(i));
         end loop;
@@ -680,7 +680,7 @@ function use_sweep ( job : integer32;
           dx(i) := Create(0.0);
         end loop;
         Start_Complex_Sweep
-          (natural32(nb_equ),natural32(nb_var),1.0,spf,sjf,ls.v,dx);
+          (natural32(nb_equ),natural32(nb_var),tgt,spf,sjf,ls.v,dx);
       end if;
       tmp := Tail_Of(tmp);
     end loop;
@@ -707,19 +707,19 @@ function use_sweep ( job : integer32;
 
     lp : constant DoblDobl_Complex_Poly_Systems.Link_to_Poly_Sys
        := DoblDobl_PolySys_Container.Retrieve;
-    sols : DoblDobl_Complex_Solutions.Solution_List
+    sols : constant DoblDobl_Complex_Solutions.Solution_List
          := DoblDobl_Solutions_Container.Retrieve;
     nb_equ : constant integer32
            := Parameter_Homotopy_State.Get_Number_of_Equations;
     nb_var : constant integer32
            := Parameter_Homotopy_State.Get_Number_of_Variables;
-    nb_par : constant integer32
-           := Parameter_Homotopy_State.Get_Number_of_Parameters;
-    indpar : constant Standard_Integer_Vectors.Link_to_Vector
-           := Parameter_Homotopy_State.Get_Indices;
-    startv : DoblDobl_Complex_Vectors.Link_to_Vector
+   -- nb_par : constant integer32
+   --        := Parameter_Homotopy_State.Get_Number_of_Parameters;
+   -- indpar : constant Standard_Integer_Vectors.Link_to_Vector
+   --        := Parameter_Homotopy_State.Get_Indices;
+    startv : constant DoblDobl_Complex_Vectors.Link_to_Vector
            := Parameter_Homotopy_State.Get_Start;
-    target : DoblDobl_Complex_Vectors.Link_to_Vector
+    target : constant DoblDobl_Complex_Vectors.Link_to_Vector
            := Parameter_Homotopy_State.Get_Target;
     dx : DoblDobl_Complex_Vectors.Vector(1..nb_var);
     rx,rdx : Double_Double_Vectors.Vector(1..nb_var);
@@ -742,6 +742,7 @@ function use_sweep ( job : integer32;
     rjf : Double_Double_Jaco_Matrices.Eval_Jaco_Mat(lp'range,1..nb_var);
     zero : constant double_double := create(0.0);
     one : constant double_double := create(1.0);
+    tgt : double_double;
 
   begin
     spf := DoblDobl_Complex_Poly_SysFun.Create(lp.all);
@@ -767,13 +768,14 @@ function use_sweep ( job : integer32;
           realvals := DoblDobl_Solution_Diagnostics.Is_Real(ls.all,1.0E-14);
         end if;
       end if;
+      tgt := REAL_PART(target(target'first));
       if realvals then
         for i in ls.v'range loop
           rx(i) := REAL_PART(ls.v(i));
           rdx(i) := create(0.0);
         end loop;
         Silent_Real_Sweep
-          (true,natural32(nb_equ),natural32(nb_var),one,rpf,rjf,rx,rdx);
+          (true,natural32(nb_equ),natural32(nb_var),tgt,rpf,rjf,rx,rdx);
         for i in rx'range loop
           ls.v(i) := Create(rx(i));
         end loop;
@@ -782,7 +784,7 @@ function use_sweep ( job : integer32;
           dx(i) := Create(integer(0));
         end loop;
         Start_Complex_Sweep
-          (natural32(nb_equ),natural32(nb_var),one,spf,sjf,ls.v,dx);
+          (natural32(nb_equ),natural32(nb_var),tgt,spf,sjf,ls.v,dx);
       end if;
       tmp := Tail_Of(tmp);
     end loop;
@@ -809,19 +811,19 @@ function use_sweep ( job : integer32;
 
     lp : constant QuadDobl_Complex_Poly_Systems.Link_to_Poly_Sys
        := QuadDobl_PolySys_Container.Retrieve;
-    sols : QuadDobl_Complex_Solutions.Solution_List
+    sols : constant QuadDobl_Complex_Solutions.Solution_List
          := QuadDobl_Solutions_Container.Retrieve;
     nb_equ : constant integer32
            := Parameter_Homotopy_State.Get_Number_of_Equations;
     nb_var : constant integer32
            := Parameter_Homotopy_State.Get_Number_of_Variables;
-    nb_par : constant integer32
-           := Parameter_Homotopy_State.Get_Number_of_Parameters;
-    indpar : constant Standard_Integer_Vectors.Link_to_Vector
-           := Parameter_Homotopy_State.Get_Indices;
-    startv : QuadDobl_Complex_Vectors.Link_to_Vector
+   -- nb_par : constant integer32
+   --        := Parameter_Homotopy_State.Get_Number_of_Parameters;
+   -- indpar : constant Standard_Integer_Vectors.Link_to_Vector
+   --        := Parameter_Homotopy_State.Get_Indices;
+    startv : constant QuadDobl_Complex_Vectors.Link_to_Vector
            := Parameter_Homotopy_State.Get_Start;
-    target : QuadDobl_Complex_Vectors.Link_to_Vector
+    target : constant QuadDobl_Complex_Vectors.Link_to_Vector
            := Parameter_Homotopy_State.Get_Target;
     dx : QuadDobl_Complex_Vectors.Vector(1..nb_var);
     rx,rdx : Quad_Double_Vectors.Vector(1..nb_var);
@@ -844,6 +846,7 @@ function use_sweep ( job : integer32;
     rjf : Quad_Double_Jaco_Matrices.Eval_Jaco_Mat(lp'range,1..nb_var);
     zero : constant quad_double := create(0.0);
     one : constant quad_double := create(1.0);
+    tgt : quad_double;
 
   begin
     spf := QuadDobl_Complex_Poly_SysFun.Create(lp.all);
@@ -869,13 +872,14 @@ function use_sweep ( job : integer32;
           realvals := QuadDobl_Solution_Diagnostics.Is_Real(ls.all,1.0E-14);
         end if;
       end if;
+      tgt := REAL_PART(target(target'first));
       if realvals then
         for i in ls.v'range loop
           rx(i) := REAL_PART(ls.v(i));
           rdx(i) := create(0.0);
         end loop;
         Silent_Real_Sweep
-          (true,natural32(nb_equ),natural32(nb_var),one,rpf,rjf,rx,rdx);
+          (true,natural32(nb_equ),natural32(nb_var),tgt,rpf,rjf,rx,rdx);
         for i in rx'range loop
           ls.v(i) := Create(rx(i));
         end loop;
@@ -884,7 +888,7 @@ function use_sweep ( job : integer32;
           dx(i) := Create(integer(0));
         end loop;
         Start_Complex_Sweep
-          (natural32(nb_equ),natural32(nb_var),one,spf,sjf,ls.v,dx);
+          (natural32(nb_equ),natural32(nb_var),tgt,spf,sjf,ls.v,dx);
       end if;
       tmp := Tail_Of(tmp);
     end loop;

@@ -1,3 +1,476 @@
+Wed 29 Apr 2020 : adjusted greeting_banners for version 2.4.76.
+
+Thu 23 Apr 2020 : passed the input and output file names to the refiners
+  in double double and quad double precision in mainvali.adb.
+
+Mon 6 Apr 2020 : added default values to mainvali.adb.
+
+Tue 28 Jan 2020 : updated greeting_banners for version 2.4.75.
+
+Fri 25 Oct 2019 : removed the option_handlers_no_ade and phctop_no_ade.
+
+Mon 21 Oct 2019 : updated greeting_banners for version 2.4.74.
+
+Fri 11 Oct 2019 : by the added verbose level to maindeco, updated
+  option_handlers.adb and option_handlers_no_ade.adb.
+
+Thu 3 Oct 2019 : updated greeting_banners for version 2.4.73.
+
+Tue 1 Oct 2019 : added phctop_no_ade, option_handlers_no_ade, to compile
+  versions of phc without the QD and Path libraries.
+
+Sat 14 Sep 2019 : updated bablphc.adb, bablphc2.adb, and bablphc4.adb 
+  to avoid asking name of file twice.
+
+Sat 7 Sep 2019 : extended black_box_solver_cases with a new procedure to
+  return the new file name, updated bablphc.adb.
+
+Fri 6 Sep 2019 : updated bablphc.adb, bablphc2.adb, and bablphc4.adb for
+  the modified bablsolve.
+
+Thu 5 Sep 2019 : added verbose level to the call of bablsolve in bablphc.adb.
+
+Sun 1 Sep 2019 : updated greeting_banners for version 2.4.72.
+
+Thu 29 Aug 2019 : updated greeting_banners, optional_handlers.adb, and
+  mainphc.adb to update the banner for phc -u.
+
+Tue 13 Aug 2019 : updated greeting_banners for version 2.4.71.
+
+Thu 25 Jul 2019 : updated greeting_banners for version 2.4.70.
+
+Fri 5 Jul 2019 : updated greeting_banners for version 2.4.69.
+
+Wed 26 Jun 2019 : added the verbose level to the solve_for_special_cases
+  procedures in black_box_solver_cases.  Applied the verbose parameter 
+  inside the procedures of black_box_solvers.adb.
+
+Tue 25 Jun 2019 : added the verbose level to the pipelined root counters
+  in black_box_root_counters.
+
+Sat 22 Jun 2019 : updated actions_and_options.adb so in Scan_Precision, 
+  the default return value is 0 instead of 1 if the user does not provide 
+  a precision level, as is important in phc -u.
+
+Fri 21 Jun 2019 : added the verbose level to driver_for_root_refining,
+  updated mainphc.adb.  Updated greeting_banners for v2.4.68.
+  Documented the -V option in mainphc.adb, for running in full mode.
+
+Thu 20 Jun 2019 : for the verbose levels in the homotopy contruction
+  and continuation, added verbose levels to procedures in mainphc.adb.
+
+Wed 19 Jun 2019 : added verbose levels to procedures in mainphc.adb.
+
+Sat 15 Jun 2019 : updated option_handlers.adb for adding -V to phc -u.
+
+Thu 13 Jun 2019 : updated option_handlers.adb for the verbose level added
+  to mainpoco, bablpoco, bablpoco2, and bablpoco4.  Added the verbose level
+  to mainenum and to bablenum; and to mainscal, mainred, mainred2, mainred4.
+
+Wed 12 Jun 2019 : improved option_handlers, defining the full mode handler.
+  Dealt with the no options case, added exception handlers and checking
+  whether the first two files names are identical.
+  Replaced dispatch with phctop as the top level procedure for phc.
+  Added the verbose level to mainphc, mainvali, bablvali, bablvali2, bablvali4,
+  bablroco, maindict, maintrack, mainzip, mainfeed, which caused updates to
+  the option_handlers.
+
+Tue 11 Jun 2019 : added the handler for the -k option to option_handlers.
+  Added handler for blackbox solver in option_handlers and fixed a bug
+  in actions_and_options.adb.
+
+Mon 10 Jun 2019 : extended option_handlers, tested by ts_opthand.
+  Added more handlers to option_handlers.
+
+Sun 9 Jun 2019 : new package actions_and_options, tested by ts_actopt.
+  Added scanning of options getting of arguments to actions_and_options,
+  with extra tests in ts_actopt.  Added a function to actions_and_options,
+  to sort the command line options, tested by ts_actopt.
+  New package option_handers, tested by ts_opthand.
+
+Thu 6 Jun 2019 : added the verbose level to mainroco, drivers_for_root_counts,
+  with updates in dispatch.adb.
+
+Wed 5 Jun 2019 : added the verbose level to each of the 36 Solve procedures
+  in black_box_solvers.  Added the verbose level to compsolve, compsolve2,
+  compsolve4, with updates in dispatch.adb.  Updated dispatch.adb for the
+  addition of the verbose level in mainsmvc.
+
+Tue 4 Jun 2019 : in black_box_solver_cases.adb, declared the constant 0
+  to be of type natural32, to avoid a crash with GNAT GPL 2019;
+  updated dispatch.adb.  Added more verbose options to bablphc, bablphc2,
+  bablphc4, black_box_solver_cases, and dispatch.adb.
+
+Mon 3 Jun 2019 : updates in compsolve.adb, compsolve2.adb, compsolve4.adb
+  for compiler warnings.
+
+Fri 31 May 2019 : added verbose level parameters for the black polyhedral
+  continuations in black_box_root_counters.adb.
+
+Thu 30 May 2019 : added a new verbose level option -V to dispatch.adb,
+  added code in bablphc, black_box_solvers, black_box_solver_cases, and
+  black_box_root_counters.  Updated black_box_root_counters.adb for the
+  verbose level in black_mixed_volume_computations.
+
+Fri 17 May 2019 : updated greeting_banners for version 2.4.67.
+
+Fri 29 Mar 2019 : updated greeting_banners for version 2.4.66 and added
+  some documentation lines on the use of all available cores.
+
+Sat 23 Mar 2019 : in dispatch.adb, used number of cores if the user does
+  not provide the number of tasks at the command line.
+
+Thu 28 Feb 2019 : updated greeting_banners for version 2.4.65.
+
+Mon 21 Jan 2019 : updated greeting_banners for version 2.4.64.
+
+Fri 28 Dec 2018 : updated greeting_banners for version 2.4.63.
+
+Sun 9 Dec 2018 : updated greeting_banners for version 2.4.62.
+
+Thu 29 Nov 2018 : in greetings_banners.ads, renamed the banner for phc -u,
+  and updated the handler for phc -u in dispatch.adb.
+  Extended the help information on phc -u in greeting_banners.adb.
+  Adjusted the greeting banners for version 2.4.61.
+
+Sun 11 Nov 2018 : adjusted greeting_banners for version 2.4.60.
+
+Sun 14 Oct 2018 : adjusted greeting_banners for version 2.4.59.
+
+Thu 27 Sep 2018 : adjusted greeting_banners for version 2.4.58.
+
+Tue 25 Sep 2018 : passed stable lifting bound to the make procedure of the
+  induced permutations in black_box_root_counters.adb.
+
+Fri 31 Aug 2018 : moved code for the apply induced permutations procedures
+  from black_box_root_counters to a new package Apply_Induced_Permutations
+  in the folder ../Root_Counts/Dynlift.
+  For version 2.4.57, adjusted the greeting_banners.
+
+Thu 30 Aug 2018 : in black_box_root_counters.adb, added procedures to
+  apply the induced permutation for standard complex polynomial systems.
+  Made similar updates for polynomial systems with coefficients in
+  double double and quad double precision.
+
+Tue 14 Aug 2018 : adjusted greeting_banners for version 2.4.56.
+
+Thu 7 Jun 2018 : initialized rocotime to 0.0 in black_box_root_counts.adb
+  when pipelining is applied.
+
+Sat 2 Jun 2018 : updated greeting_banners for version 2.4.55.
+
+Wed 30 May 2018 : added number of tasks to driver_for_root_counts,
+  which changed mainroco.adb, ts_drivroco.adb, and mainphc.adb.
+
+Tue 29 May 2018 : shorted root counting banner in greeting_banners.ads.
+  Inserted the number of tasks as first argument of mainroco,
+  updated dispatch.adb.
+
+Wed 16 May 2018 : adjusted greeting_banners for version 2.4.54.
+  Inserted DEMiCs in mainphc.adb to document the options.
+
+Mon 14 May 2018 : extended greeting_banners with information about DEMiCs.
+
+Tue 1 May 2018 : for version 2.4.53, updated greeting_banners.
+
+Wed 25 Apr 2018 : updated mainvali.adb to prompt for the precision
+  when computing the multiplicity structure.
+
+Tue 10 Apr 2018 : adjusted greeting_banners for version 2.4.52.
+
+Sat 7 Apr 2018 : updated compsolve.adb, compsolve2.adb, and compsolve4.adb
+  for the new package embeddings_and_cascades.
+
+Fri 6 Apr 2018 : black_box_solver_cases.adb and black_box_solvers.adb
+  changed because of extra deflate parameter in the blackbox continuation
+  and refiner procedures.  Moved the extra deflate parameter to the
+  black_box_solver_cases and black_box_solver specifications as well,
+  which change bablphc.adb.
+
+Thu 5 Apr 2018 : removed the "seed found" message from dispatch.adb.
+
+Fri 30 Mar 2018 : updated the factorization banner in greeting_banners.ads
+  and passed the number of tasks to mainfac in dispatch.adb.
+
+Thu 29 Mar 2018 : improved output in black_box_root_counters.adb.
+
+Wed 28 Mar 2018 : added the writing of the elapsed wall clock time to
+  the pipelined polyhedral homotopies in black_box_root_counters.adb.
+
+Tue 27 Mar 2018 : only write start solutions with zero coordinates if list
+  is not empty, write timer info for pipelined polyhedral continuation in
+  black_box_root_counters.adb.  Updates in bablphc.adb, bablphc2.adb,
+  bablphc4.adb, black_box_solver_cases.adb, and black_box_root_counters.adb,
+  to write number of tasks at the end of a run.
+  Added the number of tasks in greetings_and_conclusions, modified
+  compsolve.adb, compsolve2.adb, and compsolve4.adb, so phc -B writes
+  the number of tasks at the end of a run.
+
+Mon 26 Mar 2018 : updated greeting_banners for version 2.4.51.
+
+Sun 25 Mar 2018 : extended root_counters_output for writing only the total
+  degree and the mixed volumes.  Updated black_box_root_counters,
+  black_box_solver_cases.adb, and black_box_solvers.adb, removing the
+  degree bounds from the pipelined root counters.
+
+Sat 24 Mar 2018 : for double double and quad double precision extended
+  black_box_solver_cases.adb and black_box_root_counters.adb.
+  More updates in black_box_root_counters.adb and black_box_solvers.adb
+  for pipelined root counting methods.
+
+Fri 23 Mar 2018 : updated black_box_root_counters.adb and
+  black_box_solver_cases.adb for the stable polyhedral continuation
+  in the pipelined polyhedral homotopies.
+
+Thu 22 Mar 2018 : for stable mixed volumes and pipelining, updated
+  black_box_root_counters.adb, black_box_solver_cases.adb, and
+  black_box_solver.adb.
+
+Wed 21 Mar 2018 : modified black_box_root_counters.adb for the improved
+  pipelined_polyhedral_drivers.
+
+Tue 20 Mar 2018 : added another set of pipelined wrappers to
+  black_box_root_counters for Laurent systems and applied them
+  in black_box_solvers.adb.  In black_box_root_counters, made a start to
+  apply pipelining for ordinary polynomial systems, added 9 procedures.
+
+Mon 19 Mar 2018 : wrapped pipelined polyhedral homotopies for Laurent systems
+  in black_box_root_counters.
+
+Mon 12 Mar 2018 : for version 2.4.50, updated greeting_banners.
+  Added a line in mainphc.adb about phc -B.
+
+Mon 5 Mar 2018 : adjusted greeting_banners for version 2.4.49.
+
+Sun 4 Mar 2018 : changed mainroco.adb so that phc -r also writes the
+  dimension of the system to the output file.
+
+Sat 30 Dec 2017 : updated greeting_banners for version 2.4.48.
+  Removed superfluous new_line; after prompting for system in
+  compsolve.adb, compsolve2.adb, and compsolve4.adb.
+
+Fri 29 Dec 2017 : removed the redundant with Write_Seed_Number; from the
+  black_box_solvers.adb.  New package greetings_and_conclusions to define
+  the writing of greetings and conclusions in compsolve.adb, compsolve2.adb,
+  and compsolve4.adb.
+
+Tue 26 Dec 2017 : in compsolve.adb, compsolve2.adb, and compsolve4.adb,
+  fixed the greetings when phc -B writes to file.
+
+Sat 23 Dec 2017 : added true values for the filter and factor flags in
+  the embed and cascade calls in the compsolve?.adb files.
+
+Fri 22 Dec 2017 : with an unhandled exception, the seed is printed,
+  at the end of dispatch.adb.
+
+Tue 17 Oct 2017 : adjusted greeting_banners for version 2.4.47.
+
+Sun 15 Oct 2017 : adjusted calls in compsolve.adb, compsolve2.adb, and
+  compsolve4.adb for the factor option.
+
+Sun 8 Oct 2017 : fixed messages in compsolve.adb, compsolve2.adb, and
+  compsolve4.adb regarding the precision.
+
+Fri 6 Oct 2017 : updated compsolve.adb, compsolve2.adb, and compsolve4.adb
+  for the addition of the witness filter.
+
+Tue 3 Oct 2017 : added double double and quad double versions of compsolve,
+  compsolve2 and compsolve4 to define -B2 and -B4 in dispatch.adb.
+
+Mon 2 Oct 2017 : rearranged prompting for output file in comosolve.adb and
+  removed writing of welcome banner before calling compsolve in dispatch.adb.
+  Fixed order of greeting.
+
+Sat 30 Sep 2017 : added help4compsolve in greeting_banners, phc -B -h and
+  phc -h -B provide help after changes to dispatch.adb.
+
+Thu 28 Sep 2017 : adjusted greeting_banners for version 2.4.46.
+
+Tue 26 Sep 2017 : added embed_and_cascade to compsolve.adb.
+
+Mon 25 Sep 2017 : to dispatch.adb, added the option -B, which calls compsolve,
+  to compute a numerical irreducible decomposition in blackbox mode.
+  The procedure compsolve will be similar to bablphc, but then for positive
+  dimensional solutions sets.
+
+Fri 22 Sep 2017 : added options -d2 and -d4 to dispatch.adb.
+
+Tue 12 Sep 2017 : adjusted the greeting_banners for version 2.4.45.
+
+Sun 10 Sep 2017 : in the specifications of the black box solvers, in the
+  file black_box_solvers.ads, placed the warning that the root counters
+  output string is empty if the system is a special case.
+
+Sat 9 Sep 2017 : to black_box_solvers, added the root counter information
+  string to the multitasked solvers.
+
+Fri 8 Sep 2017 : added solve_for_special_cases to black_box_solver_cases,
+  for making the code in black_box_solvers.adb shorter.
+  Added Solve procedures to black_box_solvers, which write the information
+  about the computed root counts to string rather than to screen.
+
+Thu 7 Sep 2017 : separated from black_box_solvers the utilities and special
+  cases into the new package black_box_solver_cases.  This changed also the
+  procedures bablphc.adb, bablphc2.adb, and bablphc4.adb.
+  Improved the documentation in the black_box_solvers.ads.
+  Added three procedures to black_box_root_counters to write the root counts
+  to string, tested by ts_blkroco.adb.  Also added three procedures for the
+  Laurent systems to black_box_root_counters for the root counts string.
+
+Wed 6 Sep 2017 : factored the write_root_counts out of the package
+  black_box_root_counters into a new package root_counters_output;
+  added to_string function to root_counters_output, tested by ts_blkroco.
+
+Tue 5 Aug 2017 : adjusted greeting_banners for version 2.4.44.
+
+Sun 20 Aug 2017 : adjusted greeting_banners for version 2.4.43.
+
+Mon 13 Aug 2017 : adjusted greeting_banners for version 2.4.42.
+
+Mon 31 Jul 2017 : adjusted greeting_banners for version 2.4.41.
+
+Wed 18 Jul 2017 : adjusted greeting_banners for version 2.4.40.
+
+Wed 5 Jul 2017 : adjusted greeting_banners for version 2.4.39.
+
+Fri 23 Jun 2017 : new package prompt_for_solutions to clean up mainvali.adb.
+  Removed deprecated documentation from the body of prompt_for_systems.
+  Added root refiners for Laurent systems to mainvali.adb, so the basic
+  weeding verification in phc -v now accepts Laurent systems as well.
+  The procedures bablvali, bablvali2, and bablvali4 are reduced in size
+  by prompt_for_systems (extended) and prompt_for_solutions. 
+  Moved prompt_for_systems and prompt_for_solutions to the folder
+  Deformations/Solutions.
+
+Thu 22 Jun 2017 : new package prompt_for_systems with code factored out of
+  mainvali.adb.  Added code for Laurent systems to prompt_for_systems.
+  In mainvali.adb, started new code for verification for Laurent systems.
+
+Wed 21 Jun 2017 : refactored bablvali.adb, bablvali2.adb, and bablvali4.adb;
+  extended these procedures for Laurent systems.
+
+Wed 7 Jun 2017 : 2.4.38 will be released, updated greeting_banners.
+
+Wed 17 May 2017 : updated greeting_banners for version 2.4.37.
+
+Sun 19 Feb 2017 : changed greeting_banners for version 2.4.36.
+
+Tue 7 Feb 2017 : changed greeting_banners for version 2.4.35.
+
+Sun 5 Feb 2017 : extended greeting_banners for the new options -j,
+  with added code to dispatch.adb.  Updated mainphc.adb for the new -j.
+
+Thu 2 Feb 2017 : added one line banner about the phc -u option in mainphc.adb
+  which is called when running phc without options.
+
+Tue 31 Jan 2017 : prepared release 2.3.34 in greeting_banners.
+
+Fri 13 Jan 2017 : updated greeting_banners.adb to document the blackbox
+  versions of the verification procedures.
+
+Thu 12 Jan 2017 : new procedures bablvali2 and bablvali4 to call the
+  blackbox root refiners in double double and quad double precision.
+  Updated the dispatch.adb so that phc -v2 -b, phc -v -b2, phc -b2 -v,
+  or phc -b -v2 calls the blackbox solver in double double precision.
+  Similarly, for quad double precision, replace 2 by 4 in the above.
+
+Thu 5 Jan 2017 : updated the greeting_banners for version 2.4.33.
+
+Wed 4 Jan 2017 : factored the code in bablvali into a new package
+  black_box_root_refiners in ../Deformations/Newton.
+
+Tue 3 Jan 2017 : updated bablvali.adb so phc -b -v (or phc -v -b) works
+  also for overdetermined polynomial systems.
+
+Fri 30 Dec 2016 : prepared version 2.4.32, with update of greeting_banners.
+
+Tue 20 Dec 2016 : updated greeting_banners for version 2.4.31.
+
+Sat 3 Dec 2016 : added procedure in greeting_banners to display information
+  about how to cite PHCpack in publications, available via phc --cite.
+
+Wed 30 Nov 2016 : updated greeting_banners for version 2.4.30.
+  Fixed phcpack.adb for changed prototypes of procedures.
+
+Sun 20 Nov 2016 : updated greeting_banners for version 2.4.29.
+
+Mon 31 Oct 2016 : updated greeting_banners for version 2.4.28.
+
+Sun 16 Oct 2016 : updated greeting_banners for version 2.4.27.
+
+Tue 20 Sep 2016 : updated greeting_banners for version 2.4.26.
+
+Fri 16 Sep 2016 : added a test to mainroco.adb to check if the system
+  is square, because root counting is not defined for nonsquare systems.
+
+Wed 31 Aug 2016 : updated greeting_banners for version 2.4.25.
+
+Sat 13 Aug 2016 : updated greeting_banners for version 2.4.24.
+
+Sun 31 Jul 2016 : updated greeting_banners for version 2.4.23.
+
+Fri 22 Jul 2016 : added '\0' character to the strings in mainfeed.adb,
+  before passing the strings to the C code.  Added documentation to
+  greeting_banners and adjusted the version number to 2.4.22.
+
+Wed 20 Jul 2016 : changed formatting of code in mainfeed.adb.
+
+Sat 2 Jul 2016 : added information about phc -u to greeting_banners.adb.
+
+Fri 1 Jul 2016 : updated greeting_banners for version 2.4.21.
+
+Wed 29 Jun 2016 : added phc -u to dispatch.adb and greeting_banners.
+
+Wed 15 Jun 2016 : phc -a -h provides help, defined in greeting_banners.adb,
+  also updated the corresponding section in options.rst.
+  Added more about -c and -f, with editing changes in options.rst.
+  Adjusted greeting_banners for version 2.4.20.
+
+Tue 14 Jun 2016 : to greeting_banners.adb, added help for -e and -s. 
+  Documented phc -q and completed -r, improved options.rst.
+  Fixed phc -f -h in dispatch.adb, and documented -g.
+
+Mon 13 Jun 2016 : added help for -p, -t, -v in greeting_banners.adb.
+  Documented also -o and -m.  Did other small editing changes.
+
+Sun 12 Jun 2016 : in greeting_banners.adb, added online help for -l, -y, -w,
+  and started the writing for -r.  Updated mainphc.adb, dispatch.adb, and
+  greeting_banners.adb with more help information.
+
+Thu 9 Jun 2016 : documented phc -x in greeting_banners.adb.
+
+Wed 8 Jun 2016 : added exception handler to mainzip.adb and maindict.adb
+  to write a message in case the user does not provide an input file.
+  Extended greeting_banners.adb with online help information.
+
+Tue 7 Jun 2016 : all options of phc now have at least one line of help
+  after extending greeting_banners and dispatch.adb.  Added more text
+  to several help items but it is still far from complete...
+
+Mon 6 Jun 2016 : made a start at populating the -h and --help for the
+  online help on the options, in dispatch.adb and greeting_banners.
+
+Fri 3 Jun 2016 : added show_help to greeting_banners, for use in --help
+  in the dispatch.adb.  Updated for version 2.4.19.
+
+Wed 1 Jun 2016 : added --license to dispach.adb.
+
+Thu 26 May 2016 : updated greeting_banners for version 2.4.18.
+
+Fri 20 May 2016 : updated greeting_banners for the next release.
+
+Wed 11 May 2016 : release date correctly set in greeting_banners.
+
+Mon 9 May 2016 : prepared greeting_banners for version 2.4.16.
+
+Sun 8 May 2016 : phc --version returns the version string or writes it to
+  file, as dispatch.adb is modified.
+
+Sat 30 Apr 2016 : updated greeting_banners for version 2.4.15.
+
+Wed 6 Apr 2016 : modified the greeting_banners.ads for the numerical
+  irreducible decomposition and prepared the dispatch.adb for multitasking.
+
 Fri 25 Mar 2016 : updated greeting_banners for version 2.4.14.
 
 Tue 22 Mar 2016 : updated mainvali.adb so option 6 of phc -v also deflates

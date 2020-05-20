@@ -1,6 +1,3 @@
---with Standard_Complex_Polynomials;
---use Standard_Complex_Polynomials;
-
 with Communications_with_User;           use Communications_with_User;
 with Timing_Package;                     use Timing_Package;
 with Standard_Natural_Numbers_io;        use Standard_Natural_Numbers_io;
@@ -23,11 +20,17 @@ with DoblDobl_Complex_Vector_Norms;
 with QuadDobl_Complex_Vector_Norms;
 with Multprec_Complex_Norms_Equals;
 with Standard_Complex_Polynomials;
+with Standard_Complex_Laurentials;
 with Standard_Complex_Poly_Systems_io;   use Standard_Complex_Poly_Systems_io;
+with Standard_Complex_Laur_Systems_io;   use Standard_Complex_Laur_Systems_io;
 with DoblDobl_Complex_Polynomials;
+with DoblDobl_Complex_Laurentials;
 with DoblDobl_Complex_Poly_Systems_io;   use DoblDobl_Complex_Poly_Systems_io;
+with DoblDobl_Complex_Laur_Systems_io;   use DoblDobl_Complex_Laur_Systems_io;
 with QuadDobl_Complex_Polynomials;
+with QuadDobl_Complex_Laurentials;
 with QuadDobl_Complex_Poly_Systems_io;   use QuadDobl_Complex_Poly_Systems_io;
+with QuadDobl_Complex_Laur_Systems_io;   use QuadDobl_Complex_Laur_Systems_io;
 with Multprec_Complex_Polynomials;
 with Multprec_Complex_Poly_Systems_io;   use Multprec_Complex_Poly_Systems_io;
 with Standard_Homotopy;
@@ -57,21 +60,34 @@ with DoblDobl_Diagonal_Solutions;        use DoblDobl_Diagonal_Solutions;
 with QuadDobl_Diagonal_Solutions;        use QuadDobl_Diagonal_Solutions;
 with Extrinsic_Diagonal_Homotopies;      use Extrinsic_Diagonal_Homotopies;
 with Multitasking_Continuation;          use Multitasking_Continuation;
-with Numerical_Tropisms_Container;       use Numerical_Tropisms_Container;
+with Numerical_Tropisms_Container;
 
 package body PHCpack_Operations is
 
 -- INTERNAL DATA :
 
-  empty_homotopy,zero_constant,auto_tune : boolean;
-  empty_dobldobl_homotopy,empty_quaddobl_homotopy : boolean;
+  auto_tune : boolean;
+  empty_standard_homotopy : boolean;
+  empty_dobldobl_homotopy : boolean;
+  empty_quaddobl_homotopy : boolean;
+  empty_standard_laurent_homotopy : boolean;
+  empty_dobldobl_laurent_homotopy : boolean;
+  empty_quaddobl_laurent_homotopy : boolean;
   empty_multprec_homotopy : boolean;
-  zero_dobldobl_constant,zero_quaddobl_constant : boolean;
+  zero_standard_constant : boolean;
+  zero_dobldobl_constant : boolean;
+  zero_quaddobl_constant : boolean;
   zero_multprec_constant : boolean;
 
   st_start_sys,st_target_sys : Standard_Complex_Poly_Systems.Link_to_Poly_Sys;
+  st_start_laur_sys : Standard_Complex_Laur_Systems.Link_to_Laur_Sys;
+  st_target_laur_sys : Standard_Complex_Laur_Systems.Link_to_Laur_Sys;
   dd_start_sys,dd_target_sys : DoblDobl_Complex_Poly_Systems.Link_to_Poly_Sys;
+  dd_start_laur_sys : DoblDobl_Complex_Laur_Systems.Link_to_Laur_Sys;
+  dd_target_laur_sys : DoblDobl_Complex_Laur_Systems.Link_to_Laur_Sys;
   qd_start_sys,qd_target_sys : QuadDobl_Complex_Poly_Systems.Link_to_Poly_Sys;
+  qd_start_laur_sys : QuadDobl_Complex_Laur_Systems.Link_to_Laur_Sys;
+  qd_target_laur_sys : QuadDobl_Complex_Laur_Systems.Link_to_Laur_Sys;
   mp_start_sys,mp_target_sys : Multprec_Complex_Poly_Systems.Link_to_Poly_Sys;
   st_start_sols,st_target_sols : Standard_Complex_Solutions.Solution_List;
   dd_start_sols,dd_target_sols : DoblDobl_Complex_Solutions.Solution_List;
@@ -84,6 +100,27 @@ package body PHCpack_Operations is
   mp_gamma_constant : Multprec_Complex_Numbers.Complex_Number;
 
 -- OPERATIONS :
+
+  procedure Initialize is
+
+  -- DESCRIPTION :
+  --   Initializes the boolean flags.
+
+  begin
+    auto_tune := true;
+    file_okay := false;
+    empty_standard_homotopy := true;
+    empty_standard_laurent_homotopy := true;
+    empty_dobldobl_homotopy := true;
+    empty_dobldobl_laurent_homotopy := true;
+    empty_quaddobl_homotopy := true;
+    empty_quaddobl_laurent_homotopy := true;
+    empty_multprec_homotopy := true;
+    zero_standard_constant := true;
+    zero_dobldobl_constant := true;
+    zero_quaddobl_constant := true;
+    zero_multprec_constant := true;
+  end Initialize;
 
   procedure Define_Output_File is
   begin
@@ -144,6 +181,19 @@ package body PHCpack_Operations is
   end Store_Start_System;
 
   procedure Store_Start_System
+              ( p : in Standard_Complex_Laur_Systems.Laur_Sys ) is
+  begin
+    st_start_laur_sys := new Standard_Complex_Laur_Systems.Laur_Sys(p'range);
+    for i in p'range loop
+      Standard_Complex_Laurentials.Copy(p(i),st_start_laur_sys(i));
+    end loop;
+  exception
+    when others =>
+       put_line("Exception raised in Store_Start_System");
+       put_line("The system p is "); put(p); raise;
+  end Store_Start_System;
+
+  procedure Store_Start_System
               ( p : in DoblDobl_Complex_Poly_Systems.Poly_Sys ) is
   begin
     dd_start_sys := new DoblDobl_Complex_Poly_Systems.Poly_Sys(p'range);
@@ -157,11 +207,37 @@ package body PHCpack_Operations is
   end Store_Start_System;
 
   procedure Store_Start_System
+              ( p : in DoblDobl_Complex_Laur_Systems.Laur_Sys ) is
+  begin
+    dd_start_laur_sys := new DoblDobl_Complex_Laur_Systems.Laur_Sys(p'range);
+    for i in p'range loop
+      DoblDobl_Complex_Laurentials.Copy(p(i),dd_start_laur_sys(i));
+    end loop;
+  exception
+    when others =>
+       put_line("Exception raised in Store_Start_System");
+       put_line("The system p is "); put(p); raise;
+  end Store_Start_System;
+
+  procedure Store_Start_System
               ( p : in QuadDobl_Complex_Poly_Systems.Poly_Sys ) is
   begin
     qd_start_sys := new QuadDobl_Complex_Poly_Systems.Poly_Sys(p'range);
     for i in p'range loop
       QuadDobl_Complex_Polynomials.Copy(p(i),qd_start_sys(i));
+    end loop;
+  exception
+    when others =>
+       put_line("Exception raised in Store_Start_System");
+       put_line("The system p is "); put(p); raise;
+  end Store_Start_System;
+
+  procedure Store_Start_System
+              ( p : in QuadDobl_Complex_Laur_Systems.Laur_Sys ) is
+  begin
+    qd_start_laur_sys := new QuadDobl_Complex_Laur_Systems.Laur_Sys(p'range);
+    for i in p'range loop
+      QuadDobl_Complex_Laurentials.Copy(p(i),qd_start_laur_sys(i));
     end loop;
   exception
     when others =>
@@ -224,6 +300,15 @@ package body PHCpack_Operations is
   end Store_Target_System;
 
   procedure Store_Target_System
+              ( p : in Standard_Complex_Laur_Systems.Laur_Sys ) is
+  begin
+    st_target_laur_sys := new Standard_Complex_Laur_Systems.Laur_Sys(p'range);
+    for i in p'range loop
+      Standard_Complex_Laurentials.Copy(p(i),st_target_laur_sys(i));
+    end loop;
+  end Store_Target_System;
+
+  procedure Store_Target_System
               ( p : in DoblDobl_Complex_Poly_Systems.Poly_Sys ) is
   begin
    -- put_line("in Store_Target_System ...");
@@ -236,6 +321,15 @@ package body PHCpack_Operations is
   end Store_Target_System;
 
   procedure Store_Target_System
+              ( p : in DoblDobl_Complex_Laur_Systems.Laur_Sys ) is
+  begin
+    dd_target_laur_sys := new DoblDobl_Complex_Laur_Systems.Laur_Sys(p'range);
+    for i in p'range loop
+      DoblDobl_Complex_Laurentials.Copy(p(i),dd_target_laur_sys(i));
+    end loop;
+  end Store_Target_System;
+
+  procedure Store_Target_System
               ( p : in QuadDobl_Complex_Poly_Systems.Poly_Sys ) is
   begin
    -- put_line("in Store_Target_System ...");
@@ -245,6 +339,15 @@ package body PHCpack_Operations is
     end loop;
    -- put_line("after Store_Target_System, qd_target_sys :");
    -- put(qd_target_sys.all);
+  end Store_Target_System;
+
+  procedure Store_Target_System
+              ( p : in QuadDobl_Complex_Laur_Systems.Laur_Sys ) is
+  begin
+    qd_target_laur_sys := new QuadDobl_Complex_Laur_Systems.Laur_Sys(p'range);
+    for i in p'range loop
+      QuadDobl_Complex_Laurentials.Copy(p(i),qd_target_laur_sys(i));
+    end loop;
   end Store_Target_System;
 
   procedure Store_Target_System
@@ -294,15 +397,33 @@ package body PHCpack_Operations is
   end Retrieve_Start_System;
 
   procedure Retrieve_Start_System
+              ( p : out Standard_Complex_Laur_Systems.Link_to_Laur_Sys ) is
+  begin
+    p := st_start_laur_sys;
+  end Retrieve_Start_System;
+
+  procedure Retrieve_Start_System
               ( p : out DoblDobl_Complex_Poly_Systems.Link_to_Poly_Sys ) is
   begin
     p := dd_start_sys;
   end Retrieve_Start_System;
 
   procedure Retrieve_Start_System
+              ( p : out DoblDobl_Complex_Laur_Systems.Link_to_Laur_Sys ) is
+  begin
+    p := dd_start_laur_sys;
+  end Retrieve_Start_System;
+
+  procedure Retrieve_Start_System
               ( p : out QuadDobl_Complex_Poly_Systems.Link_to_Poly_Sys ) is
   begin
     p := qd_start_sys;
+  end Retrieve_Start_System;
+
+  procedure Retrieve_Start_System
+              ( p : out QuadDobl_Complex_Laur_Systems.Link_to_Laur_Sys ) is
+  begin
+    p := qd_start_laur_sys;
   end Retrieve_Start_System;
 
   procedure Retrieve_Start_System
@@ -342,15 +463,33 @@ package body PHCpack_Operations is
   end Retrieve_Target_System;
 
   procedure Retrieve_Target_System
+              ( p : out Standard_Complex_Laur_Systems.Link_to_Laur_Sys ) is
+  begin
+    p := st_target_laur_sys;
+  end Retrieve_Target_System;
+
+  procedure Retrieve_Target_System
               ( p : out DoblDobl_Complex_Poly_Systems.Link_to_Poly_Sys ) is
   begin
     p := dd_target_sys;
   end Retrieve_Target_System;
 
   procedure Retrieve_Target_System
+              ( p : out DoblDobl_Complex_Laur_Systems.Link_to_Laur_Sys ) is
+  begin
+    p := dd_target_laur_sys;
+  end Retrieve_Target_System;
+
+  procedure Retrieve_Target_System
               ( p : out QuadDobl_Complex_Poly_Systems.Link_to_Poly_Sys ) is
   begin
     p := qd_target_sys;
+  end Retrieve_Target_System;
+
+  procedure Retrieve_Target_System
+              ( p : out QuadDobl_Complex_Laur_Systems.Link_to_Laur_Sys ) is
+  begin
+    p := qd_target_laur_sys;
   end Retrieve_Target_System;
 
   procedure Retrieve_Target_System
@@ -386,7 +525,7 @@ package body PHCpack_Operations is
   procedure Store_Gamma_Constant
               ( gamma : in Standard_Complex_Numbers.Complex_Number ) is
   begin
-    zero_constant := false;
+    zero_standard_constant := false;
     st_gamma_constant := gamma;
   end Store_Gamma_Constant;
 
@@ -539,11 +678,11 @@ package body PHCpack_Operations is
   procedure Create_Standard_Homotopy
               ( gamma : in Standard_Complex_Numbers.Complex_Number ) is
   begin
-    if not empty_homotopy then
+    if not empty_standard_homotopy then
       Standard_Homotopy.Clear;
-      empty_homotopy := true;
+      empty_standard_homotopy := true;
     else
-      empty_homotopy := false;
+      empty_standard_homotopy := false;
     end if;
    -- put_line("the target system : "); put(st_target_sys.all);
    -- put_line("the start system : "); put(st_start_sys.all);
@@ -559,7 +698,7 @@ package body PHCpack_Operations is
    -- put(" number of equations in start : "); put(st_start_sys'last,1);
    -- new_line;
     Standard_Homotopy.Create(st_target_sys.all,st_start_sys.all,2,gamma);
-    empty_homotopy := false;
+    empty_standard_homotopy := false;
   exception
     when others => put_line("exception raised when creating a homotopy");
                    raise;
@@ -613,10 +752,107 @@ package body PHCpack_Operations is
                    raise;
   end Create_Multprec_Homotopy;
 
+  procedure Create_Standard_Laurent_Homotopy is
+
+    gamma : constant Standard_Complex_Numbers.Complex_Number
+          := Standard_Random_Numbers.Random1;
+
+  begin
+    Create_Standard_Laurent_Homotopy(gamma);
+  end Create_Standard_Laurent_Homotopy;
+
+  procedure Create_Standard_Laurent_Homotopy
+              ( gamma : in Standard_Complex_Numbers.Complex_Number ) is
+  begin
+    if not empty_standard_laurent_homotopy then
+      Standard_Laurent_Homotopy.Clear;
+      empty_standard_laurent_homotopy := true;
+    else
+      empty_standard_laurent_homotopy := false;
+    end if;
+    Standard_Laurent_Homotopy.Create
+      (st_target_laur_sys.all,st_start_laur_sys.all,2,gamma);
+    empty_standard_laurent_homotopy := false;
+  exception
+    when others => put_line("exception raised when creating a homotopy");
+                   raise;
+  end Create_Standard_Laurent_Homotopy;
+
+  procedure Create_DoblDobl_Laurent_Homotopy is
+
+    gamma : constant DoblDobl_Complex_Numbers.Complex_Number
+          := DoblDobl_Random_Numbers.Random1;
+
+  begin
+    Create_DoblDobl_Laurent_Homotopy(gamma);
+  end Create_DoblDobl_Laurent_Homotopy;
+
+  procedure Create_DoblDobl_Laurent_Homotopy
+              ( gamma : in DoblDobl_Complex_Numbers.Complex_Number ) is
+
+  begin
+    if not empty_dobldobl_laurent_homotopy then
+      DoblDobl_Laurent_Homotopy.Clear;
+      empty_dobldobl_laurent_homotopy := true;
+    else
+      empty_dobldobl_laurent_homotopy := false;
+    end if;
+    DoblDobl_Laurent_Homotopy.Create
+      (dd_target_laur_sys.all,dd_start_laur_sys.all,2,gamma);
+    empty_dobldobl_laurent_homotopy := false;
+  exception
+    when others => put_line("exception raised when creating a homotopy");
+                   raise;
+  end Create_DoblDobl_Laurent_Homotopy;
+
+  procedure Create_QuadDobl_Laurent_Homotopy is
+
+    gamma : constant QuadDobl_Complex_Numbers.Complex_Number
+          := QuadDobl_Random_Numbers.Random1;
+
+  begin
+    Create_QuadDobl_Laurent_Homotopy(gamma);
+  end Create_QuadDobl_Laurent_Homotopy;
+
+  procedure Create_QuadDobl_Laurent_Homotopy
+              ( gamma : in QuadDobl_Complex_Numbers.Complex_Number ) is
+  begin
+    if not empty_quaddobl_laurent_homotopy then
+      QuadDobl_Laurent_Homotopy.Clear;
+      empty_quaddobl_laurent_homotopy := true;
+    else
+      empty_quaddobl_laurent_homotopy := false;
+    end if;
+    QuadDobl_Laurent_Homotopy.Create
+      (qd_target_laur_sys.all,qd_start_laur_sys.all,2,gamma);
+    empty_quaddobl_laurent_homotopy := false;
+  exception
+    when others => put_line("exception raised when creating a homotopy");
+                   raise;
+  end Create_QuadDobl_Laurent_Homotopy;
+
+  procedure Clear_Standard_Laurent_Homotopy is
+  begin
+    Standard_Laurent_Homotopy.Clear;
+    empty_standard_laurent_homotopy := true;
+  end Clear_Standard_Laurent_Homotopy;
+
+  procedure Clear_DoblDobl_Laurent_Homotopy is
+  begin
+    DoblDobl_Laurent_Homotopy.Clear;
+    empty_dobldobl_laurent_homotopy := true;
+  end Clear_DoblDobl_Laurent_Homotopy;
+
+  procedure Clear_QuadDobl_Laurent_Homotopy is
+  begin
+    QuadDobl_Laurent_Homotopy.Clear;
+    empty_quaddobl_laurent_homotopy := true;
+  end Clear_QuadDobl_Laurent_Homotopy;
+
   procedure Clear_Standard_Homotopy is
   begin
     Standard_Homotopy.Clear;
-    empty_homotopy := true;
+    empty_standard_homotopy := true;
   exception 
     when others => put_line("exception raised when clearing a homotopy");
                    raise;
@@ -641,51 +877,117 @@ package body PHCpack_Operations is
   end Clear_QuadDobl_Homotopy;
 
   procedure Swap_Embed_Symbols
-              ( p : in out Standard_Complex_Poly_Systems.Poly_Sys ) is
+              ( p : in out Standard_Complex_Poly_Systems.Poly_Sys;
+                sols : in out Standard_Complex_Solutions.Solution_List ) is
 
   -- DESCRIPTION :
   --   Ensures that the symbols "zz" that control the embedding occur
   --   at the end of the symbol table, permuting the symbol table and
   --   the order of the variables in the system p.
+  --   In each solution, moves the coordinates corresponding to the
+  --   embed symbols to the end.
 
     nvar : constant natural32 := natural32(p'last);
     nslk : constant natural32 := Witness_Sets_io.Count_Embed_Symbols(nvar,"zz");
 
   begin
-    Witness_Sets_io.Swap_Symbols_to_End(nvar,nslk,"zz",p);
-    Witness_Sets_io.Sort_Embed_Symbols(nvar,nvar-nslk,nslk,p);
+    Witness_Sets_io.Swap_Symbols_to_End(nvar,nslk,"zz",p,sols);
+    Witness_Sets_io.Sort_Embed_Symbols(nvar,nvar-nslk,nslk,p,sols);
   end Swap_Embed_Symbols;
 
   procedure Swap_Embed_Symbols
-              ( p : in out DoblDobl_Complex_Poly_Systems.Poly_Sys ) is
+              ( p : in out DoblDobl_Complex_Poly_Systems.Poly_Sys;
+                sols : in out DoblDobl_Complex_Solutions.Solution_List ) is
 
   -- DESCRIPTION :
   --   Ensures that the symbols "zz" that control the embedding occur
   --   at the end of the symbol table, permuting the symbol table and
   --   the order of the variables in the system p.
+  --   In each solution, moves the coordinates corresponding to the
+  --   embed symbols to the end.
 
     nvar : constant natural32 := natural32(p'last);
     nslk : constant natural32 := Witness_Sets_io.Count_Embed_Symbols(nvar,"zz");
 
   begin
-    Witness_Sets_io.Swap_Symbols_to_End(nvar,nslk,"zz",p);
-    Witness_Sets_io.Sort_Embed_Symbols(nvar,nvar-nslk,nslk,p);
+    Witness_Sets_io.Swap_Symbols_to_End(nvar,nslk,"zz",p,sols);
+    Witness_Sets_io.Sort_Embed_Symbols(nvar,nvar-nslk,nslk,p,sols);
   end Swap_Embed_Symbols;
 
   procedure Swap_Embed_Symbols
-              ( p : in out QuadDobl_Complex_Poly_Systems.Poly_Sys ) is
+              ( p : in out QuadDobl_Complex_Poly_Systems.Poly_Sys;
+                sols : in out QuadDobl_Complex_Solutions.Solution_List ) is
 
   -- DESCRIPTION :
   --   Ensures that the symbols "zz" that control the embedding occur
   --   at the end of the symbol table, permuting the symbol table and
   --   the order of the variables in the system p.
+  --   In each solution, moves the coordinates corresponding to the
+  --   embed symbols to the end.
 
     nvar : constant natural32 := natural32(p'last);
     nslk : constant natural32 := Witness_Sets_io.Count_Embed_Symbols(nvar,"zz");
 
   begin
-    Witness_Sets_io.Swap_Symbols_to_End(nvar,nslk,"zz",p);
-    Witness_Sets_io.Sort_Embed_Symbols(nvar,nvar-nslk,nslk,p);
+    Witness_Sets_io.Swap_Symbols_to_End(nvar,nslk,"zz",p,sols);
+    Witness_Sets_io.Sort_Embed_Symbols(nvar,nvar-nslk,nslk,p,sols);
+  end Swap_Embed_Symbols;
+
+  procedure Swap_Embed_Symbols
+              ( p : in out Standard_Complex_Laur_Systems.Laur_Sys;
+                sols : in out Standard_Complex_Solutions.Solution_List ) is
+
+  -- DESCRIPTION :
+  --   Ensures that the symbols "zz" that control the embedding occur
+  --   at the end of the symbol table, permuting the symbol table and
+  --   the order of the variables in the system p.
+  --   In each solution, moves the coordinates corresponding to the
+  --   embed symbols to the end.
+
+    nvar : constant natural32 := natural32(p'last);
+    nslk : constant natural32 := Witness_Sets_io.Count_Embed_Symbols(nvar,"zz");
+
+  begin
+    Witness_Sets_io.Swap_Symbols_to_End(nvar,nslk,"zz",p,sols);
+    Witness_Sets_io.Sort_Embed_Symbols(nvar,nvar-nslk,nslk,p,sols);
+  end Swap_Embed_Symbols;
+
+  procedure Swap_Embed_Symbols
+              ( p : in out DoblDobl_Complex_Laur_Systems.Laur_Sys;
+                sols : in out DoblDobl_Complex_Solutions.Solution_List ) is
+
+  -- DESCRIPTION :
+  --   Ensures that the symbols "zz" that control the embedding occur
+  --   at the end of the symbol table, permuting the symbol table and
+  --   the order of the variables in the system p.
+  --   In each solution, moves the coordinates corresponding to the
+  --   embed symbols to the end.
+
+    nvar : constant natural32 := natural32(p'last);
+    nslk : constant natural32 := Witness_Sets_io.Count_Embed_Symbols(nvar,"zz");
+
+  begin
+    Witness_Sets_io.Swap_Symbols_to_End(nvar,nslk,"zz",p,sols);
+    Witness_Sets_io.Sort_Embed_Symbols(nvar,nvar-nslk,nslk,p,sols);
+  end Swap_Embed_Symbols;
+
+  procedure Swap_Embed_Symbols
+              ( p : in out QuadDobl_Complex_Laur_Systems.Laur_Sys;
+                sols : in out QuadDobl_Complex_Solutions.Solution_List ) is
+
+  -- DESCRIPTION :
+  --   Ensures that the symbols "zz" that control the embedding occur
+  --   at the end of the symbol table, permuting the symbol table and
+  --   the order of the variables in the system p.
+  --   In each solution, moves the coordinates corresponding to the
+  --   embed symbols to the end.
+
+    nvar : constant natural32 := natural32(p'last);
+    nslk : constant natural32 := Witness_Sets_io.Count_Embed_Symbols(nvar,"zz");
+
+  begin
+    Witness_Sets_io.Swap_Symbols_to_End(nvar,nslk,"zz",p,sols);
+    Witness_Sets_io.Sort_Embed_Symbols(nvar,nvar-nslk,nslk,p,sols);
   end Swap_Embed_Symbols;
 
   procedure Standard_Cascade_Homotopy is
@@ -704,7 +1006,7 @@ package body PHCpack_Operations is
       exception
         when others => put_line("raised exception when clearing target...");
       end;
-      Swap_Embed_Symbols(st_start_sys.all);
+      Swap_Embed_Symbols(st_start_sys.all,st_start_sols);
       declare
         p : constant Poly_Sys(st_start_sys'range)
           := Witness_Sets.Remove_Slice(st_start_sys.all);
@@ -716,7 +1018,7 @@ package body PHCpack_Operations is
       end;
       PHCpack_Operations.Create_Standard_Homotopy(gamma);
     elsif st_target_sys /= null then
-      Swap_Embed_Symbols(st_target_sys.all);
+      Swap_Embed_Symbols(st_target_sys.all,st_start_sols);
       st_start_sys := new Poly_Sys(st_target_sys'range);
       Copy(st_target_sys.all,st_start_sys.all);
       Clear(st_target_sys);
@@ -742,7 +1044,7 @@ package body PHCpack_Operations is
       exception
         when others => put_line("raised exception when clearing target...");
       end;
-      Swap_Embed_Symbols(dd_start_sys.all);
+      Swap_Embed_Symbols(dd_start_sys.all,dd_start_sols);
       declare
         p : constant Poly_Sys(dd_start_sys'range)
           := Witness_Sets.Remove_Slice(dd_start_sys.all);
@@ -754,7 +1056,7 @@ package body PHCpack_Operations is
       end;
       PHCpack_Operations.Create_DoblDobl_Homotopy(gamma);
     elsif dd_target_sys /= null then
-      Swap_Embed_Symbols(dd_target_sys.all);
+      Swap_Embed_Symbols(dd_target_sys.all,dd_start_sols);
       dd_start_sys := new Poly_Sys(dd_target_sys'range);
       Copy(dd_target_sys.all,dd_start_sys.all);
       Clear(dd_target_sys);
@@ -780,7 +1082,7 @@ package body PHCpack_Operations is
       exception
         when others => put_line("raised exception when clearing target...");
       end;
-      Swap_Embed_Symbols(qd_start_sys.all);
+      Swap_Embed_Symbols(qd_start_sys.all,qd_start_sols);
       declare
         p : constant Poly_Sys(qd_start_sys'range)
           := Witness_Sets.Remove_Slice(qd_start_sys.all);
@@ -792,7 +1094,7 @@ package body PHCpack_Operations is
       end;
       PHCpack_Operations.Create_QuadDobl_Homotopy(gamma);
     elsif qd_target_sys /= null then
-      Swap_Embed_Symbols(qd_target_sys.all);
+      Swap_Embed_Symbols(qd_target_sys.all,qd_start_sols);
       qd_start_sys := new Poly_Sys(qd_target_sys'range);
       Copy(qd_target_sys.all,qd_start_sys.all);
       Clear(qd_target_sys);
@@ -801,6 +1103,117 @@ package body PHCpack_Operations is
       PHCpack_Operations.Create_QuadDobl_Homotopy(gamma);
     end if;
   end QuadDobl_Cascade_Homotopy;
+
+  procedure Standard_Cascade_Laurent_Homotopy is
+
+    use Standard_Complex_Laur_Systems;
+
+    gamma : constant Standard_Complex_Numbers.Complex_Number
+          := Standard_Complex_Numbers.Create(1.0);
+
+  begin
+    if st_start_laur_sys /= null then
+      declare
+      begin
+        Clear(st_target_laur_sys);
+      exception
+        when others => put_line("raised exception when clearing target...");
+      end;
+      Swap_Embed_Symbols(st_start_laur_sys.all,st_start_sols);
+      declare
+        p : constant Laur_Sys(st_start_laur_sys'range)
+          := Witness_Sets.Remove_Slice(st_start_laur_sys.all);
+      begin
+        st_target_laur_sys := new Laur_Sys'(p);
+      exception
+        when others => put_line("raised exception when removing slice...");
+                       raise;
+      end;
+      PHCpack_Operations.Create_Standard_Laurent_Homotopy(gamma);
+    elsif st_target_laur_sys /= null then
+      Swap_Embed_Symbols(st_target_laur_sys.all,st_start_sols);
+      st_start_laur_sys := new Laur_Sys(st_target_laur_sys'range);
+      Copy(st_target_laur_sys.all,st_start_laur_sys.all);
+      Clear(st_target_laur_sys);
+      st_target_laur_sys
+        := new Laur_Sys'(Witness_Sets.Remove_Slice(st_start_laur_sys.all));
+      PHCpack_Operations.Create_Standard_Laurent_Homotopy(gamma);
+    end if;
+  end Standard_Cascade_Laurent_Homotopy;
+
+  procedure DoblDobl_Cascade_Laurent_Homotopy is
+
+    use DoblDobl_Complex_Laur_Systems;
+
+    gamma : constant DoblDobl_Complex_Numbers.Complex_Number
+          := DoblDobl_Complex_Numbers.Create(integer(1));
+
+  begin
+    if dd_start_laur_sys /= null then
+      declare
+      begin
+        Clear(dd_target_laur_sys);
+      exception
+        when others => put_line("raised exception when clearing target...");
+      end;
+      Swap_Embed_Symbols(dd_start_laur_sys.all,dd_start_sols);
+      declare
+        p : constant Laur_Sys(dd_start_laur_sys'range)
+          := Witness_Sets.Remove_Slice(dd_start_laur_sys.all);
+      begin
+        dd_target_laur_sys := new Laur_Sys'(p);
+      exception
+        when others => put_line("raised exception when removing slice...");
+                       raise;
+      end;
+      PHCpack_Operations.Create_DoblDobl_Laurent_Homotopy(gamma);
+    elsif dd_target_laur_sys /= null then
+      Swap_Embed_Symbols(dd_target_laur_sys.all,dd_start_sols);
+      dd_start_laur_sys := new Laur_Sys(dd_target_laur_sys'range);
+      Copy(dd_target_laur_sys.all,dd_start_laur_sys.all);
+      Clear(dd_target_laur_sys);
+      dd_target_laur_sys
+        := new Laur_Sys'(Witness_Sets.Remove_Slice(dd_start_laur_sys.all));
+      PHCpack_Operations.Create_DoblDobl_Laurent_Homotopy(gamma);
+    end if;
+  end DoblDobl_Cascade_Laurent_Homotopy;
+
+  procedure QuadDobl_Cascade_Laurent_Homotopy is
+
+    use QuadDobl_Complex_Laur_Systems;
+
+    gamma : constant QuadDobl_Complex_Numbers.Complex_Number
+          := QuadDobl_Complex_Numbers.Create(integer(1));
+
+  begin
+    if qd_start_laur_sys /= null then
+      declare
+      begin
+        Clear(qd_target_laur_sys);
+      exception
+        when others => put_line("raised exception when clearing target...");
+      end;
+      Swap_Embed_Symbols(qd_start_laur_sys.all,qd_start_sols);
+      declare
+        p : constant Laur_Sys(qd_start_laur_sys'range)
+          := Witness_Sets.Remove_Slice(qd_start_laur_sys.all);
+      begin
+        qd_target_laur_sys := new Laur_Sys'(p);
+      exception
+        when others => put_line("raised exception when removing slice...");
+                       raise;
+      end;
+      PHCpack_Operations.Create_QuadDobl_Laurent_Homotopy(gamma);
+    elsif qd_target_laur_sys /= null then
+      Swap_Embed_Symbols(qd_target_laur_sys.all,qd_start_sols);
+      qd_start_laur_sys := new Laur_Sys(qd_target_laur_sys'range);
+      Copy(qd_target_laur_sys.all,qd_start_laur_sys.all);
+      Clear(qd_target_laur_sys);
+      qd_target_laur_sys
+        := new Laur_Sys'(Witness_Sets.Remove_Slice(qd_start_laur_sys.all));
+      PHCpack_Operations.Create_QuadDobl_Laurent_Homotopy(gamma);
+    end if;
+  end QuadDobl_Cascade_Laurent_Homotopy;
 
   procedure Standard_Diagonal_Homotopy ( a,b : in natural32 ) is
 
@@ -949,9 +1362,174 @@ package body PHCpack_Operations is
     PHCpack_Operations.Create_QuadDobl_Homotopy(gamma);
   end QuadDobl_Diagonal_Homotopy;
 
+  procedure Standard_Diagonal_Laurent_Homotopy ( a,b : in natural32 ) is
+
+    use Standard_Complex_Laur_Systems;
+
+    cd : natural32;
+    gamma : constant Standard_Complex_Numbers.Complex_Number
+          := Standard_Complex_Numbers.Create(1.0);
+
+  begin
+   -- new_line;
+   -- put("Intersecting sets of dimension ");
+   -- put(a,1); put(" and "); put(b,1); put_line(".");
+    if a >= b then
+      cd := Cascade_Dimension
+              (st_target_laur_sys.all,st_start_laur_sys.all,a,b);
+     -- put("The dimension of the cascade : "); put(cd,1); new_line;
+     -- put("target system :" ); put(st_target_laur_sys.all);
+     -- put("start system :" ); put(st_start_laur_sys.all);
+      declare
+        start,target : Laur_Sys(1..integer32(cd));
+      begin
+       -- put_line("before extrinsic cascade homotopy...");
+        Extrinsic_Cascade_Homotopy
+          (st_target_laur_sys.all,st_start_laur_sys.all,a,b,start,target);
+       -- put_line("after extrinsic cascade : ");
+       -- put_line("start system : "); put(start);
+       -- put_line("target system : "); put(target);
+        declare
+        begin
+          Clear(st_start_laur_sys);
+          st_start_laur_sys := new Laur_Sys'(start);
+          Clear(st_target_laur_sys);
+          st_target_laur_sys := new Laur_Sys'(target);
+        exception 
+          when others =>
+            put_line("exception raised in clear"); raise;
+        end;
+      end;
+    else
+      cd := Cascade_Dimension
+              (st_start_laur_sys.all,st_target_laur_sys.all,b,a);
+      declare
+        start,target : Laur_Sys(1..integer32(cd));
+      begin
+        Extrinsic_Cascade_Homotopy
+          (st_start_laur_sys.all,st_target_laur_sys.all,b,a,start,target);
+        Clear(st_start_laur_sys);
+        st_start_laur_sys := new Laur_Sys'(start);
+        Clear(st_target_laur_sys);
+        st_target_laur_sys := new Laur_Sys'(target);
+      end;
+    end if;
+    PHCpack_Operations.Create_Standard_Laurent_Homotopy(gamma);
+  end Standard_Diagonal_Laurent_Homotopy;
+
+  procedure DoblDobl_Diagonal_Laurent_Homotopy ( a,b : in natural32 ) is
+
+    use DoblDobl_Complex_Laur_Systems;
+
+    cd : natural32;
+    gamma : constant DoblDobl_Complex_Numbers.Complex_Number
+          := DoblDobl_Complex_Numbers.Create(integer(1));
+
+  begin
+   -- new_line;
+   -- put("Intersecting sets of dimension ");
+   -- put(a,1); put(" and "); put(b,1); put_line(".");
+    if a >= b then
+      cd := Cascade_Dimension
+              (dd_target_laur_sys.all,dd_start_laur_sys.all,a,b);
+     -- put("The dimension of the cascade : "); put(cd,1); new_line;
+     -- put("target system :" ); put(dd_target_sys.all);
+     -- put("start system :" ); put(dd_start_sys.all);
+      declare
+        start,target : Laur_Sys(1..integer32(cd));
+      begin
+       -- put_line("before extrinsic cascade homotopy...");
+        Extrinsic_Cascade_Homotopy
+          (dd_target_laur_sys.all,dd_start_laur_sys.all,a,b,start,target);
+       -- put_line("after extrinsic cascade : ");
+       -- put_line("start system : "); put(start);
+       -- put_line("target system : "); put(target);
+        declare
+        begin
+          Clear(dd_start_laur_sys);
+          dd_start_laur_sys := new Laur_Sys'(start);
+          Clear(dd_target_laur_sys);
+          dd_target_laur_sys := new Laur_Sys'(target);
+        exception 
+          when others =>
+            put_line("exception raised in clear"); raise;
+        end;
+      end;
+    else
+      cd := Cascade_Dimension
+              (dd_start_laur_sys.all,dd_target_laur_sys.all,b,a);
+      declare
+        start,target : Laur_Sys(1..integer32(cd));
+      begin
+        Extrinsic_Cascade_Homotopy
+          (dd_start_laur_sys.all,dd_target_laur_sys.all,b,a,start,target);
+        Clear(dd_start_laur_sys);
+        dd_start_laur_sys := new Laur_Sys'(start);
+        Clear(dd_target_laur_sys);
+        dd_target_laur_sys := new Laur_Sys'(target);
+      end;
+    end if;
+    PHCpack_Operations.Create_DoblDobl_Laurent_Homotopy(gamma);
+  end DoblDobl_Diagonal_Laurent_Homotopy;
+
+  procedure QuadDobl_Diagonal_Laurent_Homotopy ( a,b : in natural32 ) is
+
+    use QuadDobl_Complex_Laur_Systems;
+
+    cd : natural32;
+    gamma : constant QuadDobl_Complex_Numbers.Complex_Number
+          := QuadDobl_Complex_Numbers.Create(integer(1));
+
+  begin
+   -- new_line;
+   -- put("Intersecting sets of dimension ");
+   -- put(a,1); put(" and "); put(b,1); put_line(".");
+    if a >= b then
+      cd := Cascade_Dimension
+              (qd_target_laur_sys.all,qd_start_laur_sys.all,a,b);
+     -- put("The dimension of the cascade : "); put(cd,1); new_line;
+     -- put("target system :" ); put(qd_target_sys.all);
+     -- put("start system :" ); put(qd_start_sys.all);
+      declare
+        start,target : Laur_Sys(1..integer32(cd));
+      begin
+       -- put_line("before extrinsic cascade homotopy...");
+        Extrinsic_Cascade_Homotopy
+          (qd_target_laur_sys.all,qd_start_laur_sys.all,a,b,start,target);
+       -- put_line("after extrinsic cascade : ");
+       -- put_line("start system : "); put(start);
+       -- put_line("target system : "); put(target);
+        declare
+        begin
+          Clear(qd_start_laur_sys);
+          qd_start_laur_sys := new Laur_Sys'(start);
+          Clear(qd_target_laur_sys);
+          qd_target_laur_sys := new Laur_Sys'(target);
+        exception 
+          when others =>
+            put_line("exception raised in clear"); raise;
+        end;
+      end;
+    else
+      cd := Cascade_Dimension
+              (qd_start_laur_sys.all,qd_target_laur_sys.all,b,a);
+      declare
+        start,target : Laur_Sys(1..integer32(cd));
+      begin
+        Extrinsic_Cascade_Homotopy
+          (qd_start_laur_sys.all,qd_target_laur_sys.all,b,a,start,target);
+        Clear(qd_start_laur_sys);
+        qd_start_laur_sys := new Laur_Sys'(start);
+        Clear(qd_target_laur_sys);
+        qd_target_laur_sys := new Laur_Sys'(target);
+      end;
+    end if;
+    PHCpack_Operations.Create_QuadDobl_Laurent_Homotopy(gamma);
+  end QuadDobl_Diagonal_Laurent_Homotopy;
+
   procedure Standard_Diagonal_Cascade_Solutions ( a,b : in natural32 ) is
 
-    use Standard_Complex_Polynomials,Standard_Complex_Solutions;
+    use Standard_Complex_Solutions;
 
    -- k : constant natural32
    --   := Number_of_Unknowns(st_target_sys(st_target_sys'first)) - a;
@@ -984,7 +1562,7 @@ package body PHCpack_Operations is
 
   procedure DoblDobl_Diagonal_Cascade_Solutions ( a,b : in natural32 ) is
 
-    use DoblDobl_Complex_Polynomials,DoblDobl_Complex_Solutions;
+    use DoblDobl_Complex_Solutions;
 
    -- k : constant natural32
    --   := Number_of_Unknowns(dd_target_sys(dd_target_sys'first)) - a;
@@ -1014,7 +1592,7 @@ package body PHCpack_Operations is
 
   procedure QuadDobl_Diagonal_Cascade_Solutions ( a,b : in natural32 ) is
 
-    use QuadDobl_Complex_Polynomials,QuadDobl_Complex_Solutions;
+    use QuadDobl_Complex_Solutions;
 
    -- k : constant natural32
    --   := Number_of_Unknowns(qd_target_sys(qd_target_sys'first)) - a;
@@ -1876,13 +2454,13 @@ package body PHCpack_Operations is
              Standard_Homotopy.Diff,Standard_Homotopy.Diff);
 
   begin
-    if zero_constant
+    if zero_standard_constant
      then r := Create(0.793450603947633,-0.608634651572795);
      else r := st_gamma_constant;
     end if;
-    if empty_homotopy then
+    if empty_standard_homotopy then
       Standard_Homotopy.Create(st_target_sys.all,st_start_sys.all,k,r);
-      empty_homotopy := false; -- for dynamic load balancing
+      empty_standard_homotopy := false; -- for dynamic load balancing
       if file_okay then
         new_line(output_file);
         put_line(output_file,"HOMOTOPY PARAMETERS :");
@@ -2341,17 +2919,291 @@ package body PHCpack_Operations is
     return 0;
   end Solve_by_Multprec_Homotopy_Continuation;
 
+  function Solve_by_Standard_Laurent_Homotopy_Continuation
+             ( number_of_tasks : natural32 ) return integer32 is
+
+    use Standard_Complex_Numbers,Standard_Complex_Norms_Equals;
+    use Standard_IncFix_Continuation;
+
+    k : constant natural32 := 2;
+    r : Complex_Number; 
+    epsxa : constant double_float := 1.0E-13;
+    epsfa : constant double_float := 1.0E-13;
+    tolsing : constant double_float := 1.0E-8;
+    numit : natural32 := 0;
+    max : constant natural32 := 4;
+    deflate : boolean := false;
+    timer : Timing_Widget;
+    nbequ : constant integer32 := st_target_laur_sys'last;
+    nbvar : constant integer32 
+          := Standard_Complex_Solutions.Head_Of(st_start_sols).n;
+
+    procedure Sil_Cont is
+      new Silent_Continue
+            (Max_Norm,Standard_Laurent_Homotopy.Eval,
+             Standard_Laurent_Homotopy.Diff,Standard_Laurent_Homotopy.Diff);
+
+    procedure Rep_Cont is
+      new Reporting_Continue
+            (Max_Norm,Standard_Laurent_Homotopy.Eval,
+             Standard_Laurent_Homotopy.Diff,Standard_Laurent_Homotopy.Diff);
+
+  begin
+    if zero_standard_constant
+     then r := Create(0.793450603947633,-0.608634651572795);
+     else r := st_gamma_constant;
+    end if;
+    if empty_standard_laurent_homotopy then
+      Standard_Laurent_Homotopy.Create
+        (st_target_laur_sys.all,st_start_laur_sys.all,k,r);
+      empty_standard_laurent_homotopy := false; -- for dynamic load balancing
+      if file_okay then
+        new_line(output_file);
+        put_line(output_file,"HOMOTOPY PARAMETERS :");
+        put(output_file,"  k : "); put(output_file,k,2);
+        new_line(output_file);
+        put(output_file,"  gamma : "); put(output_file,r);
+        new_line(output_file); new_line(output_file);
+      end if;
+    end if;
+    if auto_tune
+     then Continuation_Parameters.Tune(0);
+    end if;
+    Standard_Complex_Solutions.Clear(st_target_sols);
+    Standard_Complex_Solutions.Copy(st_start_sols,st_target_sols);
+    Standard_Complex_Solutions.Set_Continuation_Parameter
+      (st_target_sols,Create(0.0));
+    if file_okay then
+      tstart(timer);
+      if number_of_tasks = 0 then
+        if nbequ = nbvar then
+          Rep_Cont(output_file,st_target_sols,false,target=>Create(1.0));
+        else        
+          Rep_Cont(output_file,st_target_sols,false,nbequ,target=>Create(1.0));
+        end if;
+      else
+        Silent_Multitasking_Path_Tracker
+          (st_target_sols,integer32(number_of_tasks));
+      end if;
+      if nbequ = nbvar then
+        Standard_Root_Refiners.Reporting_Root_Refiner
+          (output_file,st_target_sys.all,st_target_sols,epsxa,epsfa,
+           tolsing,numit,max,deflate,false);
+      end if;
+      tstop(timer);
+      new_line(output_file);
+      print_times(output_file,timer,"Solving by Homotopy Continuation");
+    else
+      if number_of_tasks = 0 then
+        if nbequ = nbvar
+         then Sil_Cont(st_target_sols,false,target=>Create(1.0));
+         else Sil_Cont(st_target_sols,false,nbequ,target=>Create(1.0));
+        end if;
+      else
+        Silent_Multitasking_Path_Tracker
+          (st_target_sols,integer32(number_of_tasks));
+      end if;
+      if nbequ = nbvar then
+        Standard_Root_Refiners.Silent_Root_Refiner
+          (st_target_sys.all,st_target_sols,epsxa,epsfa,tolsing,
+           numit,max,deflate);
+      end if;
+    end if;
+    Copy_Labels;
+   -- Standard_Laurent_Homotopy.Clear;  -- for dynamic load balancing
+    return 0;
+  exception
+    when others => return 1;
+  end Solve_by_Standard_Laurent_Homotopy_Continuation;
+
+  function Solve_by_DoblDobl_Laurent_Homotopy_Continuation
+             ( number_of_tasks : natural32 ) return integer32 is
+
+    use DoblDobl_Complex_Numbers,DoblDobl_Complex_Vector_Norms;
+    use DoblDobl_IncFix_Continuation;
+
+    k : constant natural32 := 2;
+    r : Complex_Number; 
+    timer : Timing_Widget;
+    nbequ : constant integer32 := dd_target_laur_sys'last;
+    nbvar : constant integer32 
+          := DoblDobl_Complex_Solutions.Head_Of(dd_start_sols).n;
+
+    procedure Sil_Cont is
+      new Silent_Continue
+            (Max_Norm,DoblDobl_Laurent_Homotopy.Eval,
+             DoblDobl_Laurent_Homotopy.Diff,DoblDobl_Laurent_Homotopy.Diff);
+
+    procedure Rep_Cont is
+      new Reporting_Continue
+            (Max_Norm,DoblDobl_Laurent_Homotopy.Eval,
+             DoblDobl_Laurent_Homotopy.Diff,DoblDobl_Laurent_Homotopy.Diff);
+
+  begin
+    if zero_dobldobl_constant
+     then r := DoblDobl_Complex_Numbers.Create
+                 (Double_Double_Numbers.create(0.793450603947633),
+                  Double_Double_Numbers.create(-0.608634651572795));
+     else r := dd_gamma_constant;
+    end if;
+    if empty_dobldobl_laurent_homotopy then
+      DoblDobl_Laurent_Homotopy.Create
+        (dd_target_laur_sys.all,dd_start_laur_sys.all,k,r);
+      empty_dobldobl_laurent_homotopy := false; -- for dynamic load balancing
+      if file_okay then
+        new_line(output_file);
+        put_line(output_file,"HOMOTOPY PARAMETERS :");
+        put(output_file,"  k : "); put(output_file,k,2);
+        new_line(output_file);
+        put(output_file,"  gamma : "); put(output_file,r);
+        new_line(output_file); new_line(output_file);
+      end if;
+    end if;
+    if auto_tune
+     then Continuation_Parameters.Tune(0); -- (0,32) is too severe
+    end if;
+    DoblDobl_Complex_Solutions.Clear(dd_target_sols);
+    DoblDobl_Complex_Solutions.Copy(dd_start_sols,dd_target_sols);
+    DoblDobl_Complex_Solutions.Set_Continuation_Parameter
+      (dd_target_sols,Create(integer(0)));
+    if file_okay then
+      tstart(timer);
+      if number_of_tasks = 0 then
+        if nbequ = nbvar
+         then Rep_Cont(output_file,dd_target_sols,Create(integer(1)));
+         else Rep_Cont(output_file,dd_target_sols,nbequ,Create(integer(1)));
+        end if;
+      else
+        Silent_Multitasking_Path_Tracker
+          (dd_target_sols,integer32(number_of_tasks));
+      end if;
+      tstop(timer);
+      new_line(output_file);
+      print_times(output_file,timer,"Solving by Homotopy Continuation");
+    else
+      if number_of_tasks = 0 then
+        if nbequ = nbvar
+         then Sil_Cont(dd_target_sols,Create(integer(1)));
+         else Sil_Cont(dd_target_sols,nbequ,Create(integer(1)));
+        end if;
+      else
+        Silent_Multitasking_Path_Tracker
+          (dd_target_sols,integer32(number_of_tasks));
+      end if;
+    end if;
+    Copy_DoblDobl_Labels;
+   -- DoblDobl_Homotopy.Clear;  -- for dynamic load balancing
+    return 0;
+  exception
+    when others => return 1;
+  end Solve_by_DoblDobl_Laurent_Homotopy_Continuation;
+
+  function Solve_by_QuadDobl_Laurent_Homotopy_Continuation
+             ( number_of_tasks : natural32 ) return integer32 is
+
+    use QuadDobl_Complex_Numbers,QuadDobl_Complex_Vector_Norms;
+    use QuadDobl_IncFix_Continuation;
+
+    k : constant natural32 := 2;
+    r : Complex_Number; 
+    timer : Timing_Widget;
+    nbequ : constant integer32 := qd_target_laur_sys'last;
+    nbvar : constant integer32 
+          := QuadDobl_Complex_Solutions.Head_Of(qd_start_sols).n;
+
+    procedure Sil_Cont is
+      new Silent_Continue
+            (Max_Norm,QuadDobl_Laurent_Homotopy.Eval,
+             QuadDobl_Laurent_Homotopy.Diff,QuadDobl_Laurent_Homotopy.Diff);
+
+    procedure Rep_Cont is
+      new Reporting_Continue
+            (Max_Norm,QuadDobl_Laurent_Homotopy.Eval,
+             QuadDobl_Laurent_Homotopy.Diff,QuadDobl_Laurent_Homotopy.Diff);
+
+  begin
+    if zero_quaddobl_constant
+     then r := QuadDobl_Complex_Numbers.Create
+                 (Quad_Double_Numbers.create(0.793450603947633),
+                  Quad_Double_Numbers.create(-0.608634651572795));
+     else r := qd_gamma_constant;
+    end if;
+    if empty_quaddobl_laurent_homotopy then
+      QuadDobl_Laurent_Homotopy.Create
+        (qd_target_laur_sys.all,qd_start_laur_sys.all,k,r);
+      empty_quaddobl_laurent_homotopy := false; -- for dynamic load balancing
+      if file_okay then
+        new_line(output_file);
+        put_line(output_file,"HOMOTOPY PARAMETERS :");
+        put(output_file,"  k : "); put(output_file,k,2);
+        new_line(output_file);
+        put(output_file,"  gamma : "); put(output_file,r);
+        new_line(output_file); new_line(output_file);
+      end if;
+    end if;
+    if auto_tune
+     then Continuation_Parameters.Tune(0); -- (0, 64) is too severe
+    end if;
+    QuadDobl_Complex_Solutions.Clear(qd_target_sols);
+    QuadDobl_Complex_Solutions.Copy(qd_start_sols,qd_target_sols);
+    QuadDobl_Complex_Solutions.Set_Continuation_Parameter
+      (qd_target_sols,Create(integer(0)));
+    if file_okay then
+      tstart(timer);
+      if number_of_tasks = 0 then
+        if nbequ = nbvar
+         then Rep_Cont(output_file,qd_target_sols,Create(integer(1)));
+         else Rep_Cont(output_file,qd_target_sols,nbequ,Create(integer(1)));
+        end if;
+      else
+        Silent_Multitasking_Path_Tracker
+          (qd_target_sols,integer32(number_of_tasks));
+      end if;
+      tstop(timer);
+      new_line(output_file);
+      print_times(output_file,timer,"Solving by Homotopy Continuation");
+    else
+      if number_of_tasks = 0 then
+        if nbequ = nbvar
+         then Sil_Cont(qd_target_sols,Create(integer(1)));
+         else Sil_Cont(qd_target_sols,nbequ,Create(integer(1)));
+        end if;
+      else
+        Silent_Multitasking_Path_Tracker
+          (qd_target_sols,integer32(number_of_tasks));
+      end if;
+    end if;
+    Copy_QuadDobl_Labels;
+   -- QuadDobl_Homotopy.Clear;  -- for dynamic load balancing
+    return 0;
+  exception
+    when others => return 1;
+
+  end Solve_by_QuadDobl_Laurent_Homotopy_Continuation;
+
   procedure Standard_Clear is
   begin
     Standard_Complex_Poly_Systems.Clear(st_start_sys);
     Standard_Complex_Solutions.Clear(st_start_sols);
     Standard_Complex_Poly_Systems.Clear(st_target_sys);
     Standard_Complex_Solutions.Clear(st_target_sols);
-    if not empty_homotopy then
+    if not empty_standard_homotopy then
       Standard_Homotopy.Clear;
-      empty_homotopy := true;
+      empty_standard_homotopy := true;
     end if;
   end Standard_Clear;
+
+  procedure Standard_Laurent_Clear is
+  begin
+    Standard_Complex_Laur_Systems.Clear(st_start_laur_sys);
+    Standard_Complex_Solutions.Clear(st_start_sols);
+    Standard_Complex_Laur_Systems.Clear(st_target_laur_sys);
+    Standard_Complex_Solutions.Clear(st_target_sols);
+    if not empty_standard_laurent_homotopy then
+      Standard_Laurent_Homotopy.Clear;
+      empty_standard_laurent_homotopy := true;
+    end if;
+  end Standard_Laurent_Clear;
 
   procedure DoblDobl_Clear is
   begin
@@ -2365,6 +3217,18 @@ package body PHCpack_Operations is
     end if;
   end DoblDobl_Clear;
 
+  procedure DoblDobl_Laurent_Clear is
+  begin
+    DoblDobl_Complex_Laur_Systems.Clear(dd_start_laur_sys);
+    DoblDobl_Complex_Solutions.Clear(dd_start_sols);
+    DoblDobl_Complex_Laur_Systems.Clear(dd_target_laur_sys);
+    DoblDobl_Complex_Solutions.Clear(dd_target_sols);
+    if not empty_dobldobl_laurent_homotopy then
+      DoblDobl_Laurent_Homotopy.Clear;
+      empty_dobldobl_laurent_homotopy := true;
+    end if;
+  end DoblDobl_Laurent_Clear;
+
   procedure QuadDobl_Clear is
   begin
     QuadDobl_Complex_Poly_Systems.Clear(qd_start_sys);
@@ -2377,6 +3241,18 @@ package body PHCpack_Operations is
     end if;
   end QuadDobl_Clear;
 
+  procedure QuadDobl_Laurent_Clear is
+  begin
+    QuadDobl_Complex_Laur_Systems.Clear(qd_start_laur_sys);
+    QuadDobl_Complex_Solutions.Clear(qd_start_sols);
+    QuadDobl_Complex_Laur_Systems.Clear(qd_target_laur_sys);
+    QuadDobl_Complex_Solutions.Clear(qd_target_sols);
+    if not empty_quaddobl_laurent_homotopy then
+      QuadDobl_Laurent_Homotopy.Clear;
+      empty_quaddobl_laurent_homotopy := true;
+    end if;
+  end QuadDobl_Laurent_Clear;
+
   procedure Multprec_Clear is
   begin
     Multprec_Complex_Poly_Systems.Clear(mp_start_sys);
@@ -2388,14 +3264,5 @@ package body PHCpack_Operations is
   end Multprec_Clear;
 
 begin
-  auto_tune := true;
-  file_okay := false;
-  empty_homotopy := true;
-  empty_dobldobl_homotopy := true;
-  empty_quaddobl_homotopy := true;
-  empty_multprec_homotopy := true;
-  zero_constant := true;
-  zero_dobldobl_constant := true;
-  zero_quaddobl_constant := true;
-  zero_multprec_constant := true;
+  Initialize;
 end PHCpack_Operations;

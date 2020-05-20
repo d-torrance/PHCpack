@@ -177,21 +177,41 @@ package body Checker_Localization_Patterns is
     res : integer32 := 0;
 
   begin
-    for i1 in lp'range(1) loop
-      for j1 in lp'range(2) loop
-        if lp(i1,j1) = 2
-         then res := res + 1;
-        end if;
-        if ((i1 = i) and (j1 = j)) then
-          if lp(i1,j1) /= 2
-           then return 0;
-           else return res;
+    if lp(i,j) /= 2 then
+      return 0;
+    else
+      for i1 in lp'range(1) loop
+        for j1 in lp'range(2) loop
+          if lp(i1,j1) = 2
+           then res := res + 1;
+          end if;
+          if ((i1 = i) and (j1 = j))
+           then return res;
+          end if;
+        end loop;
+      end loop;
+    end if;
+    return res;
+  end Rank;
+
+  procedure Position ( lp : in Standard_Natural_Matrices.Matrix;
+                       rnk : in integer32; row,col : out integer32 ) is
+
+    cnt : integer32 := 0;
+
+  begin
+    for i in lp'range(1) loop
+      for j in lp'range(2) loop
+        if lp(i,j) = 2 then
+          cnt := cnt + 1;
+          if cnt = rnk
+           then row := i; col := j; return;
           end if;
         end if;
       end loop;
     end loop;
-    return res;
-  end Rank;
+    row := 0; col := 0;
+  end Position;
 
   function Permute_Index
               ( p,q : Standard_Natural_Matrices.Matrix ) return integer32 is
@@ -218,6 +238,21 @@ package body Checker_Localization_Patterns is
     end loop;
     return res;
   end Permute_Index;
+
+  function Row_of_Pivot
+             ( lp : Standard_Natural_Matrices.Matrix;
+               col : integer32 ) return integer32 is
+
+    res : integer32 := 0;
+
+  begin
+    for i in lp'range(1) loop
+      if lp(i,col) = 1
+       then res := i; exit;
+      end if;
+    end loop;
+    return res;
+  end Row_of_Pivot;
 
 -- PART III : mapping localization patterns to a complex matrix
 
