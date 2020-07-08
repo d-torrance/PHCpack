@@ -8,6 +8,7 @@ Standards-Version: 4.5.0
 Homepage: http://homepages.math.uic.edu/~jan/PHCpack/phcpack.html
 Vcs-Browser: https://salsa.debian.org/science-team/phcpack
 Vcs-Git: https://salsa.debian.org/science-team/phcpack.git
+Rules-Requires-Root: no
 
 Package: phcpack
 Architecture: any
