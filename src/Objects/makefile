@@ -192,7 +192,7 @@ ts_cmpexp:
 # Test programs for Math_Lib/Vectors :
 
 test_vectors: ts_natvec ts_intvec ts_fltvec ts_cmpvec ts_ddvec ts_qdvec \
-              ts_nesvec ts_strvec
+              ts_nesvec ts_strvec ts_perfddvc ts_perfqdvc
 
 ts_natvec:
 	make -f $(MAKEFILE) ts_natvec
@@ -217,6 +217,12 @@ ts_qdvec:
 
 ts_strvec:
 	make -f $(MAKEFILE) ts_strvec
+
+ts_perfddvc:
+	make -f $(MAKEFILE) ts_perfddvc
+
+ts_perfqdvc:
+	make -f $(MAKEFILE) ts_perfqdvc
 
 # Test programs for Math_Lib/Matrices :
 
@@ -263,7 +269,8 @@ ts_circuit:
 # Test programs for Math_Lib/Reduction :
 
 test_reduction: ts_fltlu ts_cmplu ts_ddlu ts_qdlu ts_qrd ts_svd ts_eigval \
-                ts_mgs ts_mgsrnk ts_backsubs ts_perflu ts_vvlu ts_vmplu
+                ts_mgs ts_mgsrnk ts_backsubs ts_perflu ts_vvlu ts_vmplu \
+                ts_perfdlu
 
 ts_fltlu:
 	make -f $(MAKEFILE) ts_fltlu
@@ -300,6 +307,9 @@ ts_backsubs:
 
 ts_perflu:
 	make -f $(MAKEFILE) ts_perflu
+
+ts_perfdlu:
+	make -f $(MAKEFILE) ts_perfdlu
 
 ts_vvlu:
 	make -f $(MAKEFILE) ts_vvlu
@@ -397,7 +407,8 @@ ts_evddpol:
 
 test_circuits: ts_cffsup ts_speel ts_cycfun ts_speelsys ts_gradcirc \
                ts_vmpeval ts_vmpdiff ts_speelser ts_speelcnv ts_fabry \
-               ts_evalcnv ts_hesscnv ts_jacocnv ts_shiftcnv
+               ts_evalcnv ts_hesscnv ts_jacocnv ts_shiftcnv ts_perfconv \
+               ts_perfcirc ts_perfade ts_perfhess
 
 ts_cffsup:
 	make -f $(MAKEFILE) ts_cffsup
@@ -440,6 +451,18 @@ ts_jacocnv:
 
 ts_shiftcnv:
 	make -f $(MAKEFILE) ts_shiftcnv
+
+ts_perfconv:
+	make -f $(MAKEFILE) ts_perfconv
+
+ts_perfcirc:
+	make -f $(MAKEFILE) ts_perfcirc
+
+ts_perfade:
+	make -f $(MAKEFILE) ts_perfade
+
+ts_perfhess:
+	make -f $(MAKEFILE) ts_perfhess
 
 # Test programs for Math_Lib/Supports :
 
@@ -691,7 +714,8 @@ ts_homcnv:
 
 test_newton: ts_mreseva ts_rootrefi ts_newton ts_realnewt ts_numdif \
              ts_deftrees ts_jactrees ts_defmat ts_deflate ts_multip ts_stair \
-             ts_deflop ts_numdif ts_straight ts_ddnewt ts_qdnewt ts_vmpnewt
+             ts_deflop ts_numdif ts_straight ts_ddnewt ts_qdnewt ts_vmpnewt \
+             ts_newcirc
 
 ts_mreseva:
 	make -f $(MAKEFILE) ts_mreseva
@@ -743,6 +767,9 @@ ts_qdnewt:
 
 ts_vmpnewt:
 	make -f $(MAKEFILE) ts_vmpnewt
+
+ts_newcirc:
+	make -f $(MAKEFILE) ts_newcirc
 
 # Test programs for the Deformations/Curves library :
 
@@ -1714,7 +1741,7 @@ test_tasking: ts_mutex ts_jobs ts_mtvol ts_mtvolcon ts_mtverify ts_mtcont \
               ts_mtmva ts_mtddref ts_mtqdref ts_mtsols ts_mtsharp ts_mtperm \
               ts_mtpermctl ts_mtmbthom ts_mtcelidx ts_corecount ts_mtadcnv \
               ts_mtserlin ts_mtnewton ts_mthessian ts_mtratapp ts_mtshiftcnv \
-              ts_mtpcscnv
+              ts_mtpcscnv ts_mthesscrc
 #             ts_mtmatvec ts_mtpolval ts_mtlinsol
 
 ts_corecount:
@@ -1804,6 +1831,9 @@ ts_mtnewton:
 ts_mthessian:
 	make -f $(MAKEFILE) ts_mthessian
 
+ts_mthesscrc:
+	make -f $(MAKEFILE) ts_mthesscrc
+
 ts_mtratapp:
 	make -f $(MAKEFILE) ts_mtratapp
 
@@ -1839,7 +1869,7 @@ ts_opthand:
 # Test programs in the library Lib :
 
 test_lib: lib_syscon lib_syscon_cpp lib_solcon lib_solcon_cpp \
-          lib_tabform lib_tabform_cpp \
+          lib_solrep lib_solrep_cpp lib_tabform lib_tabform_cpp \
           lib_read lib_read_cpp lib_newton lib_newton_cpp \
           lib_roco lib_roco_cpp lib_celcon lib_celcon_cpp \
           lib_celphc lib_celphc_cpp lib_scale lib_scale_cpp \
@@ -1876,6 +1906,12 @@ lib_solcon:
 
 lib_solcon_cpp:
 	make -f $(MAKEFILE) lib_solcon_cpp
+
+lib_solrep:
+	make -f $(MAKEFILE) lib_solrep
+
+lib_solrep_cpp:
+	make -f $(MAKEFILE) lib_solrep_cpp
 
 lib_read:
 	make -f $(MAKEFILE) lib_read

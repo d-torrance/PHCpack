@@ -1,4 +1,4 @@
-Univariate solvers and algebraic curves in PHCpack version 2.4.76
+Univariate solvers and algebraic curves in PHCpack version 2.4.78
 
 The numerical treatment of plane algebraic curves needs the solution of
 polynomial equations in one variable.  To solve univariate polynomials,
@@ -49,6 +49,7 @@ power_series_methods             : Newton's method on power series solutions
 ts_sersol                        : test on series and solutions
 -------------------------------------------------------------------------------
 newton_power_convolutions        : Newton on power series with convolutions
+staggered_newton_convolutions    : Newton with staggered degrees
 ts_sernewcnv                     : test on Newton power series convolutions
 -------------------------------------------------------------------------------
 series_and_homotopies            : homotopies as systems with series coeffs
@@ -92,7 +93,8 @@ quaddobl_predictor_convolutions   : quaddobl predictor convolution homotopies
 test_predictor_convolutions       : checks start solutions
 ts_padepcnv                       : Pade predictors for convolution circuits
 ts_predstep                       : test setting of step size
-predictor_corrector_loops         : tracking paths with predictor-corrector
+predictor_corrector_loops         : feedback loops in predictor-corrector
+predictor_corrector_trackers      : trackers run predictor-corrector loops
 ts_pcscnv                         : test predictor-corrector-shift step
 hyperplane_convolution_scaling    : scaling homogeneous convolution circuits
 ts_scalecnv                       : test scaling of solutions

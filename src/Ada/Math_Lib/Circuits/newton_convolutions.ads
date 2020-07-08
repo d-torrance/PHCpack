@@ -51,6 +51,17 @@ package Newton_Convolutions is
   -- DESCRIPTION :
   --   Flips the sign of all coefficients in v.
 
+  procedure Minus ( deg : in integer32;
+                    v : in Standard_Complex_VecVecs.VecVec );
+  procedure Minus ( deg : in integer32;
+                    v : in DoblDobl_Complex_VecVecs.VecVec );
+  procedure Minus ( deg : in integer32;
+                    v : in QuadDobl_Complex_VecVecs.VecVec );
+
+  -- DESCRIPTION :
+  --   Flips the sign of all coefficients in v,
+  --   up to the given degree deg.
+
   procedure Power_Divide
 	      ( x : in Standard_Complex_VecVecs.VecVec;
                 f : in double_float );
@@ -76,6 +87,17 @@ package Newton_Convolutions is
   -- DESCRIPTION :
   --   Adds to all coefficients of x the corresponding coefficient of y.
 
+  procedure Update ( deg : in integer32;
+                     x,y : in Standard_Complex_VecVecs.VecVec );
+  procedure Update ( deg : in integer32;
+                     x,y : in DoblDobl_Complex_VecVecs.VecVec );
+  procedure Update ( deg : in integer32;
+                     x,y : in QuadDobl_Complex_VecVecs.VecVec );
+
+  -- DESCRIPTION :
+  --   Adds to all coefficients of x the corresponding coefficient of y,
+  --   up to the given degree deg.
+
   -- REQUIRED : x'range = y'range, and for all k in x'range
   --   x(k)'range = y(k)'range.
 
@@ -89,12 +111,37 @@ package Newton_Convolutions is
   -- DESCRIPTION :
   --   Returns the largest absolute value over all values in v.
 
+  function Max ( deg : integer32;
+                 v : Standard_Complex_Vectors.Link_to_Vector )
+               return double_float;
+  function Max ( deg : integer32;
+                 v : DoblDobl_Complex_Vectors.Link_to_Vector )
+               return double_double;
+  function Max ( deg : integer32;
+                 v : QuadDobl_Complex_Vectors.Link_to_Vector )
+               return quad_double;
+
+  -- DESCRIPTION :
+  --   Returns the largest absolute value over all values in v,
+  --   up to the last index, as defined by the value of deg.
+
   function Max ( v : Standard_Complex_VecVecs.VecVec ) return double_float;
   function Max ( v : DoblDobl_Complex_VecVecs.VecVec ) return double_double;
   function Max ( v : QuadDobl_Complex_VecVecs.VecVec ) return quad_double;
 
   -- DESCRIPTION :
   --   Returns the largest absolute value over all values in v.
+
+  function Max ( deg : integer32;
+                 v : Standard_Complex_VecVecs.VecVec ) return double_float;
+  function Max ( deg : integer32;
+                 v : DoblDobl_Complex_VecVecs.VecVec ) return double_double;
+  function Max ( deg : integer32;
+                 v : QuadDobl_Complex_VecVecs.VecVec ) return quad_double;
+
+  -- DESCRIPTION :
+  --   Returns the largest absolute value over all values in v(k),
+  --   for the numbers in v(k) ranging up to the given degree deg.
 
   procedure MaxIdx ( v : in Standard_Complex_VecVecs.VecVec;
                      tol : in double_float;
@@ -111,6 +158,31 @@ package Newton_Convolutions is
   --   maxval = Max(v(idx)) <= tol.
   --   If idx < v'first, then already Max(v(v'first)) > tol,
   --   otherwise for all k from v'first to idx, Max(v(k)) <= tol.
+
+  -- REQUIRED :
+  --   The vector v stores the updates to the coefficients of a power series
+  --   in linearized form, that is: v(k) stores all coefficients with t^k,
+  --   for k in v'range.
+
+  procedure MaxIdx ( deg : in integer32;
+                     v : in Standard_Complex_VecVecs.VecVec;
+                     tol : in double_float;
+                     maxval : out double_float; idx : out integer32 );
+  procedure MaxIdx ( deg : in integer32;
+                     v : in DoblDobl_Complex_VecVecs.VecVec;
+                     tol : in double_float;
+                     maxval : out double_double; idx : out integer32 );
+  procedure MaxIdx ( deg : in integer32;
+                     v : in QuadDobl_Complex_VecVecs.VecVec;
+                     tol : in double_float;
+                     maxval : out quad_double; idx : out integer32 );
+
+  -- DESCRIPTION :
+  --   Returns in idx the highest index in v for which 
+  --   maxval = Max(v(idx)) <= tol.
+  --   If idx < v'first, then already Max(v(v'first)) > tol,
+  --   otherwise for all k from v'first to idx, Max(v(k)) <= tol.
+  --   Only coefficients with terms of degree <= deg are considered.
 
   -- REQUIRED :
   --   The vector v stores the updates to the coefficients of a power series
@@ -201,7 +273,7 @@ package Newton_Convolutions is
                 absdx,rcond : out double_float;
                 ipvt : out Standard_Integer_Vectors.Vector;
                 wrk : in Standard_Complex_Vectors.Link_to_Vector;
-		scaledx : in boolean := true;
+                scaledx : in boolean := true;
                 vrblvl : in integer32 := 0 );
   procedure LU_Newton_Step
               ( file : in file_type;
@@ -210,7 +282,7 @@ package Newton_Convolutions is
                 absdx,rcond : out double_float;
                 ipvt : out Standard_Integer_Vectors.Vector;
                 wrk : in Standard_Complex_Vectors.Link_to_Vector;
-		scaledx : in boolean := true;
+                scaledx : in boolean := true;
                 vrblvl : in integer32 := 0 );
   procedure LU_Newton_Step
               ( s : in DoblDobl_Speelpenning_Convolutions.Link_to_System;
@@ -218,7 +290,7 @@ package Newton_Convolutions is
                 absdx,rcond : out double_double;
                 ipvt : out Standard_Integer_Vectors.Vector;
                 wrk : in DoblDobl_Complex_Vectors.Link_to_Vector;
-		scaledx : in boolean := true;
+                scaledx : in boolean := true;
                 vrblvl : in integer32 := 0 );
   procedure LU_Newton_Step
               ( file : in file_type;
@@ -227,7 +299,7 @@ package Newton_Convolutions is
                 absdx,rcond : out double_double;
                 ipvt : out Standard_Integer_Vectors.Vector;
                 wrk : in DoblDobl_Complex_Vectors.Link_to_Vector;
-		scaledx : in boolean := true;
+                scaledx : in boolean := true;
                 vrblvl : in integer32 := 0 );
   procedure LU_Newton_Step
               ( s : in QuadDobl_Speelpenning_Convolutions.Link_to_System;
@@ -235,7 +307,7 @@ package Newton_Convolutions is
                 absdx,rcond : out quad_double;
                 ipvt : out Standard_Integer_Vectors.Vector;
                 wrk : in QuadDobl_Complex_Vectors.Link_to_Vector;
-		scaledx : in boolean := true;
+                scaledx : in boolean := true;
                 vrblvl : in integer32 := 0 );
   procedure LU_Newton_Step
               ( file : in file_type;
@@ -244,7 +316,7 @@ package Newton_Convolutions is
                 absdx,rcond : out quad_double;
                 ipvt : out Standard_Integer_Vectors.Vector;
                 wrk : in QuadDobl_Complex_Vectors.Link_to_Vector;
-		scaledx : in boolean := true;
+                scaledx : in boolean := true;
                 vrblvl : in integer32 := 0 );
 
   -- DESCRIPTION :
@@ -282,7 +354,7 @@ package Newton_Convolutions is
                 info : out integer32;
                 ipvt : out Standard_Integer_Vectors.Vector;
                 wrk : in Standard_Complex_Vectors.Link_to_Vector;
-		scaledx : in boolean := true;
+                scaledx : in boolean := true;
                 vrblvl : in integer32 := 0 );
   procedure QR_Newton_Step
               ( file : in file_type;
@@ -294,7 +366,7 @@ package Newton_Convolutions is
                 info : out integer32;
                 ipvt : out Standard_Integer_Vectors.Vector;
                 wrk : in Standard_Complex_Vectors.Link_to_Vector;
-		scaledx : in boolean := true;
+                scaledx : in boolean := true;
                 vrblvl : in integer32 := 0 );
   procedure QR_Newton_Step
               ( s : in DoblDobl_Speelpenning_Convolutions.Link_to_System;
@@ -305,7 +377,7 @@ package Newton_Convolutions is
                 info : out integer32;
                 ipvt : out Standard_Integer_Vectors.Vector;
                 wrk : in DoblDobl_Complex_Vectors.Link_to_Vector;
-		scaledx : in boolean := true;
+                scaledx : in boolean := true;
                 vrblvl : in integer32 := 0 );
   procedure QR_Newton_Step
               ( file : in file_type;
@@ -317,7 +389,7 @@ package Newton_Convolutions is
                 info : out integer32;
                 ipvt : out Standard_Integer_Vectors.Vector;
                 wrk : in DoblDobl_Complex_Vectors.Link_to_Vector;
-		scaledx : in boolean := true;
+                scaledx : in boolean := true;
                 vrblvl : in integer32 := 0 );
   procedure QR_Newton_Step
               ( s : in QuadDobl_Speelpenning_Convolutions.Link_to_System;
@@ -328,7 +400,7 @@ package Newton_Convolutions is
                 info : out integer32;
                 ipvt : out Standard_Integer_Vectors.Vector;
                 wrk : in QuadDobl_Complex_Vectors.Link_to_Vector;
-		scaledx : in boolean := true;
+                scaledx : in boolean := true;
                 vrblvl : in integer32 := 0 );
   procedure QR_Newton_Step
               ( file : in file_type;
@@ -340,7 +412,7 @@ package Newton_Convolutions is
                 info : out integer32;
                 ipvt : out Standard_Integer_Vectors.Vector;
                 wrk : in QuadDobl_Complex_Vectors.Link_to_Vector;
-		scaledx : in boolean := true;
+                scaledx : in boolean := true;
                 vrblvl : in integer32 := 0 );
 
   -- DESCRIPTION :
@@ -385,7 +457,7 @@ package Newton_Convolutions is
                 info : out integer32; rcond : out double_float;
                 ewrk : in Standard_Complex_Vectors.Link_to_Vector;
                 wrkv : in Standard_Complex_Vectors.Link_to_Vector;
-		scaledx : in boolean := true;
+                scaledx : in boolean := true;
                 vrblvl : in integer32 := 0 );
   procedure SVD_Newton_Step
               ( file : in file_type;
@@ -397,7 +469,7 @@ package Newton_Convolutions is
                 info : out integer32; rcond : out double_float;
                 ewrk : in Standard_Complex_Vectors.Link_to_Vector;
                 wrkv : in Standard_Complex_Vectors.Link_to_Vector;
-		scaledx : in boolean := true;
+                scaledx : in boolean := true;
                 vrblvl : in integer32 := 0 );
   procedure SVD_Newton_Step
               ( s : in DoblDobl_Speelpenning_Convolutions.Link_to_System;
@@ -408,7 +480,7 @@ package Newton_Convolutions is
                 info : out integer32; rcond : out double_double;
                 ewrk : in DoblDobl_Complex_Vectors.Link_to_Vector;
                 wrkv : in DoblDobl_Complex_Vectors.Link_to_Vector;
-		scaledx : in boolean := true;
+                scaledx : in boolean := true;
                 vrblvl : in integer32 := 0 );
   procedure SVD_Newton_Step
               ( file : in file_type;
@@ -420,7 +492,7 @@ package Newton_Convolutions is
                 info : out integer32; rcond : out double_double;
                 ewrk : in DoblDobl_Complex_Vectors.Link_to_Vector;
                 wrkv : in DoblDobl_Complex_Vectors.Link_to_Vector;
-		scaledx : in boolean := true;
+                scaledx : in boolean := true;
                 vrblvl : in integer32 := 0 );
   procedure SVD_Newton_Step
               ( s : in QuadDobl_Speelpenning_Convolutions.Link_to_System;
@@ -431,7 +503,7 @@ package Newton_Convolutions is
                 info : out integer32; rcond : out quad_double;
                 ewrk : in QuadDobl_Complex_Vectors.Link_to_Vector;
                 wrkv : in QuadDobl_Complex_Vectors.Link_to_Vector;
-		scaledx : in boolean := true;
+                scaledx : in boolean := true;
                 vrblvl : in integer32 := 0 );
   procedure SVD_Newton_Step
               ( file : in file_type;
@@ -443,7 +515,7 @@ package Newton_Convolutions is
                 info : out integer32; rcond : out quad_double;
                 ewrk : in QuadDobl_Complex_Vectors.Link_to_Vector;
                 wrkv : in QuadDobl_Complex_Vectors.Link_to_Vector;
-		scaledx : in boolean := true;
+                scaledx : in boolean := true;
 		vrblvl : in integer32 := 0 );
 
   -- DESCRIPTION :

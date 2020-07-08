@@ -1,5 +1,7 @@
-with text_io;                             use text_io;
+with Ada.Calendar;
 with Communications_with_User;            use Communications_with_User;
+with Write_Seed_Number;
+with Time_Stamps;                         use Time_Stamps;
 with Standard_Integer_Numbers_io;         use Standard_Integer_Numbers_io;
 with Standard_Complex_Numbers;
 with DoblDobl_Complex_Numbers;
@@ -25,32 +27,26 @@ with DoblDobl_Homotopy_Convolutions_io;
 with QuadDobl_Homotopy;
 with QuadDobl_Homotopy_Convolutions_io;
 with Homotopy_Continuation_Parameters_io;
-with Predictor_Corrector_Loops;           use Predictor_Corrector_Loops;
+with Standard_Circuit_Makers;
+with Standard_Convolution_Splitters;
+with Predictor_Corrector_Trackers;        use Predictor_Corrector_Trackers;
 with Residual_Convolution_Circuits;       use Residual_Convolution_Circuits;
 with Series_Path_Trackers;
+with Greeting_Banners;
 
 package body Track_Path_Convolutions is
 
-  procedure Track
-              ( hom : in Standard_Speelpenning_Convolutions.Link_to_System;
-                abh : in Standard_Speelpenning_Convolutions.Link_to_System;
-                sols : in out Standard_Complex_Solutions.Solution_List;
+  procedure Standard_Write_Homotopy
+              ( file : in file_type; neq : in integer32;
+                sols : in Standard_Complex_Solutions.Solution_List;
                 pars : in Homotopy_Continuation_Parameters.Parameters;
-                mhom : in integer32;
-                idz : in Standard_Natural_Vectors.Link_to_Vector;
-                arth : in boolean ) is
+                arth : in boolean; verbose : out boolean ) is
 
-    file : file_type;
-    verbose : boolean;
     ans : character;
-    hcrd : constant boolean := (mhom > 0);
 
   begin
-    new_line;
-    put_line("Reading the name of the output file ...");
-    Read_Name_and_Create_File(file);
     if not arth then
-      put(file,natural32(hom.neq),natural32(hom.neq+1),
+      put(file,natural32(neq),natural32(neq+1),
                Standard_Homotopy.Homotopy_System);
     else
       declare
@@ -77,54 +73,19 @@ package body Track_Path_Convolutions is
     new_line;
     put_line("See the output file for results ...");
     new_line;
-    new_line(file);
-    Track_All_Paths(file,hom,abh,sols,pars,mhom,idz,verbose);
-    new_line(file);
-    if arth and hcrd then
-      if mhom = 1 then
-        put_line(file,"THE 1-HOMOGENEOUS SOLUTIONS :");
-      else
-        put(file,"THE "); put(file,mhom,1);
-        put_line(file,"-HOMOGENEOUS SOLUTIONS :");
-      end if;
-    else
-      put_line(file,"THE SOLUTIONS :");
-    end if;
-    put(file,Standard_Complex_Solutions.Length_Of(sols),
-             natural32(Standard_Complex_Solutions.Head_Of(sols).n),sols);
-    if arth and hcrd then
-      if mhom = 1
-       then Projective_Transformations.Affine_Transformation(sols);
-       else Multi_Projective_Transformations.Make_Affine
-              (sols,natural32(mhom),idz.all);
-      end if;
-      new_line(file);
-      put_line(file,"THE SOLUTIONS :");
-      put(file,Standard_Complex_Solutions.Length_Of(sols),
-               natural32(Standard_Complex_Solutions.Head_Of(sols).n),sols);
-    end if;
-  end Track;
+  end Standard_Write_Homotopy;               
 
-  procedure Track
-              ( hom : in DoblDobl_Speelpenning_Convolutions.Link_to_System;
-                abh : in DoblDobl_Speelpenning_Convolutions.Link_to_System;
-                sols : in out DoblDobl_Complex_Solutions.Solution_List;
+  procedure DoblDobl_Write_Homotopy
+              ( file : in file_type; neq : in integer32;
+                sols : in DoblDobl_Complex_Solutions.Solution_List;
                 pars : in Homotopy_Continuation_Parameters.Parameters;
-                mhom : in integer32;
-                idz : in Standard_Natural_Vectors.Link_to_Vector;
-                arth : in boolean ) is
+                arth : in boolean; verbose : out boolean ) is
 
-    file : file_type;
-    verbose : boolean;
     ans : character;
-    hcrd : constant boolean := (mhom > 0);
 
   begin
-    new_line;
-    put_line("Reading the name of the output file ...");
-    Read_Name_and_Create_File(file);
     if not arth then
-      put(file,natural32(hom.neq),natural32(hom.neq+1),
+      put(file,natural32(neq),natural32(neq+1),
                DoblDobl_Homotopy.Homotopy_System);
     else
       declare
@@ -151,54 +112,19 @@ package body Track_Path_Convolutions is
     new_line;
     put_line("See the output file for results ...");
     new_line;
-    new_line(file);
-    Track_All_Paths(file,hom,abh,sols,pars,mhom,idz,verbose);
-    new_line(file);
-    if arth and hcrd then
-      if mhom = 1 then
-        put_line(file,"THE 1-HOMOGENEOUS SOLUTIONS :");
-      else
-        put(file,"THE "); put(file,mhom,1);
-        put_line(file,"-HOMOGENEOUS SOLUTIONS :");
-      end if;
-    else
-      put_line(file,"THE SOLUTIONS :");
-    end if;
-    put(file,DoblDobl_Complex_Solutions.Length_Of(sols),
-             natural32(DoblDobl_Complex_Solutions.Head_Of(sols).n),sols);
-    if arth and hcrd then
-      if mhom = 1
-       then Projective_Transformations.Affine_Transformation(sols);
-       else Multi_Projective_Transformations.Make_Affine
-              (sols,natural32(mhom),idz.all);
-      end if;
-      new_line(file);
-      put_line(file,"THE SOLUTIONS :");
-      put(file,DoblDobl_Complex_Solutions.Length_Of(sols),
-               natural32(DoblDobl_Complex_Solutions.Head_Of(sols).n),sols);
-    end if;
-  end Track;
+  end DoblDobl_Write_Homotopy;
 
-  procedure Track
-              ( hom : in QuadDobl_Speelpenning_Convolutions.Link_to_System;
-                abh : in QuadDobl_Speelpenning_Convolutions.Link_to_System;
-                sols : in out QuadDobl_Complex_Solutions.Solution_List;
+  procedure QuadDobl_Write_Homotopy
+              ( file : in file_type; neq : in integer32;
+                sols : in QuadDobl_Complex_Solutions.Solution_List;
                 pars : in Homotopy_Continuation_Parameters.Parameters;
-                mhom : in integer32;
-                idz : in Standard_Natural_Vectors.Link_to_Vector;
-                arth : in boolean ) is
+                arth : in boolean; verbose : out boolean ) is
 
-    file : file_type;
-    verbose : boolean;
     ans : character;
-    hcrd : constant boolean := (mhom > 0);
 
   begin
-    new_line;
-    put_line("Reading the name of the output file ...");
-    Read_Name_and_Create_File(file);
     if not arth then
-      put(file,natural32(hom.neq),natural32(hom.neq+1),
+      put(file,natural32(neq),natural32(neq+1),
                QuadDobl_Homotopy.Homotopy_System);
     else
       declare
@@ -225,8 +151,87 @@ package body Track_Path_Convolutions is
     new_line;
     put_line("See the output file for results ...");
     new_line;
+  end QuadDobl_Write_Homotopy;
+
+  procedure Standard_Write_Solutions 
+              ( file : in file_type; arth : in boolean;
+                mhom : in integer32;
+                idz : in Standard_Natural_Vectors.Link_to_Vector;
+                sols : in out Standard_Complex_Solutions.Solution_List ) is
+
+    hcrd : constant boolean := (mhom > 0);
+
+  begin
     new_line(file);
-    Track_All_Paths(file,hom,abh,sols,pars,mhom,idz,verbose);
+    if arth and hcrd then
+      if mhom = 1 then
+        put_line(file,"THE 1-HOMOGENEOUS SOLUTIONS :");
+      else
+        put(file,"THE "); put(file,mhom,1);
+        put_line(file,"-HOMOGENEOUS SOLUTIONS :");
+      end if;
+    else
+      put_line(file,"THE SOLUTIONS :");
+    end if;
+    put(file,Standard_Complex_Solutions.Length_Of(sols),
+             natural32(Standard_Complex_Solutions.Head_Of(sols).n),sols);
+    if arth and hcrd then
+      if mhom = 1
+       then Projective_Transformations.Affine_Transformation(sols);
+       else Multi_Projective_Transformations.Make_Affine
+              (sols,natural32(mhom),idz.all);
+      end if;
+      new_line(file);
+      put_line(file,"THE SOLUTIONS :");
+      put(file,Standard_Complex_Solutions.Length_Of(sols),
+               natural32(Standard_Complex_Solutions.Head_Of(sols).n),sols);
+    end if;
+  end Standard_Write_Solutions;
+
+  procedure DoblDobl_Write_Solutions 
+              ( file : in file_type; arth : in boolean;
+                mhom : in integer32;
+                idz : in Standard_Natural_Vectors.Link_to_Vector;
+                sols : in out DoblDobl_Complex_Solutions.Solution_List ) is
+
+    hcrd : constant boolean := (mhom > 0);
+
+  begin
+    new_line(file);
+    if arth and hcrd then
+      if mhom = 1 then
+        put_line(file,"THE 1-HOMOGENEOUS SOLUTIONS :");
+      else
+        put(file,"THE "); put(file,mhom,1);
+        put_line(file,"-HOMOGENEOUS SOLUTIONS :");
+      end if;
+    else
+      put_line(file,"THE SOLUTIONS :");
+    end if;
+    put(file,DoblDobl_Complex_Solutions.Length_Of(sols),
+             natural32(DoblDobl_Complex_Solutions.Head_Of(sols).n),sols);
+    if arth and hcrd then
+      if mhom = 1
+       then Projective_Transformations.Affine_Transformation(sols);
+       else Multi_Projective_Transformations.Make_Affine
+              (sols,natural32(mhom),idz.all);
+      end if;
+      new_line(file);
+      put_line(file,"THE SOLUTIONS :");
+      put(file,DoblDobl_Complex_Solutions.Length_Of(sols),
+               natural32(DoblDobl_Complex_Solutions.Head_Of(sols).n),sols);
+    end if;
+  end DoblDobl_Write_Solutions;
+
+  procedure QuadDobl_Write_Solutions 
+              ( file : in file_type; arth : in boolean;
+                mhom : in integer32;
+                idz : in Standard_Natural_Vectors.Link_to_Vector;
+                sols : in out QuadDobl_Complex_Solutions.Solution_List ) is
+
+    hcrd : constant boolean := (mhom > 0);
+
+  begin
     new_line(file);
     if arth and hcrd then
       if mhom = 1 then
@@ -251,6 +256,89 @@ package body Track_Path_Convolutions is
       put(file,QuadDobl_Complex_Solutions.Length_Of(sols),
                natural32(QuadDobl_Complex_Solutions.Head_Of(sols).n),sols);
     end if;
+  end QuadDobl_Write_Solutions;
+
+-- ON COEFFICIENT CONVOLUTION CIRCUITS :
+
+  procedure Track
+              ( file : in file_type;
+                hom : in Standard_Coefficient_Convolutions.Link_to_System;
+                cfh,abh : in Standard_Coefficient_Circuits.Link_to_System;
+                sols : in out Standard_Complex_Solutions.Solution_List;
+                pars : in Homotopy_Continuation_Parameters.Parameters;
+                mhom : in integer32;
+                idz : in Standard_Natural_Vectors.Link_to_Vector;
+                arth : in boolean ) is
+
+    verbose : boolean;
+
+  begin
+    Standard_Write_Homotopy(file,hom.neq,sols,pars,arth,verbose);
+    new_line(file);
+    Track_All_Paths(file,hom,cfh,abh,sols,pars,mhom,idz,verbose);
+    new_line(file);
+    put_line(file,"THE SOLUTIONS :");
+    put(file,Standard_Complex_Solutions.Length_Of(sols),
+             natural32(Standard_Complex_Solutions.Head_Of(sols).n),sols);
+  end Track;
+
+-- ON COMPLEX COEFFICIENT CIRCUITS :
+
+  procedure Track
+              ( file : in file_type;
+                hom : in Standard_Speelpenning_Convolutions.Link_to_System;
+                abh : in Standard_Speelpenning_Convolutions.Link_to_System;
+                sols : in out Standard_Complex_Solutions.Solution_List;
+                pars : in Homotopy_Continuation_Parameters.Parameters;
+                mhom : in integer32;
+                idz : in Standard_Natural_Vectors.Link_to_Vector;
+                arth : in boolean ) is
+
+    verbose : boolean;
+
+  begin
+    Standard_Write_Homotopy(file,hom.neq,sols,pars,arth,verbose);
+    new_line(file);
+    Track_All_Paths(file,hom,abh,sols,pars,mhom,idz,verbose);
+    Standard_Write_Solutions(file,arth,mhom,idz,sols);
+  end Track;
+
+  procedure Track
+              ( file : in file_type;
+                hom : in DoblDobl_Speelpenning_Convolutions.Link_to_System;
+                abh : in DoblDobl_Speelpenning_Convolutions.Link_to_System;
+                sols : in out DoblDobl_Complex_Solutions.Solution_List;
+                pars : in Homotopy_Continuation_Parameters.Parameters;
+                mhom : in integer32;
+                idz : in Standard_Natural_Vectors.Link_to_Vector;
+                arth : in boolean ) is
+
+    verbose : boolean;
+
+  begin
+    DoblDobl_Write_Homotopy(file,hom.neq,sols,pars,arth,verbose);
+    new_line(file);
+    Track_All_Paths(file,hom,abh,sols,pars,mhom,idz,verbose);
+    DoblDobl_Write_Solutions(file,arth,mhom,idz,sols);
+  end Track;
+
+  procedure Track
+              ( file : in file_type;
+                hom : in QuadDobl_Speelpenning_Convolutions.Link_to_System;
+                abh : in QuadDobl_Speelpenning_Convolutions.Link_to_System;
+                sols : in out QuadDobl_Complex_Solutions.Solution_List;
+                pars : in Homotopy_Continuation_Parameters.Parameters;
+                mhom : in integer32;
+                idz : in Standard_Natural_Vectors.Link_to_Vector;
+                arth : in boolean ) is
+
+    verbose : boolean;
+
+  begin
+    QuadDobl_Write_Homotopy(file,hom.neq,sols,pars,arth,verbose);
+    new_line(file);
+    Track_All_Paths(file,hom,abh,sols,pars,mhom,idz,verbose);
+    QuadDobl_Write_Solutions(file,arth,mhom,idz,sols);
   end Track;
 
   procedure Main
@@ -356,13 +444,48 @@ package body Track_Path_Convolutions is
     mhom : natural32 := 0;
     idz : Standard_Natural_Vectors.Link_to_Vector;
     artificial : boolean;
+    file : file_type;
+    start_moment,ended_moment : Ada.Calendar.Time;
+    ans : character;
 
   begin
     if vrb > 0
      then put_line("-> in track_path_convolutions.Standard_Main ...");
     end if;
     Main(cnvhom,abshom,artificial,pars,sols,mhom,idz);
-    Track(cnvhom,abshom,sols,pars,integer32(mhom),idz,artificial);
+    if mhom > 0 then
+      ans := 'n'; -- homogenization not yet supported on coefficient conv
+    else
+      new_line;
+      put("Running with coefficient convolution circuits ? (y/n) ");
+      Ask_Yes_or_No(ans);
+    end if;
+    new_line;
+    put_line("Reading the name of the output file ...");
+    Read_Name_and_Create_File(file);
+    start_moment := Ada.Calendar.Clock;
+    if ans = 'n' then
+      Track(file,cnvhom,abshom,sols,pars,integer32(mhom),idz,artificial);
+    else
+      declare
+        cffhom : Standard_Coefficient_Convolutions.Link_to_System;
+        cfs,abh : Standard_Coefficient_Circuits.Link_to_System;
+      begin
+        cffhom := Standard_Convolution_Splitters.Split(cnvhom);
+        cfs := Standard_Circuit_Makers.Make_Coefficient_System(cffhom);
+        abh := Standard_Coefficient_Circuits.Copy(cfs);
+        Standard_Coefficient_Circuits.AbsVal(abh);
+        Track(file,cffhom,cfs,abh,sols,pars,integer32(mhom),idz,artificial);
+      end;
+    end if;
+    ended_moment := Ada.Calendar.Clock;
+    new_line(file);
+    put(file,"PHC ran from "); Write_Time_Stamp(file,start_moment);
+    put(file," till "); Write_Time_Stamp(file,ended_moment);
+    put_line(file,".");
+    Write_Elapsed_Time(file,start_moment,ended_moment);
+    Write_Seed_Number(file);
+    put_line(file,Greeting_Banners.Version);
   end Standard_Main;
 
   procedure DoblDobl_Main ( vrb : in integer32 := 0 ) is
@@ -373,13 +496,27 @@ package body Track_Path_Convolutions is
     mhom : natural32 := 0;
     idz : Standard_Natural_Vectors.Link_to_Vector;
     artificial : boolean;
+    file : file_type;
+    start_moment,ended_moment : Ada.Calendar.Time;
 
   begin
     if vrb > 0
      then put_line("-> in track_path_convolutions.DoblDobl_Main ...");
     end if;
     Main(cnvhom,abshom,artificial,pars,sols,mhom,idz);
-    Track(cnvhom,abshom,sols,pars,integer32(mhom),idz,artificial);
+    new_line;
+    put_line("Reading the name of the output file ...");
+    Read_Name_and_Create_File(file);
+    start_moment := Ada.Calendar.Clock;
+    Track(file,cnvhom,abshom,sols,pars,integer32(mhom),idz,artificial);
+    ended_moment := Ada.Calendar.Clock;
+    new_line(file);
+    put(file,"PHC ran from "); Write_Time_Stamp(file,start_moment);
+    put(file," till "); Write_Time_Stamp(file,ended_moment);
+    put_line(file,".");
+    Write_Elapsed_Time(file,start_moment,ended_moment);
+    Write_Seed_Number(file);
+    put_line(file,Greeting_Banners.Version);
   end DoblDobl_Main;
 
   procedure QuadDobl_Main ( vrb : in integer32 := 0 ) is
@@ -390,13 +527,27 @@ package body Track_Path_Convolutions is
     mhom : natural32 := 0;
     idz : Standard_Natural_Vectors.Link_to_Vector;
     artificial : boolean;
+    file : file_type;
+    start_moment,ended_moment : Ada.Calendar.Time;
 
   begin
     if vrb > 0
      then put_line("-> in track_path_convolutions.QuadDobl_Main ...");
     end if;
     Main(cnvhom,abshom,artificial,pars,sols,mhom,idz);
-    Track(cnvhom,abshom,sols,pars,integer32(mhom),idz,artificial);
+    new_line;
+    put_line("Reading the name of the output file ...");
+    Read_Name_and_Create_File(file);
+    start_moment := Ada.Calendar.Clock;
+    Track(file,cnvhom,abshom,sols,pars,integer32(mhom),idz,artificial);
+    ended_moment := Ada.Calendar.Clock;
+    new_line(file);
+    put(file,"PHC ran from "); Write_Time_Stamp(file,start_moment);
+    put(file," till "); Write_Time_Stamp(file,ended_moment);
+    put_line(file,".");
+    Write_Elapsed_Time(file,start_moment,ended_moment);
+    Write_Seed_Number(file);
+    put_line(file,Greeting_Banners.Version);
   end QuadDobl_Main;
 
 end Track_Path_Convolutions;

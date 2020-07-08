@@ -1,3 +1,38 @@
+Tue 30 Jun 2020 : toggled off the verbose mode when making a circuit from
+  a polynomial system in standard_newton_refiners.adb.
+  Refactored Run procedures in standard_refiner_circuits.
+
+Wed 24 Jun 2020 : new package standard_inlined_newton_circuits with
+  inlined linear solving, tested in ts_newcirc; added Inlined_Run
+  procedures to standard_refiner_circuits.
+
+Fri 19 Jun 2020 : added an additional parameter to the procedures to run
+  many steps in standard_newton_circuits to allow for extra iterations.
+
+Wed 17 Jun 2020 : to standard_newton_circuits added procedures to write
+  to file when in verbose mode, tested by ts_newcirc, and with updates to
+  the procedure calls in standard_refiner_circuits.adb.
+
+Tue 16 Jun 2020 : extended standard_newton_circuits with mixed residuals,
+  tested by ts_newcirc.
+
+Thu 11 Jun 2020 : new package standard_refiner_circuits with code taken
+  from ts_newcirc.  Added Main procedures to standard_refiner_circuits.
+
+Wed 10 Jun 2020 : developed better cluster report in ts_newcirc.
+  Moved buckets and heap data structures from ts_newcirc into a new
+  package standard_solutions_heap in the folder ../Solutions.
+
+Tue 9 Jun 2020 : extra procedures in drivers_to_dd_qd_root_refiners for
+  compilation errors with ts_ddnewt and ts_qdnewt.  Extended the package
+  standard_newton_circuits, with extra test procedures in ts_newcirc.
+  Updated procedures standard_newton_circuits to report the first residual
+  and added condition tables to ts_newcirc.
+
+Mon 8 Jun 2020 : new ts_newcirc to develop Newton's method on coefficient
+  circuits for better performing root refiners.  Move procedure from
+  ts_newcirc to a new package standard_newton_circuits.
+
 Mon 27 Apr 2020 : extended drivers_to_dd_qd_root_refiners.adb with
   multitasking for square systems that are not Laurent.
 

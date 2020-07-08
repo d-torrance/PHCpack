@@ -5,7 +5,7 @@ package Greeting_Banners is
 --   Exports the version string.
 
   welcome : constant string :=
-    "Welcome to PHC (Polynomial Homotopy Continuation) v2.4.76 29 Apr 2020";
+    "Welcome to PHC (Polynomial Homotopy Continuation) v2.4.78 30 Jun 2020";
 
   compban : constant string :=
     "a numerical irreducible decomposition for solution sets";
@@ -53,7 +53,7 @@ package Greeting_Banners is
     "Tracking Solution Paths with Algorithmic Differentiation Methods.";
 
   seriesban : constant string :=
-    "Power Series, Pade Approximants for Path Tracking";
+    "Power Series, Pade Approximants";
 
   veriban : constant string :=
     "Verification, refinement and purification of computed solution lists.";
@@ -186,6 +186,11 @@ package Greeting_Banners is
 
   -- DESCRIPTION :
   --   Writes help on the verification of lists of solutions.
+
+  procedure help4verbose;
+
+  -- DESCRIPTION :
+  --   Writes help on the verbose option.
 
   procedure help4witsetinsect;
 

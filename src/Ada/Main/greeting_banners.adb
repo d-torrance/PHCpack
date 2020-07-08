@@ -4,7 +4,7 @@ package body Greeting_Banners is
 
   function Version return string is
 
-    res : constant string := "PHCv2.4.76 released 2020-04-29";
+    res : constant string := "PHCv2.4.78 released 2020-06-30";
 
   begin
     return res;
@@ -644,6 +644,20 @@ package body Greeting_Banners is
     put_line("To select solutions from a list subject to certain criteria,");
     put_line("use phc -f.");
   end help4verification;
+
+  procedure help4verbose is
+  begin
+    put_line("phc -V# provides verbose information for debugging code.");
+    new_line;
+    put_line("The number # following the -V should be a positive integer,");
+    put_line("otherwise the verbose option has no effect.");
+    new_line;
+    put_line("For example, phc -b -V9 input output, will display extra");
+    put_line("internal data, listing the procedures called during the");
+    put_line("running of the blackbox solver.");
+    new_line;
+    put_line("More information is shown for larger verbose levels.");
+  end help4verbose;
 
   procedure help4witsetinsect is
   begin

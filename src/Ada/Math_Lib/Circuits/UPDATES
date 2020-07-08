@@ -1,3 +1,206 @@
+Mon 29 Jun 2020 : fixed bug in copy of standard_coefficients_circuits,
+  adding the forgotten allocation of the Hessian space.
+
+Sun 28 Jun 2020 : added copy procedures to standard_coefficient_convolutions.
+
+Sat 27 Jun 2020 : new package newton_coefficient_convolutions, with code
+  taken from newton_convolutions, updated ts_fabry.
+  Added Delinearize procedure to generic_speelpenning_convolutions,
+  added to newton_convolutions and newton_coefficient_convolutions
+  procedures with the degree as extra parameter, tested a staggered degree
+  Newton procedure in ts_fabry.  To newton_convolutions, added procedures
+  MaxIdx for coefficient vectors of series with given degree deg.
+
+Fri 26 Jun 2020 : to the procedures in standard_coefficient_convolutions,
+  added the degree as an extra parameter to make the convolutions run
+  more efficiently on restricted ranges of the series coefficients.
+
+Mon 22 Jun 2020 : added more Map procedures to shift_coefficient_convolutions,
+  to take in pointer data structures directly.  Bug fix in the Map procedures
+  of shift_coefficient_convolutions.adb, added test to ts_shiftcnv.adb.
+
+Sun 21 Jun 2020 : extended shift_coefficient_convolutions with procedures
+  that map original coefficients into shifted coefficients.
+
+Sat 20 Jun 2020 : new package standard_coefficient_storage to store and
+  restore the values of coefficient circuits.
+
+Fri 19 Jun 2020 : new package shift_coefficient_convolutions to shift the
+  coefficients in coefficient convolutions series, tested by ts_shiftcnv.
+  Completed shift_coefficient_convolutions with shifts on circuits and
+  systems of circuits, tested by ts_shiftcnv.
+
+Tue 16 Jun 2020 : extended standard_circuit_makers with function to make
+  coefficient circuits from coefficient convolutions.  Extended
+  standard_coefficient_circuits with Copy functions and more AbsVal
+  procedure sto compute the radii of the coefficients.
+
+Mon 15 Jun 2020 : to standard_coefficient_circuits, added procedures to
+  evaluate circuits at vectors with zero imaginary parts and to
+  standard_coefficient_convolutions, added procedures to evaluate the
+  power series coefficients at a value for the continuation parameter t.
+  Changed prototype of EvalCoeff in standard_coefficient_convolutions.
+
+Sun 14 Jun 2020 : extended standard_coefficient_circuits with a function
+  and a procedure to simply evaluate without computing any derivatives,
+  tested by ts_perfade.
+
+Mon 8 Jun 2020 : turned make_complex_system into make_coefficient_system
+  in standard_circuit_makers.
+
+Sun 7 Jun 2020 : added two functions to standard_circuit_makers to make
+  a coefficient circuit directly from a polynomial system.
+  Fix compilation error in ts_perfade.
+
+Sat 6 Jun 2020 : added verbose flag to a function in quaddobl_circuit_makers.
+
+Wed 3 Jun 2020 : in *_complex_circuits.adb, hessian_convolution_circuits.adb,
+  and standard_coefficient_circuits.adb, replaced the job = 11 in the SVD
+  by job = 0, because only singular values are needed.
+
+Tue 2 Jun 2020 : added wrapper procedures for the Hessians to
+  standard_coefficient_circuits.  Added coefficient versions for 1, 2, and
+  3 dimensional special cases to standard_hessian_updaters, updated
+  standard_coefficient_circuits, standard_complex_circuits.adb, and
+  added tests to ts_perfhess.adb.  Defined the general case in
+  standard_hessian_updaters, updated standard_coefficient_circuits.adb,
+  and added tests to ts_perfhess.  Added wrappers for the singular
+  values to standard_coefficient_circuits, and added more tests to
+  ts_perfhess, to test user given systems.  With code from ts_perfhess,
+  made a new package standard_circuit_splitters to split complex circuits.
+
+Mon 1 Jun 2020 : extended newton_convolutions with procedures to run one
+  Newton step with coefficient convolutions in double double precision,
+  tested by ts_fabry.  Started development of Hessian computation on
+  coefficient circuits in standard_coefficient_circuits, tested by
+  ts_perfhess.adb.  Small change in standard_complex_circuits.ads.
+
+Sun 31 May 2020 : modified quaddobl_vector_splitters to pass the auxiliary
+  vectors u, v, and w  as pointers.  Updated ts_speelcnv.
+
+Sat 30 May 2020 : bug fix in quaddobl_coefficient_convolutions.adb,
+  in the allocation of the imaginary part of the power table.
+
+Fri 29 May 2020 : new packages quaddobl_coefficient_convolutions and
+  quaddobl_convolution_splitters, with updates to series_polynomial_gradients
+  and dobldobl_coefficient_convolutions, tested by ts_speelcnv.
+  Bug fixed in one EvalDiff of quaddobl_coefficient_convolutions.adb.
+  Removed extra output in quaddobl_convolution_splitters.adb.
+
+Tue 26 May 2020 : new package dobldobl_coefficient_convolutions, extended
+  series_polynomial_gradients, for tests in ts_speelcnv.  New package
+  dobldobl_convolution_splitters, for testing in ts_speelcnv, completed
+  dobldobl_coefficient_convolutions with wrappers for systems.
+  
+Fri 22 May 2020 : tested the EvalDiff2 on complex circuits in ts_perfhess,
+  updated {standard,dobldobl,quaddobl}_complex_circuits with an allocator.
+  Added SVD to *_complex_circuits and tests to ts_hesscnv.
+  To {standard,dobldobl,quaddobl}_circuit_makers added more functions to
+  make random systems and to convert data types.
+  To {standard,dobldobl,quaddobl}_complex_circuits, added wrappers to
+  compute all singular values on systems of circuits.
+
+Thu 21 May 2020 : defined procedures for the special cases of the Hessian
+  of a general circuit with higher powers.  Indices of size four are the
+  last special case for the Hessian for circuits of higher powers.
+  Added the general case of the Hessian computation to ts_perfhess.
+  New package standard_hessian_updaters, with code from ts_perfhess,
+  used to update standard_complex_circuits, modified ts_perfade.
+  Versions for double double and quad double precision lead to new packages:
+  {dobldobl,quaddobl}_{circuit_makers,complex_circuits,hessian_updaters},
+  with added functions in evaluation_differentiation_errors, and added
+  test procedures in ts_perfhess.
+
+Wed 20 May 2020 : new package standard_circuit_makers with code from
+  ts_perfade and ts_perfess.  Extended ts_perfhess with a procedure to
+  work on random circuits with 0/1 exponents, moved the symbolic Hessian
+  computation to standard_circuit_makers.  Extended standard_complex_circuits
+  with procedures to compute the Hessian for 0/1 exponent circuits,
+  tested by ts_perfhess.  Bug fix for extra constant coefficients in
+  standard_complex_circuits.adb and standard_coefficient_circuits.adb.
+  Added formulas for general circuits for dimension two in ts_perfhess.
+
+Tue 19 May 2020 : completed system definition in standard_complex_circuits
+  and standard_coefficient_circuits, with tests in ts_perfade.
+  Extended evaluation_differentiation_errors with functions to compute
+  the sum of differences between two vectors and two matrices,
+  with code taken from ts_perfade.  The new test procedure ts_perfhess 
+  implements a general formula for the Hessian of the product of a variables.
+  To ts_perfhess, added an indexed version to the differentiation procedures.
+
+Mon 18 May 2020 : indicated wrapper procedure for Speel in packages
+  standard_complex_circuits and standard_coefficient_circuits, with
+  the added error computation in ts_perfade.
+  Defined and tested multiplication with common factor in ts_perfade,
+  standard_complex_circuits, and standard_coefficient_circuits.
+  In standard_complex_circuits and standard_coefficient_circuits,
+  defined procedures to evaluate and differentiate with a power table,
+  tested in ts_perfade.  In standard_complex_circuits, defined a system 
+  and updated ts_perfade.
+
+Sun 17 May 2020 : added a Speel procedure to standard_complex_circuits
+  and to standard_coefficient_circuits, tested by ts_perfade.
+
+Sat 16 May 2020 : new package standard_complex_circuits with development code
+  from standard_coefficient_circuits.  Added data structures to the packages
+  standard_complex_circuits and standard_coefficient_circuits.
+
+Fri 15 May 2020 : bug fix in grabbing imaginary part in fused versions
+  in standard_coefficient_circuits.adb.  More bug fixes with indexing
+  in standard_coefficient_circuits.adb, added test in ts_perfade.adb.
+  Added error computations in ts_perfade and fixed another bug in
+  standard_coefficient_circuits.adb.
+
+Thu 14 May 2020 : new package standard_coefficient_circuits with code
+  taken from ts_perfade.  To standard_coefficient_circuits, added indexed
+  versions of the procedures, tested by ts_perfade.
+
+Wed 13 May 2020 : added computation of power table to ts_perfade.
+  Added loop fusion to forward/backward products in ts_perfade.
+  Defined complex forward/backward/cross with loop fusion in ts_perfade.
+  Added to ts_perfade the real fused forward/backward/cross products.
+
+Tue 12 May 2020 : added computation of backward products to ts_perfade.
+
+Mon 11 May 2020 : new test procedure ts_perfade, to test the performance
+  of algorithmic differentiation and evaluation.
+
+Fri 8 May 2020 : in standard_convolution_splitters.adb, fixed a bug with
+  splitting the power table in case there are no common factors.
+
+Thu 7 May 2020 : added new procedures to newton_convolutions, added an if
+  test to standard_convolution_splitters.adb and a test in ts_fabry.
+
+Wed 6 May 2020 : new package standard_convolution_splitters, to test the
+  evaluation and differentiation of the new circuits in ts_speelcnv.
+  New procedure ts_perfcirc to test the performance of the convolution
+  circuits with splitted coefficient vectors.
+
+Tue 5 May 2020 : the general case for algorithmic differentiation works in
+  standard_coefficient_convolutions, tested by ts_speelcnv.
+  To standard_coefficient_convolutions, added the definition of the circuit 
+  data structure and adjusted parameters of Speel procedures, which altered
+  the tests in speelcnv.  To standard_coefficient_convolutions, added the
+  system data structure.
+
+Mon 4 May 2020 : modified ts_perfconv for compiler warnings.
+  Fixed bug in series_polynomial_gradients for the construction of a 
+  polynomial with constant one coefficients, fixed a bug for when one
+  of the variables does not occur in evaluation_differentiation_errors.adb,
+  improved tests on special cases in ts_speelcnv.
+  In standard_coefficient_convolutions, modified parameters of the Speel
+  procedures and tested special cases in ts_speelcnv.
+
+Sun 3 May 2020 : new package standard_coefficient_convolutions with code from
+  ts_perfconv.  Extended standard_coefficient_convolutions with procedures
+  to compute the power table and to apply algorithmic differentiation.
+
+Sat 2 May 2020 : added inner product tests to ts_perfconv.adb.
+  Added Horner and wrapped procedures to ts_perfconv.adb.
+
+Fri 1 May 2020 : new test procedure ts_perfconv.adb to compute the
+  convolutions faster.
+
 Fri 3 Apr 2020 : extended test on system in ts_shiftcnv.
 
 Thu 2 Apr 2020 : added system_array type to generic_speelpenning_convolutions.

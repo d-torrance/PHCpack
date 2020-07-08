@@ -4,10 +4,15 @@ with Standard_Integer_Numbers;           use Standard_Integer_Numbers;
 with Standard_Floating_Numbers;          use Standard_Floating_Numbers;
 with Standard_Complex_Numbers;           use Standard_Complex_Numbers;
 with Standard_Integer_Vectors;
+with Standard_Floating_Vectors;
 with Standard_Complex_Vectors;
+with Standard_Floating_VecVecs;
 with Standard_Complex_VecVecs;
 with Standard_Complex_Matrices;          use Standard_Complex_Matrices;
-with Standard_Speelpenning_Convolutions; use Standard_Speelpenning_Convolutions;
+with Standard_Complex_VecMats;
+with Standard_Speelpenning_Convolutions; 
+with Standard_Coefficient_Circuits;
+with Standard_Coefficient_Convolutions; 
 
 package Standard_Predictor_Convolutions is
 
@@ -196,6 +201,7 @@ package Standard_Predictor_Convolutions is
   -- DESCRIPTION :
   --   Sets the leading coefficients of the data in the predictor p
   --   with the values in the vector s. 
+  --   Resets all higher order coefficients to zero.
 
   procedure Newton_Fabry_Report 
               ( file : in file_type;
@@ -223,15 +229,109 @@ package Standard_Predictor_Convolutions is
   --   dencff   coefficients of the denominator of the Pade approximants;
   --   output   if true, then numcff and dencff are written to screen.
 
+-- NEWTON-FABRY ON COEFFICIENT CONVOLUTIONS :
+
   procedure Newton_Fabry
-              ( hom : in Link_to_System; prd : in Link_to_LU_Predictor;
+              ( hom : in Standard_Coefficient_Convolutions.Link_to_System;
+                prd : in Link_to_LU_Predictor;
+                rx,ix : in Standard_Floating_VecVecs.Link_to_VecVec;
                 maxit : in integer32; tol : in double_float;
                 nbrit : out integer32; absdx : out double_float;
                 fail : out boolean; z : out Complex_Number;
                 rad,err : out double_float );
   procedure Newton_Fabry
               ( file : in file_type;
-                hom : in Link_to_System; prd : in Link_to_LU_Predictor;
+                hom : in Standard_Coefficient_Convolutions.Link_to_System;
+                prd : in Link_to_LU_Predictor;
+                rx,ix : in Standard_Floating_VecVecs.Link_to_VecVec;
+                maxit : in integer32; tol : in double_float;
+                nbrit : out integer32; absdx : out double_float;
+                fail : out boolean; z : out Complex_Number;
+                rad,err : out double_float; output : in boolean );
+
+  -- DESCRIPTION :
+  --   Runs Newton's method on the power series in prd with LU,
+  --   applies Fabry's theorem and constructs Pade approximants
+  --   to predict the next solution, in double precision,
+  --   on a system of coefficient convolution circuits.
+
+  -- ON ENTRY :
+  --   file     for writing data to if output (optional);
+  --   hom      homotopy convolution circuit system
+  --   prd      predictor data for LU Newton and Pade approximants;
+  --   rx       work space for the real parts of the coefficients;
+  --   ix       work space for the imaginary parts of the coefficients;
+  --   maxit    maximum number of iterations in Newton's method;
+  --   tol      tolerance on the correction term;
+  --   output   flag to indicate data output during computations,
+  --            if a file is provided.
+
+  -- ON RETURN :
+  --   prd      contains solution series and Pade approximants;
+  --   nbrit    number of iterations done;
+  --   absdx    absolute value of the last corrector step;
+  --   fail     indicates failure status;
+  --   z        closest singularity estimated by Fabry's theorem;
+  --   rad      estimates radius of convergence of the series;
+  --   err      error estimate on the location of z.
+
+  procedure Newton_Fabry
+              ( hom : in Standard_Coefficient_Convolutions.Link_to_System;
+                prd : in Link_to_SVD_Predictor;
+                rx,ix : in Standard_Floating_VecVecs.Link_to_VecVec;
+                maxit : in integer32; tol : in double_float;
+                nbrit : out integer32; absdx,rcond : out double_float;
+                fail : out boolean; z : out Complex_Number;
+                rad,err : out double_float );
+  procedure Newton_Fabry
+              ( file : in file_type;
+                hom : in Standard_Coefficient_Convolutions.Link_to_System;
+                prd : in Link_to_SVD_Predictor;
+                rx,ix : in Standard_Floating_VecVecs.Link_to_VecVec;
+                maxit : in integer32; tol : in double_float;
+                nbrit : out integer32; absdx,rcond : out double_float;
+                fail : out boolean; z : out Complex_Number;
+                rad,err : out double_float; output : in boolean );
+
+  -- DESCRIPTION :
+  --   Runs Newton's method on the power series in prd with SVD,
+  --   applies Fabry's theorem and constructs Pade approximants
+  --   to predict the next solution, in double precision.
+
+  -- ON ENTRY :
+  --   file     for writing data to if output (optional);
+  --   hom      homotopy convolution circuit system
+  --   prd      predictor data for LU Newton and Pade approximants;
+  --   rx       work space for the real parts of the coefficients;
+  --   ix       work space for the imaginary parts of the coefficients;
+  --   maxit    maximum number of iterations in Newton's method;
+  --   tol      tolerance on the correction term;
+  --   output   flag to indicate data output during computations,
+  --            if a file is given on input.
+
+  -- ON RETURN :
+  --   prd      contains solution series and Pade approximants;
+  --   nbrit    number of iterations done;
+  --   absdx    absolute value of the last corrector step;
+  --   rcond    estimate for the inverse of the condition number;
+  --   fail     indicates failure status;
+  --   z        closest singularity estimated by Fabry's theorem;
+  --   rad      estimates radius of convergence of the series;
+  --   err      error estimate on the location of z.
+
+-- NEWTON-FABRY ON COMPLEX CONVOLUTION CIRCUITS :
+
+  procedure Newton_Fabry
+              ( hom : in Standard_Speelpenning_Convolutions.Link_to_System;
+                prd : in Link_to_LU_Predictor;
+                maxit : in integer32; tol : in double_float;
+                nbrit : out integer32; absdx : out double_float;
+                fail : out boolean; z : out Complex_Number;
+                rad,err : out double_float );
+  procedure Newton_Fabry
+              ( file : in file_type;
+                hom : in Standard_Speelpenning_Convolutions.Link_to_System;
+                prd : in Link_to_LU_Predictor;
                 maxit : in integer32; tol : in double_float;
                 nbrit : out integer32; absdx : out double_float;
                 fail : out boolean; z : out Complex_Number;
@@ -261,14 +361,16 @@ package Standard_Predictor_Convolutions is
   --   err      error estimate on the location of z.
 
   procedure Newton_Fabry
-              ( hom : in Link_to_System; prd : in Link_to_SVD_Predictor;
+              ( hom : in Standard_Speelpenning_Convolutions.Link_to_System;
+                prd : in Link_to_SVD_Predictor;
                 maxit : in integer32; tol : in double_float;
                 nbrit : out integer32; absdx,rcond : out double_float;
                 fail : out boolean; z : out Complex_Number;
                 rad,err : out double_float );
   procedure Newton_Fabry
               ( file : in file_type;
-                hom : in Link_to_System; prd : in Link_to_SVD_Predictor;
+                hom : in Standard_Speelpenning_Convolutions.Link_to_System;
+                prd : in Link_to_SVD_Predictor;
                 maxit : in integer32; tol : in double_float;
                 nbrit : out integer32; absdx,rcond : out double_float;
                 fail : out boolean; z : out Complex_Number;
@@ -298,19 +400,118 @@ package Standard_Predictor_Convolutions is
   --   rad      estimates radius of convergence of the series;
   --   err      error estimate on the location of z.
 
-  procedure Second
-              ( hom : in Link_to_System; svh : in Link_to_SVD_Hessians;
-                sol : in Standard_Complex_Vectors.Vector );
-
-  -- DESCRIPTION :
-  --   Computes the Hessians for the convolution circuits in hom
-  --   at the solution sol and stores the results in svh.
-
   function Distance ( svh : in Link_to_SVD_Hessians ) return double_float;
 
   -- DESCRIPTION :
   --   Returns the estimate to the distance to the nearest solution,
   --   based on the singular values in svh.
+
+-- HESSE-PADE ON COEFFICIENT CIRCUITS :
+
+  procedure Hesse_Pade
+              ( cfs : in Standard_Coefficient_Circuits.Link_to_System;
+                prd : in Link_to_LU_Predictor;
+                svh : in Link_to_SVD_Hessians;
+                xr,xi : in Standard_Floating_Vectors.Link_to_Vector;
+                vh : in Standard_Complex_VecMats.VecMat;
+                svls : in Standard_Complex_VecVecs.VecVec;
+                res : out Standard_Complex_Vectors.Vector;
+                beta2 : in double_float; eta,nrm,step : out double_float );
+  procedure Hesse_Pade
+              ( file : in file_type;
+                cfs : in Standard_Coefficient_Circuits.Link_to_System;
+                prd : in Link_to_LU_Predictor;
+                svh : in Link_to_SVD_Hessians;
+                xr,xi : in Standard_Floating_Vectors.Link_to_Vector;
+                vh : in Standard_Complex_VecMats.VecMat;
+                svls : in Standard_Complex_VecVecs.VecVec;
+                res : out Standard_Complex_Vectors.Vector;
+                beta2 : in double_float; eta,nrm,step : out double_float;
+                verbose : in boolean := true );
+
+  -- DESCRIPTION :
+  --   Computes the singular values of the Hessians and estimates the
+  --   distance to the closest path to determine the step size.
+
+  -- ON ENTRY :
+  --   file     to write the output to if verbose (optional);
+  --   cfs      coefficient circuit system
+  --   prd      predictor data for LU Newton and Pade approximants;
+  --   svh      data for the curvature estimation;
+  --   xr       real parts of the solution vector;
+  --   xi       imaginary parts of the solution vector;
+  --   vh       space allocated for dim matrices, dim = dimension,
+  --            all matrices have 1..dim for range(1) and range(2);
+  --   svls     svls(0) contains the singular values of s.jm, and
+  --            svls(k) contains the singular values of vh(k),
+  --            for k in vh'range.
+  --   beta2    multiplication factor for the curvature step;
+  --   verbose  flag for intermediate numerical output,
+  --            if a file is given on input.
+
+  -- ON RETURN :
+  --   res      solution error estimated by Pade approximants in prd,
+  --            the range of res is cfs.crc'range;
+  --   nrm      2-norm of res;
+  --   step     computed curvature step.
+
+  procedure Hesse_Pade
+              ( cfs : in Standard_Coefficient_Circuits.Link_to_System;
+                prd : in Link_to_SVD_Predictor;
+                svh : in Link_to_SVD_Hessians;
+                xr,xi : in Standard_Floating_Vectors.Link_to_Vector;
+                vh : in Standard_Complex_VecMats.VecMat;
+                svls : in Standard_Complex_VecVecs.VecVec;
+                res : out Standard_Complex_Vectors.Vector;
+                beta2 : in double_float; eta,nrm,step : out double_float );
+  procedure Hesse_Pade
+              ( file : in file_type;
+                cfs : in Standard_Coefficient_Circuits.Link_to_System;
+                prd : in Link_to_SVD_Predictor;
+                svh : in Link_to_SVD_Hessians;
+                xr,xi : in Standard_Floating_Vectors.Link_to_Vector;
+                vh : in Standard_Complex_VecMats.VecMat;
+                svls : in Standard_Complex_VecVecs.VecVec;
+                res : out Standard_Complex_Vectors.Vector;
+                beta2 : in double_float; eta,nrm,step : out double_float;
+                verbose : in boolean := true );
+
+  -- DESCRIPTION :
+  --   Computes the singular values of the Hessians and estimates the
+  --   distance to the closest path to determine the step size.
+
+  -- ON ENTRY :
+  --   file     to write the output to if verbose (optional);
+  --   cfs      coefficient circuit system
+  --   prd      predictor data for SVD Newton and Pade approximants;
+  --   svh      data for the curvature estimation;
+  --   xr       real parts of the solution vector;
+  --   xi       imaginary parts of the solution vector;
+  --   vh       space allocated for dim matrices, dim = dimension,
+  --            all matrices have 1..dim for range(1) and range(2);
+  --   svls     svls(0) contains the singular values of s.jm, and
+  --            svls(k) contains the singular values of vh(k),
+  --            for k in vh'range.
+  --   beta2    multiplication factor for the curvature step;
+  --   verbose  flag for intermediate numerical output,
+  --            if a file is given on input.
+
+  -- ON RETURN :
+  --   res      solution error estimated by Pade approximants in prd,
+  --            the range of res is cfs.crc'range;
+  --   nrm      2-norm of res;
+  --   step     computed curvature step.
+
+-- HESSE-PADE ON COMPLEX CONVOLUTION CIRCUITS :
+
+  procedure Second
+              ( hom : in Standard_Speelpenning_Convolutions.Link_to_System;
+                svh : in Link_to_SVD_Hessians;
+                sol : in Standard_Complex_Vectors.Vector );
+
+  -- DESCRIPTION :
+  --   Computes the Hessians for the convolution circuits in hom
+  --   at the solution sol and stores the results in svh.
 
   procedure Hesse_Pade
               ( hom : in Standard_Speelpenning_Convolutions.Link_to_System;
@@ -386,6 +587,87 @@ package Standard_Predictor_Convolutions is
   --   nrm      2-norm of res;
   --   step     computed curvature step.
 
+-- PREDICTOR FEEDBACK LOOPS ON COEFFICIENT SYSTEMS :
+
+  procedure EvalCoeff
+              ( hom : in Standard_Coefficient_Convolutions.Link_to_System;
+                cfh : in Standard_Coefficient_Circuits.Link_to_System;
+                t : in double_float );
+
+  -- DESCRIPIONT :
+  --   Evaluates the power series coefficient at the circuits in hom
+  --   at t and stores the evaluated coefficients in cfh.
+
+  procedure AbsVal ( cfh : in Standard_Coefficient_Circuits.Link_to_System );
+
+  -- DESCRIPTION :
+  --   Replaces all coefficients in the circuits of cfh by their radii.
+
+  procedure EvalCffRad
+              ( hom : in Standard_Coefficient_Convolutions.Link_to_System;
+                cfh,abh : in Standard_Coefficient_Circuits.Link_to_System;
+                t : in double_float );
+
+  -- DESCRIPIONT :
+  --   Evaluates the power series coefficient at the circuits in hom
+  --   at t and stores the evaluated coefficients in cfh.
+  --   Updates the radii of the coefficients of the circuits in abh
+  --   with the new coefficients of cfh.
+  --   This procedure combines the above EvalCoeff and AbsVal procedures.
+
+  procedure Predictor_Feedback
+              ( hom : in Standard_Coefficient_Convolutions.Link_to_System;
+                cfh : in Standard_Coefficient_Circuits.Link_to_System;
+                xr,xi : in Standard_Floating_Vectors.Link_to_Vector;
+                psv : in out Predictor_Vectors;
+                numcff,dencff : in Standard_Complex_VecVecs.VecVec;
+                step : in out double_float; minstep,alpha : in double_float;
+                nrm,mixres : out double_float; nbfail : out integer32 );
+  procedure Predictor_Feedback
+              ( file : in file_type;
+                hom : in Standard_Coefficient_Convolutions.Link_to_System;
+                cfh : in Standard_Coefficient_Circuits.Link_to_System;
+                xr,xi : in Standard_Floating_Vectors.Link_to_Vector;
+                psv : in out Predictor_Vectors;
+                numcff,dencff : in Standard_Complex_VecVecs.VecVec;
+                step : in out double_float; minstep,alpha : in double_float;
+                nrm,mixres : out double_float; nbfail : out integer32;
+                verbose : in boolean := true );
+
+  -- DESCRIPTION :
+  --   Given a step size, runs a predictor feedback loop,
+  --   cutting the step size each time in half,
+  --   until the mixed residual is less than the tolerance,
+  --   or when the step becomes smaller than minstep.
+
+  -- REQUIRED : xr'range = xi'range = psv.sol'range.
+
+  -- ON ENTRY :
+  --   file     to write extra output to if verbose (optional);
+  --   hom      homotopy convolution circuit system
+  --   cfh      coefficient circuits for the homotopy;
+  --   xr       work space allocated for the real parts of solution vectors;
+  --   xi       work space allocated for the imag parts of solution vectors;
+  --   psv      work space for solution vectors and residuals;
+  --   numcff   coefficients of the numerator of the Pade approximants;
+  --   dencff   coefficients of the denominator of the Pade approximants;
+  --   step     current step size;
+  --   minstep  the minimum step size;
+  --   alpha    tolerance on the mixed predictor residual;
+  --   verbose  flag for extra output if true,
+  --            if a file is given on input.
+
+  -- ON RETURN :
+  --   step     shorter step size if nbfail > 0;
+  --   psv      psv.sol prediction by evaluation of Pade approximants,
+  --            psv.radsol contains radii of the predicted solution,
+  --            psv.res is the evaluation of the predicted solution, and
+  --            psv.radres is the evaluation of psv.radsol;
+  --   nrm      max norm of the components in res;
+  --   mixres   mixed residual.
+
+-- PREDICTOR FEEDBACK LOOPS ON CONVOLUTION SYSTEMS :
+
   procedure Predictor_Feedback
               ( hom : in Standard_Speelpenning_Convolutions.Link_to_System;
                 abh : in Standard_Speelpenning_Convolutions.Link_to_System;
@@ -412,17 +694,13 @@ package Standard_Predictor_Convolutions is
   -- ON ENTRY :
   --   file     to write extra output to if verbose (optional);
   --   hom      homotopy convolution circuit system
-  --   abh      circuits with radii as coeffiecients, for mixed residuals;
+  --   abh      circuits with radii as coefficients, for mixed residuals;
   --   psv      work space for solution vectors and residuals;
   --   numcff   coefficients of the numerator of the Pade approximants;
   --   dencff   coefficients of the denominator of the Pade approximants;
   --   step     current step size;
   --   minstep  the minimum step size;
   --   alpha    tolerance on the mixed predictor residual;
-  --   eva      work space of range 1..hom.dim for Pade evaluation;
-  --   radsol   work space for the radii of eva;
-  --   res      work space of hom.crc'range for evaluation of eva;
-  --   absres   work space of abh.crc'range for evaluation of radsol;
   --   verbose  flag for extra output if true,
   --            if a file is given on input.
 
@@ -435,10 +713,179 @@ package Standard_Predictor_Convolutions is
   --   nrm      max norm of the components in res;
   --   mixres   mixed residual.
 
--- MAIN PREDICTOR PROCEDURES :
+-- MAIN PREDICTOR PROCEDURES ON COEFFICIENT CONVOLUTION CIRCUITS :
 
   procedure LU_Prediction
-              ( hom,abh : in Link_to_System;
+              ( hom : in Standard_Coefficient_Convolutions.Link_to_System;
+                cfh : in Standard_Coefficient_Circuits.Link_to_System;
+                prd : in Link_to_LU_Predictor; svh : in Link_to_SVD_Hessians;
+                rx,ix : in Standard_Floating_VecVecs.Link_to_VecVec;
+                xr,xi : in Standard_Floating_Vectors.Link_to_Vector;
+                vh : in Standard_Complex_VecMats.VecMat;
+                svls : in Standard_Complex_VecVecs.VecVec;
+                psv : in out Predictor_Vectors;
+                maxit : in integer32; tol : in double_float;
+                alpha,beta1,beta2,maxstep,minstep,endt : in double_float;
+                acct : in out double_float;
+                fail : out boolean; step : out double_float;
+                nbpole,nbhess,nbmaxm : in out natural32 );
+  procedure LU_Prediction
+              ( file : in file_type;
+                hom : in Standard_Coefficient_Convolutions.Link_to_System;
+                cfh : in Standard_Coefficient_Circuits.Link_to_System;
+                prd : in Link_to_LU_Predictor; svh : in Link_to_SVD_Hessians;
+                rx,ix : in Standard_Floating_VecVecs.Link_to_VecVec;
+                xr,xi : in Standard_Floating_Vectors.Link_to_Vector;
+                vh : in Standard_Complex_VecMats.VecMat;
+                svls : in Standard_Complex_VecVecs.VecVec;
+                psv : in out Predictor_Vectors;
+                maxit : in integer32; tol : in double_float;
+                alpha,beta1,beta2,maxstep,minstep,endt : in double_float;
+                acct : in out double_float;
+                fail : out boolean; step : out double_float;
+                nbpole,nbhess,nbmaxm : in out natural32;
+                output : in boolean := false; verbose : in boolean := false );
+
+  -- DESCRIPTION :
+  --   Runs Newton's method on the power series in prd with LU,
+  --   applies Fabry's theorem and constructs Pade approximants
+  --   to predict the next solution.
+
+  -- ON ENTRY :
+  --   file     to write extra output to if output and/or verbose (optional);
+  --   hom      homotopy convolution circuit system;
+  --   cfh      coefficient circuits for the homotopy; 
+  --   prd      predictor data for LU Newton and Pade approximants;
+  --   svh      data for the curvature estimation;
+  --   rx       work space for the real parts of the series coefficients;
+  --   ix       work space for the imaginary parts of the series coefficients;
+  --   xr       work space allocated for the real parts of solution vectors;
+  --   xi       work space allocated for the imag parts of solution vectors;
+  --   vh       space allocated for dim matrices, dim = dimension,
+  --            all matrices have 1..dim for range(1) and range(2);
+  --   svls     svls(0) contains the singular values of s.jm, and
+  --            svls(k) contains the singular values of vh(k),
+  --            for k in vh'range.
+  --   psv      work space for solution vectors and residuals;
+  --   maxit    maximum number of iterations in Newton's method;
+  --   tol      tolerance on the correction term;
+  --   alpha    tolerance on the predictor residual;
+  --   beta1    multiplication factor for the pole radius;
+  --   beta2    multiplication factor for the curvature step;
+  --   maxstep  the maximum step size;
+  --   minstep  the minimum step size;
+  --   endt     the end value for the homotopy continuation parameter t;
+  --   acct     accumulated sum of all successful steps, equals the
+  --            current value of the homotopy continuation parameter t;
+  --   nbpole   number of times the pole step was minimal;
+  --   nbhess   number of times the curve step was minimal;
+  --   nbmaxm   number of times the maximum step size was minimal;
+  --   output   flag to indicate data output during computations,
+  --            if a file is given on input;
+  --   verbose  flag for intermediate numerical output,
+  --            if a file is given on input.
+
+  -- ON RETURN :
+  --   prd      contains solution series and Pade approximants;
+  --   svh      contains largest singular values of all Hessians;
+  --   psv      psv.sol contains the predicted solution,
+  --            psv.radsol has the radii of the psv.sol components,
+  --            psv.res is the residual of psv.sol, and
+  --            psv.radres contains the evaluation at psv.radsol;
+  --   fail     indicates failure status;
+  --   step     the step size;
+  --   nbpole   updated number of times pole step was minimal;
+  --   nbhess   updated number of times curve step was minimal;
+  --   nbmaxm   updated number of times maximum step size was minimal.
+
+  procedure SVD_Prediction
+              ( hom : in Standard_Coefficient_Convolutions.Link_to_System;
+                cfh : in Standard_Coefficient_Circuits.Link_to_System;
+                prd : in Link_to_SVD_Predictor; svh : in Link_to_SVD_Hessians;
+                rx,ix : in Standard_Floating_VecVecs.Link_to_VecVec;
+                xr,xi : in Standard_Floating_Vectors.Link_to_Vector;
+                vh : in Standard_Complex_VecMats.VecMat;
+                svls : in Standard_Complex_VecVecs.VecVec;
+                psv : in out Predictor_Vectors;
+                maxit : in integer32; tol : in double_float;
+                alpha,beta1,beta2,maxstep,minstep,endt : in double_float;
+                acct : in out double_float;
+                fail : out boolean; step : out double_float;
+                nbpole,nbhess,nbmaxm : in out natural32 );
+  procedure SVD_Prediction
+              ( file : in file_type;
+                hom : in Standard_Coefficient_Convolutions.Link_to_System;
+                cfh : in Standard_Coefficient_Circuits.Link_to_System;
+                prd : in Link_to_SVD_Predictor; svh : in Link_to_SVD_Hessians;
+                rx,ix : in Standard_Floating_VecVecs.Link_to_VecVec;
+                xr,xi : in Standard_Floating_Vectors.Link_to_Vector;
+                vh : in Standard_Complex_VecMats.VecMat;
+                svls : in Standard_Complex_VecVecs.VecVec;
+                psv : in out Predictor_Vectors;
+                maxit : in integer32; tol : in double_float;
+                alpha,beta1,beta2,maxstep,minstep,endt : in double_float;
+                acct : in out double_float;
+                fail : out boolean; step : out double_float;
+                nbpole,nbhess,nbmaxm : in out natural32;
+                output : in boolean := false; verbose : in boolean := false );
+
+  -- DESCRIPTION :
+  --   Runs Newton's method on the power series in prd with SVD,
+  --   applies Fabry's theorem and constructs Pade approximants
+  --   to predict the next solution.
+
+  -- ON ENTRY :
+  --   file     to write extra output to if output and/or verbose (optional);
+  --   hom      homotopy convolution circuit system;
+  --   cfh      coefficient circuits for the homotopy; 
+  --   prd      predictor data for SVD Newton and Pade approximants;
+  --   svh      data for the curvature estimation;
+  --   rx       work space for the real parts of the series coefficients;
+  --   ix       work space for the imaginary parts of the series coefficients;
+  --   xr       work space allocated for the real parts of solution vectors;
+  --   xi       work space allocated for the imag parts of solution vectors;
+  --   vh       space allocated for dim matrices, dim = dimension,
+  --            all matrices have 1..dim for range(1) and range(2);
+  --   svls     svls(0) contains the singular values of s.jm, and
+  --            svls(k) contains the singular values of vh(k),
+  --            for k in vh'range.
+  --   psv      work space for solution vectors and residuals;
+  --   maxit    maximum number of iterations in Newton's method;
+  --   tol      tolerance on the correction term;
+  --   alpha    tolerance on the predictor residual;
+  --   beta1    multiplication factor for the pole radius;
+  --   beta2    multiplication factor for the curvature step;
+  --   maxstep  the maximum step size;
+  --   minstep  the minimum step size;
+  --   endt     the end value for the homotopy continuation parameter t;
+  --   acct     accumulated sum of all successful steps, equals the
+  --            current value of the homotopy continuation parameter t;
+  --   nbpole   number of times the pole step was minimal;
+  --   nbhess   number of times the curve step was minimal;
+  --   nbmaxm   number of times the maximum step size was minimal;
+  --   output   flag to indicate data output during computations,
+  --            if a file is given on input;
+  --   verbose  flag for intermediate numerical output,
+  --            if a file is given on input.
+
+  -- ON RETURN :
+  --   prd      contains solution series and Pade approximants;
+  --   svh      contains largest singular values of all Hessians;
+  --   psv      psv.sol contains the predicted solution,
+  --            psv.radsol has the radii of the psv.sol components,
+  --            psv.res is the residual of psv.sol, and
+  --            psv.radres contains the evaluation at psv.radsol;
+  --   fail     indicates failure status;
+  --   step     the step size;
+  --   nbpole   updated number of times pole step was minimal;
+  --   nbhess   updated number of times curve step was minimal;
+  --   nbmaxm   updated number of times maximum step size was minimal.
+
+-- MAIN PREDICTOR PROCEDURES ON COMPLEX CONVOLUTIONS :
+
+  procedure LU_Prediction
+              ( hom : in Standard_Speelpenning_Convolutions.Link_to_System;
+                abh : in Standard_Speelpenning_Convolutions.Link_to_System;
                 prd : in Link_to_LU_Predictor; svh : in Link_to_SVD_Hessians;
                 psv : in out Predictor_Vectors;
                 maxit : in integer32; tol : in double_float;
@@ -447,7 +894,9 @@ package Standard_Predictor_Convolutions is
                 fail : out boolean; step : out double_float;
                 nbpole,nbhess,nbmaxm : in out natural32 );
   procedure LU_Prediction
-              ( file : in file_type; hom,abh : in Link_to_System;
+              ( file : in file_type;
+                hom : in Standard_Speelpenning_Convolutions.Link_to_System;
+                abh : in Standard_Speelpenning_Convolutions.Link_to_System;
                 prd : in Link_to_LU_Predictor; svh : in Link_to_SVD_Hessians;
                 psv : in out Predictor_Vectors;
                 maxit : in integer32; tol : in double_float;
@@ -465,7 +914,7 @@ package Standard_Predictor_Convolutions is
   -- ON ENTRY :
   --   file     to write extra output to if output and/or verbose (optional);
   --   hom      homotopy convolution circuit system
-  --   abh      circuits with radii as coeffiecients, for mixed residuals;
+  --   abh      circuits with radii as coefficients, for mixed residuals;
   --   prd      predictor data for LU Newton and Pade approximants;
   --   svh      data for the curvature estimation;
   --   psv      work space for solution vectors and residuals;
@@ -501,7 +950,8 @@ package Standard_Predictor_Convolutions is
   --   nbmaxm   updated number of times maximum step size was minimal.
 
   procedure SVD_Prediction
-              ( hom,abh : in Link_to_System;
+              ( hom : in Standard_Speelpenning_Convolutions.Link_to_System;
+                abh : in Standard_Speelpenning_Convolutions.Link_to_System;
                 prd : in Link_to_SVD_Predictor; svh : in Link_to_SVD_Hessians;
                 psv : in out Predictor_Vectors;
                 maxit : in integer32; tol : in double_float;
@@ -510,7 +960,9 @@ package Standard_Predictor_Convolutions is
                 fail : out boolean; step : out double_float;
                 nbpole,nbhess,nbmaxm : in out natural32 );
   procedure SVD_Prediction
-              ( file : in file_type; hom,abh : in Link_to_System;
+              ( file : in file_type;
+                hom : in Standard_Speelpenning_Convolutions.Link_to_System;
+                abh : in Standard_Speelpenning_Convolutions.Link_to_System;
                 prd : in Link_to_SVD_Predictor; svh : in Link_to_SVD_Hessians;
                 psv : in out Predictor_Vectors;
                 maxit : in integer32; tol : in double_float;

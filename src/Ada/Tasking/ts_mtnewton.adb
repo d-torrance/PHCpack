@@ -17,6 +17,7 @@ with Standard_Complex_Numbers;
 with DoblDobl_Complex_Numbers;
 with QuadDobl_Complex_Numbers;
 with Standard_Integer_Vectors;
+with Standard_Integer_Vectors_io;        use Standard_Integer_Vectors_io;
 with Standard_Complex_Vectors;
 with Standard_Complex_VecVecs;
 with DoblDobl_Complex_Vectors;
@@ -67,7 +68,7 @@ procedure ts_mtnewton is
     fail : boolean;
 
   begin
-    Convergence_Radius_Estimates.Fabry(c,z,r,e,fail,verbose);
+    Convergence_Radius_Estimates.Fabry(c,z,r,e,fail,0,verbose);
   end Apply_Fabry;
 
   procedure Apply_Fabry
@@ -84,7 +85,7 @@ procedure ts_mtnewton is
     fail : boolean;
 
   begin
-    Convergence_Radius_Estimates.Fabry(c,z,r,e,fail,verbose);
+    Convergence_Radius_Estimates.Fabry(c,z,r,e,fail,0,verbose);
   end Apply_Fabry;
 
   procedure Apply_Fabry
@@ -101,37 +102,38 @@ procedure ts_mtnewton is
     fail : boolean;
 
   begin
-    Convergence_Radius_Estimates.Fabry(c,z,r,e,fail,verbose);
+    Convergence_Radius_Estimates.Fabry(c,z,r,e,fail,0,verbose);
   end Apply_Fabry;
 
   procedure Standard_Run
               ( nbt,dim,maxit : in integer32;
                 s : in Standard_Speelpenning_Convolutions.Link_to_System;
                 scf : in Standard_Complex_VecVecs.VecVec;
-                serelp,mltelp,speedup : in out Duration;
+                serelp,mltelp,speedup,efficiency : in out Duration;
                 output : in boolean; verbose : in boolean := true ) is
 
   -- DESCRIPTION :
   --   Runs Newton's method with nbt tasks in double precision.
 
   -- ON ENTRY :
-  --   nbt      the number of tasks;
-  --   dim      number of equations and variables;
-  --   maxit    maximum number of iterations;
-  --   s        system of convolution circuits;
-  --   scf      its leading coefficients are solution vector;
-  --   serelp   the previous elapsed wall clock time of a serial run;
-  --   mltelp   the previous elapsed wall clock time of a multitasked run;
-  --   speedup  the previous speedup of a multitasked run;
-  --   output   if true, then Newton is verbose, else silent;
-  --   verbose  if true, then timings are shown, otherwise not.
+  --   nbt        the number of tasks;
+  --   dim        number of equations and variables;
+  --   maxit      maximum number of iterations;
+  --   s          system of convolution circuits;
+  --   scf        its leading coefficients are solution vector;
+  --   serelp     the previous elapsed wall clock time of a serial run;
+  --   mltelp     the previous elapsed wall clock time of a multitasked run;
+  --   speedup    the previous speedup of a multitasked run;
+  --   output     if true, then Newton is verbose, else silent;
+  --   verbose    if true, then timings are shown, otherwise not.
 
   -- ON RETURN :
-  --   serelp   updated elapsed wall clock time of a serial run,
-  --            if nbt = 1 and the user did not want multitasking;
-  --   mltelp   updated elapsed wall clock time of a multitasked run,
-  --            if nbt > 1;
-  --   speedup  computed speedup if serelp /= 0.0.
+  --   serelp     updated elapsed wall clock time of a serial run,
+  --              if nbt = 1 and the user did not want multitasking;
+  --   mltelp     updated elapsed wall clock time of a multitasked run,
+  --              if nbt > 1;
+  --   speedup    computed speedup if serelp /= 0.0.
+  --   efficiency computed if serelp /= 0.0.
 
     wks : Standard_Complex_VecVecs.VecVec(1..nbt)
         := Multitasked_Series_Linearization.Allocate_Work_Space(nbt,dim);
@@ -187,8 +189,11 @@ procedure ts_mtnewton is
       end if;
       if serelp + 1.0 /= 1.0 then
         speedup := serelp/mltelp;
-        if verbose
-         then put("The speedup : "); duration_io.put(speedup,1,3); new_line;
+        efficiency := speedup/duration(nbt);
+        efficiency := duration(100)*efficiency;
+        if verbose then
+          put("The speedup : "); duration_io.put(speedup,1,3);
+          put("  efficiency : "); duration_io.put(efficiency,2,2); new_line;
         end if;
       end if;
     end if;
@@ -199,30 +204,31 @@ procedure ts_mtnewton is
               ( nbt,dim,maxit : in integer32;
                 s : in DoblDobl_Speelpenning_Convolutions.Link_to_System;
                 scf : in DoblDobl_Complex_VecVecs.VecVec;
-                serelp,mltelp,speedup : in out Duration;
+                serelp,mltelp,speedup,efficiency : in out Duration;
                 output : in boolean; verbose : in boolean := true ) is
 
   -- DESCRIPTION :
   --   Runs Newton's method with nbt tasks in double precision.
 
   -- ON ENTRY :
-  --   nbt      the number of tasks;
-  --   dim      number of equations and variables;
-  --   maxit    maximum number of iterations;
-  --   s        system of convolution circuits;
-  --   scf      its leading coefficients are the solution vector;
-  --   serelp   the previous elapsed wall clock time of a serial run;
-  --   mltelp   the previous elapsed wall clock time of a multitasked run;
-  --   speedup  the previous speedup of a multitasked run;
-  --   output   if true, then Newton is verbose, else silent;
-  --   verbose  if true, then timings are shown, else silent.
+  --   nbt        the number of tasks;
+  --   dim        number of equations and variables;
+  --   maxit      maximum number of iterations;
+  --   s          system of convolution circuits;
+  --   scf        its leading coefficients are the solution vector;
+  --   serelp     the previous elapsed wall clock time of a serial run;
+  --   mltelp     the previous elapsed wall clock time of a multitasked run;
+  --   speedup    the previous speedup of a multitasked run;
+  --   output     if true, then Newton is verbose, else silent;
+  --   verbose    if true, then timings are shown, else silent.
 
   -- ON RETURN :
-  --   serelp   updated elapsed wall clock time of a serial run,
-  --            if nbt = 1 and the user did not want multitasking;
-  --   mltelp   updated elapsed wall clock time of a multitasked run,
-  --            if nbt > 1;
-  --   speedup  computed speedup if serelp /= 0.0;
+  --   serelp     updated elapsed wall clock time of a serial run,
+  --              if nbt = 1 and the user did not want multitasking;
+  --   mltelp     updated elapsed wall clock time of a multitasked run,
+  --              if nbt > 1;
+  --   speedup    computed speedup if serelp /= 0.0;
+  --   efficiency computed if serelp /= 0.0;
 
     wks : DoblDobl_Complex_VecVecs.VecVec(1..nbt)
         := Multitasked_Series_Linearization.Allocate_Work_Space(nbt,dim);
@@ -278,9 +284,11 @@ procedure ts_mtnewton is
       end if;
       if serelp + 1.0 /= 1.0 then
         speedup := serelp/mltelp;
+        efficiency := speedup/duration(nbt);
+        efficiency := duration(100)*efficiency;
         if verbose then
-          put("The speedup : ");
-          duration_io.put(speedup,1,3); new_line;
+          put("The speedup : "); duration_io.put(speedup,1,3);
+          put("  efficiency : "); duration_io.put(efficiency,2,2); new_line;
         end if;
       end if;
     end if;
@@ -291,31 +299,32 @@ procedure ts_mtnewton is
               ( nbt,dim,maxit : in integer32;
                 s : in QuadDobl_Speelpenning_Convolutions.Link_to_System;
                 scf : in QuadDobl_Complex_VecVecs.VecVec;
-                serelp,mltelp,speedup : in out Duration;
+                serelp,mltelp,speedup,efficiency : in out Duration;
                 output : in boolean; verbose : in boolean := true ) is
 
   -- DESCRIPTION :
   --   Runs Newton's method with nbt tasks in double precision.
 
   -- ON ENTRY :
-  --   nbt      the number of tasks;
-  --   dim      number of equations and variables;
-  --   deg      degree of the truncated series;
-  --   maxit    maximum number of iterations;
-  --   s        system of convolution circuits;
-  --   scf      its leading coefficients are the solution vector;
-  --   serelp   the previous elapsed wall clock time of a serial run;
-  --   mltelp   the previous elapsed wall clock time of a multitasked run;
-  --   speedup  the previous speedup of a multitasked run;
-  --   output   if true, then Newton is verbose, else silent;
-  --   verbose   if true, then timings are shown, else silent;
+  --   nbt        the number of tasks;
+  --   dim        number of equations and variables;
+  --   deg        degree of the truncated series;
+  --   maxit      maximum number of iterations;
+  --   s          system of convolution circuits;
+  --   scf        its leading coefficients are the solution vector;
+  --   serelp     the previous elapsed wall clock time of a serial run;
+  --   mltelp     the previous elapsed wall clock time of a multitasked run;
+  --   speedup    the previous speedup of a multitasked run;
+  --   output     if true, then Newton is verbose, else silent;
+  --   verbose    if true, then timings are shown, else silent;
 
   -- ON RETURN :
-  --   serelp   updated elapsed wall clock time of a serial run,
-  --            if nbt = 1 and the user did not want multitasking;
-  --   mltelp   updated elapsed wall clock time of a multitasked run,
-  --            if nbt > 1;
-  --   speedup  computed speedup if serelp /= 0.0.
+  --   serelp     updated elapsed wall clock time of a serial run,
+  --              if nbt = 1 and the user did not want multitasking;
+  --   mltelp     updated elapsed wall clock time of a multitasked run,
+  --              if nbt > 1;
+  --   speedup    computed speedup if serelp /= 0.0;
+  --   efficiency computed if serelp /= 0.0.
 
     wks : QuadDobl_Complex_VecVecs.VecVec(1..nbt)
         := Multitasked_Series_Linearization.Allocate_Work_Space(nbt,dim);
@@ -371,9 +380,11 @@ procedure ts_mtnewton is
       end if;
       if serelp + 1.0 /= 1.0 then
         speedup := serelp/mltelp;
+        efficiency := speedup/duration(nbt);
+        efficiency := duration(100)*efficiency;
         if verbose then
-          put("The speedup : ");
-          duration_io.put(speedup,1,3); new_line;
+          put("The speedup : "); duration_io.put(speedup,1,3);
+          put("  efficiency : "); duration_io.put(efficiency,2,2); new_line;
         end if;
       end if;
     end if;
@@ -399,7 +410,7 @@ procedure ts_mtnewton is
     maxit,nbt : integer32 := 0;
     ans : character;
     otp : boolean;
-    seri_elapsed,mult_elapsed,speedup : Duration := 0.0;
+    seri_elapsed,mult_elapsed,speedup,efficiency : Duration := 0.0;
 
   begin
     Add_Parameter_to_Constant(s);
@@ -411,7 +422,8 @@ procedure ts_mtnewton is
       put("Output during multitasking ? (y/n) "); Ask_Yes_or_No(ans);
       otp := (ans = 'y');
       scf := Newton_Convolutions.Series_Coefficients(sol,deg);
-      Standard_Run(nbt,dim,maxit,s,scf,seri_elapsed,mult_elapsed,speedup,otp);
+      Standard_Run(nbt,dim,maxit,s,scf,seri_elapsed,mult_elapsed,
+                   speedup,efficiency,otp);
       Standard_Complex_VecVecs.Clear(scf);
     end loop;
   end Standard_Run_Loop;
@@ -435,7 +447,7 @@ procedure ts_mtnewton is
     maxit,nbt : integer32 := 0;
     ans : character;
     otp : boolean;
-    seri_elapsed,mult_elapsed,speedup : Duration := 0.0;
+    seri_elapsed,mult_elapsed,speedup,efficiency : Duration := 0.0;
 
   begin
     Add_Parameter_to_Constant(s);
@@ -447,7 +459,8 @@ procedure ts_mtnewton is
       put("Output during multitasking ? (y/n) "); Ask_Yes_or_No(ans);
       otp := (ans = 'y');
       scf := Newton_Convolutions.Series_Coefficients(sol,deg);
-      DoblDobl_Run(nbt,dim,maxit,s,scf,seri_elapsed,mult_elapsed,speedup,otp);
+      DoblDobl_Run(nbt,dim,maxit,s,scf,seri_elapsed,mult_elapsed,
+                   speedup,efficiency,otp);
       DoblDobl_Complex_VecVecs.Clear(scf);
     end loop;
   end DoblDobl_Run_Loop;
@@ -471,7 +484,7 @@ procedure ts_mtnewton is
     maxit,nbt : integer32 := 0;
     ans : character;
     otp : boolean;
-    seri_elapsed,mult_elapsed,speedup : Duration := 0.0;
+    seri_elapsed,mult_elapsed,speedup,efficiency : Duration := 0.0;
 
   begin
     Add_Parameter_to_Constant(s);
@@ -483,7 +496,8 @@ procedure ts_mtnewton is
       put("Output during multitasking ? (y/n) "); Ask_Yes_or_No(ans);
       otp := (ans = 'y');
       scf := Newton_Convolutions.Series_Coefficients(sol,deg);
-      QuadDobl_Run(nbt,dim,maxit,s,scf,seri_elapsed,mult_elapsed,speedup,otp);
+      QuadDobl_Run(nbt,dim,maxit,s,scf,seri_elapsed,mult_elapsed,
+                   speedup,efficiency,otp);
       QuadDobl_Complex_VecVecs.Clear(scf);
     end loop;
   end QuadDobl_Run_Loop;
@@ -590,7 +604,7 @@ procedure ts_mtnewton is
     maxit,nbt : integer32 := 0;
     ans : character;
     otp : boolean;
-    seri_elapsed,mult_elapsed,speedup : Duration := 0.0;
+    seri_elapsed,mult_elapsed,speedup,efficiency : Duration := 0.0;
 
   begin
     Standard_Random_Newton_Homotopy(dim,deg,nbr,pwr,s,x);
@@ -602,7 +616,8 @@ procedure ts_mtnewton is
       put("Output during multitasking ? (y/n) "); Ask_Yes_or_No(ans);
       otp := (ans = 'y');
       Standard_Complex_VecVecs.Copy(x.all,scf);
-      Standard_Run(nbt,dim,maxit,s,scf,seri_elapsed,mult_elapsed,speedup,otp);
+      Standard_Run(nbt,dim,maxit,s,scf,seri_elapsed,mult_elapsed,
+                   speedup,efficiency,otp);
       Standard_Complex_VecVecs.Clear(scf);
     end loop;
   end Standard_Random_Test;
@@ -628,7 +643,7 @@ procedure ts_mtnewton is
     maxit,nbt : integer32 := 0;
     ans : character;
     otp : boolean;
-    seri_elapsed,mult_elapsed,speedup : Duration := 0.0;
+    seri_elapsed,mult_elapsed,speedup,efficiency : Duration := 0.0;
 
   begin
     DoblDobl_Random_Newton_Homotopy(dim,deg,nbr,pwr,s,x);
@@ -640,7 +655,8 @@ procedure ts_mtnewton is
       put("Output during multitasking ? (y/n) "); Ask_Yes_or_No(ans);
       otp := (ans = 'y');
       DoblDobl_Complex_VecVecs.Copy(x.all,scf);
-      DoblDobl_Run(nbt,dim,maxit,s,scf,seri_elapsed,mult_elapsed,speedup,otp);
+      DoblDobl_Run(nbt,dim,maxit,s,scf,seri_elapsed,mult_elapsed,
+                   speedup,efficiency,otp);
       DoblDobl_Complex_VecVecs.Clear(scf);
     end loop;
   end DoblDobl_Random_Test;
@@ -666,7 +682,7 @@ procedure ts_mtnewton is
     maxit,nbt : integer32 := 0;
     ans : character;
     otp : boolean;
-    seri_elapsed,mult_elapsed,speedup : Duration := 0.0;
+    seri_elapsed,mult_elapsed,speedup,efficiency : Duration := 0.0;
 
   begin
     QuadDobl_Random_Newton_Homotopy(dim,deg,nbr,pwr,s,x);
@@ -678,13 +694,15 @@ procedure ts_mtnewton is
       put("Output during multitasking ? (y/n) "); Ask_Yes_or_No(ans);
       otp := (ans = 'y');
       QuadDobl_Complex_VecVecs.Copy(x.all,scf);
-      QuadDobl_Run(nbt,dim,maxit,s,scf,seri_elapsed,mult_elapsed,speedup,otp);
+      QuadDobl_Run(nbt,dim,maxit,s,scf,seri_elapsed,mult_elapsed,
+                   speedup,efficiency,otp);
       QuadDobl_Complex_VecVecs.Clear(scf);
     end loop;
   end QuadDobl_Random_Test;
 
   procedure Standard_Benchmark
               ( file : in file_type; nbruns,inc,maxit : in integer32;
+                nbtseq : in Standard_Integer_Vectors.Link_to_Vector;
                 s : in Standard_Speelpenning_Convolutions.Link_to_System;
                 x : in Standard_Complex_VecVecs.Link_to_VecVec;
                 verbose : in boolean := false ) is
@@ -694,40 +712,59 @@ procedure ts_mtnewton is
 
   -- ON ENTRY :
   --   file     must be opened for output;
-  --   nbruns   the number of multitasked runs;
-  --   inc      increment on the number of tasks;
+  --   nbruns   the number of multitasked runs,
+  --            if zero, then nbtseq will be uses;
+  --   inc      increment on the number of tasks, if nbruns /= 0;
   --   maxit    the maximum number of iterations;
+  --   nbtseq   sequence of number of tasks for multitasked runs;
   --   s        system in one parameter;
   --   x        some point to evaluate at;
   --   verbose  if extra output is needed.
 
     scf : Standard_Complex_VecVecs.VecVec(1..s.dim);
     nbt : integer32 := 2;
-    seri_elapsed,mult_elapsed,speedup : Duration := 0.0;
+    seri_elapsed,mult_elapsed,speedup,efficiency : Duration := 0.0;
 
   begin
     put_line(file,"double precision");
     Standard_Complex_VecVecs.Copy(x.all,scf);
-    Standard_Run
-      (1,s.dim,maxit,s,scf,seri_elapsed,mult_elapsed,speedup,false,verbose);
+    Standard_Run(1,s.dim,maxit,s,scf,seri_elapsed,mult_elapsed,
+                 speedup,efficiency,false,verbose);
     Standard_Complex_VecVecs.Clear(scf);
     put(file,"  1 : ");
-    duration_io.put(file,seri_elapsed,1,3); new_line(file);
-    for k in 1..nbruns loop
-      Standard_Complex_VecVecs.Copy(x.all,scf);
-      Standard_Run
-        (nbt,s.dim,maxit,s,scf,seri_elapsed,mult_elapsed,speedup,
-         false,verbose);
-      Standard_Complex_VecVecs.Clear(scf);
-      put(file,nbt,3);
-      put(file," : "); duration_io.put(file,mult_elapsed,1,3);
-      put(file," : "); duration_io.put(file,speedup,1,3); new_line(file);
-      nbt := nbt + inc;
-    end loop;
+    duration_io.put(file,seri_elapsed,1,3); new_line(file); flush(file);
+    if nbruns /= 0 then
+      for k in 1..nbruns loop
+        Standard_Complex_VecVecs.Copy(x.all,scf);
+        Standard_Run(nbt,s.dim,maxit,s,scf,seri_elapsed,mult_elapsed,
+                     speedup,efficiency,false,verbose);
+        Standard_Complex_VecVecs.Clear(scf);
+        put(file,nbt,3);
+        put(file," : "); duration_io.put(file,mult_elapsed,1,3);
+        put(file," : "); duration_io.put(file,speedup,1,3);
+        put(file," : "); duration_io.put(file,efficiency,2,2);
+        new_line(file); flush(file);
+        nbt := nbt + inc;
+      end loop;
+   else
+      for k in nbtseq'range loop
+        nbt := nbtseq(k);
+        Standard_Complex_VecVecs.Copy(x.all,scf);
+        Standard_Run(nbt,s.dim,maxit,s,scf,seri_elapsed,mult_elapsed,
+                     speedup,efficiency,false,verbose);
+        Standard_Complex_VecVecs.Clear(scf);
+        put(file,nbt,3);
+        put(file," : "); duration_io.put(file,mult_elapsed,1,3);
+        put(file," : "); duration_io.put(file,speedup,1,3);
+        put(file," : "); duration_io.put(file,efficiency,2,2);
+        new_line(file); flush(file);
+     end loop;
+    end if;
   end Standard_Benchmark;
 
   procedure DoblDobl_Benchmark
               ( file : in file_type; nbruns,inc,maxit : in integer32;
+                nbtseq : in Standard_Integer_Vectors.Link_to_Vector;
                 s : in DoblDobl_Speelpenning_Convolutions.Link_to_System;
                 x : in DoblDobl_Complex_VecVecs.Link_to_VecVec;
                 verbose : in boolean := false ) is
@@ -737,40 +774,59 @@ procedure ts_mtnewton is
 
   -- ON ENTRY :
   --   file     must be opened for output;
-  --   nbruns   the number of multitasked runs;
-  --   inc      increment on the number of tasks;
+  --   nbruns   the number of multitasked runs,
+  --            if zero, then nbtseq will be used;
+  --   inc      increment on the number of tasks, if nbruns /= 0;
   --   maxit    the maximum number of iterations;
+  --   nbtseq   sequence of number of tasks for multitasked runs;
   --   s        system in one parameter;
   --   x        some point to evaluate at;
   --   verbose  if extra output is needed.
 
     scf : DoblDobl_Complex_VecVecs.VecVec(1..s.dim);
     nbt : integer32 := 2;
-    seri_elapsed,mult_elapsed,speedup : Duration := 0.0;
+    seri_elapsed,mult_elapsed,speedup,efficiency : Duration := 0.0;
 
   begin
     put_line(file,"double double precision");
     DoblDobl_Complex_VecVecs.Copy(x.all,scf);
-    DoblDobl_Run
-      (1,s.dim,maxit,s,scf,seri_elapsed,mult_elapsed,speedup,false,verbose);
+    DoblDobl_Run(1,s.dim,maxit,s,scf,seri_elapsed,mult_elapsed,
+                 speedup,efficiency,false,verbose);
     DoblDobl_Complex_VecVecs.Clear(scf);
     put(file,"  1 : ");
-    duration_io.put(file,seri_elapsed,1,3); new_line(file);
-    for k in 1..nbruns loop
-      DoblDobl_Complex_VecVecs.Copy(x.all,scf);
-      DoblDobl_Run
-        (nbt,s.dim,maxit,s,scf,seri_elapsed,mult_elapsed,speedup,
-         false,verbose);
-      DoblDobl_Complex_VecVecs.Clear(scf);
-      put(file,nbt,3);
-      put(file," : "); duration_io.put(file,mult_elapsed,1,3);
-      put(file," : "); duration_io.put(file,speedup,1,3); new_line(file);
-      nbt := nbt + inc;
-    end loop;
+    duration_io.put(file,seri_elapsed,1,3); new_line(file); flush(file);
+    if nbruns /= 0 then
+      for k in 1..nbruns loop
+        DoblDobl_Complex_VecVecs.Copy(x.all,scf);
+        DoblDobl_Run(nbt,s.dim,maxit,s,scf,seri_elapsed,mult_elapsed,
+                     speedup,efficiency,false,verbose);
+        DoblDobl_Complex_VecVecs.Clear(scf);
+        put(file,nbt,3);
+        put(file," : "); duration_io.put(file,mult_elapsed,1,3);
+        put(file," : "); duration_io.put(file,speedup,1,3);
+        put(file," : "); duration_io.put(file,efficiency,2,2);
+        new_line(file); flush(file);
+        nbt := nbt + inc;
+      end loop;
+    else
+      for k in nbtseq'range loop
+        nbt := nbtseq(k);
+        DoblDobl_Complex_VecVecs.Copy(x.all,scf);
+        DoblDobl_Run(nbt,s.dim,maxit,s,scf,seri_elapsed,mult_elapsed,
+                     speedup,efficiency,false,verbose);
+        DoblDobl_Complex_VecVecs.Clear(scf);
+        put(file,nbt,3);
+        put(file," : "); duration_io.put(file,mult_elapsed,1,3);
+        put(file," : "); duration_io.put(file,speedup,1,3);
+        put(file," : "); duration_io.put(file,efficiency,2,2);
+        new_line(file); flush(file);
+      end loop;
+    end if;
   end DoblDobl_Benchmark;
 
   procedure QuadDobl_Benchmark
               ( file : in file_type; nbruns,inc,maxit : in integer32;
+                nbtseq : in Standard_Integer_Vectors.Link_to_Vector;
                 s : in QuadDobl_Speelpenning_Convolutions.Link_to_System;
                 x : in QuadDobl_Complex_VecVecs.Link_to_VecVec;
                 verbose : in boolean := false ) is
@@ -780,37 +836,88 @@ procedure ts_mtnewton is
 
   -- ON ENTRY :
   --   file     must be opened for output;
-  --   nbruns   the number of multitasked runs;
-  --   inc      increment on the number of tasks;
+  --   nbruns   the number of multitasked runs,
+  --            if zero, then nbtseq will be used;
+  --   inc      increment on the number of tasks, if nbruns /= 0;
   --   maxit    the maximum number of iterations;
+  --   nbtseq   sequence of number of tasks for multitasked runs;
   --   s        system in one parameter;
   --   x        some point to evaluate at;
   --   verbose  if extra output is needed.
 
     scf : QuadDobl_Complex_VecVecs.VecVec(1..s.dim);
     nbt : integer32 := 2;
-    seri_elapsed,mult_elapsed,speedup : Duration := 0.0;
+    seri_elapsed,mult_elapsed,speedup,efficiency : Duration := 0.0;
 
   begin
     put_line(file,"quad double precision");
     QuadDobl_Complex_VecVecs.Copy(x.all,scf);
-    QuadDobl_Run
-      (1,s.dim,maxit,s,scf,seri_elapsed,mult_elapsed,speedup,false,verbose);
+    QuadDobl_Run(1,s.dim,maxit,s,scf,seri_elapsed,mult_elapsed,
+                 speedup,efficiency,false,verbose);
     QuadDobl_Complex_VecVecs.Clear(scf);
     put(file,"  1 : ");
-    duration_io.put(file,seri_elapsed,1,3); new_line(file);
-    for k in 1..nbruns loop
-      QuadDobl_Complex_VecVecs.Copy(x.all,scf);
-      QuadDobl_Run
-        (nbt,s.dim,maxit,s,scf,seri_elapsed,mult_elapsed,speedup,
-         false,verbose);
-      QuadDobl_Complex_VecVecs.Clear(scf);
-      put(file,nbt,3);
-      put(file," : "); duration_io.put(file,mult_elapsed,1,3);
-      put(file," : "); duration_io.put(file,speedup,1,3); new_line(file);
-      nbt := nbt + inc;
-    end loop;
+    duration_io.put(file,seri_elapsed,1,3); new_line(file); flush(file);
+    if nbruns /= 0 then
+      for k in 1..nbruns loop
+        QuadDobl_Complex_VecVecs.Copy(x.all,scf);
+        QuadDobl_Run(nbt,s.dim,maxit,s,scf,seri_elapsed,mult_elapsed,
+                     speedup,efficiency,false,verbose);
+        QuadDobl_Complex_VecVecs.Clear(scf);
+        put(file,nbt,3);
+        put(file," : "); duration_io.put(file,mult_elapsed,1,3);
+        put(file," : "); duration_io.put(file,speedup,1,3);
+        put(file," : "); duration_io.put(file,efficiency,2,2);
+        new_line(file); flush(file);
+        nbt := nbt + inc;
+      end loop;
+    else
+      for k in nbtseq'range loop
+        nbt := nbtseq(k);
+        QuadDobl_Complex_VecVecs.Copy(x.all,scf);
+        QuadDobl_Run(nbt,s.dim,maxit,s,scf,seri_elapsed,mult_elapsed,
+                     speedup,efficiency,false,verbose);
+        QuadDobl_Complex_VecVecs.Clear(scf);
+        put(file,nbt,3);
+        put(file," : "); duration_io.put(file,mult_elapsed,1,3);
+        put(file," : "); duration_io.put(file,speedup,1,3);
+        put(file," : "); duration_io.put(file,efficiency,2,2);
+        new_line(file); flush(file);
+      end loop;
+    end if;
   end QuadDobl_Benchmark;
+
+  function Prompt_for_Sequence
+             ( max : in integer32 )
+             return Standard_Integer_Vectors.Link_to_Vector is
+
+  -- DESCRIPTION :
+  --   Prompts the user for a sequence of numbers
+  --   and the sequence is returned in a vector.
+  --   The length of the sequence may not exceed max.
+
+    res : Standard_Integer_Vectors.Link_to_Vector;
+    seq : Standard_Integer_Vectors.Vector(1..max);
+    cnt,nbr : integer32 := 0;
+    ans : character;
+
+  begin
+    loop
+      put_line("Reading a sequence of numbers ...");
+      for k in 1..max loop
+        put("-> give a number (0 to exit) : "); get(nbr);
+        exit when (nbr = 0);
+        cnt := cnt + 1;
+        seq(cnt) := nbr;
+      end loop;
+      put("The sequence : "); put(seq(1..cnt)); new_line;
+      put("Okay to exit ? (y/n) "); Ask_Yes_or_No(ans);
+      exit when (ans = 'y');
+      put_line("Entering the sequence again ...");
+      cnt := 0;
+    end loop;
+    res := new Standard_Integer_Vectors.Vector'(seq(1..cnt));
+    return res;
+  end Prompt_For_Sequence;
 
   procedure Benchmark ( dim,deg,nbr,pwr : in integer32 ) is
 
@@ -832,11 +939,17 @@ procedure ts_mtnewton is
     d_x : Standard_Complex_VecVecs.Link_to_VecVec;
     file : file_type;
     nbruns,inc,maxit : integer32 := 0;
+    nbtseq : Standard_Integer_Vectors.Link_to_Vector;
  
   begin
     new_line;
-    put("Give the number of multitasked runs : "); get(nbruns);
-    put("Give the increment on the tasks : "); get(inc); skip_line;
+    put("Give the number of multitasked runs (0 for sequence) : ");
+    get(nbruns);
+    if nbruns /= 0
+     then put("Give the increment on the tasks : "); get(inc);
+     else nbtseq := Prompt_for_Sequence(44);
+    end if;
+    new_line;
     put("Give the maximum number of iterations : "); get(maxit);
     skip_line;
     new_line;
@@ -850,9 +963,76 @@ procedure ts_mtnewton is
     ddx := QuadDobl_Complex_Vectors_cv.to_double_double(qdx);
     d_s := System_Convolution_Circuits.to_double(qds);
     d_x := QuadDobl_Complex_Vectors_cv.to_double(qdx);
-    Standard_Benchmark(file,nbruns,inc,maxit,d_s,d_x);
-    DoblDobl_Benchmark(file,nbruns,inc,maxit,dds,ddx);
-    QuadDobl_Benchmark(file,nbruns,inc,maxit,qds,qdx);
+    put(file,"dimension : "); put(file,dim,1);
+    put(file,"  degree : "); put(file,deg,1);
+    put(file,"  largest power : "); put(file,pwr,1); new_line(file);
+    put(file,"maximum number of iterations : ");
+    put(file,maxit,1); new_line(file);
+    Standard_Benchmark(file,nbruns,inc,maxit,nbtseq,d_s,d_x);
+    DoblDobl_Benchmark(file,nbruns,inc,maxit,nbtseq,dds,ddx);
+    QuadDobl_Benchmark(file,nbruns,inc,maxit,nbtseq,qds,qdx);
+  end Benchmark;
+
+  procedure Benchmark
+              ( p : in QuadDobl_Complex_Poly_Systems.Link_to_Poly_Sys;
+                sols : in QuadDobl_Complex_Solutions.Solution_List;
+                dim,deg : in integer32 ) is
+
+  -- DESCRIPTION :
+  --   For the given polynomial system p and some solutions in sols,
+  --   prompts the user for the parameters of the benchmark runs
+  --   in all three levels of precision.
+  
+    file : file_type;
+    nbruns,inc,maxit : integer32 := 0;
+
+    use QuadDobl_Speelpenning_Convolutions;
+
+    c : constant QuadDobl_Speelpenning_Convolutions.Circuits(p'range)
+      := Make_Convolution_Circuits(p.all,natural32(deg));
+    qds : constant QuadDobl_Speelpenning_Convolutions.Link_to_System
+        := Create(c,dim,deg);
+    dds : DoblDobl_Speelpenning_Convolutions.Link_to_System;
+    d_s : Standard_Speelpenning_Convolutions.Link_to_System;
+    scf : QuadDobl_Complex_VecVecs.VecVec(1..dim);
+    ls : constant QuadDobl_Complex_Solutions.Link_to_Solution
+       := QuadDobl_Complex_Solutions.Head_Of(sols);
+    qdx : QuadDobl_Complex_VecVecs.Link_to_VecVec;
+    ddx : DoblDobl_Complex_VecVecs.Link_to_VecVec;
+    d_x : Standard_Complex_VecVecs.Link_to_VecVec;
+    nbtseq : Standard_Integer_Vectors.Link_to_Vector;
+
+  begin
+    Add_Parameter_to_Constant(qds); -- make Newton homotopy
+    dds := System_Convolution_Circuits.to_double_double(qds);
+    d_s := System_Convolution_Circuits.to_double(qds);
+    scf := Newton_Convolutions.Series_Coefficients(ls.v,deg);
+    qdx := new QuadDobl_Complex_VecVecs.VecVec'(scf);
+    ddx := QuadDobl_Complex_Vectors_cv.to_double_double(qdx);
+    d_x := QuadDobl_Complex_Vectors_cv.to_double(qdx);
+    new_line;
+    put("Give the number of multitasked runs (0 for sequence) : ");
+    get(nbruns);
+    if nbruns /= 0
+     then put("Give the increment on the tasks : "); get(inc);
+     else nbtseq := Prompt_for_Sequence(44);
+    end if;
+    new_line;
+    put("Give the maximum number of iterations : "); get(maxit);
+    skip_line;
+    new_line;
+    put_line("Reading the name of the output file ...");
+    Read_Name_and_Create_File(file);
+    new_line;
+    put_line("See the output file for results ...");
+    new_line;
+    put(file,"dimension : "); put(file,dim,1);
+    put(file,"  degree : "); put(file,deg,1); new_line(file);
+    put(file,"maximum number of iterations : ");
+    put(file,maxit,1); new_line(file);
+    Standard_Benchmark(file,nbruns,inc,maxit,nbtseq,d_s,d_x);
+    DoblDobl_Benchmark(file,nbruns,inc,maxit,nbtseq,dds,ddx);
+    QuadDobl_Benchmark(file,nbruns,inc,maxit,nbtseq,qds,qdx);
   end Benchmark;
 
   procedure Prompt_for_Dimensions
@@ -876,6 +1056,9 @@ procedure ts_mtnewton is
 
     prc,ans : character;
     dim,deg,nbr,pwr : integer32 := 0;
+    lp : QuadDobl_Complex_Poly_Systems.Link_to_Poly_Sys;
+    sols : QuadDobl_Complex_Solutions.Solution_List;
+    ls : QuadDobl_Complex_Solutions.Link_to_Solution;
 
   begin
     new_line;
@@ -884,8 +1067,25 @@ procedure ts_mtnewton is
     put("Benchmark for all precisions ? (y/n) ");
     Ask_Yes_or_No(ans);
     if ans = 'y' then
-      Prompt_for_Dimensions(dim,deg,nbr,pwr);
-      Benchmark(dim,deg,nbr,pwr);
+      new_line;
+      put("Generate a random problem ? (y/n) "); Ask_Yes_or_No(ans);
+      if ans = 'y' then
+        Prompt_for_Dimensions(dim,deg,nbr,pwr);
+        Benchmark(dim,deg,nbr,pwr);
+      else
+        new_line;
+        put_line("Reading a polynomial system with solutions ...");
+        QuadDobl_System_and_Solutions_io.get(lp,sols);
+        nbr := integer32(QuadDobl_Complex_Solutions.Length_Of(sols));
+        ls := QuadDobl_Complex_Solutions.Head_Of(sols);
+        dim := ls.n;
+        new_line;
+        put("Read "); put(nbr,1); put(" solutions in dimension ");
+        put(dim,1); put_line(".");
+        new_line;
+        put("Give the degree of the power series : "); get(deg);
+        Benchmark(lp,sols,dim,deg);
+      end if;
     else
       new_line;
       put_line("MENU for the working precision :");

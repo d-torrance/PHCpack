@@ -1,3 +1,70 @@
+Sat 27 Jun 2020 : to {standard,dobldobl,quaddobl}_vector_splitters, added
+  procedures to part and merge complex vectors up to the degree of a series.
+
+Fri 26 Jun 2020 : fixed memory leak in standard_vector_splitters.adb,
+  the Complex_Parts() on vectors of vectors should not allocate.
+
+Tue 23 Jun 2020 : extended {standard,dobldobl,quaddobl}_vector_splitters
+  with allocate procedures that return pointers to vectors of vectors.
+
+Tue 16 Jun 2020 : extended {standard,dobldobl,quaddobl}_vector_splitters
+  with allocators from multitasked_hessian_circuits.
+
+Tue 9 Jun 2020 : in generic_vectors.adb, fixed the definition of Sum,
+  fixing the test v'first < v'last to v'first > v'last.
+
+Mon 8 Jun 2020 : to standard_vector_splitters, added Split/Merge procedures;
+  added Complex_Parts procedure to standard_vector_splitters.
+
+Sat 6 Jun 2020 : improved generic_vectors.adb for the sum of null vectors
+  or vectors with empty ranges.
+
+Tue 2 Jun 2020 : in *vector_splitters.adb improved the Split_Complex
+  procedures to skip null entries.
+
+Sun 31 May 2020 : modified quaddobl_vector_splitters to pass the auxiliary
+  vectors as pointers instead of as values.  Updated ts_perfqdvc.
+
+Fri 29 May 2020 : new package quaddobl_vector_splitters with code from
+  ts_perfqdvc and with added split/merge and update procedures.
+  Bug fixed in quaddobl_vector_splitters.adb.
+
+Thu 28 May 2020 : eliminated many procedure calls in ts_perfqdvc,
+  only the two_prod left in the update_product procedure.  Reduced
+  the number of splits from 80 to 16 in update_product of ts_perfqdvc.
+  Eliminated the 16 procedure calls to split in ts_perfqdvc.
+  Added convolution code to ts_perfqdvc.
+
+Wed 27 May 2020 : new test procedure ts_perfqdvc, to improve the performance
+  of working with quad double complex vectors.  Eliminated procedure calls
+  from the Add procedure in ts_perfqdvc.  First version of an inner product
+  on quad double complex vectors in ts_perfqdvc.
+
+Tue 26 May 2020 : defined convolutions for double double complex vectors
+  in ts_perfddvc.  New package dobldobl_vector_splitters with code taken
+  from ts_perfddvc.  Extended dobldobl_vector_splitters with procedure
+  to part and merge vectors of vectors, fixed bug in update start index.
+  Added more Split_Complex procedures to dobldobl_vector_splitters.
+
+Sun 24 May 2020 : new test procedure ts_perfddvc to develop better performing
+  double double complex vector operations.
+  Experimented with links to vectors in ts_perfddvc...
+
+Sun 17 May 2020 : added more functions to standard_vector_splitters.
+
+Wed 13 May 2020 : added function to standard_vector_splitters.
+
+Wed 6 May 2020 : added another split procedure to standard_vector_splitters.
+
+Tue 5 May 2020 : added allocators to standard_vector_splitters.
+
+Mon 4 May 2020 : revised standard_vector_splitters for compiler warnings
+  and cleaned up the package documentation.  Added two procedures to
+  standard_vector_splitters, for vectors of vectors.
+
+Sun 3 May 2020 : new package standard_vector_splitters with functions and
+  procedures to split and merge the parts of complex vectors.
+
 Mon 10 Feb 2020 : added check in the copy of generic_vecvecs.adb,
   in case some entries in the original vector of vectors are null.
   Added two more convertor functions to quaddobl_complex_vectors_cv.

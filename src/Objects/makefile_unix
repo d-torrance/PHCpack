@@ -27,7 +27,9 @@ SAGEPYTHONLIB=/home/microway/Downloads/sage-7.3/local/lib
 # GNAT Community 2018 :
 # ADALIB=/home/microway/opt/GNAT/2018/lib/gcc/x86_64-pc-linux-gnu/7.3.1/adalib
 # GNAT Community 2019 :
-ADALIB=/home/jan/opt/GNAT/2019/lib/gcc/x86_64-pc-linux-gnu/8.3.1/adalib
+# ADALIB=/home/jan/opt/GNAT/2019/lib/gcc/x86_64-pc-linux-gnu/8.3.1/adalib
+# GNAT Community 2020 :
+ADALIB=/home/microway/opt/GNAT/2020/lib/gcc/x86_64-pc-linux-gnu/9.3.1/adalib
 
 # The location of the g++ compiler
 
@@ -311,6 +313,14 @@ ts_qdvec:
 ts_strvec:
 	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_strvec.adb -o $(BIN)/ts_strvec
 
+ts_perfddvc:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_perfddvc.adb \
+             -o $(BIN)/ts_perfddvc
+
+ts_perfqdvc:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_perfqdvc.adb \
+             -o $(BIN)/ts_perfqdvc
+
 # Test programs for Math_Lib/Matrices :
 
 ts_natmat:
@@ -387,6 +397,9 @@ ts_backsubs:
 
 ts_perflu:
 	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_perflu.adb -o $(BIN)/ts_perflu
+
+ts_perfdlu:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_perfdlu.adb -o $(BIN)/ts_perfdlu
 
 ts_vvlu:
 	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_vvlu.adb -o $(BIN)/ts_vvlu
@@ -531,6 +544,21 @@ ts_jacocnv:
 ts_shiftcnv:
 	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_shiftcnv.adb \
               -o $(BIN)/ts_shiftcnv
+
+ts_perfconv:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_perfconv.adb \
+              -o $(BIN)/ts_perfconv
+
+ts_perfcirc:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_perfcirc.adb \
+
+ts_perfade:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_perfade.adb \
+              -o $(BIN)/ts_perfade
+
+ts_perfhess:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_perfhess.adb \
+              -o $(BIN)/ts_perfhess
 
 # Test programs for Math_Lib/Supports :
 
@@ -825,6 +853,10 @@ ts_qdnewt:
 ts_vmpnewt:
 	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_vmpnewt.adb \
               -o $(BIN)/ts_vmpnewt
+
+ts_newcirc:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_newcirc.adb \
+              -o $(BIN)/ts_newcirc
 
 # Test programs for the Deformations/Curves library :
 
@@ -2937,6 +2969,10 @@ ts_mthessian:
 	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_mthessian.adb \
               -o $(BIN)/ts_mthessian
 
+ts_mthesscrc:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_mthesscrc.adb \
+              -o $(BIN)/ts_mthesscrc
+
 ts_mtratapp:
 	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_mtratapp.adb \
               -o $(BIN)/ts_mtratapp
@@ -3057,6 +3093,26 @@ lib_solcon_cpp:
 	gnatbind -n use_c2phc4c
 	gnatlink -C use_c2phc4c solcon.o lib_solcon.o \
                  -o $(BIN)/lib_solcon --LINK=$(gpp)
+
+lib_solrep:
+	gnatmake -c $(INCLULIBS) $(GNATFLAGS) use_c2phc4c.adb
+	gcc -c $(PHCLib)/syscon.c
+	gcc -c $(PHCLib)/solcon.c
+	gcc -c $(PHCLib)/phcpack.c
+	gcc -c $(PHCLib)/lib_solrep.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c syscon.o solcon.o phcpack.o lib_solrep.o \
+                 -o $(BIN)/lib_solrep
+
+lib_solrep_cpp:
+	gnatmake -c $(INCLULIBS) $(GNATFLAGS) use_c2phc4c.adb
+	$(gpp) -Dcompilewgpp=1  -c $(PHCLib)/syscon.c
+	$(gpp) -Dcompilewgpp=1  -c $(PHCLib)/solcon.c
+	$(gpp) -Dcompilewgpp=1  -c $(PHCLib)/phcpack.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/lib_solrep.c
+	gnatbind -n use_c2phc4c
+	gnatlink -C use_c2phc4c syscon.o solcon.o phcpack.o lib_solrep.o \
+                 -o $(BIN)/lib_solrep --LINK=$(gpp)
 
 lib_read:
 	gnatmake -c $(INCLULIBS) $(GNATFLAGS) use_c2phc4c.adb

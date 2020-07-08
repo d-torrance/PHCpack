@@ -5,11 +5,9 @@ with Standard_Integer_Numbers_io;       use Standard_Integer_Numbers_io;
 with Standard_Complex_Poly_Systems_io;  use Standard_Complex_Poly_Systems_io;
 with Standard_Natural_Numbers;          use Standard_Natural_Numbers;
 with Standard_Floating_Numbers;         use Standard_Floating_Numbers;
-with Standard_Random_Numbers;
 with Multprec_Floating_Numbers;
 with Standard_Integer_Vectors;
 with Standard_Floating_Vectors;
-with Arrays_of_Floating_Vector_Lists;
 with Symbol_Table,Symbol_Table_io;
 with Standard_Complex_Poly_Systems;
 with Standard_Complex_Laur_Systems;
@@ -31,9 +29,6 @@ with Multprec_Complex_Jaco_Matrices;
 with Multprec_Complex_Laur_Systems;
 with Multprec_Complex_Laur_SysFun;
 with Multprec_Complex_Laur_JacoMats;
-with Standard_Laur_Poly_Convertors;
-with DoblDobl_Laur_Poly_Convertors;
-with QuadDobl_Laur_Poly_Convertors;
 with Parse_Dimensions;
 with Standard_Complex_Solutions;
 with DoblDobl_Complex_Solutions;
@@ -52,12 +47,8 @@ with Standard_Deflation_Methods;
 with DoblDobl_Deflation_Methods;
 with QuadDobl_Deflation_Methods;
 with Verification_of_Solutions;
-with Floating_Mixed_Subdivisions;
-with Black_Mixed_Volume_Computations;
-with Black_Box_Solvers;
 with Witness_Sets_io;
 with Square_and_Embed_Systems;
-with Greeting_Banners;
 with Assignments_in_Ada_and_C;          use Assignments_in_Ada_and_C;
 -- with Assignments_of_Solutions;          use Assignments_of_Solutions;
 with Standard_PolySys_Container;
@@ -72,7 +63,6 @@ with Standard_Solutions_Container;
 with DoblDobl_Solutions_Container;
 with QuadDobl_Solutions_Container;
 with Multprec_Solutions_Container;
-with Cells_Container;
 with PHCpack_Operations;
 with PHCpack_Operations_io;
 with C_to_PHCpack;
@@ -94,64 +84,13 @@ with use_series;
 with use_padcon;
 with use_multip;  -- multiplicity structure
 with use_witsols;
+with Job_Containers;
+with Job_Handlers;
 
 function use_c2phc4c ( job : integer32;
                        a : C_intarrs.Pointer;
-		       b : C_intarrs.Pointer;
+                       b : C_intarrs.Pointer;
                        c : C_dblarrs.Pointer ) return integer32 is
-
-  function Version_String return integer32 is
-
-  -- DESCRIPTION :
-  --   Returns the PHCpack version string in b,
-  --   with in a the number of characters in the string.
-
-    s : constant string := Greeting_Banners.Version;
-    n : constant integer32 := integer32(s'last);
-    sv : constant Standard_Integer_Vectors.Vector
-       := String_to_Integer_Vector(s);
-
-  begin
-    Assign(n,a);
-    Assign(sv,b);
-    return 0;
-  exception
-    when others => return 999;
-  end Version_String;
-
-  function Get_Seed return integer32 is -- job 997 to get the seed
-
-  -- DESCRIPTION :
-  --   Gets the seed used in the random number generators
-  --   and returns its value in the parameter a on return.
-  --   Having the seed could be useful for reproducible runs.
-
-    seed : constant integer32 := Standard_Random_Numbers.Get_Seed;
-
-  begin
-    Assign(seed,a);
-    return 0;
-  exception
-    when others => return 997;
-  end Get_Seed;
-
-  function Set_Seed return integer32 is
-
-  -- DESCRIPTION :
-  --   Takes the number stored in a
-  --   and uses its value to initialize the seed
-  --   for the random number generator.
- 
-    v_a : constant C_Integer_Array
-        := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
-    fixed_seed : constant natural32 := natural32(v_a(v_a'first));
-
-  begin
-    Standard_Random_Numbers.Set_Seed(fixed_seed);
-    return 0;
-  exception
-    when others => return 998;
-  end Set_Seed;
 
   procedure Write_Menu is
   begin
@@ -486,613 +425,6 @@ function use_c2phc4c ( job : integer32;
     put_line("510. deallocate and reset double double path tracker;");
     put_line("511. deallocate and reset quad double path tracker.");
   end Write_Menu;
-
-  function Job1 return integer32 is -- copy target system to container
-
-    use Standard_Complex_Poly_Systems;
-    lp : Link_to_Poly_Sys;
-
-  begin
-    PHCpack_Operations.Retrieve_Target_System(lp);
-    if lp = null then
-      return 1;
-    else
-      Standard_PolySys_Container.Initialize(lp.all);
-      return 0;
-    end if;
-  exception
-    when others =>
-      put_line("Exception 1 at copy of target system to container.");
-      return 1;
-  end Job1;
-
-  function Job251 return integer32 is -- copy target system to container
-
-    use DoblDobl_Complex_Poly_Systems;
-    lp : Link_to_Poly_Sys;
-
-  begin
-    PHCpack_Operations.Retrieve_Target_System(lp);
-    if lp = null then
-      return 251;
-    else
-      DoblDobl_PolySys_Container.Initialize(lp.all);
-      return 0;
-    end if;
-  exception
-    when others =>
-      put_line("Exception 251 at copy of target system to container.");
-      return 251;
-  end Job251;
-
-  function Job261 return integer32 is -- copy target system to container
-
-    use QuadDobl_Complex_Poly_Systems;
-    lp : Link_to_Poly_Sys;
-
-  begin
-    PHCpack_Operations.Retrieve_Target_System(lp);
-    if lp = null then
-      return 261;
-    else
-      QuadDobl_PolySys_Container.Initialize(lp.all);
-      return 0;
-    end if;
-  exception
-    when others =>
-      put_line("Exception 261 at copy of target system to container.");
-      return 261;
-  end Job261;
-
-  function Job281 return integer32 is -- copy target system to container
-
-    use Multprec_Complex_Poly_Systems;
-    lp : Link_to_Poly_Sys;
-
-  begin
-    PHCpack_Operations.Retrieve_Target_System(lp);
-    if lp = null then
-      return 281;
-    else
-      Multprec_PolySys_Container.Initialize(lp.all);
-      return 0;
-    end if;
-  exception
-    when others =>
-      put_line("Exception 281 at copy of target system to container.");
-      return 281;
-  end Job281;
-
-  function Job2 return integer32 is -- copy target system from container
-
-    use Standard_Complex_Poly_Systems;
-    lp : constant Link_to_Poly_Sys := Standard_PolySys_Container.Retrieve;
-
-  begin
-    if lp = null then
-      return 2;
-    else
-      PHCpack_Operations.Store_Target_System(lp.all);
-      return 0;
-    end if;
-  exception
-    when others =>
-      put_line("Exception 2 at copy of target system from container.");
-      return 2;
-  end Job2;
-
-  function Job252 return integer32 is -- copy target system from container
-
-    use DoblDobl_Complex_Poly_Systems;
-    lp : constant Link_to_Poly_Sys := DoblDobl_PolySys_Container.Retrieve;
-
-  begin
-    if lp = null then
-      return 252;
-    else
-      PHCpack_Operations.Store_Target_System(lp.all);
-      return 0;
-    end if;
-  exception
-    when others =>
-      put_line("Exception 252 at copy of target system from container.");
-      return 252;
-  end Job252;
-
-  function Job262 return integer32 is -- copy target system from container
-
-    use QuadDobl_Complex_Poly_Systems;
-    lp : constant Link_to_Poly_Sys := QuadDobl_PolySys_Container.Retrieve;
-
-  begin
-    if lp = null then
-      return 262;
-    else
-      PHCpack_Operations.Store_Target_System(lp.all);
-      return 0;
-    end if;
-  exception
-    when others =>
-      put_line("Exception 262 at copy of target system from container.");
-      return 262;
-  end Job262;
-
-  function Job282 return integer32 is -- copy target system from container
-
-    use Multprec_Complex_Poly_Systems;
-    lp : constant Link_to_Poly_Sys := Multprec_PolySys_Container.Retrieve;
-
-  begin
-    if lp = null then
-      return 282;
-    else
-      PHCpack_Operations.Store_Target_System(lp.all);
-      return 0;
-    end if;
-  exception
-    when others =>
-      put_line("Exception 282 at copy of target system from container.");
-      return 282;
-  end Job282;
-
-  function Job3 return integer32 is -- copy start system to container
-
-    use Standard_Complex_Poly_Systems;
-    lp : Link_to_Poly_Sys;
-
-  begin
-    PHCpack_Operations.Retrieve_Start_System(lp);
-    if lp = null then
-      return 3;
-    else
-      Standard_PolySys_Container.Initialize(lp.all);
-      return 0;
-    end if;
-  exception
-    when others =>
-      put_line("Exception 3 at copy of start system to container.");
-      return 3;
-  end Job3;
-
-  function Job253 return integer32 is -- copy start system to container
-
-    use DoblDobl_Complex_Poly_Systems;
-    lp : Link_to_Poly_Sys;
-
-  begin
-    PHCpack_Operations.Retrieve_Start_System(lp);
-    if lp = null then
-      return 253;
-    else
-      DoblDobl_PolySys_Container.Initialize(lp.all);
-      return 0;
-    end if;
-  exception
-    when others =>
-      put_line("Exception 253 at copy of start system to container.");
-      return 253;
-  end Job253;
-
-  function Job263 return integer32 is -- copy start system to container
-
-    use QuadDobl_Complex_Poly_Systems;
-    lp : Link_to_Poly_Sys;
-
-  begin
-    PHCpack_Operations.Retrieve_Start_System(lp);
-    if lp = null then
-      return 263;
-    else
-      QuadDobl_PolySys_Container.Initialize(lp.all);
-      return 0;
-    end if;
-  exception
-    when others =>
-      put_line("Exception 263 at copy of start system to container.");
-      return 263;
-  end Job263;
-
-  function Job283 return integer32 is -- copy start system to container
-
-    use Multprec_Complex_Poly_Systems;
-    lp : Link_to_Poly_Sys;
-
-  begin
-    PHCpack_Operations.Retrieve_Start_System(lp);
-    if lp = null then
-      return 283;
-    else
-      Multprec_PolySys_Container.Initialize(lp.all);
-      return 0;
-    end if;
-  exception
-    when others =>
-      put_line("Exception 283 at copy of start system to container.");
-      return 283;
-  end Job283;
-
-  function Job4 return integer32 is -- copy start system from container
-
-    use Standard_Complex_Poly_Systems;
-    lp : constant Link_to_Poly_Sys := Standard_PolySys_Container.Retrieve;
-
-  begin
-    if lp = null then
-      return 4;
-    else
-      PHCpack_Operations.Store_Start_System(lp.all);
-      return 0;
-    end if;
-  exception
-    when others =>
-      put_line("Exception 4 at copy of start system from container.");
-      return 4;
-  end Job4;
-
-  function Job254 return integer32 is -- copy start system from container
-
-    use DoblDobl_Complex_Poly_Systems;
-    lp : constant Link_to_Poly_Sys := DoblDobl_PolySys_Container.Retrieve;
-
-  begin
-    if lp = null then
-      return 254;
-    else
-      PHCpack_Operations.Store_Start_System(lp.all);
-      return 0;
-    end if;
-  exception
-    when others =>
-      put_line("Exception 254 at copy of start system from container.");
-      return 254;
-  end Job254;
-
-  function Job264 return integer32 is -- copy start system from container
-
-    use QuadDobl_Complex_Poly_Systems;
-    lp : constant Link_to_Poly_Sys := QuadDobl_PolySys_Container.Retrieve;
-
-  begin
-    if lp = null then
-      return 264;
-    else
-      PHCpack_Operations.Store_Start_System(lp.all);
-      return 0;
-    end if;
-  exception
-    when others =>
-      put_line("Exception 264 at copy of start system from container.");
-      return 264;
-  end Job264;
-
-  function Job284 return integer32 is -- copy start system from container
-
-    use Multprec_Complex_Poly_Systems;
-    lp : constant Link_to_Poly_Sys := Multprec_PolySys_Container.Retrieve;
-
-  begin
-    if lp = null then
-      return 284;
-    else
-      PHCpack_Operations.Store_Start_System(lp.all);
-      return 0;
-    end if;
-  exception
-    when others =>
-      put_line("Exception 284 at copy of start system from container.");
-      return 284;
-  end Job284;
-
-  function Job5 return integer32 is -- copy target solutions to container
-
-    use Standard_Complex_Solutions;
-    sols : Solution_List;
-
-  begin
-    PHCpack_Operations.Retrieve_Target_Solutions(sols);
-    if Is_Null(sols) then 
-      return 5;
-    else
-      Standard_Solutions_Container.Initialize(sols);
-      return 0;
-    end if;
-  exception
-    when others =>
-      put_line("Exception 5 at copy of target solutions to container.");
-      return 5;
-  end Job5;
-
-  function Job255 return integer32 is -- copy target solutions to container
-
-    use DoblDobl_Complex_Solutions;
-    sols : Solution_List;
-
-  begin
-    PHCpack_Operations.Retrieve_Target_Solutions(sols);
-    if Is_Null(sols) then 
-      return 255;
-    else
-      DoblDobl_Solutions_Container.Initialize(sols);
-      return 0;
-    end if;
-  exception
-    when others =>
-      put_line
-        ("Exception 255 at copy of target solutions system to container.");
-      return 255;
-  end Job255;
-
-  function Job265 return integer32 is -- copy target solutions to container
-
-    use QuadDobl_Complex_Solutions;
-    sols : Solution_List;
-
-  begin
-    PHCpack_Operations.Retrieve_Target_Solutions(sols);
-    if Is_Null(sols) then 
-      return 265;
-    else
-      QuadDobl_Solutions_Container.Initialize(sols);
-      return 0;
-    end if;
-  exception
-    when others =>
-      put_line
-        ("Exception 265 at copy of target solutions system to container.");
-      return 265;
-  end Job265;
-
-  function Job285 return integer32 is -- copy target solutions to container
-
-    use Multprec_Complex_Solutions;
-    sols : Solution_List;
-
-  begin
-    PHCpack_Operations.Retrieve_Target_Solutions(sols);
-    if Is_Null(sols) then 
-      return 285;
-    else
-      Multprec_Solutions_Container.Initialize(sols);
-      return 0;
-    end if;
-  exception
-    when others =>
-      put_line
-        ("Exception 285 at copy of target solutions system to container.");
-      return 285;
-  end Job285;
-
-  function Job6 return integer32 is -- copy container to target solutions
-
-    use Standard_Complex_Solutions;  
-    sols : constant Solution_List := Standard_Solutions_Container.Retrieve;
-
-  begin
-    if Is_Null(sols) then
-      return 6;
-    else
-      PHCpack_Operations.Store_Target_Solutions(sols);
-      return 0;
-    end if;
-  exception
-    when others =>
-      put_line
-        ("Exception 6 at copy of target solutions system from container.");
-      return 6;
-  end Job6;
-
-  function Job256 return integer32 is -- copy container to target solutions
-
-    use DoblDobl_Complex_Solutions;  
-    sols : constant Solution_List := DoblDobl_Solutions_Container.Retrieve;
-
-  begin
-    if Is_Null(sols) then
-      return 256;
-    else
-      PHCpack_Operations.Store_Target_Solutions(sols);
-      return 0;
-    end if;
-  exception
-    when others =>
-      put_line
-        ("Exception 256 at copy of target solutions system from container.");
-      return 256;
-  end Job256;
-
-  function Job266 return integer32 is -- copy container to target solutions
-
-    use QuadDobl_Complex_Solutions;  
-    sols : constant Solution_List := QuadDobl_Solutions_Container.Retrieve;
-
-  begin
-    if Is_Null(sols) then
-      return 266;
-    else
-      PHCpack_Operations.Store_Target_Solutions(sols);
-      return 0;
-    end if;
-  exception
-    when others =>
-      put_line
-        ("Exception 266 at copy of target solutions system from container.");
-      return 266;
-  end Job266;
-
-  function Job286 return integer32 is -- copy container to target solutions
-
-    use Multprec_Complex_Solutions;  
-    sols : constant Solution_List := Multprec_Solutions_Container.Retrieve;
-
-  begin
-    if Is_Null(sols) then
-      return 286;
-    else
-      PHCpack_Operations.Store_Target_Solutions(sols);
-      return 0;
-    end if;
-  exception
-    when others =>
-      put_line
-        ("Exception 286 at copy of target solutions system from container.");
-      return 286;
-  end Job286;
-
-  function Job7 return integer32 is -- copy start solutions to container
-
-    use Standard_Complex_Solutions;
-    sols : Solution_List;
-
-  begin
-    PHCpack_Operations.Retrieve_Start_Solutions(sols);
-    if Is_Null(sols) then
-      return 7;
-    else
-      Standard_Solutions_Container.Initialize(sols);
-      return 0;
-    end if;
-  exception
-    when others =>
-      put_line
-        ("Exception 7 at copy of start solutions system to container.");
-      return 7;
-  end Job7;
-
-  function Job257 return integer32 is -- copy start solutions to container
-
-    use DoblDobl_Complex_Solutions;
-    sols : Solution_List;
-
-  begin
-    PHCpack_Operations.Retrieve_Start_Solutions(sols);
-    if Is_Null(sols) then
-      return 257;
-    else
-      DoblDobl_Solutions_Container.Initialize(sols);
-      return 0;
-    end if;
-  exception
-    when others =>
-      put_line
-        ("Exception 257 at copy of start solutions system to container.");
-      return 257;
-  end Job257;
-
-  function Job267 return integer32 is -- copy start solutions to container
-
-    use QuadDobl_Complex_Solutions;
-    sols : Solution_List;
-
-  begin
-    PHCpack_Operations.Retrieve_Start_Solutions(sols);
-    if Is_Null(sols) then
-      return 267;
-    else
-      QuadDobl_Solutions_Container.Initialize(sols);
-      return 0;
-    end if;
-  exception
-    when others =>
-      put_line
-        ("Exception 267 at copy of start solutions system to container.");
-      return 267;
-  end Job267;
-
-  function Job287 return integer32 is -- copy start solutions to container
-
-    use Multprec_Complex_Solutions;
-    sols : Solution_List;
-
-  begin
-    PHCpack_Operations.Retrieve_Start_Solutions(sols);
-    if Is_Null(sols) then
-      return 287;
-    else
-      Multprec_Solutions_Container.Initialize(sols);
-      return 0;
-    end if;
-  exception
-    when others =>
-      put_line
-        ("Exception 287 at copy of start solutions system to container.");
-      return 287;
-  end Job287;
-
-  function Job8 return integer32 is -- copy container to start solutions
-
-    use Standard_Complex_Solutions;
-    sols : constant Solution_List := Standard_Solutions_Container.Retrieve;
-
-  begin
-    if Is_Null(sols) then
-      return 8;
-    else
-      PHCpack_Operations.Store_Start_Solutions(sols);
-      return 0;
-    end if;
-  exception
-    when others =>
-      put_line
-        ("Exception 8 at copy of start solutions system from container.");
-      return 8;
-  end Job8;
-
-  function Job258 return integer32 is -- copy container to start solutions
-
-    use DoblDobl_Complex_Solutions;
-    sols : constant Solution_List := DoblDobl_Solutions_Container.Retrieve;
-
-  begin
-    if Is_Null(sols) then
-      return 258;
-    else
-      PHCpack_Operations.Store_Start_Solutions(sols);
-      return 0;
-    end if;
-  exception
-    when others =>
-      put_line
-        ("Exception 258 at copy of start solutions system from container.");
-      return 258;
-  end Job258;
-
-  function Job268 return integer32 is -- copy container to start solutions
-
-    use QuadDobl_Complex_Solutions;
-    sols : constant Solution_List := QuadDobl_Solutions_Container.Retrieve;
-
-  begin
-    if Is_Null(sols) then
-      return 268;
-    else
-      PHCpack_Operations.Store_Start_Solutions(sols);
-      return 0;
-    end if;
-  exception
-    when others =>
-      put_line
-        ("Exception 268 at copy of start solutions system from container.");
-      return 268;
-  end Job268;
-
-  function Job288 return integer32 is -- copy container to start solutions
-
-    use Multprec_Complex_Solutions;
-    sols : constant Solution_List := Multprec_Solutions_Container.Retrieve;
-
-  begin
-    if Is_Null(sols) then
-      return 288;
-    else
-      PHCpack_Operations.Store_Start_Solutions(sols);
-      return 0;
-    end if;
-  exception
-    when others =>
-      put_line
-        ("Exception 288 at copy of start solutions system from container.");
-      return 288;
-  end Job288;
 
   function Job9 return integer32 is -- verify the solutions in the container
 
@@ -1838,506 +1170,6 @@ function use_c2phc4c ( job : integer32;
     return 0;
   end Job194;
 
-  function Job75 return integer32 is -- solve Laurent system in container
-
-    use Standard_Complex_Poly_Systems,Standard_Complex_Solutions;
-    use Standard_Complex_Laur_Systems;
-    use Interfaces.C;
-
-    v_b : constant C_Integer_Array(0..1)
-        := C_Intarrs.Value(b,Interfaces.C.ptrdiff_t(2));
-    silval : constant natural32 := natural32(v_b(v_b'first));
-    silent : constant boolean := (silval = 1);
-    ntasks : constant natural32 := natural32(v_b(v_b'first+1));
-    lp : constant Link_to_Laur_Sys := Standard_LaurSys_Container.Retrieve;
-    nv : constant natural32 := Size_of_Support(lp.all);
-    nq : constant natural32 := natural32(lp'last);
-    rc,nr : natural32;
-    rcnr : Standard_Integer_Vectors.Vector(1..2);
-    lsroco : Link_to_String;
-    sols : Solution_List;
-
-  begin
-   -- put("nv = "); put(integer32(nv),1);
-   -- put("  nq = "); put(integer32(nq),1); new_line;
-    if nv < nq then
-      put_line("The system is overdetermined, add slack variables.");
-      return 75;
-    elsif nv > nq then
-      put_line("The system is underdetermined, add linear equations.");
-      return 75;
-    end if;
-    if Standard_Laur_Poly_Convertors.Is_Genuine_Laurent(lp.all) then
-     -- Black_Box_Solvers.Solve(ntasks,lp.all,silent,rc,sols);
-      if silent then
-        if ntasks = 0 -- patch for multitasking and deflation
-         then Black_Box_Solvers.Solve(lp.all,silent,rc,sols);
-         else Black_Box_Solvers.Solve(ntasks,lp.all,silent,rc,sols);
-        end if;
-      else
-        if ntasks = 0 -- patch for multitasking and deflation
-         then Black_Box_Solvers.Solve(lp.all,rc,lsroco,sols);
-         else Black_Box_Solvers.Solve(ntasks,lp.all,rc,lsroco,sols);
-        end if;
-        if lsroco = null then
-          nr := 0;
-        else
-          nr := natural32(lsroco'last);
-          declare
-            sv : constant Standard_Integer_Vectors.Vector
-               := String_to_Integer_Vector(lsroco.all);
-          begin
-            Assign(sv,b);
-          end;
-          Clear(lsroco);
-        end if;
-      end if;
-    else
-      declare
-        use Standard_Laur_Poly_Convertors;
-        p : Poly_Sys(lp'range) := Positive_Laurent_Polynomial_System(lp.all);
-      begin
-       -- Black_Box_Solvers.Solve(ntasks,p,silent,rc,sols);
-        if silent then
-          if ntasks = 0 -- patch for deflation with multitasking
-           then Black_Box_Solvers.Solve(p,silent,true,rc,sols);
-           else Black_Box_Solvers.Solve(ntasks,p,silent,true,rc,sols);
-          end if;
-        else
-          if ntasks = 0 -- patch for deflation with multitasking
-           then Black_Box_Solvers.Solve(p,true,rc,lsroco,sols);
-           else Black_Box_Solvers.Solve(ntasks,p,true,rc,lsroco,sols);
-          end if;
-          if lsroco = null then
-            nr := 0;
-          else
-            nr := natural32(lsroco'last);
-            declare
-              sv : constant Standard_Integer_Vectors.Vector
-                 := String_to_Integer_Vector(lsroco.all);
-            begin
-              Assign(sv,b);
-            end;
-            Clear(lsroco);
-          end if;
-        end if;
-        Standard_Complex_Poly_Systems.Clear(p);
-      end;
-    end if;
-   -- Assign(integer32(rc),a);
-    rcnr(1) := integer32(rc);
-    rcnr(2) := integer32(nr);
-    Assign(rcnr,a);
-    Standard_Solutions_Container.Initialize(sols);
-    return 0;
-  end Job75;
-
-  function Job77 return integer32 is -- calls the blackbox solver
-
-    use Standard_Complex_Poly_Systems,Standard_Complex_Solutions;
-    use Interfaces.C;
-
-   -- n : constant natural := Standard_PolySys_Container.Dimension;
-    v_b : constant C_Integer_Array(0..1)
-        := C_Intarrs.Value(b,Interfaces.C.ptrdiff_t(2));
-    silval : constant natural32 := natural32(v_b(v_b'first));
-    silent : constant boolean := (silval = 1);
-    ntasks : constant natural32 := natural32(v_b(v_b'first+1));
-    lp : constant Link_to_Poly_Sys := Standard_PolySys_Container.Retrieve;
-    nv : constant natural32 := Size_of_Support(lp.all);
-    nq : constant natural32 := natural32(lp'last);
-    rc,nr : natural32;
-    rcnr : Standard_Integer_Vectors.Vector(1..2);
-    sols : Solution_List;
-    lsroco : Link_to_String;
-
-  begin
-   -- put("Dimension of the system in the container : "); put(n,1); new_line;
-    if nv < nq then
-      put_line("The system is overdetermined, add slack variables.");
-      return 77;
-    elsif nv > nq then
-      put_line("The system is underdetermined, add linear equations.");
-      return 77;
-    end if;
-   -- Black_Box_Solvers.Solve(ntasks,lp.all,silent,rc,sols);
-    if silent then
-      if ntasks = 0
-       then Black_Box_Solvers.Solve(lp.all,silent,true,rc,sols);
-       else Black_Box_Solvers.Solve(ntasks,lp.all,silent,true,rc,sols);
-      end if;
-    else
-      if ntasks = 0
-       then Black_Box_Solvers.Solve(lp.all,true,rc,lsroco,sols);
-       else Black_Box_Solvers.Solve(ntasks,lp.all,true,rc,lsroco,sols);
-      end if;
-      if lsroco = null then
-        nr := 0;
-      else
-        nr := natural32(lsroco'last);
-        declare
-          sv : constant Standard_Integer_Vectors.Vector
-             := String_to_Integer_Vector(lsroco.all);
-        begin
-          Assign(sv,b);
-        end;
-        Clear(lsroco);
-      end if;
-    end if;
-   -- Assign(integer32(rc),a);
-   -- put("nr = "); put(integer32(nr),1); new_line;
-    rcnr(1) := integer32(rc);
-    rcnr(2) := integer32(nr);
-    Assign(rcnr,a);
-    Standard_Solutions_Container.Initialize(sols);
-    return 0;
-  end Job77;
-
-  function Job700 return integer32 is -- dobldobl polynomial blackbox solver
-
-    use DoblDobl_Complex_Poly_Systems,DoblDobl_Complex_Solutions;
-    use Interfaces.C;
-
-    v_b : constant C_Integer_Array(0..1)
-        := C_Intarrs.Value(b,Interfaces.C.ptrdiff_t(2));
-    silval : constant natural32 := natural32(v_b(v_b'first));
-    silent : constant boolean := (silval = 1);
-    ntasks : constant natural32 := natural32(v_b(v_b'first+1));
-    lp : constant Link_to_Poly_Sys := DoblDobl_PolySys_Container.Retrieve;
-    nv : constant natural32 := Size_of_Support(lp.all);
-    nq : constant natural32 := natural32(lp'last);
-    rc,nr : natural32;
-    rcnr : Standard_Integer_Vectors.Vector(1..2);
-    lsroco : Link_to_String;
-    sols : Solution_List;
-
-  begin
-   -- put("Dimension of the system in the container : "); put(n,1); new_line;
-    if nv < nq then
-      put_line("The system is overdetermined, add slack variables.");
-      return 700;
-    elsif nv > nq then
-      put_line("The system is underdetermined, add linear equations.");
-      return 700;
-    end if;
-    if silent then
-      if ntasks = 0 -- patch for multitasking and deflation
-       then Black_Box_Solvers.Solve(lp.all,silent,rc,sols);
-       else Black_Box_Solvers.Solve(ntasks,lp.all,silent,rc,sols);
-      end if;
-    else
-      if ntasks = 0 -- patch for multitasking and deflation
-       then Black_Box_Solvers.Solve(lp.all,rc,lsroco,sols);
-       else Black_Box_Solvers.Solve(ntasks,lp.all,rc,lsroco,sols);
-      end if;
-      if lsroco = null then
-        nr := 0;
-      else
-        nr := natural32(lsroco'last); 
-        declare
-          sv : constant Standard_Integer_Vectors.Vector
-             := String_to_Integer_Vector(lsroco.all);
-        begin
-          Assign(sv,b);
-        end;
-        Clear(lsroco);
-      end if;
-    end if;
-    rcnr(1) := integer32(rc);
-    rcnr(2) := integer32(nr);
-    Assign(rcnr,a);
-    DoblDobl_Solutions_Container.Initialize(sols);
-    return 0;
-  end Job700;
-
-  function Job701 return integer32 is -- dobldobl Laurent blackbox solver
-
-    use DoblDobl_Complex_Poly_Systems,DoblDobl_Complex_Solutions;
-    use DoblDobl_Complex_Laur_Systems;
-    use Interfaces.C;
-
-    v_b : constant C_Integer_Array(0..1)
-        := C_Intarrs.Value(b,Interfaces.C.ptrdiff_t(2));
-    silval : constant natural32 := natural32(v_b(v_b'first));
-    silent : constant boolean := (silval = 1);
-    ntasks : constant natural32 := natural32(v_b(v_b'first+1));
-    lp : constant Link_to_Laur_Sys := DoblDobl_LaurSys_Container.Retrieve;
-    nv : constant natural32 := Size_of_Support(lp.all);
-    nq : constant natural32 := natural32(lp'last);
-    rc,nr : natural32;
-    rcnr : Standard_Integer_Vectors.Vector(1..2);
-    lsroco : Link_to_String;
-    sols : Solution_List;
-
-  begin
-   -- put("nv = "); put(integer32(nv),1);
-   -- put("  nq = "); put(integer32(nq),1); new_line;
-    if nv < nq then
-      put_line("The system is overdetermined, add slack variables.");
-      return 701;
-    elsif nv > nq then
-      put_line("The system is underdetermined, add linear equations.");
-      return 701;
-    end if;
-    if DoblDobl_Laur_Poly_Convertors.Is_Genuine_Laurent(lp.all) then
-      if silent then
-        if ntasks = 0 -- patch for multitasking and deflation
-         then Black_Box_Solvers.Solve(lp.all,silent,rc,sols);
-         else Black_Box_Solvers.Solve(ntasks,lp.all,silent,rc,sols);
-        end if;
-      else
-        if ntasks = 0 -- patch for multitasking and deflation
-         then Black_Box_Solvers.Solve(lp.all,rc,lsroco,sols);
-         else Black_Box_Solvers.Solve(ntasks,lp.all,rc,lsroco,sols);
-        end if;
-        if lsroco = null then
-          nr := 0;
-        else
-          nr := natural32(lsroco'last);
-          declare
-            sv : constant Standard_Integer_Vectors.Vector
-               := String_to_Integer_Vector(lsroco.all);
-          begin
-            Assign(sv,b);
-          end;
-          Clear(lsroco);
-        end if;
-      end if;
-    else
-      declare
-        use DoblDobl_Laur_Poly_Convertors;
-        p : constant Poly_Sys := Positive_Laurent_Polynomial_System(lp.all);
-      begin
-        if silent then
-          if ntasks = 0 -- patch for multitasking and deflation
-           then Black_Box_Solvers.Solve(p,silent,rc,sols);
-           else Black_Box_Solvers.Solve(ntasks,p,silent,rc,sols);
-          end if;
-        else
-          if ntasks = 0 -- patch for multitasking and deflation
-           then Black_Box_Solvers.Solve(p,rc,lsroco,sols);
-           else Black_Box_Solvers.Solve(ntasks,p,rc,lsroco,sols);
-          end if;
-          if lsroco = null then
-            nr := 0;
-          else
-            nr := natural32(lsroco'last);
-            declare
-              sv : constant Standard_Integer_Vectors.Vector
-                 := String_to_Integer_Vector(lsroco.all);
-            begin
-              Assign(sv,b);
-            end;
-            Clear(lsroco);
-          end if;
-        end if;
-      end;
-    end if;
-    rcnr(1) := integer32(rc);
-    rcnr(2) := integer32(nr);
-    Assign(rcnr,a);
-    DoblDobl_Solutions_Container.Initialize(sols);
-    return 0;
-  end Job701;
-
-  function Job702 return integer32 is -- quaddobl polynomial blackbox solver
-
-    use QuadDobl_Complex_Poly_Systems,QuadDobl_Complex_Solutions;
-    use Interfaces.C;
-
-    v_b : constant C_Integer_Array(0..1)
-        := C_Intarrs.Value(b,Interfaces.C.ptrdiff_t(2));
-    silval : constant natural32 := natural32(v_b(v_b'first));
-    silent : constant boolean := (silval = 1);
-    ntasks : constant natural32 := natural32(v_b(v_b'first+1));
-    lp : constant Link_to_Poly_Sys := QuadDobl_PolySys_Container.Retrieve;
-    nv : constant natural32 := Size_of_Support(lp.all);
-    nq : constant natural32 := natural32(lp'last);
-    rc,nr : natural32;
-    rcnr : Standard_Integer_Vectors.Vector(1..2);
-    lsroco : Link_to_String;
-    sols : Solution_List;
-
-  begin
-   -- put("Dimension of the system in the container : "); put(n,1); new_line;
-    if nv < nq then
-      put_line("The system is overdetermined, add slack variables.");
-      return 702;
-    elsif nv > nq then
-      put_line("The system is underdetermined, add linear equations.");
-      return 702;
-    end if;
-    if silent then
-      if ntasks = 0 -- patch for multitasking and deflation
-       then Black_Box_Solvers.Solve(lp.all,silent,rc,sols);
-       else Black_Box_Solvers.Solve(ntasks,lp.all,silent,rc,sols);
-      end if;
-    else
-      if ntasks = 0 -- patch for multitasking and deflation
-       then Black_Box_Solvers.Solve(lp.all,rc,lsroco,sols);
-       else Black_Box_Solvers.Solve(ntasks,lp.all,rc,lsroco,sols);
-      end if;
-      if lsroco = null then
-        nr := 0;
-      else
-        nr := natural32(lsroco'last);
-        declare
-          sv : constant Standard_Integer_Vectors.Vector
-             := String_to_Integer_Vector(lsroco.all);
-        begin
-          Assign(sv,b);
-        end;
-        Clear(lsroco);
-      end if;
-    end if;
-    rcnr(1) := integer32(rc);
-    rcnr(2) := integer32(nr);
-    Assign(rcnr,a);
-    QuadDobl_Solutions_Container.Initialize(sols);
-    return 0;
-  end Job702;
-
-  function Job703 return integer32 is -- quaddobl Laurent blackbox solver
-
-    use QuadDobl_Complex_Poly_Systems,QuadDobl_Complex_Solutions;
-    use QuadDobl_Complex_Laur_Systems;
-    use Interfaces.C;
-
-    v_b : constant C_Integer_Array(0..1)
-        := C_Intarrs.Value(b,Interfaces.C.ptrdiff_t(2));
-    silval : constant natural32 := natural32(v_b(v_b'first));
-    silent : constant boolean := (silval = 1);
-    ntasks : constant natural32 := natural32(v_b(v_b'first+1));
-    lp : constant Link_to_Laur_Sys := QuadDobl_LaurSys_Container.Retrieve;
-    nv : constant natural32 := Size_of_Support(lp.all);
-    nq : constant natural32 := natural32(lp'last);
-    rc,nr : natural32;
-    rcnr : Standard_Integer_Vectors.Vector(1..2);
-    lsroco : Link_to_String;
-    sols : Solution_List;
-
-  begin
-   -- put("nv = "); put(integer32(nv),1);
-   -- put("  nq = "); put(integer32(nq),1); new_line;
-    if nv < nq then
-      put_line("The system is overdetermined, add slack variables.");
-      return 703;
-    elsif nv > nq then
-      put_line("The system is underdetermined, add linear equations.");
-      return 703;
-    end if;
-    if QuadDobl_Laur_Poly_Convertors.Is_Genuine_Laurent(lp.all) then
-      if silent then
-        if ntasks = 0 -- patch for multitasking and deflation
-         then Black_Box_Solvers.Solve(lp.all,silent,rc,sols);
-         else Black_Box_Solvers.Solve(ntasks,lp.all,silent,rc,sols);
-        end if;
-      else
-        if ntasks = 0 -- patch for multitasking and deflation
-         then Black_Box_Solvers.Solve(lp.all,rc,lsroco,sols);
-         else Black_Box_Solvers.Solve(ntasks,lp.all,rc,lsroco,sols);
-        end if;
-        if lsroco = null then
-          nr := 0;
-        else
-          nr := natural32(lsroco'last);
-          declare
-            sv : constant Standard_Integer_Vectors.Vector
-               := String_to_Integer_Vector(lsroco.all);
-          begin
-            Assign(sv,b);
-          end;
-          Clear(lsroco);
-        end if;
-      end if;
-    else
-      declare
-        use QuadDobl_Laur_Poly_Convertors;
-        p : constant Poly_Sys := Positive_Laurent_Polynomial_System(lp.all);
-      begin
-        if silent then
-          if ntasks = 0 -- patch for multitasking and deflation
-           then Black_Box_Solvers.Solve(p,silent,rc,sols);
-           else Black_Box_Solvers.Solve(ntasks,p,silent,rc,sols);
-          end if;
-        else
-          if ntasks = 0 -- patch for multitasking and deflation
-           then Black_Box_Solvers.Solve(p,rc,lsroco,sols);
-           else Black_Box_Solvers.Solve(ntasks,p,rc,lsroco,sols);
-          end if;
-          if lsroco = null then
-            nr := 0;
-          else
-            nr := natural32(lsroco'last);
-            declare
-              sv : constant Standard_Integer_Vectors.Vector
-                 := String_to_Integer_Vector(lsroco.all);
-            begin
-              Assign(sv,b);
-            end;
-            Clear(lsroco);
-          end if;
-        end if;
-      end;
-    end if;
-    rcnr(1) := integer32(rc);
-    rcnr(2) := integer32(nr);
-    Assign(rcnr,a);
-    QuadDobl_Solutions_Container.Initialize(sols);
-    return 0;
-  end Job703;
-
-  function Job78 return integer32 is -- computes mixed volume
-
-    use Standard_Complex_Poly_Systems;
-    use Standard_Complex_Laur_Systems;
-    use Black_Mixed_Volume_Computations;
-
-    lp : constant Link_to_Poly_Sys := Standard_PolySys_Container.Retrieve;
-    mix,perm,iprm : Standard_Integer_Vectors.Link_to_Vector;
-    lifsup : Arrays_of_Floating_Vector_Lists.Link_to_Array_of_Lists;
-    mixsub : Floating_Mixed_Subdivisions.Mixed_Subdivision;
-    mv : natural32;
-
-  begin
-    if lp /= null then
-      Black_Box_Mixed_Volume_Computation
-        (lp.all,mix,perm,iprm,lifsup,mixsub,mv);
-    else
-      declare
-        lq : constant Link_to_Laur_Sys := Standard_LaurSys_Container.Retrieve;
-      begin
-        Black_Box_Mixed_Volume_Computation
-          (lq.all,mix,perm,iprm,lifsup,mixsub,mv);
-      end;
-    end if;
-    Assign(integer32(mv),a);
-    Cells_Container.Initialize(mix,lifsup,mixsub);
-    return 0;
-  end Job78;
-
-  function Job79 return integer32 is -- computes mixed and stable volume
-
-    use Standard_Complex_Poly_Systems;
-    use Black_Mixed_Volume_Computations;
-
-    lp : constant Link_to_Poly_Sys := Standard_PolySys_Container.Retrieve;
-    mix,perm,iprm : Standard_Integer_Vectors.Link_to_Vector;
-    lifsup : Arrays_of_Floating_Vector_Lists.Link_to_Array_of_Lists;
-    mixsub,orgmcc,stbmcc : Floating_Mixed_Subdivisions.Mixed_Subdivision;
-    mv,smv,totmv,orgcnt,stbcnt : natural32;
-    stlb : double_float;
-
-  begin
-    Black_Box_Mixed_Volume_Computation
-      (lp.all,mix,perm,iprm,stlb,lifsup,mixsub,orgmcc,stbmcc,mv,smv,totmv,
-       orgcnt,stbcnt);
-    Assign(integer32(mv),a);
-    Assign(integer32(smv),b);
-    Cells_Container.Initialize(stlb,mix,lifsup,mixsub,orgmcc,stbmcc);
-    return 0;
-  end Job79;
-
   function Job189 return integer32 is -- get value of continuation parameter
 
     v_a : constant C_Integer_Array
@@ -2604,156 +1436,6 @@ function use_c2phc4c ( job : integer32;
     return PHCpack_Operations.Solve_by_Multprec_Homotopy_Continuation(deci);
   end Job496;
 
-  function Job777 return integer32 is -- copy standard Laurent to start
-
-    use Standard_Complex_Laur_Systems;
-    q : constant Link_to_Laur_Sys := Standard_LaurSys_Container.Retrieve;
-
-  begin
-    if q = null
-     then return 777;
-     else PHCpack_Operations.Store_Start_System(q.all); return 0;
-    end if;
-  end Job777;
-
-  function Job778 return integer32 is -- copy dobldobl Laurent to start
-
-    use DoblDobl_Complex_Laur_Systems;
-    q : constant Link_to_Laur_Sys := DoblDobl_LaurSys_Container.Retrieve;
-
-  begin
-    if q = null
-     then return 778;
-     else PHCpack_Operations.Store_Start_System(q.all); return 0;
-    end if;
-  end Job778;
-
-  function Job779 return integer32 is -- copy quaddobl Laurent to start
-
-    use QuadDobl_Complex_Laur_Systems;
-    q : constant Link_to_Laur_Sys := QuadDobl_LaurSys_Container.Retrieve;
-
-  begin
-    if q = null
-     then return 779;
-     else PHCpack_Operations.Store_Start_System(q.all); return 0;
-    end if;
-  end Job779;
-
-  function Job780 return integer32 is -- copy standard Laurent to target
-
-    use Standard_Complex_Laur_Systems;
-    q : constant Link_to_Laur_Sys := Standard_LaurSys_Container.Retrieve;
-
-  begin
-    if q = null
-     then return 780;
-     else PHCpack_Operations.Store_Target_System(q.all); return 0;
-    end if;
-  end Job780;
-
-  function Job781 return integer32 is -- copy dobldobl Laurent to target
-
-    use DoblDobl_Complex_Laur_Systems;
-    q : constant Link_to_Laur_Sys := DoblDobl_LaurSys_Container.Retrieve;
-
-  begin
-    if q = null
-     then return 781;
-     else PHCpack_Operations.Store_Target_System(q.all); return 0;
-    end if;
-  end Job781;
-
-  function Job782 return integer32 is -- copy quaddobl Laurent to target
-
-    use QuadDobl_Complex_Laur_Systems;
-    q : constant Link_to_Laur_Sys := QuadDobl_LaurSys_Container.Retrieve;
-
-  begin
-    if q = null
-     then return 782;
-     else PHCpack_Operations.Store_Target_System(q.all); return 0;
-    end if;
-  end Job782;
-
-  function Job783 return integer32 is -- standard Laurent start to container
-
-    use Standard_Complex_Laur_Systems;
-    q : Link_to_Laur_Sys;
-
-  begin
-    PHCpack_Operations.Retrieve_Start_System(q);
-    if q = null
-     then return 783;
-     else Standard_LaurSys_Container.Initialize(q.all); return 0;
-    end if;
-  end Job783;
-
-  function Job784 return integer32 is -- dobldobl Laurent start to container
-
-    use DoblDobl_Complex_Laur_Systems;
-    q : Link_to_Laur_Sys;
-
-  begin
-    PHCpack_Operations.Retrieve_Start_System(q);
-    if q = null
-     then return 784;
-     else DoblDobl_LaurSys_Container.Initialize(q.all); return 0;
-    end if;
-  end Job784;
-
-  function Job785 return integer32 is -- quaddobl Laurent start to container
-
-    use QuadDobl_Complex_Laur_Systems;
-    q : Link_to_Laur_Sys;
-
-  begin
-    PHCpack_Operations.Retrieve_Start_System(q);
-    if q = null
-     then return 785;
-     else QuadDobl_LaurSys_Container.Initialize(q.all); return 0;
-    end if;
-  end Job785;
-
-  function Job786 return integer32 is -- standard Laurent target to container
-
-    use Standard_Complex_Laur_Systems;
-    q : Link_to_Laur_Sys;
-
-  begin
-    PHCpack_Operations.Retrieve_Target_System(q);
-    if q = null
-     then return 786;
-     else Standard_LaurSys_Container.Initialize(q.all); return 0;
-    end if;
-  end Job786;
-
-  function Job787 return integer32 is -- dobldobl Laurent target to container
-
-    use DoblDobl_Complex_Laur_Systems;
-    q : Link_to_Laur_Sys;
-
-  begin
-    PHCpack_Operations.Retrieve_Target_System(q);
-    if q = null
-     then return 787;
-     else DoblDobl_LaurSys_Container.Initialize(q.all); return 0;
-    end if;
-  end Job787;
-
-  function Job788 return integer32 is -- quaddobl Laurent target to container
-
-    use QuadDobl_Complex_Laur_Systems;
-    q : Link_to_Laur_Sys;
-
-  begin
-    PHCpack_Operations.Retrieve_Target_System(q);
-    if q = null
-     then return 788;
-     else QuadDobl_LaurSys_Container.Initialize(q.all); return 0;
-    end if;
-  end Job788;
-
   function Job774 return integer32 is -- solve by standard Laurent continuation
 
     use PHCpack_Operations;
@@ -2902,14 +1584,18 @@ function use_c2phc4c ( job : integer32;
   begin
     case job is
       when 0 => Write_Menu; return 0;
-      when 1 => return Job1; -- copy target system to container
-      when 2 => return Job2; -- copy target system from container
-      when 3 => return Job3; -- copy start system to container
-      when 4 => return Job4; -- copy start system from container
-      when 5 => return Job5; -- copy target solutions to container
-      when 6 => return Job6; -- copy container to target solutions
-      when 7 => return Job7; -- copy start solutions to container
-      when 8 => return Job8; -- copy container to start solutions
+      when 1 =>
+        return Job_Containers.Standard_Target_Poly_System_to_Container;
+      when 2 =>
+        return Job_Containers.Standard_Container_Poly_System_to_Target;
+      when 3 =>
+        return Job_Containers.Standard_Start_Poly_System_to_Container;
+      when 4 =>
+        return Job_Containers.Standard_Container_Poly_System_to_Start;
+      when 5 => return Job_Containers.Standard_Target_Solutions_to_Container;
+      when 6 => return Job_Containers.Standard_Container_Solutions_to_Target;
+      when 7 => return Job_Containers.Standard_Start_Solutions_to_Container;
+      when 8 => return Job_Containers.Standard_Container_Solutions_to_Start;
       when 9 => return Job9; -- verify the solutions in the container
       when 10..15 => return C_to_PHCpack(job-10,0);
       when 16 => return Job16; -- call standard path trackers
@@ -2927,11 +1613,11 @@ function use_c2phc4c ( job : integer32;
       when 72 => return Job72; -- retrieve values of continuation parameters
       when 73 => return Job73; -- set values of continuation parameters
       when 74 => return use_syscon(74,a,b,c); -- store Laurential as string
-      when 75 => return Job75; -- calls blackbox solver on Laurent system
+      when 75 => return Job_Handlers.Standard_Laurent_Solver(a,b);
       when 76 => return use_syscon(76,a,b,c); -- store polynomial as string
-      when 77 => return Job77; -- calls blackbox solver on polynomial system
-      when 78 => return Job78; -- computes mixed volume
-      when 79 => return Job79; -- for mixed volume and stable mixed volume
+      when 77 => return Job_Handlers.Standard_Polynomial_Solver(a,b);
+      when 78 => return Job_Handlers.Mixed_Volume(a);
+      when 79 => return Job_Handlers.Stable_Mixed_Volume(a,b);
       when 80..105 => return use_celcon(job-80,a,b,c);
       when 106 => return use_syscon(68,a,b,c); -- load dobldobl poly as string
       when 107 => return use_syscon(69,a,b,c); -- load quaddobl poly as string
@@ -2984,26 +1670,34 @@ function use_c2phc4c ( job : integer32;
       when 249 => return Job249; -- double double deflate
       when 250 => return Job250; -- quad double deflate
      -- double double versions for jobs 1 to 8
-      when 251 => return Job251; -- copy target system to container
-      when 252 => return Job252; -- copy target system from container
-      when 253 => return Job253; -- copy start system to container
-      when 254 => return Job254; -- copy start system from container
-      when 255 => return Job255; -- copy target solutions to container
-      when 256 => return Job256; -- copy container to target solutions
-      when 257 => return Job257; -- copy start solutions to container
-      when 258 => return Job258; -- copy container to start solutions
+      when 251 =>
+        return Job_Containers.DoblDobl_Target_Poly_System_to_Container;
+      when 252 =>
+        return Job_Containers.DoblDobl_Container_Poly_System_to_Target;
+      when 253 =>
+        return Job_Containers.DoblDobl_Start_Poly_System_to_Container;
+      when 254 =>
+        return Job_Containers.DoblDobl_Container_Poly_System_to_Start;
+      when 255 => return Job_Containers.DoblDobl_Target_Solutions_to_Container;
+      when 256 => return Job_Containers.DoblDobl_Container_Solutions_to_Target;
+      when 257 => return Job_Containers.DoblDobl_Start_Solutions_to_Container;
+      when 258 => return Job_Containers.DoblDobl_Container_Solutions_to_Start;
      -- double double witness set for a hypersurface
       when 259 => return use_track(49,a,b,c);
       when 260 => return Job260; -- embed quad double system
      -- quad double versions for jobs 1 to 8
-      when 261 => return Job261; -- copy target system to container
-      when 262 => return Job262; -- copy target system from container
-      when 263 => return Job263; -- copy start system to container
-      when 264 => return Job264; -- copy start system from container
-      when 265 => return Job265; -- copy target solutions to container
-      when 266 => return Job266; -- copy container to target solutions
-      when 267 => return Job267; -- copy start solutions to container
-      when 268 => return Job268; -- copy container to start solutions
+      when 261 =>
+        return Job_Containers.QuadDobl_Target_Poly_System_to_Container;
+      when 262 =>
+        return Job_Containers.QuadDobl_Container_Poly_System_to_Target;
+      when 263 =>
+        return Job_Containers.QuadDobl_Start_Poly_System_to_Container;
+      when 264 =>
+        return Job_Containers.QuadDobl_Container_Poly_System_to_Start;
+      when 265 => return Job_Containers.QuadDobl_Target_Solutions_to_Container;
+      when 266 => return Job_Containers.QuadDobl_Container_Solutions_to_Target;
+      when 267 => return Job_Containers.QuadDobl_Start_Solutions_to_Container;
+      when 268 => return Job_Containers.QuadDobl_Container_Solutions_to_Start;
      -- quad double witness set for a hypersurface
       when 269 => return use_track(50,a,b,c);
      -- interface to diagonal homotopies ...
@@ -3021,14 +1715,18 @@ function use_c2phc4c ( job : integer32;
       when 279 => return use_solcon(279,a,b,c); -- next multprec initialize
       when 280 => return use_c2fac(29,a,b,c); -- standard random complex number
      -- multiprecision versions for jobs 1 to 8
-      when 281 => return Job281; -- copy target system to container
-      when 282 => return Job282; -- copy target system from container
-      when 283 => return Job283; -- copy start system to container
-      when 284 => return Job284; -- copy start system from container
-      when 285 => return Job285; -- copy target solutions to container
-      when 286 => return Job286; -- copy container to target solutions
-      when 287 => return Job287; -- copy start solutions to container
-      when 288 => return Job288; -- copy container to start solutions
+      when 281 =>
+        return Job_Containers.Multprec_Target_Poly_System_to_Container;
+      when 282 =>
+        return Job_Containers.Multprec_Container_Poly_System_to_Target;
+      when 283 =>
+        return Job_Containers.Multprec_Start_Poly_System_to_Container;
+      when 284 =>
+        return Job_Containers.Multprec_Container_Poly_System_to_Start;
+      when 285 => return Job_Containers.Multprec_Target_Solutions_to_Container;
+      when 286 => return Job_Containers.Multprec_Container_Solutions_to_Target;
+      when 287 => return Job_Containers.Multprec_Start_Solutions_to_Container;
+      when 288 => return Job_Containers.Multprec_Container_Solutions_to_Start;
      -- diagonal homotopy in double double and quad double precision
       when 289 => return use_track(43,a,b,c); -- dobldobl diagonal homotopy
       when 290 => return use_track(44,a,b,c); -- quaddobl diagonal homotopy
@@ -3177,10 +1875,10 @@ function use_c2phc4c ( job : integer32;
       when 698 => return use_syspool(14,a,b,c); -- clear dobldobl system pool
       when 699 => return use_syspool(15,a,b,c); -- clear quaddobl system pool
      -- blackbox solvers in double double and quad double precision
-      when 700 => return Job700; -- dobldobl poly system blackbox solver
-      when 701 => return Job701; -- dobldobl Laurent poly blackbox solver
-      when 702 => return Job702; -- dobldobl poly system blackbox solver
-      when 703 => return Job703; -- dobldobl Laurent poly blackbox solver
+      when 700 => return Job_Handlers.DoblDobl_Polynomial_Solver(a,b);
+      when 701 => return Job_Handlers.DoblDobl_Laurent_Solver(a,b);
+      when 702 => return Job_Handlers.QuadDobl_Polynomial_Solver(a,b);
+      when 703 => return Job_Handlers.QuadDobl_Laurent_Solver(a,b);
      -- Pade approximants
       when 704 => return use_series(7,a,b,c); -- Pade in double precision
       when 705 => return use_series(8,a,b,c); -- Pade with double doubles
@@ -3211,18 +1909,30 @@ function use_c2phc4c ( job : integer32;
       when 775 => return Job775; -- in double double precision
       when 776 => return Job776; -- in quad double precision
      -- copying Laurent systems from and into the containers
-      when 777 => return Job777; -- copy standard Laurent container to start
-      when 778 => return Job778; -- copy dobldobl Laurent container to start
-      when 779 => return Job779; -- copy quaddobl Laurent container to start
-      when 780 => return Job780; -- copy standard Laurent container to target
-      when 781 => return Job781; -- copy dobldobl Laurent container to target
-      when 782 => return Job782; -- copy quaddobl Laurent container to target
-      when 783 => return Job783; -- copy standard Laurent start to container
-      when 784 => return Job784; -- copy dobldobl Laurent start to container
-      when 785 => return Job785; -- copy quaddobl Laurent start to container
-      when 786 => return Job786; -- copy standard Laurent target to container
-      when 787 => return Job787; -- copy dobldobl Laurent target to container
-      when 788 => return Job788; -- copy quaddobl Laurent target to container
+      when 777 =>
+        return Job_Containers.Standard_Container_Laur_System_to_Start;
+      when 778 =>
+        return Job_Containers.DoblDobl_Container_Laur_System_to_Start;
+      when 779 =>
+        return Job_Containers.QuadDobl_Container_Laur_System_to_Start;
+      when 780 =>
+        return Job_Containers.Standard_Container_Laur_System_to_Target;
+      when 781 =>
+        return Job_Containers.DoblDobl_Container_Laur_System_to_Target;
+      when 782 =>
+        return Job_Containers.QuadDobl_Container_Laur_System_to_Target;
+      when 783 =>
+        return Job_Containers.Standard_Start_Laur_System_to_Container;
+      when 784 =>
+        return Job_Containers.DoblDobl_Start_Laur_System_to_Container;
+      when 785 =>
+        return Job_Containers.QuadDobl_Start_Laur_System_to_Container;
+      when 786 =>
+        return Job_Containers.Standard_Target_Laur_System_to_Container;
+      when 787 =>
+        return Job_Containers.DoblDobl_Target_Laur_System_to_Container;
+      when 788 =>
+        return Job_Containers.QuadDobl_Target_Laur_System_to_Container;
      -- cascades for Laurent homotopies
       when 789 => return use_track(58,a,b,c); -- standard cascade Laurent htpy
       when 790 => return use_track(59,a,b,c); -- dobldobl cascade Laurent htpy
@@ -3349,10 +2059,11 @@ function use_c2phc4c ( job : integer32;
       when 897 => return use_syscon(job,a,b,c);
      -- reading solutions from file with given name
       when 916..918 => return use_solcon(job,a,b,c);
+      when 920 => return Job_Handlers.Standard_Condition_Report(a,b,c);
      -- getting, setting the seed and the version string
-      when 997 => return Get_Seed;
-      when 998 => return Set_Seed;
-      when 999 => return Version_String;
+      when 997 => return Job_Handlers.Get_Seed(a);
+      when 998 => return Job_Handlers.Set_Seed(a);
+      when 999 => return Job_Handlers.Version_String(a,b);
       when others => put_line("  Sorry.  Invalid operation."); return 1;
     end case;
   exception

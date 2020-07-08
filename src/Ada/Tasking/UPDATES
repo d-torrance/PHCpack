@@ -1,3 +1,78 @@
+Tue 30 Jun 2020 : updated multitasked_path_convolutions.adb to reflect that
+  homogeneous coordinates are not yet supported for coefficient circuits.
+  Adjusted multitasked_path_convolutions so the main procedure can take
+  (optionally) the number of tasks on input.
+
+Mon 29 Jun 2020 : extended multitasked_path_convolutions with procedures
+  to run on coefficient convolution circuits in double precision.
+
+Wed 17 Jun 2020 : update multitasked_path_convolutions.adb for the new
+  package predictor_corrector_trackers.
+
+Tue 16 Jun 2020 : moved allocators from multitasked_hessian_circuits
+  into the *vector_splitters*, updated ts_mthesscrc.
+
+Sat 6 Jun 2020 : updated the benchmarking procedures in ts_mthesscrc
+  with a function to prompt for sequences of numbers of tasks.
+
+Fri 5 Jun 2020 : updated ts_mtnewton and added efficiency computations.
+  Added benchmark procedure to ts_mtnewton for user given systems.
+  To ts_mtnewton, added function to prompt for sequence of number of tasks,
+  for faster and targeted benchmarking.
+
+Thu 4 Jun 2020 : added flush(file) to ts_mtadcnv and fixed the allocation
+  of the u, v, w workspace vectors in multitasked_algodiff_convolutions.adb.
+  Fixed an error in multitasked_series_linearization and added the
+  efficiency computations to ts_mtserlin.  Added efficiency computations
+  to the procedures ts_mtratapp and ts_mtshiftcnv.
+
+Wed 3 Jun 2020 : fixed multitasked_hessian_circuits to use separate work
+  spaces for the Hessians for each task, for coefficient circuits.
+  To ts_mthesscrc, added procedure to benchmark coefficient circuits.
+
+Tue 2 Jun 2020 : extended multitasked_hessian_circuits with the
+  computation on coefficient circuits in double precision, with an added
+  test procedure in ts_mthesscrc.
+
+Mon 1 Jun 2020 : in multitasked_hessian_circuits, defined dynamic load
+  balancing, with tests added in ts_mthesscrc.
+
+Sun 31 May 2020 : in multitasked_algodiff_convolutions, defined dynamic
+  load balancing, tested by ts_mtadcnv.  Updated ts_mtadcnv and procedures
+  in multitasked_algodiff_convolutions for the passing of the auxiliary
+  vectors u, v, w for quad double vector arithmetic via pointers.
+  To ts_mtadcnv, added tests on coefficient convolution circuits,
+  for user given input systems.
+
+Sat 30 May 2020 : in multitasked_algodiff_convolutions.adb fixed indexing
+  errors in assignments of gradients into the Jacobian matrices.
+  Fixed bug in multitasked_algodiff_convolutions.adb in the computation
+  of the power table in quad double precision.
+  Fixed last (?) bug in multitasked_algodiff_convolutions.adb.
+  Added benchmark tests on coefficient convolutions to ts_mtadcnv.adb.
+  Added efficiency computations to ts_mtadcnv.
+
+Fri 29 May 2020 : added tests for coefficients convolutions in double
+  double and quad double precision to ts_mtadcnv, to test the new
+  procedures in multitasked_algodiff_convolutions.
+
+Mon 25 May 2020 : added test for coefficient convolutions in ts_mtadcnv,
+  with stubs in multitasked_algodiff_convolutions.  Defined the multitasking
+  for coefficient convolutions in multitasked_algodiff_convolutions.adb.
+
+Sat 23 May 2020 : completed multitasked_hessian_circuits.adb and ts_mthesscrc.
+  Updated multitasked_hessian_circuits.adb with a check for cases
+  (such as the cyclic n-roots problems) where no power table is needed
+
+Fri 22 May 2020 : first (incomplete) multitasked_hessian_circuits,
+  tested by ts_mthesscrc, to compute Hessians with multitasking better.
+
+Fri 1 May 2020 : updated multitasked_path_convolutions so the seed,
+  version number, time stamps, and number of tasks are written at end.
+
+Thu 30 Apr 2020 : applied extra corrector iteration at the end of the
+  path trackers in multitasked_path_convolutions.adb.
+
 Mon 27 Apr 2020 : new package multitasked_dd_qd_refiners, with code from
   ts_mtddref and ts_mtqdref.
 
