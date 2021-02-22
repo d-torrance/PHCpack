@@ -1,4 +1,4 @@
-Vectors and vectors of vectors in PHCv2.4.78
+Vectors and vectors of vectors in PHCv2.4.81
 
 Because the directory Matrices became too big, 
 this directory was created new for PHCv2.3.33.
@@ -15,6 +15,10 @@ This library is organized in four parts :
 The organization above is hierarchic.  Other possible views are 
 classifications by numeric types (e.g., everything with standard_integer*,
 *integer*, etc...) or by data types.
+
+In version 2.4.80, all test procedures were moved into ten test packages.
+Instantiations for vectors in triple, penta, octo, and deca double
+precisions were added.
 
 ------------------------------------------------------------------------------
 file name                          : short description
@@ -44,27 +48,23 @@ standard_integer64_vecvecs         : generic_vecvecs(standard integer64)
 standard_integer64_vecvecs_io      : generic_vecvecs_io(standard integer64)
 standard_floating_vectors          : vectors of standard floating numbers
 standard_floating_vectors_io       : generic_vectors_io(standard floating)
-standard_floating_vector_norms     : norms of vectors of double floats
 standard_floating_vecvecs          : generic_vecvecs(standard floating)
 standard_floating_vecvecs_io       : generic_vecvecs_io(standard floating)
 standard_complex_vectors           : vectors of standard complex numbers
 standard_complex_vectors_io        : generic_vectors_io(standard complex)
 standard_complex_vector_strings    : parse/write cmplx vectors from/to strings
-standard_complex_vector_norms      : norms of standard complex vectors
 standard_complex_vecvecs           : generic_vecvecs(standard complex)
 standard_complex_vecvecs_io        : generic_vecvecs_io(standard complex)
 standard_complex_nesvecs           : generic_nesvecs(standard complex)
 standard_complex_nesvecs_io        : generic_nesvecs_io(standard complex)
 double_double_vectors              : vectors of double double numbers
 double_double_vectors_io           : generic_vectors_io(double double)
-double_double_vector_norms         : norms of double double vectors
 double_double_vecvecs              : vectors of double double vectors
 double_double_vecvecs_io           : generic_vecvecs_io(double double)
 dobldobl_complex_vectors           : vectors of double double complex numbers
 dobldobl_complex_vectors_io        : generic_vectors_io(double double complex)
 dobldobl_complex_vector_strings    : parse/write ddcplx vectors from/to strings
 dobldobl_complex_vectors_cv        : convert complex <-> double double
-dobldobl_complex_vector_norms      : vector norms for double double complex
 dobldobl_complex_equality_tests    : tests whether double doubles are equal
 dobldobl_complex_vecvecs           : vectors of double double complex vectors
 dobldobl_complex_vecvecs_io        : generic_vecvecs_io(double double complex)
@@ -72,7 +72,6 @@ dobldobl_complex_nesvecs           : generic_nesvecs(dobldobl complex)
 dobldobl_complex_nesvecs_io        : generic_nesvecs_io(dobldobl complex)
 quad_double_vectors                : vectors of quad double numbers
 quad_double_vectors_io             : generic_vectors_io(quad double)
-quad_double_vector_norms           : norms of vectors of quad doubles
 quaddobl_complex_equality_tests    : tests whether quad doubles are equal
 quad_double_vecvecs                : vectors of double quad vectors
 quad_double_vecvecs_io             : generic_vecvecs_io(quad double)
@@ -80,7 +79,6 @@ quaddobl_complex_vectors           : vectors of quad double complex numbers
 quaddobl_complex_vectors_io        : generic_vectors_io(quad double complex)
 quaddobl_copmlex_vector_strings    : parse/write qdcplx vectors from/to strings
 quaddobl_complex_vectors_cv        : convert complex <-> quad double
-quaddobl_complex_vector_norms      : vector norms for quad double complex
 quaddobl_complex_vecvecs           : vectors of quad double complex vectors
 quaddobl_complex_vecvecs_io        : generic_vecvecs_io(quad double complex)
 quaddobl_complex_nesvecs           : generic_nesvecs(quaddobl complex)
@@ -111,9 +109,37 @@ multprec_complex_vector_tools      : format and size conversions
 multprec_complex_nesvecs           : generic_nesvecs(multprec complex)
 multprec_complex_nesvecs_io        : generic_nesvecs_io(multprec complex)
 ------------------------------------------------------------------------------
-valid_vector_checks                : valid if no component is NaN
+triple_double_vectors              : vectors of triple double numbers
+triple_double_vectors_io           : input/output of triple double vectors
+triple_double_vecvecs              : vectors of triple double vectors
+tripdobl_complex_vectors           : complex vectors of triple doubles
+tripdobl_complex_vectors_io        : i/o of complex vectors of triple doubles
+tripdobl_complex_vecvecs           : complex vecvecs of triple doubles
+tripdobl_complex_vecvecs_io        : i/o of complex vecvecs of triple doubles
+tripdobl_complex_vectors_cv        : convert to double and multiprecision
+penta_double_vectors               : vectors of penta double numbers
+penta_double_vectors_io            : input/output of penta double vectors
+pentdobl_complex_vectors           : complex vectors of penta doubles
+pentdobl_complex_vectors_io        : i/o of complex vectors of penta doubles
+pentdobl_complex_vecvecs           : complex vecvecs of penta doubles
+pentdobl_complex_vecvecs_io        : i/o of complex vecvecs of penta doubles
+pentdobl_complex_vectors_cv        : convert to double and multiprecision
+octo_double_vectors                : vectors of octo double numbers
+octo_double_vectors_io             : input/output of octo double vectors
+octodobl_complex_vectors           : complex vectors of octo doubles
+octodobl_complex_vectors_io        : i/o of complex vectors of octo doubles
+octodobl_complex_vecvecs           : complex vevcecs of octo doubles
+octodobl_complex_vecvecs_io        : i/o of complex vevcecs of octo doubles
+octodobl_complex_vectors_cv        : convert to double and multiprecision
+deca_double_vectors                : vectors of deca double numbers
+deca_double_vectors_io             : input/output of deca double vectors
+decadobl_complex_vectors           : complex vectors of deca doubles
+decadobl_complex_vectors_io        : i/o of complex vectors of deca doubles
+decadobl_complex_vecvecs           : complex vecvecs of deca doubles
+decadobl_complex_vecvecs_io        : i/o of complex vecvecs of deca doubles
+decadobl_complex_vectors_cv        : convert to double and multiprecision
 ------------------------------------------------------------------------------
-standard_floating_two_norms        : Euclidean norms for standard floating vecs
+valid_vector_checks                : valid if no component is NaN
 ------------------------------------------------------------------------------
 standard_random_vectors            : vectors of random standard numbers
 standard_random_vecvecs            : vecvecs of random standard numbers
@@ -123,23 +149,50 @@ quaddobl_random_vectors            : vectors of random quad doubles
 quaddobl_random_vecvecs            : vecvecs of random quad doubles
 multprec_random_vectors            : vectors of random multiprecision numbers
 multprec_random_vecvecs            : vecvecs of random multiprecision numbers
+tripdobl_random_vectors            : vectors of random triple doubles
+pentdobl_random_vectors            : vectors of random penta doubles
+octodobl_random_vectors            : vectors of random octo doubles
+decadobl_random_vectors            : vectors of random deca doubles
 ------------------------------------------------------------------------------
 varbprec_vecvec_conversions        : conversions between vecvecs of varb prcs
 ------------------------------------------------------------------------------
-ts_natvec                          : test vectors/vecvecs of natural numbers
-ts_intvec                          : test vectors/vecvecs of integer numbers
-ts_fltvec                          : test vectors/vecvecs of floating numbers
-ts_cmpvec                          : test vectors/vecvecs of complex numbers
-ts_strvec                          : test parse/write vectors from/to strings
-ts_nesvec                          : test on nested vectors
-ts_ddvec                           : test on vectors of double doubles
-ts_qdvec                           : test on vectors of quad doubles
+test_natural_vectors               : tests vectors of natural numbers
+test_integer_vectors               : tests vectors of integer numbers
+test_floating_vectors              : tests vectors of floating-point numbers
+test_complex_vectors               : tests vectors of complex numbers
+test_vector_strings                : tests vectors in strings
+test_nested_vectors                : tests nested complex vectors
+test_dobldobl_vectors              : tests vectors in double double precision
+test_quaddobl_vectors              : tests vectors in quad double precision
+test_tripdobl_vectors              : tests vectors in triple double precision
+test_pentdobl_vectors              : tests vectors in penta double precision
+test_octodobl_vectors              : tests vectors in octo double precision
+test_decadobl_vectors              : tests vectors in deca double precision
+------------------------------------------------------------------------------
+ts_natvec                          : main test on natural vectors
+ts_intvec                          : main test on integer vectors
+ts_fltvec                          : main test on floating-point vectors
+ts_cmpvec                          : main test on complex vectors
+ts_strvec                          : main test on vectors in strings
+ts_nesvec                          : main test on nested vectors
+ts_ddvec                           : main test on vectors of double doubles
+ts_qdvec                           : main test on vectors of quad doubles
+ts_tdvec                           : main test on vectors of triple doubles
+ts_pdvec                           : main test on vectors of penta doubles
+ts_odvec                           : main test on vectors of octo doubles
+ts_davec                           : main test on vectors of deca doubles
 ------------------------------------------------------------------------------
 standard_vector_splitters          : split/merge complex vectors for doubles
 dobldobl_vector_splitters          : 4-vector representation of dobldobl vecs
+tripdobl_vector_splitters          : allocators for triple double vectors
 quaddobl_vector_splitters          : 2-vector representation of quaddobl vecs
-ts_perfddvc                        : better performing dd vector operations
-ts_perfqdvc                        : better performing qd vector operations
+pentdobl_vector_splitters          : allocators for penta double vectors
+octodobl_vector_splitters          : allocators for octo double vectors
+decadobl_vector_splitters          : allocators for deca double vectors
+test_dobldobl_performance          : performance test with double doubles
+test_quaddobl_performance          : performance test with quad doubles
+ts_perfddvc                        : main test on dd vector performance
+ts_perfqdvc                        : main test on qd vector performance
 ------------------------------------------------------------------------------
 The generic_* packages are different from the abstract_* packages in the
 sense that they export types and operations, i.e.: they have a body.

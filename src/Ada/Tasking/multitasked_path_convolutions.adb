@@ -11,6 +11,7 @@ with DoblDobl_Complex_Numbers;
 with QuadDobl_Complex_Numbers;
 with Standard_Integer_Vectors;
 with Standard_Floating_Vectors;
+with Standard_Floating_VecVecVecs;
 with Standard_Complex_Vectors;
 with DoblDobl_Complex_Vectors;
 with QuadDobl_Complex_Vectors;
@@ -91,14 +92,14 @@ package body Multitasked_Path_Convolutions is
 
     maxit : constant integer32 := integer32(pars.numdeg + pars.dendeg + 2)/2;
     homsa : Standard_Coefficient_Convolutions.System_Array(1..nbtasks);
-    rcf,icf : Standard_Coefficient_Convolutions.Link_to_VecVecVec;
-    rx,ix : Standard_Coefficient_Convolutions.VecVecVec(1..nbtasks);
+    rcf,icf : Standard_Floating_VecVecVecs.Link_to_VecVecVec;
+    rx,ix : Standard_Floating_VecVecVecs.VecVecVec(1..nbtasks);
     cfhsa,abhsa : Standard_Coefficient_Circuits.System_Array(1..nbtasks);
     ipvt : Standard_Integer_VecVecs.VecVec(1..nbtasks);
     first : constant Link_to_Solution := Head_Of(sols);
     prd : Predictor_Array(1..nbtasks)
         := Create(nbtasks,first.v,hom.neq,hom.deg,
-                  integer32(pars.numdeg),integer32(pars.dendeg),SVD);
+                  integer32(pars.numdeg),integer32(pars.dendeg),LU); --SVD);
     psv : Predictor_Vectors_Array(1..nbtasks)
         := Create(nbtasks,hom.dim,hom.neq);
     svh : SVD_Hessians_Array(1..nbtasks) := Create(nbtasks,hom.dim);
@@ -195,7 +196,7 @@ package body Multitasked_Path_Convolutions is
            := Standard_Complex_Circuits.Allocate(hom.neq,hom.dim);
         rz : constant Standard_Floating_Vectors.Vector(0..hom.deg)
            := (0..hom.deg => 0.0);
-        sv : Standard_Complex_VecVecs.VecVec(0..hom.dim)
+        sv : constant Standard_Complex_VecVecs.VecVec(0..hom.dim)
            := Standard_Vector_Splitters.Allocate(hom.neq,hom.dim+1,0,1);
       begin
         pwt(k) := new Standard_Floating_Vectors.Vector'(rz);
@@ -223,10 +224,10 @@ package body Multitasked_Path_Convolutions is
     Standard_Floating_VecVecs.Clear(pwt);
     Standard_Floating_VecVecs.Clear(xr);
     Standard_Floating_VecVecs.Clear(xi);
-    Standard_Coefficient_Convolutions.Clear(rcf);
-    Standard_Coefficient_Convolutions.Clear(icf);
-    Standard_Coefficient_Convolutions.Clear(rx);
-    Standard_Coefficient_Convolutions.Clear(ix);
+    Standard_Floating_VecVecVecs.Clear(rcf);
+    Standard_Floating_VecVecVecs.Clear(icf);
+    Standard_Floating_VecVecVecs.Clear(rx);
+    Standard_Floating_VecVecVecs.Clear(ix);
     Standard_Complex_VecMats.Clear(vh);
   end Standard_Multitasked_Tracker;
 
@@ -749,7 +750,7 @@ package body Multitasked_Path_Convolutions is
 
   begin
     if vrb > 0
-     then put_line("-> in track_path_convolutions.Standard_Main ...");
+     then put_line("-> in multitasked_path_convolutions.Standard_Main ...");
     end if;
     Track_Path_Convolutions.Main(cnvhom,abshom,artificial,pars,sols,mhom,idz);
     if nt > 0 then
@@ -761,9 +762,10 @@ package body Multitasked_Path_Convolutions is
     if mhom > 0 then
       ans := 'n'; -- no support for homogeneous coefficient circuits yet
     else
-      new_line;
-      put("Running with coefficient convolution circuits ? (y/n) ");
-      Ask_Yes_or_No(ans);
+     -- new_line;
+     -- put("Running with coefficient convolution circuits ? (y/n) ");
+     -- Ask_Yes_or_No(ans);
+      ans := 'y'; -- make coefficient convolution circuits the default
     end if;
     new_line;
     put_line("Reading the name of the output file ...");
@@ -808,7 +810,7 @@ package body Multitasked_Path_Convolutions is
   begin
     start_moment := Ada.Calendar.Clock;
     if vrb > 0
-     then put_line("-> in track_path_convolutions.DoblDobl_Main ...");
+     then put_line("-> in multitasked_path_convolutions.DoblDobl_Main ...");
     end if;
     Track_Path_Convolutions.Main(cnvhom,abshom,artificial,pars,sols,mhom,idz);
     if nt > 0 then
@@ -846,7 +848,7 @@ package body Multitasked_Path_Convolutions is
   begin
     start_moment := Ada.Calendar.Clock;
     if vrb > 0
-     then put_line("-> in track_path_convolutions.QuadDobl_Main ...");
+     then put_line("-> in multitasked_path_convolutions.QuadDobl_Main ...");
     end if;
     Track_Path_Convolutions.Main(cnvhom,abshom,artificial,pars,sols,mhom,idz);
     if nt > 0 then

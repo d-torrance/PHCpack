@@ -135,7 +135,7 @@ package body Quad_Double_Numbers is
 
   function is_one ( q : quad_double ) return boolean is
   begin
-    return ((q.hihi = 0.0) and (q.lohi = 0.0)
+    return ((q.hihi = 1.0) and (q.lohi = 0.0)
         and (q.hilo = 0.0) and (q.lolo = 0.0));
   end is_one;
 
@@ -171,15 +171,18 @@ package body Quad_Double_Numbers is
   begin
     return ((x.hihi < y.hihi)
          or (x.hihi = y.hihi and x.lohi < y.lohi)
-         or (x.lohi = y.lohi and x.hilo < y.hilo)
-         or (x.hilo = y.hilo and x.lolo < y.lolo));
+         or (x.hihi = y.hihi and x.lohi = y.lohi and x.hilo < y.hilo)
+         or (x.hihi = y.hihi and x.lohi = y.lohi and x.hilo = y.hilo and
+             x.lolo < y.lolo));
   end "<";
 
   function "<" ( x : quad_double; y : double_double ) return boolean is
   begin
     return ((x.hihi < hi_part(y))
          or (x.hihi = hi_part(y) and x.lohi < lo_part(y))
-         or (x.lohi = lo_part(y) and x.hilo < 0.0));
+         or (x.hihi = hi_part(y) and x.lohi = lo_part(y) and x.hilo < 0.0)
+         or (x.hihi = hi_part(y) and x.lohi = lo_part(y) and x.hilo = 0.0 and
+             x.lolo < 0.0));
   end "<";
 
   function "<" ( x : double_double; y : quad_double ) return boolean is
@@ -189,7 +192,10 @@ package body Quad_Double_Numbers is
 
   function "<" ( x : quad_double; y : double_float ) return boolean is
   begin
-    return ((x.hihi < y) or (x.hihi = y and x.lohi < 0.0));
+    return ((x.hihi < y)
+         or (x.hihi = y and x.lohi < 0.0)
+         or (x.hihi = y and x.lohi = 0.0 and x.hilo < 0.0)
+         or (x.hihi = y and x.lohi = 0.0 and x.hilo = 0.0 and x.lolo < 0.0));
   end "<";
 
   function "<" ( x : double_float; y : quad_double ) return boolean is
@@ -200,17 +206,16 @@ package body Quad_Double_Numbers is
   function "<=" ( x,y : quad_double ) return boolean is
   begin
     return x < y or equal(x,y);
-   -- return ((x.hihi < y.hihi)
-   --      or (x.hihi = y.hihi and x.lohi < y.lohi)
-   --      or (x.lohi = y.lohi and x.hilo < y.hilo)
-   --      or (x.hilo = y.hilo and x.lolo < y.lolo));
   end "<=";
 
   function "<=" ( x : quad_double; y : double_double ) return boolean is
   begin
     return ((x.hihi < hi_part(y))
          or (x.hihi = hi_part(y) and x.lohi < lo_part(y))
-         or (x.hihi = lo_part(y) and x.lohi <= 0.0));
+         or (x.hihi = lo_part(y) and x.lohi < 0.0)
+         or (x.hihi = lo_part(y) and x.lohi = 0.0 and x.hilo < 0.0)
+         or (x.hihi = lo_part(y) and x.lohi = 0.0 and x.hilo = 0.0 and
+             x.lolo <= 0.0));
   end "<=";
 
   function "<=" ( x : double_double; y : quad_double ) return boolean is
@@ -220,7 +225,10 @@ package body Quad_Double_Numbers is
 
   function "<=" ( x : quad_double; y : double_float ) return boolean is
   begin
-    return ((x.hihi < y) or (x.hihi = y and x.lohi <= 0.0));
+    return ((x.hihi < y)
+         or (x.hihi = y and x.lohi < 0.0)
+         or (x.hihi = y and x.lohi = 0.0 and x.hilo < 0.0)
+         or (x.hihi = y and x.lohi = 0.0 and x.hilo = 0.0 and x.lolo <= 0.0));
   end "<=";
 
   function "<=" ( x : double_float; y : quad_double ) return boolean is
@@ -232,15 +240,18 @@ package body Quad_Double_Numbers is
   begin
     return ((x.hihi > y.hihi)
          or (x.hihi = y.hihi and x.lohi > y.lohi)
-         or (x.lohi = y.lohi and x.hilo > y.hilo)
-         or (x.hilo = y.hilo and x.lolo > y.lolo));
+         or (x.hihi = y.hihi and x.lohi = y.lohi and x.hilo > y.hilo)
+         or (x.hihi = y.hihi and x.lohi = y.lohi and x.hilo = y.hilo and
+             x.lolo > y.lolo));
   end ">";
 
   function ">" ( x : quad_double; y : double_double ) return boolean is
   begin
     return ((x.hihi > hi_part(y))
          or (x.hihi = hi_part(y) and x.lohi > lo_part(y))
-         or (x.lohi = lo_part(y) and x.hilo > 0.0));
+         or (x.hihi = hi_part(y) and x.lohi = lo_part(y) and x.hilo > 0.0)
+         or (x.hihi = hi_part(y) and x.lohi = lo_part(y) and x.hilo = 0.0 and
+             x.lolo > 0.0));
   end ">";
 
   function ">" ( x : double_double; y : quad_double ) return boolean is
@@ -250,7 +261,10 @@ package body Quad_Double_Numbers is
 
   function ">" ( x : quad_double; y : double_float ) return boolean is
   begin
-    return ((x.hihi > y) or (x.hihi = y and x.lohi > 0.0));
+    return ((x.hihi > y)
+         or (x.hihi = y and x.lohi > 0.0)
+         or (x.hihi = y and x.lohi = 0.0 and x.hilo > 0.0)
+         or (x.hihi = y and x.lohi = 0.0 and x.hilo = 0.0 and x.lolo > 0.0));
   end ">";
 
   function ">" ( x : double_float; y : quad_double ) return boolean is
@@ -261,17 +275,15 @@ package body Quad_Double_Numbers is
   function ">=" ( x,y : quad_double ) return boolean is
   begin
     return x > y or equal(x,y);
-   -- return ((x.hihi > y.hihi)
-   --      or (x.hihi = y.hihi and x.lohi > y.lohi)
-   --      or (x.lohi = y.lohi and x.hilo > y.hilo)
-   --      or (x.hilo = y.hilo and x.lolo >= y.lolo));
   end ">=";
 
   function ">=" ( x : quad_double; y : double_double ) return boolean is
   begin
     return ((x.hihi > hi_part(y))
          or (x.hihi = hi_part(y) and x.lohi > lo_part(y))
-         or (x.lohi = lo_part(y) and x.lohi >= 0.0));
+         or (x.hihi = hi_part(y) and x.lohi = lo_part(y) and x.lohi > 0.0)
+         or (x.hihi = hi_part(y) and x.lohi = lo_part(y) and x.lohi = 0.0 and
+             x.lolo > 0.0));
   end ">=";
 
   function ">=" ( x : double_double; y : quad_double ) return boolean is
@@ -281,7 +293,10 @@ package body Quad_Double_Numbers is
 
   function ">=" ( x : quad_double; y : double_float ) return boolean is
   begin
-    return ((x.hihi > y) or (x.hihi = y and x.lohi >= 0.0));
+    return ((x.hihi > y)
+         or (x.hihi = y and x.lohi > 0.0)
+         or (x.hihi = y and x.lohi = 0.0 and x.hilo > 0.0)
+         or (x.hihi = y and x.lohi = 0.0 and x.hilo = 0.0 and x.lolo >= 0.0));
   end ">=";
 
   function ">=" ( x : double_float; y : quad_double ) return boolean is
@@ -291,10 +306,8 @@ package body Quad_Double_Numbers is
 
   procedure copy ( x : in quad_double; y : in out quad_double ) is
   begin
-    y.hihi := x.hihi;
-    y.lohi := x.lohi;
-    y.hilo := x.hilo;
-    y.lolo := x.lolo;
+    y.hihi := x.hihi; y.lohi := x.lohi;
+    y.hilo := x.hilo; y.lolo := x.lolo;
   end copy;
 
 -- Absolute value and type casts :
@@ -316,6 +329,14 @@ package body Quad_Double_Numbers is
   begin
     return d;
   end to_double_double;
+
+  function to_triple_double ( x : quad_double ) return triple_double is
+
+    t : constant triple_double := create(x.hihi,x.lohi,x.hilo);
+
+  begin
+    return t;
+  end to_triple_double;
 
   function "abs" ( x : quad_double ) return quad_double is
 
@@ -1277,7 +1298,8 @@ package body Quad_Double_Numbers is
     log2_2 : constant double_float :=  5.707708438416212066e-34; -- log(2)[2]
     log2_3 : constant double_float := -3.582432210601811423e-50; -- log(2)[3]
     log2 : constant quad_double := Create(log2_0,log2_1,log2_2,log2_3);
-    qd_eps : constant double_float := 1.21543267145725e-63;      -- 2^-209
+    qd_eps : constant double_float := 6.077163357286271e-64; -- 2.0**(-54*4-2)
+    --  := 1.21543267145725e-63;      -- 2^-209 -- but it should be 2^(-210)
     tol : constant double_float := inv_k*qd_eps;
     m : constant double_float := double_float'floor(x.hihi/log2_0 + 0.5);
     i_fac : array(0..14) of quad_double;

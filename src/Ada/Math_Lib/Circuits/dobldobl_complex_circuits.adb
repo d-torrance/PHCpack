@@ -22,6 +22,7 @@ package body DoblDobl_Complex_Circuits is
 
   begin
     res.dim := dim;
+    res.pdg := -1;
     res.fwd := new DoblDobl_Complex_Vectors.Vector'(forward);
     res.bck := new DoblDobl_Complex_Vectors.Vector'(backward);
     res.crs := new DoblDobl_Complex_Vectors.Vector'(cross);
@@ -137,8 +138,12 @@ package body DoblDobl_Complex_Circuits is
     info : integer32;
 
   begin
-    Speel(c,x,yd,pwt,A);
-    DoblDobl_Complex_Singular_Values.SVD(A,c.dim,c.dim,s,e,U,V,0,info);
+    if c.pdg <= 1 then
+      s := (s'range => DoblDobl_Complex_Numbers.Create(integer32(0)));
+    else
+      Speel(c,x,yd,pwt,A);
+      DoblDobl_Complex_Singular_Values.SVD(A,c.dim,c.dim,s,e,U,V,0,info);
+    end if;
   end Singular_Values;
 
   procedure Singular_Values
@@ -912,6 +917,8 @@ package body DoblDobl_Complex_Circuits is
 
   procedure Clear ( c : in out Circuit ) is
   begin
+    c.dim := -1;
+    c.pdg := -1;
     DoblDobl_Complex_Vectors.Clear(c.fwd);
     DoblDobl_Complex_Vectors.Clear(c.bck);
     DoblDobl_Complex_Vectors.Clear(c.crs);

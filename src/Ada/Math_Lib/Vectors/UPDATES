@@ -1,3 +1,44 @@
+Sat 24 Oct 2020 : new packages {tripdobl,pentdobl,octodobl,decadobl}_vector_
+  splitters with memory allocators.
+
+Wed 21 Oct 2020 : added functions to varbprec_vecvec_conversions to convert
+  complex deca double vectors of vectors into lower precision.
+
+Tue 20 Oct 2020 : new triple_double_vecvecs.ads.  Added convertors to
+  quaddobl_complex_vectors_cv and varbprec_vecvec_conversions.
+  Extended decadobl_complex_vectors_cv with operations to convert vectors 
+  in deca double precision to lower precision equivalent vectors.
+
+Tue 22 Sep 2020 : new {trip,pent,octo,deca}dobl_complex_vectors_cv with
+  functions to convert triple, penta, octo, and deca double complex vectors
+  from and into double precision and multiprecision.
+
+Tue 15 Sep 2020 : changed {tripdobl,pentdobl,octodobl,decadobl}_random_vectors
+  so a random complex vector has all elements on the unit circle.
+
+Sun 30 Aug 2020 : instantiated vectors in triple, penta, octo, and deca
+  double precision: {triple,penta,octo,deca}_double_vectors,
+  with io: {triple,penta,octo,deca}_double_vectors_io.
+  Instantiated complex vectors in triple, penta, octo, and deca double
+  precision: {tripdobl,pentdobl,octodobl,decadobl}_complex_vectors,
+  with io: {tripdobl,pentdobl,octodobl,decadobl}_complex_vectors_io.
+  Defined basic routines to generate random vectors in the packages
+  {tripdobl,pentdobl,octodobl,decadobl}_random_vectors.  Added tests in
+  test_{tripdobl,pentdobl,octodobl,decadobl}_vectors, with calls to the
+  main interactive tests in ts_tdvec, ts_pdvec, ts_odvec, ts_davec.
+  Instantiated vectors of vectors in triple, penta, octo, and deca double
+  precision: {tripdobl,pentdobl,octodobl,decadobl}_complex_vecvecs and
+  the i/o in {tripdobl,pentdobl,octodobl,decadobl}_complex_vecvecs_io.
+
+Sat 29 Aug 2020 : moved all test procedures in the ts_*.adb files into
+  test_{natural,integer,floating,complex,dobldobl,quaddobl,nesvec}_vectors,
+  test_string_vectors, and test_{dobldobl,quaddobl}_performance packages.
+
+Sun 5 Jun 2020 : added an Allocate procedure to standard_floating_vecvecvecs.
+
+Fri 3 Jul 2020 : new package standard_floating_vecvecvecs, with definitions
+  taken from standard_coefficient_convolutions.
+
 Sat 27 Jun 2020 : to {standard,dobldobl,quaddobl}_vector_splitters, added
   procedures to part and merge complex vectors up to the degree of a series.
 

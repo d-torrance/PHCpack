@@ -1,3 +1,44 @@
+Mon 14 Dec 2020 : extended phcpack with function to set and get the gamma.
+  Added functions to phcpy2c.h, phcpy2c2.c, and phcpy2c3.c to set and get
+  the gamma constant.
+
+Fri 11 Dec 2020 : updated phcpack, phcpy2c.h, and phcpy2c?.c with functions
+  that enable to pass the power of t when a homotopy is defined with a
+  given value of the gamma parameter.
+
+Thu 19 Nov 2020 : updated giftwrappers.h, giftwrappers.c with an extra
+  index in the function support_size, which modified phcpy2c.h, phcpy2c2.c,
+  and phcpy2c3.c.
+
+Sun 25 Oct 2020 : modified phcpack.c to use everywhere use_c2phc instead
+  of use_c2phc4c, because otherwise mixed_volume_by_demics does not work.
+  For a pure C interface, copied phcpack.h and phcpack.c respectively into
+  phcpack4c.h and phcpack4c.c, which uses use_c2phc4c.
+
+Mon 28 Sep 2020 : to the solve_standard_system in phcpack, added the
+  option to focus on mixed volumes and polyhedral homotopies, tested by
+  phc_solve, with updates in phcpy2c2.c and phcpy2c3.c. 
+  Did similar updates for the solve_standard_Laurent_system in phcpack,
+  tested by phc_solve, with updates in phcpy2c2.c and phcpy2c3.c.
+
+Mon 3 Aug 2020 : fix in parsing arguments in phcpy2c3.c in the function
+  py2c_padcon_quaddobl_track.
+
+Wed 29 Jul 2020 : added the verbose level to the blackbox solvers on
+  Laurent systems in phcpack; updated phcpy2c2.c, phcpy2c3.c, phc_solve.c.
+  To phcpy2c.h, phcpy2c2.c, and phcpy2c3.c, added the verbose level to
+  the blackbox solvers.
+
+Mon 20 Jul 2020 : to pass the verbose level in the C interface, updated
+  phcpack.h, phcpack.c, solcon.h, solcon.c, syscon.h, syscon.c, phc_solve.c,
+  product.h, product.c, celcon.h, celcon.c, intcelcon.h, intcelcon.c,
+  scalers.h, scalers.c, reducers.h, reducers.c, unisolvers.h, unisolvers.c,
+  sweep.h, sweep.c, jump_track.h, jump_track.c, next_track.h, next_track.c,
+  giftwrappers.h, giftwrappers.c, numbtrop.h, numbrop.c, mapcon.h, mapcon.c,
+  syspool.h, syspool.c, witset.h, witset.c, witsols.h, witsols.c,
+  series.h, series.c, padcon.h, padcon.c, multiplicity.h, multiplicity.c,
+  tabform.h, tabform.c, schubert.h, schubert.c, phcpy2c2.c, phcpy2c3.c.
+
 Wed 1 Jul 2020 : added new function prototype to phcpy2c.h with
   definitions in phcpy2c2.c and phcpy2c3.c to compute a condition report,
   for export to Python.  Added brackets to phcpy2c2.c and phcpy2c3.c

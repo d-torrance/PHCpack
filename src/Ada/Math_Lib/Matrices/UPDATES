@@ -1,3 +1,27 @@
+Wed 21 Oct 2020 : new package quaddobl_complex_matrices_cv.
+  Added new package decadobl_complex_matrices_cv.
+
+Thu 17 Sep 2020 : new {trip,pent,octo,deca}dobl_complex_vecmats and _io.
+
+Tue 15 Sep 2020 : updated {tripdobl,pentdobl,octodobl,decadobl}_random_
+  matrices.adb so all generated complex entries are on the unit circle.
+
+Sun 30 Aug 2020 : instantiated matrices in triple, penta, octo, and deca
+  double precision: {triplel,penta,octo,deca}_double_matrices,
+  with io: {triple,penta,octo,deca}_double_matrices_io.
+  Instantiated complex matrices in triple, penta, octo, and deca double
+  precision: {tripdobl,pentdobl,octodobl,decadobl}_complex_matrices,
+  with io: {tripdobl,pentdobl,octodobl,decadobl}_complex_matrices_io.
+  Defined basic routines to generate random matrices in the packages
+  {tripdobl,pentdobl,octodobl,decadobl}_random_matrices.  Added tests in
+  test_{tripdobl,pentdobl,octodobl,decadobl}_matrices, with calls to the
+  main interactive tests in ts_tdmat, ts_pdmat, ts_odmat, ts_damat.
+
+Sat 29 Aug 2020 : moved test procedures from ts_*adb files into packages
+  test_{natural,integer,floating,complex,dobldobl,quaddobl}_matrices.
+
+Sun 5 Jul 2020 : added Split_Rows procedures to standard_matrix_splitters.
+
 Mon 29 Jun 2020 : added the VecMat_Array type to generic_vecmats.
 
 Tue 23 Jun 2020 : new package standard_matrix_splitters with code taken

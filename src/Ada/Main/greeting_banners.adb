@@ -4,7 +4,7 @@ package body Greeting_Banners is
 
   function Version return string is
 
-    res : constant string := "PHCv2.4.78 released 2020-06-30";
+    res : constant string := "PHCv2.4.83 released 2020-12-15";
 
   begin
     return res;
@@ -18,7 +18,7 @@ package body Greeting_Banners is
     put_line("Algorithm 795: PHCpack: A general-purpose solver for polynomial");
     put_line("systems by homotopy continuation.");
     put_line
-      ("ACM Transactions on Mathematical Software, 25(2):251--276, 1999.");
+      ("ACM Transactions on Mathematical Software, 25(2):251-276, 1999.");
   end How_to_Cite;
 
   procedure show_help is
@@ -232,7 +232,7 @@ package body Greeting_Banners is
     put_line("An application of Pieri homotopies is the output pole place");
     put_line("placement problem in linear systems control, see phc -k.");
     new_line;
-    put_line("Littlewood-Richardson homotopies` solve general Schubert");
+    put_line("Littlewood-Richardson homotopies solve general Schubert");
     put_line("problems.  On input is a sequence of square matrices.");
     put_line("With each matrix corresponds a bracket of conditions on");
     put_line("p-planes.  Each intersection condition is the dimension of");

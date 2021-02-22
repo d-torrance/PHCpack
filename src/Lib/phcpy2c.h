@@ -500,8 +500,9 @@ static PyObject *py2c_create_standard_homotopy_with_gamma
 /*
  * DESCRIPTION :
  *   Initializes the data for a homotopy in standard double precision.
- *   On input are two doubles: the real and imaginary part of the
- *   gamma constant.
+ *   On input are two doubles and one positive integer:
+ *   (1) the real and imaginary part of the gamma constant;
+ *   (2) the power of t in the homotopy.
  *   The failure code is returned, which is zero when all goes well. */
 
 static PyObject *py2c_create_dobldobl_homotopy
@@ -516,8 +517,9 @@ static PyObject *py2c_create_dobldobl_homotopy_with_gamma
 /*
  * DESCRIPTION :
  *   Initializes the data for a homotopy in double double precision.
- *   On input are two doubles: the real and imaginary part of the
- *   gamma constant.
+ *   On input are two doubles and one positive integer:
+ *   (1) the real and imaginary part of the gamma constant;
+ *   (2) the power of t in the homotopy.
  *   The failure code is returned, which is zero when all goes well. */
 
 static PyObject *py2c_create_quaddobl_homotopy
@@ -532,8 +534,9 @@ static PyObject *py2c_create_quaddobl_homotopy_with_gamma
 /*
  * DESCRIPTION :
  *   Initializes the data for a homotopy in quad double precision.
- *   On input are two doubles: the real and imaginary part of the
- *   gamma constant.
+ *   On input are two doubles and one positive integer:
+ *   (1) the real and imaginary part of the gamma constant;
+ *   (2) the power of t in the homotopy.
  *   The failure code is returned, which is zero when all goes well. */
 
 static PyObject *py2c_create_multprec_homotopy
@@ -548,8 +551,9 @@ static PyObject *py2c_create_multprec_homotopy_with_gamma
 /*
  * DESCRIPTION :
  *   Initializes the data for a homotopy in arbitrary multiprecision.
- *   On input are two doubles: the real and imaginary part of the
- *   gamma constant.
+ *   On input are two doubles and one positive integer:
+ *   (1) the real and imaginary part of the gamma constant;
+ *   (2) the power of t in the homotopy.
  *   The failure code is returned, which is zero when all goes well. */
 
 static PyObject *py2c_clear_standard_homotopy
@@ -911,8 +915,9 @@ static PyObject *py2c_solve_standard_system
  * DESCRIPTION :
  *   Calls the blackbox solver on the system stored in the container for
  *   systems with coefficients in standard double precision.
- *   Two integers are expected on input: (1) silent or not (0 or 1)
- *   and (2) the number of tasks, if 0, then no multitasking.
+ *   Three integers are expected on input: (1) silent or not (0 or 1);
+ *   (2) the number of tasks, if 0, then no multitasking; and
+ *   (3) the verbose level.
  *   On return, the container for solutions in standard double precision
  *   contains the solutions to the system in the standard systems container. */
 
@@ -933,8 +938,9 @@ static PyObject *py2c_solve_dobldobl_system
  * DESCRIPTION :
  *   Calls the blackbox solver on the system stored in the container for
  *   systems with coefficients in double double precision.
- *   Two integers are expected on input: (1) silent or not (0 or 1)
- *   and (2) the number of tasks, if 0, the no multitasking.
+ *   Three integers are expected on input: (1) silent or not (0 or 1);
+ *   (2) the number of tasks, if 0, the no multitasking; and
+ *   (3) the verbose level.
  *   On return, the container for solutions in double double precision
  *   contains the solutions to the system in the dobldobl systems container. */
 
@@ -944,8 +950,9 @@ static PyObject *py2c_solve_quaddobl_system
  * DESCRIPTION :
  *   Calls the blackbox solver on the system stored in the container for
  *   systems with coefficients in quad double precision.
- *   Two integers are expected on input: (1) silent or not (0 or 1)
- *   and (2) the number of tasks, if 0, then no multitasking.
+ *   Three integers are expected on input: (1) silent or not (0 or 1);
+ *   (2) the number of tasks, if 0, then no multitasking; and
+ *   (3) the verbose level.
  *   On return, the container for solutions in quad double precision
  *   contains the solutions to the system in the quaddobl systems container. */
 
@@ -955,11 +962,12 @@ static PyObject *py2c_solve_standard_Laurent_system
  * DESCRIPTION :
  *   Calls the blackbox solver on the system stored in the container for
  *   Laurent systems with coefficients in standard double precision.
- *   Two integers are expected on input:
+ *   Three integers are expected on input:
  *   1) a boolean flag silent: if 1, then no intermediate output about
- *   the root counts is printed, if 0, then the solver is verbose; and 
+ *   the root counts is printed, if 0, then the solver is verbose;
  *   2) the number of tasks: if 0, then no multitasking is applied,
- *   otherwise as many tasks as the number will run.
+ *   otherwise as many tasks as the number will run; and
+ *   3) the verbose level.
  *   On return, the container for solutions in standard double precision
  *   contains the solutions to the system in the standard Laurent systems
  *   container. */
@@ -972,9 +980,10 @@ static PyObject *py2c_solve_dobldobl_Laurent_system
  *   Laurent systems with coefficients in double double precision.
  *   Two integers are expected on input:
  *   1) a boolean flag silent: if 1, then no intermediate output about
- *   the root counts is printed, if 0, then the solver is verbose; and 
+ *   the root counts is printed, if 0, then the solver is verbose;
  *   2) the number of tasks: if 0, then no multitasking is applied,
- *   otherwise as many tasks as the number will run.
+ *   otherwise as many tasks as the number will run; and
+ *   3) the verbose level.
  *   On return, the container for solutions in double double precision
  *   contains the solutions to the system in the dobldobl Laurent systems
  *   container. */
@@ -987,12 +996,33 @@ static PyObject *py2c_solve_quaddobl_Laurent_system
  *   Laurent systems with coefficients in quad double precision.
  *   Two integers are expected on input:
  *   1) a boolean flag silent: if 1, then no intermediate output about
- *   the root counts is printed, if 0, then the solver is verbose; and 
+ *   the root counts is printed, if 0, then the solver is verbose;
  *   2) the number of tasks: if 0, then no multitasking is applied,
- *   otherwise as many tasks as the number will run.
+ *   otherwise as many tasks as the number will run; and
+ *   3) the verbose level.
  *   On return, the container for solutions in quad double precision
  *   contains the solutions to the system in the quaddobl Laurent systems
  *   container. */
+
+static PyObject *py2c_set_gamma_constant ( PyObject *self, PyObject *args );
+/*
+ * DESCRIPTION :
+ *   Stores the gamma constant for later retrieval.
+ *   Four parameters are expected on input, two doubles and two integers.
+ *   The two doubles are the real and imaginary parts of the gamma.
+ *   The two integers are the precision, 1, 2, or 4, respectively for
+ *   double, double double, or quad double; and the verbose level. */
+
+static PyObject *py2c_get_gamma_constant ( PyObject *self, PyObject *args );
+/*
+ * DESCRIPTION :
+ *   Returns the gamma constant used by the solve functions.
+ *   Two integer parameters are expected on input:
+ *   (1) for the precision, 1, 2, or 4, respectively for double,
+ *       double double, or quad double precision; and
+ *   (2) the verbose level.
+ *   The function returns a tuple of two doubles,
+ *   for the real and imaginary part of the gamma constant. */
 
 static PyObject *py2c_mixed_volume
  ( PyObject *self, PyObject *args );
@@ -1280,7 +1310,9 @@ static PyObject *py2c_giftwrap_support_size
 /*
  * DESCRIPTION :
  *   Returns the number of characters in the string representation of
- *   the support of the first Laurent polynomial in the container. */
+ *   the support of the k-th Laurent polynomial in the container.
+ *   The index k is given on input as an integer between 1
+ *   and the number of Laurent polynomials. */
 
 static PyObject *py2c_giftwrap_support_string
  ( PyObject *self, PyObject *args );

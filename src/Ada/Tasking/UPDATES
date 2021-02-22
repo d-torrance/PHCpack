@@ -1,3 +1,69 @@
+Sat 5 Dec 2020 : new package multitasked_power_newton with code extracted
+  from test_mtnewton_convolutions.adb.
+
+Sun 8 Nov 2020 : updated multitasking_continuation.adb for the renaming of
+  drivers_for_poly_continuation into main_poly_continuation.
+
+Sat 24 Oct 2020 : extended multitasked_hessian_circuits with procedures
+  in triple, penta, octo, and deca double precision.  Added tests to
+  multitasked_hessian_circuits, so seven precisions are supported.
+
+Thu 22 Oct 2020 : extended multitasked_newton_convolutions and
+  test_mtnewton_convolutions with procedures in penta, octo, and deca
+  double precision.  Added procedures to test_mtnewton_convolution to
+  benchmark all seven precisions.
+
+Wed 21 Oct 2020 : extended test_mtseries_linearization to triple double
+  precision.  Extended multitasked_series_linearization and test_mtseries_
+  linearization to penta double, octo double, and deca double precision.
+  Extended the benchmark test in test_mtseries_linearization to penta,
+  octo, and deca double precision.  To multitasked_algodiff_convolutions
+  added procedures to run in penta double, octo double, and deca double
+  precision, with extra tests in test_mtalgodiff_convolutions.
+
+Tue 20 Oct 2020 : moved tests from ts_mtnewton.adb to the new package
+  test_mtnewton_convolutions.  Extended multitasked_series_linearization,
+  multitasked_algodiff_convolutions, multitasked_newton_convolutions,
+  and test_mtnewton_convolutions for runs in triple double precision.
+  Added new test_mtseries_linearization, test_mtalgodiff_convolutions,
+  test_mthessian_convolutions, test_mthessian_circuits,
+  test_mtpade_approximations, test_mtshift_convolutions, with code from
+  respectively ts_mtserlin, ts_mtadcnv, ts_mthessian, ts_mthesscrc,
+  ts_mtratapp, and ts_mtshiftcnv.
+
+Tue 22 Sep 2020 : updates in multitasked_newton_convolutions.adb,
+  ts_mtnewton.adb and ts_mthessian.adb because of the split of the
+  Newton convolutions package.
+
+Fri 21 Aug 2020 : exported the boolean arrays for synchronization to the
+  static and dynamic load balancing in multitasked_hessian_circuits.
+  Applied the dynamic load balancing procedure directly in the test
+  procedures in ts_mtprdcnv.
+
+Thu 20 Aug 2020 : added tests in double double and quad double precision
+  to ts_mtprdcnv.  Bug fix in multitasked_hessian_circuits.adb, in the
+  functions {Standard,DoblDobl,QuadDobl}_Distance; exported the procedures
+  for static/dynamic load balancing with allocated memories;
+  updates in ts_mtprdcnv.adb
+
+Wed 19 Aug 2020 : new test procedure ts_mtprdcnv, for the multitasked
+  computation of Newton-Fabry and Hesse-Pade.
+
+Thu 30 Jul 2020 : set the default to coefficient convolution circuits
+  in multitasked_path_convolutions.adb; fixed output when verbose level > 0.
+
+Mon 27 Jul 2020 : to multitasked_newton_convolutions, added procedures to
+  return the estimated condition numbers, tested by ts_mtnewton.
+  Updated multitasked_series_linearization.adb so if the output flag is true,
+  the norms of the solution vectors are written to screen.
+
+Fri 10 Jul 2020 : in multitasked_path_convolutions.adb, flipped the SVD
+  into LU, for the predictor type on coefficient convolution circuits.
+
+Fri 3 Jul 2020 : for the new package standard_floating_vecvecvecs, updated
+  multitasked_path_convolutions.adb, multitasked_algodiff_convolutions,
+  multitasked_hessian_circuits, ts_mtadcnv, and ts_mtpcscnv.
+
 Tue 30 Jun 2020 : updated multitasked_path_convolutions.adb to reflect that
   homogeneous coordinates are not yet supported for coefficient circuits.
   Adjusted multitasked_path_convolutions so the main procedure can take

@@ -284,8 +284,54 @@ ts_ddfun:
 ts_qdfun:
 	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_qdfun.adb -o $(BIN)/ts_qdfun
 
+ts_tdfun:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_tdfun.adb -o $(BIN)/ts_tdfun
+
+ts_pdfun:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_pdfun.adb -o $(BIN)/ts_pdfun
+
+ts_odfun:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_odfun.adb -o $(BIN)/ts_odfun
+
+ts_dafun:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_dafun.adb -o $(BIN)/ts_dafun
+
 ts_cmpexp:
 	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_cmpexp.adb -o $(BIN)/ts_cmpexp
+
+ts_tridbl:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_tridbl.adb -o $(BIN)/ts_tridbl
+
+ts_octdbl:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_octdbl.adb -o $(BIN)/ts_octdbl
+
+ts_tdcmplx:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_tdcmplx.adb \
+              -o $(BIN)/ts_tdcmplx
+
+ts_odcmplx:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_odcmplx.adb \
+              -o $(BIN)/ts_odcmplx
+
+ts_pentadbl:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_pentadbl.adb \
+              -o $(BIN)/ts_pentadbl
+
+ts_decadbl:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_decadbl.adb \
+              -o $(BIN)/ts_decadbl
+
+ts_pdcmplx:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_pdcmplx.adb \
+              -o $(BIN)/ts_pdcmplx
+
+ts_dacmplx:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_dacmplx.adb \
+              -o $(BIN)/ts_dacmplx
+
+ts_mpcasts:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_mpcasts.adb \
+              -o $(BIN)/ts_mpcasts
 
 # Test programs for Math_Lib/Vectors :
 
@@ -321,6 +367,18 @@ ts_perfqdvc:
 	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_perfqdvc.adb \
              -o $(BIN)/ts_perfqdvc
 
+ts_tdvec:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_tdvec.adb -o $(BIN)/ts_tdvec
+
+ts_pdvec:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_pdvec.adb -o $(BIN)/ts_pdvec
+
+ts_odvec:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_odvec.adb -o $(BIN)/ts_odvec
+
+ts_davec:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_davec.adb -o $(BIN)/ts_davec
+
 # Test programs for Math_Lib/Matrices :
 
 ts_natmat:
@@ -344,10 +402,25 @@ ts_ddmat:
 ts_qdmat:
 	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_qdmat.adb -o $(BIN)/ts_qdmat
 
+ts_tdmat:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_tdmat.adb -o $(BIN)/ts_tdmat
+
+ts_pdmat:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_pdmat.adb -o $(BIN)/ts_pdmat
+
+ts_odmat:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_odmat.adb -o $(BIN)/ts_odmat
+
+ts_damat:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_damat.adb -o $(BIN)/ts_damat
+
 # Test programs for Math_Lib/Divisors :
 
 ts_gcd:
 	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_gcd.adb -o $(BIN)/ts_gcd
+
+ts_intlina:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_intlina.adb -o $(BIN)/ts_intlina
 
 ts_smith:
 	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_smith.adb -o $(BIN)/ts_smith
@@ -376,8 +449,56 @@ ts_qdlu:
 ts_qrd:
 	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_qrd.adb -o $(BIN)/ts_qrd
 
+ts_dqrd:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_dqrd.adb -o $(BIN)/ts_dqrd
+
+ts_ddqrd:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_ddqrd.adb -o $(BIN)/ts_ddqrd
+
+ts_tdqrd:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_tdqrd.adb -o $(BIN)/ts_tdqrd
+
+ts_qdqrd:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_qdqrd.adb -o $(BIN)/ts_qdqrd
+
+ts_pdqrd:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_pdqrd.adb -o $(BIN)/ts_pdqrd
+
+ts_odqrd:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_odqrd.adb -o $(BIN)/ts_odqrd
+
+ts_daqrd:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_daqrd.adb -o $(BIN)/ts_daqrd
+
+ts_mpqrd:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_mpqrd.adb -o $(BIN)/ts_mpqrd
+
 ts_svd:
 	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_svd.adb -o $(BIN)/ts_svd
+
+ts_dsvd:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_dsvd.adb -o $(BIN)/ts_dsvd
+
+ts_ddsvd:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_ddsvd.adb -o $(BIN)/ts_ddsvd
+
+ts_tdsvd:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_tdsvd.adb -o $(BIN)/ts_tdsvd
+
+ts_qdsvd:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_qdsvd.adb -o $(BIN)/ts_qdsvd
+
+ts_pdsvd:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_pdsvd.adb -o $(BIN)/ts_pdsvd
+
+ts_odsvd:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_odsvd.adb -o $(BIN)/ts_odsvd
+
+ts_dasvd:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_dasvd.adb -o $(BIN)/ts_dasvd
+
+ts_mpsvd:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_mpsvd.adb -o $(BIN)/ts_mpsvd
 
 ts_rowred:
 	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_rowred.adb -o $(BIN)/ts_rowred
@@ -401,11 +522,45 @@ ts_perflu:
 ts_perfdlu:
 	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_perfdlu.adb -o $(BIN)/ts_perfdlu
 
+ts_perfdsvd:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_perfdsvd.adb \
+              -o $(BIN)/ts_perfdsvd
+
 ts_vvlu:
 	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_vvlu.adb -o $(BIN)/ts_vvlu
 
 ts_vmplu:
 	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_vmplu.adb -o $(BIN)/ts_vmplu
+
+ts_tdlu:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_tdlu.adb -o $(BIN)/ts_tdlu
+
+ts_pdlu:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_pdlu.adb -o $(BIN)/ts_pdlu
+
+ts_odlu:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_odlu.adb -o $(BIN)/ts_odlu
+
+ts_dalu:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_dalu.adb -o $(BIN)/ts_dalu
+
+ts_ddnorm:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_ddnorm.adb -o $(BIN)/ts_ddnorm
+
+ts_tdnorm:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_tdnorm.adb -o $(BIN)/ts_tdnorm
+
+ts_qdnorm:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_qdnorm.adb -o $(BIN)/ts_qdnorm
+
+ts_pdnorm:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_pdnorm.adb -o $(BIN)/ts_pdnorm
+
+ts_odnorm:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_odnorm.adb -o $(BIN)/ts_odnorm
+
+ts_danorm:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_danorm.adb -o $(BIN)/ts_danorm
 
 # Test programs for Math_Lib/Polynomials :
 
@@ -430,8 +585,20 @@ ts_rpol:
 ts_ddpol:
 	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_ddpol.adb -o $(BIN)/ts_ddpol
 
+ts_tdpol:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_tdpol.adb -o $(BIN)/ts_tdpol
+
 ts_qdpol:
 	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_qdpol.adb -o $(BIN)/ts_qdpol
+
+ts_pdpol:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_pdpol.adb -o $(BIN)/ts_pdpol
+
+ts_odpol:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_odpol.adb -o $(BIN)/ts_odpol
+
+ts_dapol:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_ddpol.adb -o $(BIN)/ts_dapol
 
 ts_polmat:
 	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_polmat.adb -o $(BIN)/ts_polmat
@@ -649,9 +816,9 @@ ts_serlin2:
 ts_cserlin:
 	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_cserlin.adb -o $(BIN)/ts_cserlin
 
-ts_cserlin2:
-	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_cserlin2.adb \
-              -o $(BIN)/ts_cserlin2
+ts_perfserlin:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_perfserlin.adb \
+              -o $(BIN)/ts_perfserlin
 
 ts_serinv:
 	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_serinv.adb -o $(BIN)/ts_serinv
@@ -749,16 +916,16 @@ ts_mixres:
 
 # Test programs for the Deformations/Homotopy library :
 
-ts_drivscal:
-	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_drivscal.adb \
-              -o $(BIN)/ts_drivscal
+ts_mainscal:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_mainscal.adb \
+              -o $(BIN)/ts_mainscal
 
 ts_scal:
 	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_scal.adb -o $(BIN)/ts_scal
 
-ts_drivred:
-	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_drivred.adb \
-              -o $(BIN)/ts_drivred
+ts_reduce:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_reduce.adb \
+              -o $(BIN)/ts_reduce
 
 ts_homotopy:
 	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_homotopy.adb \
@@ -947,6 +1114,14 @@ ts_scalecnv:
 	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_scalecnv.adb \
               -o $(BIN)/ts_scalecnv
 
+ts_wrappade:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_wrappade.adb \
+              -o $(BIN)/ts_wrappade
+
+ts_fabryhom:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_fabryhom.adb \
+              -o $(BIN)/ts_fabryhom
+
 # Test programs for the Deformations/End_Games library :
 
 ts_vlprs:
@@ -1024,16 +1199,17 @@ ts_permanent:
 ts_prodsys:
 	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_prodsys.adb -o $(BIN)/ts_prodsys
 
-ts_drivmhom:
-	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_drivmhom.adb \
-              -o $(BIN)/ts_drivmhom
+ts_mainmhom:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_mainmhom.adb \
+              -o $(BIN)/ts_mainmhom
 
-ts_drivmuho:
-	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_drivmuho.adb \
-              -o $(BIN)/ts_drivmuho
+ts_mainmuho:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_mainmuho.adb \
+              -o $(BIN)/ts_mainmuho
 
-ts_drivss:
-	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_drivss.adb -o $(BIN)/ts_drivss
+ts_mainsets:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_mainsets.adb \
+              -o $(BIN)/ts_mainsets
 
 ts_strset:
 	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_strset.adb -o $(BIN)/ts_strset
@@ -1114,9 +1290,9 @@ ts_tropelim:
 	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_tropelim.adb \
                  -o $(BIN)/ts_tropelim
 
-ts_drivpts:
-	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_drivpts.adb \
-                 -o $(BIN)/ts_drivpts
+ts_mainvpts:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_mainvpts.adb \
+                 -o $(BIN)/ts_mainvpts
 
 ts_impvol:
 	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_impvol.adb -o $(BIN)/ts_impvol
@@ -2985,17 +3161,21 @@ ts_mtpcscnv:
 	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_mtpcscnv.adb \
               -o $(BIN)/ts_mtpcscnv
 
+ts_mtprdcnv:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_mtprdcnv.adb \
+              -o $(BIN)/ts_mtprdcnv
+
 # Test programs for the Main interactive drivers :
 
-ts_drivroco: inputData.o outputData.o iTest.o fTest.o simplex4phc.o \
+ts_mainroco: inputData.o outputData.o iTest.o fTest.o simplex4phc.o \
              reltab.o mvc4phc.o demicsrun4phc.o
 	gnatmake -c $(INCLULIBS) $(GNATFLAGS) use_c2phc.adb
-	gnatmake -c $(INCLULIBS) $(GNATFLAGS) ts_drivroco.adb \
-                 -o ts_drivroco.o
-	gnatbind ts_drivroco use_c2phc
-	gnatlink ts_drivroco inputData.o outputData.o iTest.o fTest.o \
+	gnatmake -c $(INCLULIBS) $(GNATFLAGS) ts_mainroco.adb \
+                 -o ts_mainroco.o
+	gnatbind ts_mainroco use_c2phc
+	gnatlink ts_mainroco inputData.o outputData.o iTest.o fTest.o \
                  simplex4phc.o reltab.o mvc4phc.o demicsrun4phc.o \
-                 -o $(BIN)/ts_drivroco --LINK=$(gpp) 
+                 -o $(BIN)/ts_mainroco --LINK=$(gpp) 
 
 ts_blkroco:
 	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_blkroco.adb \
@@ -3020,7 +3200,8 @@ ts_opthand: corecount.o inputData.o outputData.o iTest.o fTest.o \
 	$(gpp) -O2 -Dcompilewgpp=1 -c $(PHCLib)/syscon.c
 	$(gpp) -O2 -Dcompilewgpp=1 -c $(PHCLib)/solcon.c
 	$(gpp) -O2 -Dcompilewgpp=1 -c $(PHCLib)/phcpack.c
-	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) ts_opthand.adb
+	gnatmake -c $(INCLULIBS) -I$(PHCAda)/PHCtoC/Main_full \
+                    $(GNATFLAGS) ts_opthand.adb
 	gnatmake -c $(INCLULIBS) $(GNATFLAGS) use_c2phc.adb
 	gnatmake -c $(INCLULIBS) $(GNATFLAGS) pieri_solver.adb
 	gnatbind ts_opthand use_c2phc pieri_solver
@@ -3030,6 +3211,16 @@ ts_opthand: corecount.o inputData.o outputData.o iTest.o fTest.o \
                             syscon.o solcon.o phcpack.o parameter.o \
                             feedback.o lib.a \
                  -o $(BIN)/ts_opthand --LINK=$(gpp) 
+
+ts_bbsolve: inputData.o outputData.o iTest.o fTest.o simplex4phc.o \
+            reltab.o mvc4phc.o demicsrun4phc.o
+	gnatmake -c $(INCLULIBS) $(GNATFLAGS) use_c2phc.adb
+	gnatmake -c $(INCLULIBS) $(GNATFLAGS) ts_bbsolve.adb \
+                 -o ts_bbsolve.o
+	gnatbind ts_bbsolve use_c2phc
+	gnatlink ts_bbsolve inputData.o outputData.o iTest.o fTest.o \
+                 simplex4phc.o reltab.o mvc4phc.o demicsrun4phc.o \
+                 -o $(BIN)/ts_bbsolve --LINK=$(gpp) 
 
 # Test programs for the Library Lib :
 
@@ -3738,20 +3929,20 @@ phc_solve:
 	gnatmake -c $(INCLULIBS) $(GNATFLAGS) use_c2phc4c.adb
 	gcc -c $(PHCLib)/syscon.c
 	gcc -c $(PHCLib)/solcon.c
-	gcc -c $(PHCLib)/phcpack.c
+	gcc -c $(PHCLib)/phcpack4c.c
 	gcc -c $(PHCLib)/phc_solve.c
 	gnatbind -n use_c2phc4c
-	gnatlink -C use_c2phc4c syscon.o solcon.o phcpack.o phc_solve.o \
+	gnatlink -C use_c2phc4c syscon.o solcon.o phcpack4c.o phc_solve.o \
                  -o $(BIN)/phc_solve -lm
 
 phc_solve_cpp:
 	gnatmake -c $(INCLULIBS) $(GNATFLAGS) use_c2phc4c.adb
 	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/syscon.c
 	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/solcon.c
-	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/phcpack.c
+	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/phcpack4c.c
 	$(gpp) -Dcompilewgpp=1 -c $(PHCLib)/phc_solve.c
 	gnatbind -n use_c2phc4c
-	gnatlink -C use_c2phc4c syscon.o solcon.o phcpack.o phc_solve.o \
+	gnatlink -C use_c2phc4c syscon.o solcon.o phcpack4c.o phc_solve.o \
                  -o $(BIN)/phc_solve -lm --LINK=$(gpp)
 
 lib_witsols:

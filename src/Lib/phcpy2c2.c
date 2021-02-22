@@ -847,12 +847,12 @@ static PyObject *py2c_create_standard_homotopy
 static PyObject *py2c_create_standard_homotopy_with_gamma
  ( PyObject *self, PyObject *args )
 {
-   int fail;
+   int fail,pwt;
    double g_re,g_im;
 
    initialize();
-   if(!PyArg_ParseTuple(args,"dd",&g_re,&g_im)) return NULL;   
-   fail = create_homotopy_with_given_gamma(g_re,g_im);
+   if(!PyArg_ParseTuple(args,"ddi",&g_re,&g_im,&pwt)) return NULL;   
+   fail = create_homotopy_with_given_gamma(g_re,g_im,pwt);
               
    return Py_BuildValue("i",fail);
 }
@@ -872,12 +872,12 @@ static PyObject *py2c_create_dobldobl_homotopy
 static PyObject *py2c_create_dobldobl_homotopy_with_gamma
  ( PyObject *self, PyObject *args )
 {
-   int fail;
+   int fail,pwt;
    double g_re,g_im;
 
    initialize();
-   if(!PyArg_ParseTuple(args,"dd",&g_re,&g_im)) return NULL;   
-   fail = create_dobldobl_homotopy_with_given_gamma(g_re,g_im);
+   if(!PyArg_ParseTuple(args,"ddi",&g_re,&g_im,&pwt)) return NULL;   
+   fail = create_dobldobl_homotopy_with_given_gamma(g_re,g_im,pwt);
               
    return Py_BuildValue("i",fail);
 }
@@ -897,12 +897,12 @@ static PyObject *py2c_create_quaddobl_homotopy
 static PyObject *py2c_create_quaddobl_homotopy_with_gamma
  ( PyObject *self, PyObject *args )
 {
-   int fail;
+   int fail,pwt;
    double g_re,g_im;
 
    initialize();
-   if(!PyArg_ParseTuple(args,"dd",&g_re,&g_im)) return NULL;   
-   fail = create_quaddobl_homotopy_with_given_gamma(g_re,g_im);
+   if(!PyArg_ParseTuple(args,"ddi",&g_re,&g_im,&pwt)) return NULL;   
+   fail = create_quaddobl_homotopy_with_given_gamma(g_re,g_im,pwt);
               
    return Py_BuildValue("i",fail);
 }
@@ -922,12 +922,12 @@ static PyObject *py2c_create_multprec_homotopy
 static PyObject *py2c_create_multprec_homotopy_with_gamma
  ( PyObject *self, PyObject *args )
 {
-   int fail;
+   int fail,pwt;
    double g_re,g_im;
 
    initialize();
-   if(!PyArg_ParseTuple(args,"dd",&g_re,&g_im)) return NULL;   
-   fail = create_multprec_homotopy_with_given_gamma(g_re,g_im);
+   if(!PyArg_ParseTuple(args,"dd",&g_re,&g_im,&pwt)) return NULL;   
+   fail = create_multprec_homotopy_with_given_gamma(g_re,g_im,pwt);
               
    return Py_BuildValue("i",fail);
 }
@@ -1443,12 +1443,13 @@ static PyObject *py2c_copy_multprec_container_to_start_solutions
 static PyObject *py2c_solve_standard_system
  ( PyObject *self, PyObject *args )
 {
-   int fail,rc,nrc,silent,nbtasks = 0;
+   int fail,rc,nrc,silent,vrb,nbtasks,mvfocus = 0;
    char rocos[1024];
 
    initialize();
-   if(!PyArg_ParseTuple(args,"ii",&silent,&nbtasks)) return NULL;
-   fail = solve_standard_system(&rc,silent,&nrc,rocos,nbtasks);
+   if(!PyArg_ParseTuple(args,"iiii",&silent,&nbtasks,&mvfocus,&vrb))
+      return NULL;
+   fail = solve_standard_system(&rc,silent,&nrc,rocos,nbtasks,mvfocus,vrb);
    if(silent == 1)
       return Py_BuildValue("i",rc);
    else
@@ -1472,12 +1473,12 @@ static PyObject *py2c_scan_for_symbols
 static PyObject *py2c_solve_dobldobl_system
  ( PyObject *self, PyObject *args )
 {
-   int fail,rc,nrc,silent,nbtasks = 0;
+   int fail,rc,nrc,silent,nbtasks,vrb = 0;
    char rocos[1024];
 
    initialize();
-   if(!PyArg_ParseTuple(args,"ii",&silent,&nbtasks)) return NULL;
-   fail = solve_dobldobl_system(&rc,silent,&nrc,rocos,nbtasks);
+   if(!PyArg_ParseTuple(args,"ii",&silent,&nbtasks,&vrb)) return NULL;
+   fail = solve_dobldobl_system(&rc,silent,&nrc,rocos,nbtasks,vrb);
    if(silent == 1)
       return Py_BuildValue("i",rc);
    else
@@ -1487,12 +1488,12 @@ static PyObject *py2c_solve_dobldobl_system
 static PyObject *py2c_solve_quaddobl_system
  ( PyObject *self, PyObject *args )
 {
-   int fail,rc,nrc,silent,nbtasks = 0;
+   int fail,rc,nrc,silent,vrb,nbtasks = 0;
    char rocos[1024];
 
    initialize();
-   if(!PyArg_ParseTuple(args,"ii",&silent,&nbtasks)) return NULL;
-   fail = solve_quaddobl_system(&rc,silent,&nrc,rocos,nbtasks);
+   if(!PyArg_ParseTuple(args,"iii",&silent,&nbtasks,&vrb)) return NULL;
+   fail = solve_quaddobl_system(&rc,silent,&nrc,rocos,nbtasks,vrb);
    if(silent == 1)
       return Py_BuildValue("i",rc);
    else
@@ -1502,12 +1503,14 @@ static PyObject *py2c_solve_quaddobl_system
 static PyObject *py2c_solve_standard_Laurent_system
  ( PyObject *self, PyObject *args )
 {
-   int silent,fail,rc,nrc,nbtasks = 0;
+   int silent,fail,rc,nrc,vrb,nbtasks,mvfocus = 0;
    char rocos[1024];
 
    initialize();
-   if (!PyArg_ParseTuple(args,"ii",&silent,&nbtasks)) return NULL;
-   fail = solve_standard_Laurent_system(&rc,silent,&nrc,rocos,nbtasks);
+   if(!PyArg_ParseTuple(args,"iiii",&silent,&nbtasks,&mvfocus,&vrb))
+      return NULL;
+   fail = solve_standard_Laurent_system
+            (&rc,silent,&nrc,rocos,nbtasks,mvfocus,vrb);
    if(silent == 1)
       return Py_BuildValue("i",rc);
    else
@@ -1517,12 +1520,12 @@ static PyObject *py2c_solve_standard_Laurent_system
 static PyObject *py2c_solve_dobldobl_Laurent_system
  ( PyObject *self, PyObject *args )
 {
-   int silent,fail,rc,nrc,nbtasks = 0;
+   int silent,fail,rc,nrc,vrb,nbtasks = 0;
    char rocos[1024];
 
    initialize();
-   if (!PyArg_ParseTuple(args,"ii",&silent,&nbtasks)) return NULL;
-   fail = solve_dobldobl_Laurent_system(&rc,silent,&nrc,rocos,nbtasks);
+   if (!PyArg_ParseTuple(args,"iii",&silent,&nbtasks,&vrb)) return NULL;
+   fail = solve_dobldobl_Laurent_system(&rc,silent,&nrc,rocos,nbtasks,vrb);
    if(silent == 1)
       return Py_BuildValue("i",rc);
    else
@@ -1532,16 +1535,40 @@ static PyObject *py2c_solve_dobldobl_Laurent_system
 static PyObject *py2c_solve_quaddobl_Laurent_system
  ( PyObject *self, PyObject *args )
 {
-   int silent,fail,rc,nrc,nbtasks = 0;
+   int silent,fail,rc,nrc,nbtasks,vrb = 0;
    char rocos[1024];
 
    initialize();
-   if (!PyArg_ParseTuple(args,"ii",&silent,&nbtasks)) return NULL;
-   fail = solve_quaddobl_Laurent_system(&rc,silent,&nrc,rocos,nbtasks);
+   if (!PyArg_ParseTuple(args,"iii",&silent,&nbtasks,&vrb)) return NULL;
+   fail = solve_quaddobl_Laurent_system(&rc,silent,&nrc,rocos,nbtasks,vrb);
    if(silent == 1)
       return Py_BuildValue("i",rc);
    else
       return Py_BuildValue("(i,s)",rc,rocos);
+}
+
+static PyObject *py2c_set_gamma_constant ( PyObject *self, PyObject *args )
+{
+   int fail,prc,vrb;
+   double regm,imgm;
+
+   initialize();
+   if (!PyArg_ParseTuple(args,"ddii",&regm,&imgm,&prc,&vrb)) return NULL;
+   fail = set_gamma_constant(regm,imgm,prc,vrb);
+
+   return Py_BuildValue("i",fail);
+}
+
+static PyObject *py2c_get_gamma_constant ( PyObject *self, PyObject *args )
+{
+   int fail,prc,vrb;
+   double regm,imgm;
+
+   initialize();
+   if (!PyArg_ParseTuple(args,"ii",&prc,&vrb)) return NULL;
+   fail = get_gamma_constant(&regm,&imgm,prc,vrb);
+
+   return Py_BuildValue("(d,d)",regm,imgm);
 }
 
 static PyObject *py2c_mixed_volume
@@ -1922,11 +1949,11 @@ static PyObject *py2c_giftwrap_clear_4d_facets
 static PyObject *py2c_giftwrap_support_size
  ( PyObject *self, PyObject *args )
 {
-   int nbr;
+   int idx,nbr;
 
    initialize();
-   if(!PyArg_ParseTuple(args,"")) return NULL;   
-   nbr = support_size();  
+   if(!PyArg_ParseTuple(args,"i",&idx)) return NULL;   
+   nbr = support_size(idx);  
 
    return Py_BuildValue("i",nbr);
 }
@@ -10039,25 +10066,25 @@ static PyMethodDef phcpy2c_methods[] =
     "Initializes the data for a homotopy in standard double precision.\n The failure code is returned, which is zero when all goes well."},
    {"py2c_create_standard_homotopy_with_gamma",
      py2c_create_standard_homotopy_with_gamma, METH_VARARGS,
-    "Initializes the data for a homotopy in standard double precision.\n On input are two doubles: the real and imaginary part of the gamma constant.\n The failure code is returned, which is zero when all goes well."},
+    "Initializes the data for a homotopy in standard double precision.\n On input are two doubles and one positive integer:\n (1) the real and imaginary part of the gamma constant;\n (2) the power of t in the homotopy.\n The failure code is returned, which is zero when all goes well."},
    {"py2c_create_dobldobl_homotopy", py2c_create_dobldobl_homotopy,
      METH_VARARGS,
     "Initializes the data for a homotopy in double double precision.\n The failure code is returned, which is zero when all goes well."},
    {"py2c_create_dobldobl_homotopy_with_gamma",
      py2c_create_dobldobl_homotopy_with_gamma, METH_VARARGS,
-    "Initializes the data for a homotopy in double double precision.\n On input are two doubles: the real and imaginary part of the gamma constant.\n The failure code is returned, which is zero when all goes well."},
+    "Initializes the data for a homotopy in double double precision.\n On input are two doubles and one positive integer:\n (1) the real and imaginary part of the gamma constant;\n (2) the power of t in the homotopy.\n The failure code is returned, which is zero when all goes well."},
    {"py2c_create_quaddobl_homotopy", py2c_create_quaddobl_homotopy,
      METH_VARARGS,
     "Initializes the data for a homotopy in quad double precision.\n The failure code is returned, which is zero when all goes well."},
    {"py2c_create_quaddobl_homotopy_with_gamma",
      py2c_create_quaddobl_homotopy_with_gamma, METH_VARARGS,
-    "Initializes the data for a homotopy in quad double precision.\n On input are two doubles: the real and imaginary part of the gamma constant.\n The failure code is returned, which is zero when all goes well."},
+    "Initializes the data for a homotopy in quad double precision.\n On input are two doubles and one positive integer:\n (1) the real and imaginary part of the gamma constant;\n (2) the power of t in the homotopy.\n The failure code is returned, which is zero when all goes well."},
    {"py2c_create_multprec_homotopy", py2c_create_multprec_homotopy,
      METH_VARARGS,
     "Initializes the data for a homotopy in arbitrary multiprecision.\n The failure code is returned, which is zero when all goes well."},
    {"py2c_create_multprec_homotopy_with_gamma",
      py2c_create_multprec_homotopy_with_gamma, METH_VARARGS,
-    "Initializes the data for a homotopy in arbitrary multiprecision.\n On input are two doubles: the real and imaginary part of the gamma constant.\n The failure code is returned, which is zero when all goes well."},
+    "Initializes the data for a homotopy in arbitrary multiprecision.\n On input are two doubles and one positive integer:\n (1) the real and imaginary part of the gamma constant;\n (2) the power of t in the homotopy.\n The failure code is returned, which is zero when all goes well."},
    {"py2c_clear_standard_homotopy", py2c_clear_standard_homotopy, METH_VARARGS,
     "Deallocation of the homotopy stored in standard double precision.\n On return is the failure code, which equals zero if all is well."},
    {"py2c_clear_dobldobl_homotopy", py2c_clear_dobldobl_homotopy, METH_VARARGS,
@@ -10178,22 +10205,26 @@ static PyMethodDef phcpy2c_methods[] =
      py2c_copy_multprec_container_to_start_solutions, METH_VARARGS,
     "Copies the solutions in arbitrary multiprecision from the\n container to the start solutions in arbitrary multiprecision."},
    {"py2c_solve_standard_system", py2c_solve_standard_system, METH_VARARGS,
-    "Calls the blackbox solver on the system stored in the container for\n systems with coefficients in standard double precision.\n One integer is expected on input: the number of tasks.\n If that number is zero, then no multitasking is applied.\n On return, the container for solutions in standard double precision\n contains the solutions to the system in the standard systems container."},
+    "Calls the blackbox solver on the system stored in the container for\n systems with coefficients in standard double precision.\n Four integers are expected on input:\n 1) a boolean flag silent: if 1, then no intermediate output about\n the root counts is printed, if 0, then the solver is verbose;\n 2) the number of tasks.\n If that number is zero, then no multitasking is applied;\n 3) a flag to focus on mixed volumes and polyhedral homotopies,\n if 1, then no degree bounds will be computed; and\n 4) the verbose level.\n On return, the container for solutions in standard double precision\n contains the solutions to the system in the standard systems container."},
    {"py2c_scan_for_symbols", py2c_scan_for_symbols, METH_VARARGS,
     "Given on input are two arguments: a number and a string.\n The string holds the string representation of a polynomial system,\n where each polynomial is terminated by a semi colon.\n The first argument on input is the number of characters in the string.\n On return is the number of symbols used as variables in the system.\n This function helps to determine whether a system is square or not."},
    {"py2c_solve_dobldobl_system", py2c_solve_dobldobl_system, METH_VARARGS,
-    "Calls the blackbox solver on the system stored in the container for\n systems with coefficients in double double precision.\n One integer is expected on input: the number of tasks.\n If that number is zero, then no multitasking is applied.\n On return, the container for solutions in double double precision\n contains the solutions to the system in the dobldobl systems container."},
+    "Calls the blackbox solver on the system stored in the container for\n systems with coefficients in double double precision.\n Three integers are expected on input:\n 1) a boolean flag silent: if 1, then no intermediate output about\n the root counts is printed, if 0, then the solver is verbose;\n 2) the number of tasks.\n If that number is zero, then no multitasking is applied; and\n 3) the verbose level.\n On return, the container for solutions in double double precision\n contains the solutions to the system in the dobldobl systems container."},
    {"py2c_solve_quaddobl_system", py2c_solve_quaddobl_system, METH_VARARGS,
-    "Calls the blackbox solver on the system stored in the container for\n systems with coefficients in quad double precision.\n One integer is expected on input: the number of tasks.\n If that number is zero, then no multitasking is applied.\n On return, the container for solutions in quad double precision\n contains the solutions to the system in the quaddobl systems container."},
+    "Calls the blackbox solver on the system stored in the container for\n systems with coefficients in quad double precision.\n Three integers are expected on input: 1) a boolean flag silent: if 1, then no intermediate output about\n the root counts is printed, if 0, then the solver is verbose;\n 2) the number of tasks.\n If that number is zero, then no multitasking is applied; and\n 3) the verbose level. \n On return, the container for solutions in quad double precision\n contains the solutions to the system in the quaddobl systems container."},
    {"py2c_solve_standard_Laurent_system",
      py2c_solve_standard_Laurent_system, METH_VARARGS,
-    "Calls the blackbox solver on the system stored in the container for\n Laurent systems with coefficients in standard double precision.\n Two integers are expected on input:\n 1) a boolean flag silent: if 1, then no intermediate output about\n the root counts is printed, if 0, then the solver is verbose; and \n 2) the number of tasks: if 0, then no multitasking is applied,\n otherwise as many tasks as the number will run.\n On return, the container for solutions in standard double precision\n contains the solutions to the system in the standard Laurent systems\n container."},
+    "Calls the blackbox solver on the system stored in the container for\n Laurent systems with coefficients in standard double precision.\n Three integers are expected on input:\n 1) a boolean flag silent: if 1, then no intermediate output about\n the root counts is printed, if 0, then the solver is verbose; \n 2) the number of tasks: if 0, then no multitasking is applied,\n otherwise as many tasks as the number will run;\n 3) a flag to focus on mixed volumes and polyhedral homotopies,\n if 1, then no degree bounds will be computed, as when\n the system is genuinely Laurent with negative exponents; and\n 4) the verbose level.\n On return, the container for solutions in standard double precision\n contains the solutions to the system in the standard Laurent systems\n container."},
    {"py2c_solve_dobldobl_Laurent_system",
      py2c_solve_dobldobl_Laurent_system, METH_VARARGS,
-    "Calls the blackbox solver on the system stored in the container for\n Laurent systems with coefficients in double double precision.\n Two integers are expected on input:\n 1) a boolean flag silent: if 1, then no intermediate output about\n the root counts is printed, if 0, then the solver is verbose; and \n 2) the number of tasks: if 0, then no multitasking is applied,\n otherwise as many tasks as the number will run.\n On return, the container for solutions in double double precision\n contains the solutions to the system in the double double Laurent systems\n container."},
+    "Calls the blackbox solver on the system stored in the container for\n Laurent systems with coefficients in double double precision.\n Four integers are expected on input:\n 1) a boolean flag silent: if 1, then no intermediate output about\n the root counts is printed, if 0, then the solver is verbose; \n 2) the number of tasks: if 0, then no multitasking is applied,\n otherwise as many tasks as the number will run; and\n 3) 4) the verbose level.\n On return, the container for solutions in double double precision\n contains the solutions to the system in the double double Laurent systems\n container."},
    {"py2c_solve_quaddobl_Laurent_system",
      py2c_solve_quaddobl_Laurent_system, METH_VARARGS,
-    "Calls the blackbox solver on the system stored in the container for\n Laurent systems with coefficients in quad double precision.\n Two integers are expected on input:\n 1) a boolean flag silent: if 1, then no intermediate output about\n the root counts is printed, if 0, then the solver is verbose; and \n 2) the number of tasks: if 0, then no multitasking is applied,\n otherwise as many tasks as the number will run.\n On return, the container for solutions in quad double precision\n contains the solutions to the system in the quad double Laurent systems\n container."},
+    "Calls the blackbox solver on the system stored in the container for\n Laurent systems with coefficients in quad double precision.\n Three integers are expected on input:\n 1) a boolean flag silent: if 1, then no intermediate output about\n the root counts is printed, if 0, then the solver is verbose; \n 2) the number of tasks: if 0, then no multitasking is applied,\n otherwise as many tasks as the number will run; and\n 3) the verbose level.\n On return, the container for solutions in quad double precision\n contains the solutions to the system in the quad double Laurent systems\n container."},
+   {"py2c_set_gamma_constant", py2c_set_gamma_constant, METH_VARARGS,
+    "Stores the gamma constant for later retrieval.\n Four parameters are expected on input, two doubles and two integers.\n The two doubles are the real and imaginary parts of the gamma.\n The two integers are the precision, 1, 2, or 4, respectively for\n double, double double, or quad double; and the verbose level."},
+   {"py2c_get_gamma_constant", py2c_get_gamma_constant, METH_VARARGS,
+    "Returns the gamma constant used by the solve functions.\n Two integer parameters are expected on input:\n (1) for the precision, 1, 2, or 4, respectively for double,\n double double, or quad double precision; and\n (2) the verbose level.\n The function returns a tuple of two doubles,\n for the real and imaginary part of the gamma constant."},
    {"py2c_mixed_volume", py2c_mixed_volume, METH_VARARGS,
     "Computes the mixed volume, and the stable mixed volume as well if\n the input parameter equals 1.  On return is the mixed volume, or\n a tuple with the mixed volume and the stable mixed volume.\n A regular mixed-cell configuration is in the cells container."},
    {"py2c_mixed_volume_by_demics", py2c_mixed_volume_by_demics, METH_VARARGS,
@@ -10254,7 +10285,7 @@ static PyMethodDef phcpy2c_methods[] =
     METH_VARARGS,
     "Deallocates list of facets of convex hull stored in 4-space."},
    {"py2c_giftwrap_support_size", py2c_giftwrap_support_size, METH_VARARGS,
-    "Returns the number of characters in the string representation of\n the support of the first Laurent polynomial in the container."},
+    "Returns the number of characters in the string representation of\n the support of the k-th Laurent polynomial in the container, where k is given on input."},
    {"py2c_giftwrap_support_string", py2c_giftwrap_support_string,
     METH_VARARGS,
     "Returns the string representation of the support of a Laurent polynomial."},

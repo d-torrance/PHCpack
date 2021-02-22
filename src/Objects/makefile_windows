@@ -270,8 +270,54 @@ ts_ddfun:
 ts_qdfun:
 	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_qdfun.adb -o $(BIN)/ts_qdfun
 
+ts_tdfun:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_tdfun.adb -o $(BIN)/ts_tdfun
+
+ts_pdfun:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_pdfun.adb -o $(BIN)/ts_pdfun
+
+ts_odfun:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_odfun.adb -o $(BIN)/ts_odfun
+
+ts_dafun:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_dafun.adb -o $(BIN)/ts_dafun
+
 ts_cmpexp:
 	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_cmpexp.adb -o $(BIN)/ts_cmpexp
+
+ts_tridbl:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_tridbl.adb -o $(BIN)/ts_tridbl
+
+ts_tdcmplx:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_tdcmplx.adb \
+              -o $(BIN)/ts_tdcmplx
+
+ts_octdbl:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_octdbl.adb -o $(BIN)/ts_octdbl
+
+ts_odcmplx:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_odcmplx.adb \
+              -o $(BIN)/ts_odcmplx
+
+ts_pentadbl:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_pentadbl.adb \
+              -o $(BIN)/ts_pentadbl
+
+ts_decadbl:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_decadbl.adb \
+              -o $(BIN)/ts_decadbl
+
+ts_pdcmplx:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_pdcmplx.adb \
+              -o $(BIN)/ts_pdcmplx
+
+ts_dacmplx:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_dacmplx.adb \
+              -o $(BIN)/ts_dacmplx
+
+ts_mpcasts:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_mpcasts.adb \
+              -o $(BIN)/ts_mpcasts
 
 # Test programs for Math_Lib/Vectors :
 
@@ -312,6 +358,18 @@ ts_nesvec:
 	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_nesvec.adb \
               -o $(BIN)/ts_nesvec
 
+ts_tdvec:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_tdvec.adb -o $(BIN)/ts_tdvec
+
+ts_pdvec:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_pdvec.adb -o $(BIN)/ts_pdvec
+
+ts_odvec:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_odvec.adb -o $(BIN)/ts_odvec
+
+ts_davec:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_davec.adb -o $(BIN)/ts_davec
+
 # Test programs for Matrices :
 
 ts_natmat:
@@ -339,6 +397,18 @@ ts_ddmat:
 
 ts_qdmat:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_qdmat.adb -o $(BIN)/ts_qdmat
+
+ts_tdmat:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_tdmat.adb -o $(BIN)/ts_tdmat
+
+ts_pdmat:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_pdmat.adb -o $(BIN)/ts_pdmat
+
+ts_odmat:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_odmat.adb -o $(BIN)/ts_odmat
+
+ts_damat:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_damat.adb -o $(BIN)/ts_damat
 
 # Test programs for Math_Lib/Divisors :
 
@@ -381,8 +451,64 @@ ts_qrd: get_clock.o get_clocks_per_sec.o
 	gnatmake -o $(BIN)/ts_qrd $(INCLULIBS) $(GNATOPTFLAGS) ts_qrd.adb \
                  -largs get_clock.o get_clocks_per_sec.o
 
+ts_dqrd: get_clock.o get_clocks_per_sec.o
+	gnatmake -o $(BIN)/ts_dqrd $(INCLULIBS) $(GNATOPTFLAGS) ts_dqrd.adb \
+                 -largs get_clock.o get_clocks_per_sec.o
+
+ts_ddqrd: get_clock.o get_clocks_per_sec.o
+	gnatmake -o $(BIN)/ts_ddqrd $(INCLULIBS) $(GNATOPTFLAGS) ts_ddqrd.adb \
+                 -largs get_clock.o get_clocks_per_sec.o
+
+ts_tdqrd: get_clock.o get_clocks_per_sec.o
+	gnatmake -o $(BIN)/ts_tdqrd $(INCLULIBS) $(GNATOPTFLAGS) ts_ddqrd.adb \
+                 -largs get_clock.o get_clocks_per_sec.o
+
+ts_qdqrd: get_clock.o get_clocks_per_sec.o
+	gnatmake -o $(BIN)/ts_qdqrd $(INCLULIBS) $(GNATOPTFLAGS) ts_qdqrd.adb \
+                 -largs get_clock.o get_clocks_per_sec.o
+
+ts_pdqrd: get_clock.o get_clocks_per_sec.o
+	gnatmake -o $(BIN)/ts_pdqrd $(INCLULIBS) $(GNATOPTFLAGS) ts_pdqrd.adb \
+                 -largs get_clock.o get_clocks_per_sec.o
+
+ts_odqrd: get_clock.o get_clocks_per_sec.o
+	gnatmake -o $(BIN)/ts_odqrd $(INCLULIBS) $(GNATOPTFLAGS) ts_odqrd.adb \
+                 -largs get_clock.o get_clocks_per_sec.o
+
+ts_daqrd: get_clock.o get_clocks_per_sec.o
+	gnatmake -o $(BIN)/ts_daqrd $(INCLULIBS) $(GNATOPTFLAGS) ts_daqrd.adb \
+                 -largs get_clock.o get_clocks_per_sec.o
+
+ts_mpqrd: get_clock.o get_clocks_per_sec.o
+	gnatmake -o $(BIN)/ts_mpqrd $(INCLULIBS) $(GNATOPTFLAGS) ts_mpqrd.adb \
+                 -largs get_clock.o get_clocks_per_sec.o
+
 ts_svd:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_svd.adb -o $(BIN)/ts_svd
+
+ts_dsvd:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_dsvd.adb -o $(BIN)/ts_dsvd
+
+ts_ddsvd:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_ddsvd.adb -o $(BIN)/ts_ddsvd
+
+ts_tdsvd:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_tdsvd.adb -o $(BIN)/ts_tdsvd
+
+ts_qdsvd:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_qdsvd.adb -o $(BIN)/ts_qdsvd
+
+ts_pdsvd:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_pdsvd.adb -o $(BIN)/ts_pdsvd
+
+ts_odsvd:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_odsvd.adb -o $(BIN)/ts_odsvd
+
+ts_dasvd:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_dasvd.adb -o $(BIN)/ts_dasvd
+
+ts_mpsvd:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_mpsvd.adb -o $(BIN)/ts_mpsvd
 
 ts_rowred:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_rowred.adb -o $(BIN)/ts_rowred
@@ -411,11 +537,50 @@ ts_perfdlu: get_clock.o get_clocks_per_sec.o
                     $(INCLULIBS) $(GNATOPTFLAGS) ts_perfdlu.adb \
                  -largs get_clock.o get_clocks_per_sec.o
 
+ts_perfdsvd: get_clock.o get_clocks_per_sec.o
+	gnatmake -o $(BIN)/ts_perfdsvd \
+                    $(INCLULIBS) $(GNATOPTFLAGS) ts_perfdsvd.adb \
+                 -largs get_clock.o get_clocks_per_sec.o
+
 ts_vvlu:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_vvlu.adb -o $(BIN)/ts_vvlu
 
 ts_vmplu:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_vmplu.adb -o $(BIN)/ts_vmplu
+
+ts_tdlu:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_tdlu.adb -o $(BIN)/ts_tdlu
+
+ts_pdlu:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_pdlu.adb -o $(BIN)/ts_pdlu
+
+ts_odlu:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_odlu.adb -o $(BIN)/ts_odlu
+
+ts_dalu:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_dalu.adb -o $(BIN)/ts_dalu
+
+ts_ddnorm:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_ddnorm.adb -o $(BIN)/ts_ddnorm
+
+ts_tdnorm:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_tdnorm.adb -o $(BIN)/ts_tdnorm
+
+ts_qdnorm:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_qdnorm.adb -o $(BIN)/ts_qdnorm
+
+ts_pdnorm:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_pdnorm.adb -o $(BIN)/ts_pdnorm
+
+ts_odnorm:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_odnorm.adb -o $(BIN)/ts_odnorm
+
+ts_danorm:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_danorm.adb -o $(BIN)/ts_danorm
+
+ts_errfree:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_errfree.adb \
+              -o $(BIN)/ts_errfree
 
 # Test programs for Math_Lib/Polynomials :
 
@@ -437,8 +602,20 @@ ts_rpol:
 ts_ddpol:
 	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_ddpol.adb -o $(BIN)/ts_ddpol
 
+ts_tdpol:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_tdpol.adb -o $(BIN)/ts_tdpol
+
 ts_qdpol:
 	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_qdpol.adb -o $(BIN)/ts_qdpol
+
+ts_pdpol:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_pdpol.adb -o $(BIN)/ts_pdpol
+
+ts_odpol:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_odpol.adb -o $(BIN)/ts_odpol
+
+ts_dapol:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_dapol.adb -o $(BIN)/ts_dapol
 
 ts_polmat:
 	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_polmat.adb \
@@ -711,9 +888,9 @@ ts_cserlin: get_clock.o get_clocks_per_sec.o
               -o $(BIN)/ts_cserlin \
               -largs get_clock.o get_clocks_per_sec.o
 
-ts_cserlin2: get_clock.o get_clocks_per_sec.o
-	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_cserlin2.adb \
-              -o $(BIN)/ts_cserlin2 \
+ts_perfserlin: get_clock.o get_clocks_per_sec.o
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_perfserlin.adb \
+              -o $(BIN)/ts_perfserlin \
               -largs get_clock.o get_clocks_per_sec.o
 
 ts_serinv:
@@ -830,17 +1007,17 @@ ts_mixres:
 
 # Test programs for the Deformations/Homotopy library :
 
-ts_drivscal: get_clock.o get_clocks_per_sec.o
-	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_drivscal \
-              -o $(BIN)/ts_drivscal \
+ts_mainscal: get_clock.o get_clocks_per_sec.o
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_mainscal \
+              -o $(BIN)/ts_mainscal \
               -largs get_clock.o get_clocks_per_sec.o
 
 ts_scal:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_scal.adb -o $(BIN)/ts_scal
 
-ts_drivred: get_clock.o get_clocks_per_sec.o
-	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_drivred.adb \
-              -o $(BIN)/ts_drivred \
+ts_reduce: get_clock.o get_clocks_per_sec.o
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_reduce.adb \
+              -o $(BIN)/ts_reduce \
               -largs get_clock.o get_clocks_per_sec.o
 
 ts_homotopy:
@@ -1065,6 +1242,16 @@ ts_scalecnv: get_clock.o get_clocks_per_sec.o
               -o $(BIN)/ts_scalecnv \
               -largs get_clock.o get_clocks_per_sec.o
 
+ts_wrappade: get_clock.o get_clocks_per_sec.o
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_wrappade.adb \
+              -o $(BIN)/ts_wrappade \
+              -largs get_clock.o get_clocks_per_sec.o
+
+ts_fabryhom: get_clock.o get_clocks_per_sec.o
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_fabryhom.adb \
+              -o $(BIN)/ts_fabryhom \
+              -largs get_clock.o get_clocks_per_sec.o
+
 # Test programs for the Deformations/End_Games library :
 
 ts_vlprs:
@@ -1160,19 +1347,19 @@ ts_strpart:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_strpart.adb \
               -o $(BIN)/ts_strpart
 
-ts_drivmhom: get_clock.o get_clocks_per_sec.o
-	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_drivmhom.adb \
-              -o $(BIN)/ts_drivmhom \
+ts_mainmhom: get_clock.o get_clocks_per_sec.o
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_mainmhom.adb \
+              -o $(BIN)/ts_mainmhom \
               -largs get_clock.o get_clocks_per_sec.o
 
-ts_drivmuho: get_clock.o get_clocks_per_sec.o
-	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_drivmuho.adb \
-              -o $(BIN)/ts_drivmuho \
+ts_mainmuho: get_clock.o get_clocks_per_sec.o
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_mainmuho.adb \
+              -o $(BIN)/ts_mainmuho \
               -largs get_clock.o get_clocks_per_sec.o
 
-ts_drivss: get_clock.o get_clocks_per_sec.o
-	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_drivss.adb \
-              -o $(BIN)/ts_drivss \
+ts_mainsets: get_clock.o get_clocks_per_sec.o
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_mainsets.adb \
+              -o $(BIN)/ts_mainsets \
               -largs get_clock.o get_clocks_per_sec.o
 
 ts_strset:
@@ -1245,9 +1432,9 @@ ts_transfo:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_transfo.adb \
               -o $(BIN)/ts_transfo
 
-ts_drivpts: get_clock.o get_clocks_per_sec.o
-	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_drivpts.adb \
-              -o $(BIN)/ts_drivpts \
+ts_mainvpts: get_clock.o get_clocks_per_sec.o
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_mainvpts.adb \
+              -o $(BIN)/ts_mainvpts \
               -largs get_clock.o get_clocks_per_sec.o
 
 ts_impvol:
@@ -1260,6 +1447,18 @@ ts_drivimpl: get_clock.o get_clocks_per_sec.o
               -largs get_clock.o get_clocks_per_sec.o
 
 # Test programs for the static lifting library :
+
+ts_balance:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_balance.adb \
+              -o $(BIN)/ts_balance
+
+ts_stable:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_stable.adb \
+              -o $(BIN)/ts_stable
+
+ts_rndcff:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_rndcff.adb \
+              -o $(BIN)/ts_rndcff
 
 ts_conint:
 	gnatmake -c $(INCLULIBS) $(GNATFLAGS) ts_conint.adb
@@ -2133,15 +2332,57 @@ ts_mtpcscnv: get_clock.o get_clocks_per_sec.o
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_mtpcscnv.adb \
               -o $(BIN)/ts_mtpcscnv -largs get_clock.o get_clocks_per_sec.o
 
+ts_mtprdcnv: get_clock.o get_clocks_per_sec.o
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_mtprdcnv.adb \
+              -o $(BIN)/ts_mtprdcnv -largs get_clock.o get_clocks_per_sec.o
+
 # Test programs for the Main interactive drivers :
 
-ts_drivroco:
-	gnatmake -c $(INCLULIBS) $(GNATFLAGS) ts_drivroco.adb
-	gnatbl -o $(BIN)/ts_drivroco ts_drivroco.ali
+ts_greet:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_greet.adb -o $(BIN)/ts_greet
 
-use_phc:
-	gnatmake -c $(INCLULIBS) $(GNATFLAGS) use_phc.adb
-	gnatbl -o $(BIN)/use_phc use_phc.ali
+ts_mainroco: get_clock.o get_clocks_per_sec.o \
+             inputData.o outputData.o iTest.o fTest.o reltab.o \
+             simplex4phc.o mvc4phc.o demicsrun4phc.o
+	gnatmake -c $(INCLULIBS) $(GNATFLAGS) ts_mainroco.adb \
+                 -o ts_mainroco
+	gnatmake -c $(INCLULIBS) $(GNATFLAGS) use_c2phc.adb
+	gnatbind ts_mainroco use_c2phc
+	gnatlink ts_mainroco inputData.o outputData.o iTest.o fTest.o \
+                 get_clock.o get_clocks_per_sec.o \
+                 simplex4phc.o reltab.o mvc4phc.o demicsrun4phc.o \
+                 -o $(BIN)/ts_mainroco --LINK=$(gpp) 
+
+ts_bbsolve: get_clock.o get_clocks_per_sec.o \
+            inputData.o outputData.o iTest.o fTest.o reltab.o \
+            simplex4phc.o mvc4phc.o demicsrun4phc.o
+	gnatmake -c $(INCLULIBS) $(GNATFLAGS) ts_bbsolve.adb \
+                 -o ts_bbsolve
+	gnatmake -c $(INCLULIBS) $(GNATFLAGS) use_c2phc.adb
+	gnatbind ts_bbsolve use_c2phc
+	gnatlink ts_bbsolve inputData.o outputData.o iTest.o fTest.o \
+                 get_clock.o get_clocks_per_sec.o \
+                 simplex4phc.o reltab.o mvc4phc.o demicsrun4phc.o \
+                 -o $(BIN)/ts_bbsolve --LINK=$(gpp) 
+
+ts_opthand: corecountwindows.o inputData.o outputData.o iTest.o fTest.o \
+            simplex4phc.o reltab.o mvc4phc.o demicsrun4phc.o mvc4phc.o \
+            parameter.o lib2path.o feedback.o lib.a
+	$(gpp) -O2 -Dcompilewgpp=1 -c $(PHCLib)/syscon.c
+	$(gpp) -O2 -Dcompilewgpp=1 -c $(PHCLib)/solcon.c
+	$(gpp) -O2 -Dcompilewgpp=1 -c $(PHCLib)/phcpack.c
+	gnatmake -c $(INCLULIBS) -I$(PHCAda)/PHCtoC/Main_full \
+                    $(GNATFLAGS) ts_opthand.adb
+	gnatmake -c $(INCLULIBS) $(GNATFLAGS) use_c2phc.adb
+	gnatmake -c $(INCLULIBS) $(GNATFLAGS) pieri_solver.adb
+	gnatbind ts_opthand use_c2phc pieri_solver
+	gnatlink ts_opthand corecountwindows.o inputData.o outputData.o \
+                            iTest.o fTest.o simplex4phc.o reltab.o mvc4phc.o \
+                            demicsrun4phc.o lib2path.o $(QD_LIB)/libqd.a \
+                            syscon.o solcon.o phcpack.o parameter.o \
+                            get_clock.o get_clocks_per_sec.o \
+                            feedback.o lib.a \
+                 -o $(BIN)/ts_opthand --LINK=$(gpp) 
 
 # Test programs for the Library Lib :
 
@@ -2236,10 +2477,10 @@ phc_solve: get_clock.o get_clocks_per_sec.o
 	gnatmake -c $(INCLULIBS) $(GNATFLAGS) use_c2phc4c.adb
 	gcc -c $(PHCLib)/syscon.c
 	gcc -c $(PHCLib)/solcon.c
-	gcc -c $(PHCLib)/phcpack.c
+	gcc -c $(PHCLib)/phcpack4c.c
 	gcc -c $(PHCLib)/phc_solve.c
 	gnatbind -n use_c2phc4c
-	gnatlink -C use_c2phc4c syscon.o solcon.o phcpack.o phc_solve.o \
+	gnatlink -C use_c2phc4c syscon.o solcon.o phcpack4c.o phc_solve.o \
                     get_clock.o get_clocks_per_sec.o -o ../bin/phc_solve
 
 phcpy2c.so:

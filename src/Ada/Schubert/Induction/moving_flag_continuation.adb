@@ -21,17 +21,14 @@ with Matrix_Indeterminates;
 with Standard_Complex_Polynomials_io;
 with Standard_Complex_Poly_Systems_io;  use Standard_Complex_Poly_Systems_io;
 with Standard_Complex_Poly_SysFun;
-with Standard_Complex_Poly_Matrices;
 with Standard_Complex_Poly_Matrices_io;
 with DoblDobl_Complex_Polynomials_io;
 with DoblDobl_Complex_Poly_Systems_io;  use DoblDobl_Complex_Poly_Systems_io;
 with DoblDobl_Complex_Poly_SysFun;
-with DoblDobl_Complex_Poly_Matrices;
 with DoblDobl_Complex_Poly_Matrices_io;
 with QuadDobl_Complex_Polynomials_io;
 with QuadDobl_Complex_Poly_Systems_io;  use QuadDobl_Complex_Poly_Systems_io;
 with QuadDobl_Complex_Poly_SysFun;
-with QuadDobl_Complex_Poly_Matrices;
 with QuadDobl_Complex_Poly_Matrices_io;
 with Standard_Complex_Solutions_io;     use Standard_Complex_Solutions_io;
 with DoblDobl_Complex_Solutions_io;     use DoblDobl_Complex_Solutions_io;
@@ -43,7 +40,9 @@ with Brackets;
 with Checker_Moves;
 with Checker_Localization_Patterns;
 with Checker_Homotopies;
-with Wrapped_Path_Trackers;             use Wrapped_Path_Trackers;
+with Wrapped_Solution_Vectors;
+with Wrapped_Path_Trackers;
+with Wrapped_Pade_Trackers;
 with Start_Flag_Homotopies;             use Start_Flag_Homotopies;
 with Setup_Flag_Homotopies;             use Setup_Flag_Homotopies;
 with Moving_Flag_Homotopies;            use Moving_Flag_Homotopies;
@@ -56,7 +55,8 @@ package body Moving_Flag_Continuation is
                 h : in Standard_Complex_Poly_Systems.Poly_Sys;
                 tosqr : in boolean; tol : in double_float;
                 sol : in out Standard_Complex_Solutions.Link_to_Solution;
-                fail : out boolean ) is
+                fail : out boolean; rpt : in boolean := true;
+                vrblvl : in integer32 := 0 ) is
 
     use Standard_Complex_Poly_Systems;
     use Standard_Complex_Poly_SysFun;
@@ -77,6 +77,9 @@ package body Moving_Flag_Continuation is
     deflate : boolean := false;
 
   begin
+    if vrblvl > 0
+     then put_line("-> in moving_flag_continuation.Track_First_Move 1 ...");
+    end if;
     Start_Solution(h,fail,x,res);
     if fail then
       put_line(file,"no start solution found...");
@@ -95,7 +98,7 @@ package body Moving_Flag_Continuation is
       y := Eval(h,xt);
       put_line(file,"Value of the start solution at the original homotopy :");
       put_line(file,y);
-      sols := Create(xt);
+      sols := Wrapped_Solution_Vectors.Create(xt);
       if sol = null then
         put_line(file,"In Track_First_Move, sol is null.");
       else
@@ -108,7 +111,10 @@ package body Moving_Flag_Continuation is
       Reporting_Root_Refiner
         (file,sh0,sols,epsxa,epsfa,tolsing,numit,3,deflate,false);
       Clear(sh0); --Clear(sols);
-      Call_Path_Trackers(file,n,sh,xt,sol);
+      if rpt
+       then Wrapped_Pade_Trackers.Run(file,n,sh,xt,sol,false,vrblvl-1);
+       else Wrapped_Path_Trackers.Run(file,n,sh,xt,sol,vrblvl-1);
+      end if;
       put(file,"Residual of the end solution : ");
       y := Eval(h,xt); res := Max_Norm(y);
       put(file,res,3); new_line(file); new_line(file);
@@ -126,7 +132,7 @@ package body Moving_Flag_Continuation is
                 h : in DoblDobl_Complex_Poly_Systems.Poly_Sys;
                 tosqr : in boolean; tol : in double_float;
                 sol : in out DoblDobl_Complex_Solutions.Link_to_Solution;
-                fail : out boolean ) is
+                fail : out boolean; vrblvl : in integer32 := 0 ) is
 
     use DoblDobl_Complex_Poly_Systems;
     use DoblDobl_Complex_Poly_SysFun;
@@ -146,6 +152,9 @@ package body Moving_Flag_Continuation is
     numit : natural32 := 0;
 
   begin
+    if vrblvl > 0
+     then put_line("-> in moving_flag_continuation.Track_First_Move 2 ...");
+    end if;
     Start_Solution(h,fail,x,res);
     if fail then
       put_line(file,"no start solution found...");
@@ -164,7 +173,7 @@ package body Moving_Flag_Continuation is
       y := Eval(h,xt);
       put_line(file,"Value of the start solution at the original homotopy :");
       put_line(file,y);
-      sols := Create(xt);
+      sols := Wrapped_Solution_Vectors.Create(xt);
       if sol = null then
         put_line(file,"In Track_First_Move, sol is null.");
       else
@@ -177,7 +186,7 @@ package body Moving_Flag_Continuation is
       Reporting_Root_Refiner
         (file,sh0,sols,epsxa,epsfa,tolsing,numit,3,false);
       Clear(sh0); --Clear(sols);
-      Call_Path_Trackers(file,n,sh,xt,sol);
+      Wrapped_Path_Trackers.Run(file,n,sh,xt,sol,vrblvl-1);
       put(file,"Residual of the end solution : ");
       y := Eval(h,xt); res := Max_Norm(y);
       put(file,res,3); new_line(file); new_line(file);
@@ -195,7 +204,7 @@ package body Moving_Flag_Continuation is
                 h : in QuadDobl_Complex_Poly_Systems.Poly_Sys;
                 tosqr : in boolean; tol : in double_float;
                 sol : in out QuadDobl_Complex_Solutions.Link_to_Solution;
-                fail : out boolean ) is
+                fail : out boolean; vrblvl : in integer32 := 0 ) is
 
     use QuadDobl_Complex_Poly_Systems;
     use QuadDobl_Complex_Poly_SysFun;
@@ -215,6 +224,9 @@ package body Moving_Flag_Continuation is
     numit : natural32 := 0;
 
   begin
+    if vrblvl > 0
+     then put_line("-> in moving_flag_continuation.Track_First_Move 3 ...");
+    end if;
     Start_Solution(h,fail,x,res);
     if fail then
       put_line(file,"no start solution found...");
@@ -233,7 +245,7 @@ package body Moving_Flag_Continuation is
       y := Eval(h,xt);
       put_line(file,"Value of the start solution at the original homotopy :");
       put_line(file,y);
-      sols := Create(xt);
+      sols := Wrapped_Solution_Vectors.Create(xt);
       if sol = null then
         put_line(file,"In Track_First_Move, sol is null.");
       else
@@ -246,7 +258,7 @@ package body Moving_Flag_Continuation is
       Reporting_Root_Refiner
         (file,sh0,sols,epsxa,epsfa,tolsing,numit,3,false);
       Clear(sh0); --Clear(sols);
-      Call_Path_Trackers(file,n,sh,xt,sol);
+      Wrapped_Path_Trackers.Run(file,n,sh,xt,sol,vrblvl-1);
       put(file,"Residual of the end solution : ");
       y := Eval(h,xt); res := Max_Norm(y);
       put(file,res,3); new_line(file); new_line(file);
@@ -264,7 +276,8 @@ package body Moving_Flag_Continuation is
                 h : in Standard_Complex_Poly_Systems.Poly_Sys;
                 tosqr : in boolean; tol : in double_float;
                 sol : in out Standard_Complex_Solutions.Link_to_Solution;
-                fail : out boolean ) is
+                fail : out boolean; rpt : in boolean := true;
+                vrblvl : in integer32 := 0 ) is
 
     use Standard_Complex_Poly_Systems;
     use Standard_Complex_Poly_SysFun;
@@ -284,6 +297,9 @@ package body Moving_Flag_Continuation is
     deflate : boolean := false;
 
   begin
+    if vrblvl > 0
+     then put_line("-> in moving_flag_continuation.Track_Next_Move 1 ...");
+    end if;
     xt(sol.v'range) := sol.v;
     xt(xt'last) := Standard_Complex_Numbers.Create(0.0);
     y := Eval(h,xt);
@@ -307,11 +323,14 @@ package body Moving_Flag_Continuation is
     if fail then
       put_line(file,"-> residual too high, abort path tracking");
     else
-      sols := Create(xt);
+      sols := Wrapped_Solution_Vectors.Create(xt);
       sh0 := Eval(sh,Standard_Complex_Numbers.Create(0.0),nv+1);
       Reporting_Root_Refiner
         (file,sh0,sols,epsxa,epsfa,tolsing,numit,3,deflate,false);
-      Call_Path_Trackers(file,nv,sh,xt,sol);
+      if rpt 
+       then Wrapped_Pade_Trackers.Run(file,nv,sh,xt,sol,false,vrblvl-1);
+       else Wrapped_Path_Trackers.Run(file,nv,sh,xt,sol,vrblvl-1);
+      end if;
       put(file,"Residual of the end solution at original homotopy : ");
       y := Eval(h,xt); res := Max_Norm(y);
       put(file,res,3); new_line(file); new_line(file);
@@ -329,7 +348,7 @@ package body Moving_Flag_Continuation is
                 h : in DoblDobl_Complex_Poly_Systems.Poly_Sys;
                 tosqr : in boolean; tol : in double_float;
                 sol : in out DoblDobl_Complex_Solutions.Link_to_Solution;
-                fail : out boolean ) is
+                fail : out boolean; vrblvl : in integer32 := 0 ) is
 
     use DoblDobl_Complex_Poly_Systems;
     use DoblDobl_Complex_Poly_SysFun;
@@ -348,6 +367,9 @@ package body Moving_Flag_Continuation is
     numit : natural32 := 0;
 
   begin
+    if vrblvl > 0
+     then put_line("-> in moving_flag_continuation.Track_Next_Move 2 ...");
+    end if;
     xt(sol.v'range) := sol.v;
     xt(xt'last) := DoblDobl_Complex_Numbers.Create(integer(0));
     y := Eval(h,xt);
@@ -371,11 +393,11 @@ package body Moving_Flag_Continuation is
     if fail then
       put_line(file,"-> residual too high, abort path tracking");
     else
-      sols := Create(xt);
+      sols := Wrapped_Solution_Vectors.Create(xt);
       sh0 := Eval(sh,DoblDobl_Complex_Numbers.Create(integer(0)),nv+1);
       Reporting_Root_Refiner
         (file,sh0,sols,epsxa,epsfa,tolsing,numit,3,false);
-      Call_Path_Trackers(file,nv,sh,xt,sol);
+      Wrapped_Path_Trackers.Run(file,nv,sh,xt,sol,vrblvl-1);
       put(file,"Residual of the end solution at original homotopy : ");
       y := Eval(h,xt); res := Max_Norm(y);
       put(file,res,3); new_line(file); new_line(file);
@@ -393,7 +415,7 @@ package body Moving_Flag_Continuation is
                 h : in QuadDobl_Complex_Poly_Systems.Poly_Sys;
                 tosqr : in boolean; tol : in double_float;
                 sol : in out QuadDobl_Complex_Solutions.Link_to_Solution;
-                fail : out boolean ) is
+                fail : out boolean; vrblvl : in integer32 := 0 ) is
 
     use QuadDobl_Complex_Poly_Systems;
     use QuadDobl_Complex_Poly_SysFun;
@@ -412,6 +434,9 @@ package body Moving_Flag_Continuation is
     numit : natural32 := 0;
 
   begin
+    if vrblvl > 0
+     then put_line("-> in moving_flag_continuation.Track_Next_Move 3 ...");
+    end if;
     xt(sol.v'range) := sol.v;
     xt(xt'last) := QuadDobl_Complex_Numbers.Create(integer(0));
     y := Eval(h,xt);
@@ -435,11 +460,11 @@ package body Moving_Flag_Continuation is
     if fail then
       put_line(file,"-> residual too high, abort path tracking");
     else
-      sols := Create(xt);
+      sols := Wrapped_Solution_Vectors.Create(xt);
       sh0 := Eval(sh,QuadDobl_Complex_Numbers.Create(integer(0)),nv+1);
       Reporting_Root_Refiner
         (file,sh0,sols,epsxa,epsfa,tolsing,numit,3,false);
-      Call_Path_Trackers(file,nv,sh,xt,sol);
+      Wrapped_Path_Trackers.Run(file,nv,sh,xt,sol,vrblvl-1);
       put(file,"Residual of the end solution at original homotopy : ");
       y := Eval(h,xt); res := Max_Norm(y);
       put(file,res,3); new_line(file); new_line(file);
@@ -457,7 +482,8 @@ package body Moving_Flag_Continuation is
                 h : in Standard_Complex_Poly_Systems.Poly_Sys;
                 tosqr : in boolean; tol : in double_float;
                 sols : in out Standard_Complex_Solutions.Solution_List;
-                fail : out boolean ) is
+                fail : out boolean; rpt : in boolean := true;
+                vrblvl : in integer32 := 0 ) is
 
     use Standard_Complex_Poly_Systems;
     use Standard_Complex_Poly_SysFun;
@@ -483,6 +509,9 @@ package body Moving_Flag_Continuation is
         := Standard_Complex_Numbers.Create(1.0);
 
   begin
+    if vrblvl > 0
+     then put_line("-> in moving_flag_continuation.Track_Next_Move 4 ...");
+    end if;
     while not Is_Null(tmp) loop
       ls := Head_Of(tmp);
       xt(ls.v'range) := ls.v;
@@ -508,7 +537,7 @@ package body Moving_Flag_Continuation is
         put(file,res,3); new_line(file);
       end if;
       fail := fail and (res > tolsing);
-      Append(xtsols,xt_sols_last,Create(xt));
+      Append(xtsols,xt_sols_last,Wrapped_Solution_Vectors.Create(xt));
       tmp := Tail_Of(tmp);
     end loop;
     if fail then
@@ -531,18 +560,28 @@ package body Moving_Flag_Continuation is
         numit := 0;
         Reporting_Root_Sharpener
           (file,h0fz,xtsols,epsxa,epsfa,tolsing,numit,3,deflate,false);
+        Standard_Complex_Poly_Systems.Clear(h0);
       end;
       if tosqr then
-        if nt > 0
-         then Multitasked_Path_Trackers(file,nv,nt,sh,xtsols,sols);
-         else Call_Path_Trackers(file,nv,sh,xtsols,sols);
+        if nt > 0 then
+          Wrapped_Path_Trackers.Multitasked_Run(file,nv,nt,sh,xtsols,sols);
+        else
+          if rpt then
+            Wrapped_Pade_Trackers.Run(file,nv+1,sh,xtsols,false,vrblvl-1);
+           -- put_line(file,"update is just a copy ...");
+            Standard_Complex_Solutions.Clear(sols); sols := xtsols;
+           -- put(file,Length_Of(sols),natural32(Head_Of(sols).n),sols);
+           -- Wrapped_Solution_Vectors.Update(sols,xtsols);
+          else
+            Wrapped_Path_Trackers.Run(file,nv,sh,xtsols,sols,vrblvl-1);
+          end if;
         end if;
         Clear(sh0);
         sh0 := Eval(sh,one,nv+1);
       else
-        if nt > 0 
-         then Multitasked_Path_Trackers(file,nv,nt,h,xtsols,sols);
-         else Call_Path_Trackers(file,nv,h,xtsols,sols);
+        if nt > 0
+         then Wrapped_Path_Trackers.Multitasked_Run(file,nv,nt,h,xtsols,sols);
+         else Wrapped_Path_Trackers.Run(file,nv,h,xtsols,sols,vrblvl-1);
         end if;
       end if;
       tmp := xtsols;
@@ -581,7 +620,7 @@ package body Moving_Flag_Continuation is
                 h : in DoblDobl_Complex_Poly_Systems.Poly_Sys;
                 tosqr : in boolean; tol : in double_float;
                 sols : in out DoblDobl_Complex_Solutions.Solution_List;
-                fail : out boolean ) is
+                fail : out boolean; vrblvl : in integer32 := 0 ) is
 
     use DoblDobl_Complex_Poly_Systems;
     use DoblDobl_Complex_Poly_SysFun;
@@ -606,6 +645,9 @@ package body Moving_Flag_Continuation is
         := DoblDobl_Complex_Numbers.Create(integer(1));
 
   begin
+    if vrblvl > 0
+     then put_line("-> in moving_flag_continuation.Track_Next_Move 5 ...");
+    end if;
     while not Is_Null(tmp) loop
       ls := Head_Of(tmp);
       xt(ls.v'range) := ls.v;
@@ -631,7 +673,7 @@ package body Moving_Flag_Continuation is
         put(file,res,3); new_line(file);
       end if;
       fail := fail and (res > tolsing);
-      Append(xtsols,xt_sols_last,Create(xt));
+      Append(xtsols,xt_sols_last,Wrapped_Solution_Vectors.Create(xt));
       tmp := Tail_Of(tmp);
     end loop;
     if fail then
@@ -654,18 +696,19 @@ package body Moving_Flag_Continuation is
         numit := 0;
         Reporting_Root_Refiner
           (file,h0fz,xtsols,epsxa,epsfa,tolsing,numit,3,false);
+        DoblDobl_Complex_Poly_Systems.Clear(h0);
       end;
       if tosqr then
         if nt > 0
-         then Multitasked_Path_Trackers(file,nv,nt,sh,xtsols,sols);
-         else Call_Path_Trackers(file,nv,sh,xtsols,sols);
+         then Wrapped_Path_Trackers.Multitasked_Run(file,nv,nt,sh,xtsols,sols);
+         else Wrapped_Path_Trackers.Run(file,nv,sh,xtsols,sols,vrblvl-1);
         end if;
         Clear(sh0);
         sh0 := Eval(sh,one,nv+1);
       else
         if nt > 0
-         then Multitasked_Path_Trackers(file,nv,nt,h,xtsols,sols);
-         else Call_Path_Trackers(file,nv,h,xtsols,sols);
+         then Wrapped_Path_Trackers.Multitasked_Run(file,nv,nt,h,xtsols,sols);
+         else Wrapped_Path_Trackers.Run(file,nv,h,xtsols,sols,vrblvl-1);
         end if;
       end if;
       tmp := xtsols;
@@ -704,7 +747,7 @@ package body Moving_Flag_Continuation is
                 h : in QuadDobl_Complex_Poly_Systems.Poly_Sys;
                 tosqr : in boolean; tol : in double_float;
                 sols : in out QuadDobl_Complex_Solutions.Solution_List;
-                fail : out boolean ) is
+                fail : out boolean; vrblvl : in integer32 := 0 ) is
 
     use QuadDobl_Complex_Poly_Systems;
     use QuadDobl_Complex_Poly_SysFun;
@@ -729,6 +772,9 @@ package body Moving_Flag_Continuation is
         := QuadDobl_Complex_Numbers.Create(integer(1));
 
   begin
+    if vrblvl > 0
+     then put_line("-> in moving_flag_continuation.Track_Next_Move 6 ...");
+    end if;
     while not Is_Null(tmp) loop
       ls := Head_Of(tmp);
       xt(ls.v'range) := ls.v;
@@ -754,7 +800,7 @@ package body Moving_Flag_Continuation is
         put(file,res,3); new_line(file);
       end if;
       fail := fail and (res > tolsing);
-      Append(xtsols,xt_sols_last,Create(xt));
+      Append(xtsols,xt_sols_last,Wrapped_Solution_Vectors.Create(xt));
       tmp := Tail_Of(tmp);
     end loop;
     if fail then
@@ -777,18 +823,19 @@ package body Moving_Flag_Continuation is
         numit := 0;
         Reporting_Root_Refiner
           (file,h0fz,xtsols,epsxa,epsfa,tolsing,numit,3,false);
+        QuadDobl_Complex_Poly_Systems.Clear(h0);
       end;
       if tosqr then
         if nt > 0
-         then Multitasked_Path_Trackers(file,nv,nt,sh,xtsols,sols);
-         else Call_Path_Trackers(file,nv,sh,xtsols,sols);
+         then Wrapped_Path_Trackers.Multitasked_Run(file,nv,nt,sh,xtsols,sols);
+         else Wrapped_Path_Trackers.Run(file,nv,sh,xtsols,sols,vrblvl-1);
         end if;
         Clear(sh0);
         sh0 := Eval(sh,one,nv+1);
       else
         if nt > 0
-         then Multitasked_Path_Trackers(file,nv,nt,h,xtsols,sols);
-         else Call_Path_Trackers(file,nv,h,xtsols,sols);
+         then Wrapped_Path_Trackers.Multitasked_Run(file,nv,nt,h,xtsols,sols);
+         else Wrapped_Path_Trackers.Run(file,nv,h,xtsols,sols,vrblvl-1);
         end if;
       end if;
       tmp := xtsols;
@@ -827,7 +874,8 @@ package body Moving_Flag_Continuation is
                 h : in Standard_Complex_Poly_Systems.Poly_Sys;
                 tosqr : in boolean; tol : in double_float;
                 sols : in out Standard_Complex_Solutions.Solution_List;
-                fail : out boolean ) is
+                fail : out boolean; rpt : in boolean := true;
+                vrblvl : in integer32 := 0 ) is
 
     use Standard_Complex_Poly_Systems;
     use Standard_Complex_Solutions;
@@ -839,26 +887,37 @@ package body Moving_Flag_Continuation is
     xtsols,xt_sols_last : Solution_List;
 
   begin
+    if vrblvl > 0
+     then put_line("-> in moving_flag_continuation.Track_Next_Move 7 ...");
+    end if;
     fail := false;
     while not Is_Null(tmp) loop
       ls := Head_Of(tmp);
       xt(ls.v'range) := ls.v;
       xt(xt'last) := Standard_Complex_Numbers.Create(0.0);
       fail := fail and (ls.res > tol);
-      Append(xtsols,xt_sols_last,Create(xt));
+      Append(xtsols,xt_sols_last,Wrapped_Solution_Vectors.Create(xt));
       tmp := Tail_Of(tmp);
     end loop;
     if not fail then
       if tosqr then
         sh := Square(nv,h);
-        if nt > 0
-         then Multitasked_Path_Trackers(nv,nt,sh,xtsols,sols);
-         else Call_Path_Trackers(nv,sh,xtsols,sols);
+        if nt > 0 then
+          Wrapped_Path_Trackers.Multitasked_Run(nv,nt,sh,xtsols,sols);
+        else
+          if rpt then
+            Wrapped_Pade_Trackers.Run(nv+1,sh,xtsols,vrblvl-1);
+           -- just a copy ...
+           -- Wrapped_Solution_Vectors.Update(sols,xtsols);
+            Standard_Complex_Solutions.Clear(sols); sols := xtsols;
+          else
+            Wrapped_Path_Trackers.Run(nv,sh,xtsols,sols,vrblvl-1);
+          end if;
         end if;
       else
         if nt > 0
-         then Multitasked_Path_Trackers(nv,nt,h,xtsols,sols);
-         else Call_Path_Trackers(nv,h,xtsols,sols);
+         then Wrapped_Path_Trackers.Multitasked_Run(nv,nt,h,xtsols,sols);
+         else Wrapped_Path_Trackers.Run(nv,h,xtsols,sols,vrblvl-1);
         end if;
       end if;
       tmp := xtsols;
@@ -886,7 +945,7 @@ package body Moving_Flag_Continuation is
                 h : in DoblDobl_Complex_Poly_Systems.Poly_Sys;
                 tosqr : in boolean; tol : in double_float;
                 sols : in out DoblDobl_Complex_Solutions.Solution_List;
-                fail : out boolean ) is
+                fail : out boolean; vrblvl : in integer32 := 0 ) is
 
     use DoblDobl_Complex_Poly_Systems;
     use DoblDobl_Complex_Solutions;
@@ -898,26 +957,29 @@ package body Moving_Flag_Continuation is
     xtsols,xt_sols_last : Solution_List;
 
   begin
+    if vrblvl > 0
+     then put_line("-> in moving_flag_continuation.Track_Next_Move 8 ...");
+    end if;
     fail := false;
     while not Is_Null(tmp) loop
       ls := Head_Of(tmp);
       xt(ls.v'range) := ls.v;
       xt(xt'last) := DoblDobl_Complex_Numbers.Create(integer(0));
       fail := fail and (ls.res > tol);
-      Append(xtsols,xt_sols_last,Create(xt));
+      Append(xtsols,xt_sols_last,Wrapped_Solution_Vectors.Create(xt));
       tmp := Tail_Of(tmp);
     end loop;
     if not fail then
       if tosqr then
         sh := Square(nv,h);
         if nt > 0
-         then Multitasked_Path_Trackers(nv,nt,sh,xtsols,sols);
-         else Call_Path_Trackers(nv,sh,xtsols,sols);
+         then Wrapped_Path_Trackers.Multitasked_Run(nv,nt,sh,xtsols,sols);
+         else Wrapped_Path_Trackers.Run(nv,sh,xtsols,sols,vrblvl-1);
         end if;
       else
         if nt > 0
-         then Multitasked_Path_Trackers(nv,nt,h,xtsols,sols);
-         else Call_Path_Trackers(nv,h,xtsols,sols);
+         then Wrapped_Path_Trackers.Multitasked_Run(nv,nt,h,xtsols,sols);
+         else Wrapped_Path_Trackers.Run(nv,h,xtsols,sols,vrblvl-1);
         end if;
       end if;
       tmp := xtsols;
@@ -945,7 +1007,7 @@ package body Moving_Flag_Continuation is
                 h : in QuadDobl_Complex_Poly_Systems.Poly_Sys;
                 tosqr : in boolean; tol : in double_float;
                 sols : in out QuadDobl_Complex_Solutions.Solution_List;
-                fail : out boolean ) is
+                fail : out boolean; vrblvl : in integer32 := 0 ) is
 
     use QuadDobl_Complex_Poly_Systems;
     use QuadDobl_Complex_Solutions;
@@ -957,26 +1019,29 @@ package body Moving_Flag_Continuation is
     xtsols,xt_sols_last : Solution_List;
 
   begin
+    if vrblvl > 0
+     then put_line("-> in moving_flag_continuation.Track_Next_Move 9 ...");
+    end if;
     fail := false;
     while not Is_Null(tmp) loop
       ls := Head_Of(tmp);
       xt(ls.v'range) := ls.v;
       xt(xt'last) := QuadDobl_Complex_Numbers.Create(integer(0));
       fail := fail and (ls.res > tol);
-      Append(xtsols,xt_sols_last,Create(xt));
+      Append(xtsols,xt_sols_last,Wrapped_Solution_Vectors.Create(xt));
       tmp := Tail_Of(tmp);
     end loop;
     if not fail then
       if tosqr then
         sh := Square(nv,h);
         if nt > 0
-         then Multitasked_Path_Trackers(nv,nt,sh,xtsols,sols);
-         else Call_Path_Trackers(nv,sh,xtsols,sols);
+         then Wrapped_Path_Trackers.Multitasked_Run(nv,nt,sh,xtsols,sols);
+         else Wrapped_Path_Trackers.Run(nv,sh,xtsols,sols,vrblvl-1);
         end if;
       else
         if nt > 0
-         then Multitasked_Path_Trackers(nv,nt,h,xtsols,sols);
-         else Call_Path_Trackers(nv,h,xtsols,sols);
+         then Wrapped_Path_Trackers.Multitasked_Run(nv,nt,h,xtsols,sols);
+         else Wrapped_Path_Trackers.Run(nv,h,xtsols,sols,vrblvl-1);
         end if;
       end if;
       tmp := xtsols;
@@ -1468,7 +1533,7 @@ package body Moving_Flag_Continuation is
                 mf : in Standard_Complex_Matrices.Matrix;
                 vf : in Standard_Complex_VecMats.VecMat;
                 ls : in out Standard_Complex_Solutions.Link_to_Solution;
-                fail : out boolean ) is
+                fail : out boolean; vrblvl : in integer32 := 0 ) is
 
     use Standard_Complex_Solutions;
 
@@ -1479,6 +1544,9 @@ package body Moving_Flag_Continuation is
     res : double_float;
 
   begin
+    if vrblvl > 0
+     then put_line("-> in moving_flag_continuation.Trivial_Stay 1 ...");
+    end if;
     fail := false;
     if ind = 0 then
       if minrep
@@ -1523,7 +1591,7 @@ package body Moving_Flag_Continuation is
                 mf : in DoblDobl_Complex_Matrices.Matrix;
                 vf : in DoblDobl_Complex_VecMats.VecMat;
                 ls : in out DoblDobl_Complex_Solutions.Link_to_Solution;
-                fail : out boolean ) is
+                fail : out boolean; vrblvl : in integer32 := 0 ) is
 
     use DoblDobl_Complex_Solutions;
 
@@ -1534,6 +1602,9 @@ package body Moving_Flag_Continuation is
     res : double_double;
 
   begin
+    if vrblvl > 0
+     then put_line("-> in moving_flag_continuation.Trivial_Stay 2 ...");
+    end if;
     fail := false;
     if ind = 0 then
       if minrep
@@ -1580,7 +1651,7 @@ package body Moving_Flag_Continuation is
                 mf : in QuadDobl_Complex_Matrices.Matrix;
                 vf : in QuadDobl_Complex_VecMats.VecMat;
                 ls : in out QuadDobl_Complex_Solutions.Link_to_Solution;
-                fail : out boolean ) is
+                fail : out boolean; vrblvl : in integer32 := 0 ) is
 
     use QuadDobl_Complex_Solutions;
 
@@ -1591,6 +1662,9 @@ package body Moving_Flag_Continuation is
     res : quad_double;
 
   begin
+    if vrblvl > 0
+     then put_line("-> in moving_flag_continuation.Trivial_Stay 3 ...");
+    end if;
     fail := false;
     if ind = 0 then
       if minrep
@@ -1630,42 +1704,52 @@ package body Moving_Flag_Continuation is
   end Trivial_Stay;
 
   procedure Trivial_Stay
-              ( file : in file_type; n,k,ctr,ind : in integer32;
+              ( file : in file_type; n,k,ctr : in integer32;
                 q,p,qr,qc,pr,pc : in Standard_Natural_Vectors.Vector;
                 verify,minrep : in boolean;
                 cond : in Standard_Natural_VecVecs.VecVec;
                 mf : in Standard_Complex_Matrices.Matrix;
                 vf : in Standard_Complex_VecMats.VecMat;
                 sols : in out Standard_Complex_Solutions.Solution_List;
-                tol : in double_float; fail : out boolean ) is
+                tol : in double_float; fail : out boolean;
+                vrblvl : in integer32 := 0 ) is
 
     use Standard_Complex_Solutions;
 
   begin
+    if vrblvl > 0
+     then put_line("-> in moving_flag_continuation.Trivial_Stay 4 ...");
+    end if;
     put(file,"Transforming solution planes with critical row = ");
     put(file,ctr,1); put_line(file,".");
     put_line(file,"The solution given to the Trivial_Stay_Coordinates : ");
     put(file,Length_Of(sols),natural32(Head_Of(sols).n),sols);
     Checker_Homotopies.Trivial_Stay_Coordinates
       (file,n,k,ctr,q,p,qr,qc,pr,pc,sols);
-    put_line(file,"Verifying after coordinate changes ...");
-    Verify_Intersection_Conditions
-      (file,n,k,q,qr,qc,minrep,cond,mf,vf,sols,tol,fail);
+    if verify then
+      put_line(file,"Verifying after coordinate changes ...");
+      Verify_Intersection_Conditions
+        (file,n,k,q,qr,qc,minrep,cond,mf,vf,sols,tol,fail);
+    end if;
   end Trivial_Stay;
 
   procedure Trivial_Stay
-              ( file : in file_type; n,k,ctr,ind : in integer32;
+              ( file : in file_type; n,k,ctr : in integer32;
                 q,p,qr,qc,pr,pc : in Standard_Natural_Vectors.Vector;
                 verify,minrep : in boolean;
                 cond : in Standard_Natural_VecVecs.VecVec;
                 mf : in DoblDobl_Complex_Matrices.Matrix;
                 vf : in DoblDobl_Complex_VecMats.VecMat;
                 sols : in out DoblDobl_Complex_Solutions.Solution_List;
-                tol : in double_float; fail : out boolean ) is
+                tol : in double_float; fail : out boolean;
+                vrblvl : in integer32 := 0 ) is
 
     use DoblDobl_Complex_Solutions;
 
   begin
+    if vrblvl > 0
+     then put_line("-> in moving_flag_continuation.Trivial_Stay 5 ...");
+    end if;
     put(file,"Transforming solution planes with critical row = ");
     put(file,ctr,1); put_line(file,".");
     put_line(file,"The solution given to the Trivial_Stay_Coordinates : ");
@@ -1680,18 +1764,22 @@ package body Moving_Flag_Continuation is
   end Trivial_Stay;
 
   procedure Trivial_Stay
-              ( file : in file_type; n,k,ctr,ind : in integer32;
+              ( file : in file_type; n,k,ctr : in integer32;
                 q,p,qr,qc,pr,pc : in Standard_Natural_Vectors.Vector;
                 verify,minrep : in boolean;
                 cond : in Standard_Natural_VecVecs.VecVec;
                 mf : in QuadDobl_Complex_Matrices.Matrix;
                 vf : in QuadDobl_Complex_VecMats.VecMat;
                 sols : in out QuadDobl_Complex_Solutions.Solution_List;
-                tol : in double_float; fail : out boolean ) is
+                tol : in double_float; fail : out boolean;
+                vrblvl : in integer32 := 0 ) is
 
     use QuadDobl_Complex_Solutions;
 
   begin
+    if vrblvl > 0
+     then put_line("-> in moving_flag_continuation.Trivial_Stay 6 ...");
+    end if;
     put(file,"Transforming solution planes with critical row = ");
     put(file,ctr,1); put_line(file,".");
     put_line(file,"The solution given to the Trivial_Stay_Coordinates : ");
@@ -1706,42 +1794,42 @@ package body Moving_Flag_Continuation is
   end Trivial_Stay;
 
   procedure Trivial_Stay
-              ( n,k,ctr,ind : in integer32;
+              ( n,k,ctr : in integer32;
                 q,p,qr,qc,pr,pc : in Standard_Natural_Vectors.Vector;
-                cond : in Standard_Natural_VecVecs.VecVec;
-                mf : in Standard_Complex_Matrices.Matrix;
-                vf : in Standard_Complex_VecMats.VecMat;
                 sols : in out Standard_Complex_Solutions.Solution_List;
-                fail : out boolean ) is
+                fail : out boolean; vrblvl : in integer32 := 0 ) is
   begin
+    if vrblvl > 0
+     then put_line("-> in moving_flag_continuation.Trivial_Stay 7 ...");
+    end if;
     fail := false; -- no checks anymore ...
     Checker_Homotopies.Trivial_Stay_Coordinates
       (n,k,ctr,q,p,qr,qc,pr,pc,sols);
   end Trivial_Stay;
 
   procedure Trivial_Stay
-              ( n,k,ctr,ind : in integer32;
+              ( n,k,ctr : in integer32;
                 q,p,qr,qc,pr,pc : in Standard_Natural_Vectors.Vector;
-                cond : in Standard_Natural_VecVecs.VecVec;
-                mf : in DoblDobl_Complex_Matrices.Matrix;
-                vf : in DoblDobl_Complex_VecMats.VecMat;
                 sols : in out DoblDobl_Complex_Solutions.Solution_List;
-                fail : out boolean ) is
+                fail : out boolean; vrblvl : in integer32 := 0 ) is
   begin
+    if vrblvl > 0
+     then put_line("-> in moving_flag_continuation.Trivial_Stay 8 ...");
+    end if;
     fail := false; -- no checks anymore ...
     Checker_Homotopies.Trivial_Stay_Coordinates
       (n,k,ctr,q,p,qr,qc,pr,pc,sols);
   end Trivial_Stay;
 
   procedure Trivial_Stay
-              ( n,k,ctr,ind : in integer32;
+              ( n,k,ctr : in integer32;
                 q,p,qr,qc,pr,pc : in Standard_Natural_Vectors.Vector;
-                cond : in Standard_Natural_VecVecs.VecVec;
-                mf : in QuadDobl_Complex_Matrices.Matrix;
-                vf : in QuadDobl_Complex_VecMats.VecMat;
                 sols : in out QuadDobl_Complex_Solutions.Solution_List;
-                fail : out boolean ) is
+                fail : out boolean; vrblvl : in integer32 := 0 ) is
   begin
+    if vrblvl > 0
+     then put_line("-> in moving_flag_continuation.Trivial_Stay 9 ...");
+    end if;
     fail := false; -- no checks anymore ...
     Checker_Homotopies.Trivial_Stay_Coordinates
       (n,k,ctr,q,p,qr,qc,pr,pc,sols);
@@ -1755,7 +1843,8 @@ package body Moving_Flag_Continuation is
                 vf : in Standard_Complex_VecMats.VecMat;
                 mf,start_mf : in Standard_Complex_Matrices.Matrix;
                 ls : in out Standard_Complex_Solutions.Link_to_Solution; 
-                tol : in double_float; fail : out boolean ) is
+                tol : in double_float; fail : out boolean;
+                rpt : in boolean := true; vrblvl : in integer32 := 0 ) is
 
     gh : Standard_Complex_Poly_Systems.Link_to_Poly_Sys;
     xp : Standard_Complex_Poly_Matrices.Matrix(1..n,1..k)
@@ -1767,6 +1856,9 @@ package body Moving_Flag_Continuation is
         := integer32(Checker_Localization_Patterns.Degree_of_Freedom(locmap));
 
   begin
+    if vrblvl > 0
+     then put_line("-> in moving_flag_continuation.Stay_Homotopy 1 ...");
+    end if;
     fail := true;
     Initialize_Homotopy_Symbols(natural32(dim),locmap);
    -- put_line(file,"The moving coordinates : "); put(file,xp);
@@ -1782,8 +1874,8 @@ package body Moving_Flag_Continuation is
      else Flag_Conditions(n,k,xpm,cond,vf,gh);
     end if;
     if ind = 0
-     then Track_First_Move(file,dim,gh.all,tosqr,tol,ls,fail);
-     else Track_Next_Move(file,dim,gh.all,tosqr,tol,ls,fail);
+     then Track_First_Move(file,dim,gh.all,tosqr,tol,ls,fail,rpt,vrblvl-1);
+     else Track_Next_Move(file,dim,gh.all,tosqr,tol,ls,fail,rpt,vrblvl-1);
     end if;
     if not fail then
       put(file,"Transforming solution planes with critical row = ");
@@ -1810,7 +1902,8 @@ package body Moving_Flag_Continuation is
                 vf : in DoblDobl_Complex_VecMats.VecMat;
                 mf,start_mf : in DoblDobl_Complex_Matrices.Matrix;
                 ls : in out DoblDobl_Complex_Solutions.Link_to_Solution; 
-                tol : in double_float; fail : out boolean ) is
+                tol : in double_float; fail : out boolean;
+                vrblvl : in integer32 := 0 ) is
 
     gh : DoblDobl_Complex_Poly_Systems.Link_to_Poly_Sys;
     xp : DoblDobl_Complex_Poly_Matrices.Matrix(1..n,1..k)
@@ -1822,6 +1915,9 @@ package body Moving_Flag_Continuation is
         := integer32(Checker_Localization_Patterns.Degree_of_Freedom(locmap));
 
   begin
+    if vrblvl > 0
+     then put_line("-> in moving_flag_continuation.Stay_Homotopy 2 ...");
+    end if;
     fail := true;
     Initialize_Homotopy_Symbols(natural32(dim),locmap);
    -- put_line(file,"The moving coordinates : "); put(file,xp);
@@ -1837,8 +1933,8 @@ package body Moving_Flag_Continuation is
      else Flag_Conditions(n,k,xpm,cond,vf,gh);
     end if;
     if ind = 0
-     then Track_First_Move(file,dim,gh.all,tosqr,tol,ls,fail);
-     else Track_Next_Move(file,dim,gh.all,tosqr,tol,ls,fail);
+     then Track_First_Move(file,dim,gh.all,tosqr,tol,ls,fail,vrblvl-1);
+     else Track_Next_Move(file,dim,gh.all,tosqr,tol,ls,fail,vrblvl-1);
     end if;
     if not fail then
       put(file,"Transforming solution planes with critical row = ");
@@ -1865,7 +1961,8 @@ package body Moving_Flag_Continuation is
                 vf : in QuadDobl_Complex_VecMats.VecMat;
                 mf,start_mf : in QuadDobl_Complex_Matrices.Matrix;
                 ls : in out QuadDobl_Complex_Solutions.Link_to_Solution; 
-                tol : in double_float; fail : out boolean ) is
+                tol : in double_float; fail : out boolean;
+                vrblvl : in integer32 := 0 ) is
 
     gh : QuadDobl_Complex_Poly_Systems.Link_to_Poly_Sys;
     xp : QuadDobl_Complex_Poly_Matrices.Matrix(1..n,1..k)
@@ -1877,6 +1974,9 @@ package body Moving_Flag_Continuation is
         := integer32(Checker_Localization_Patterns.Degree_of_Freedom(locmap));
 
   begin
+    if vrblvl > 0
+     then put_line("-> in moving_flag_continuation.Stay_Homotopy 3 ...");
+    end if;
     fail := true;
     Initialize_Homotopy_Symbols(natural32(dim),locmap);
    -- put_line(file,"The moving coordinates : "); put(file,xp);
@@ -1892,8 +1992,8 @@ package body Moving_Flag_Continuation is
      else Flag_Conditions(n,k,xpm,cond,vf,gh);
     end if;
     if ind = 0
-     then Track_First_Move(file,dim,gh.all,tosqr,tol,ls,fail);
-     else Track_Next_Move(file,dim,gh.all,tosqr,tol,ls,fail);
+     then Track_First_Move(file,dim,gh.all,tosqr,tol,ls,fail,vrblvl-1);
+     else Track_Next_Move(file,dim,gh.all,tosqr,tol,ls,fail,vrblvl-1);
     end if;
     if not fail then
       put(file,"Transforming solution planes with critical row = ");
@@ -1913,14 +2013,15 @@ package body Moving_Flag_Continuation is
   end Stay_Homotopy;
 
   procedure Stay_Homotopy
-              ( file : in file_type; n,k,ctr,ind,nt : in integer32;
+              ( file : in file_type; n,k,ctr,nt : in integer32;
                 q,p,qr,qc,pr,pc : in Standard_Natural_Vectors.Vector;
                 verify,minrep,tosqr : in boolean;
                 cond : in Standard_Natural_VecVecs.VecVec;
                 vf : in Standard_Complex_VecMats.VecMat;
                 mf,start_mf : in Standard_Complex_Matrices.Matrix;
                 sols : in out Standard_Complex_Solutions.Solution_List;
-                tol : in double_float; fail : out boolean ) is
+                tol : in double_float; fail : out boolean;
+                rpt : in boolean := true; vrblvl : in integer32 := 0 ) is
 
     gh : Standard_Complex_Poly_Systems.Link_to_Poly_Sys;
     xp : Standard_Complex_Poly_Matrices.Matrix(1..n,1..k)
@@ -1932,6 +2033,9 @@ package body Moving_Flag_Continuation is
         := integer32(Checker_Localization_Patterns.Degree_of_Freedom(locmap));
 
   begin
+    if vrblvl > 0
+     then put_line("-> in moving_flag_continuation.Stay_Homotopy 4 ...");
+    end if;
     fail := true;
     Initialize_Homotopy_Symbols(natural32(dim),locmap);
    -- put_line(file,"The moving coordinates : "); put(file,xp);
@@ -1946,7 +2050,7 @@ package body Moving_Flag_Continuation is
      then Minimal_Flag_Conditions(n,k,xpm,cond,vf,gh);
      else Flag_Conditions(n,k,xpm,cond,vf,gh);
     end if;
-    Track_Next_Move(file,dim,nt,gh.all,tosqr,tol,sols,fail);
+    Track_Next_Move(file,dim,nt,gh.all,tosqr,tol,sols,fail,rpt,vrblvl-1);
     if not fail then
       put(file,"Transforming solution planes with critical row = ");
       put(file,ctr,1); put_line(file,".");
@@ -1966,14 +2070,15 @@ package body Moving_Flag_Continuation is
   end Stay_Homotopy;
 
   procedure Stay_Homotopy
-              ( file : in file_type; n,k,ctr,ind,nt : in integer32;
+              ( file : in file_type; n,k,ctr,nt : in integer32;
                 q,p,qr,qc,pr,pc : in Standard_Natural_Vectors.Vector;
                 verify,minrep,tosqr : in boolean;
                 cond : in Standard_Natural_VecVecs.VecVec;
                 vf : in DoblDobl_Complex_VecMats.VecMat;
                 mf,start_mf : in DoblDobl_Complex_Matrices.Matrix;
                 sols : in out DoblDobl_Complex_Solutions.Solution_List;
-                tol : in double_float; fail : out boolean ) is
+                tol : in double_float; fail : out boolean;
+                vrblvl : in integer32 := 0 ) is
 
     gh : DoblDobl_Complex_Poly_Systems.Link_to_Poly_Sys;
     xp : DoblDobl_Complex_Poly_Matrices.Matrix(1..n,1..k)
@@ -1985,6 +2090,9 @@ package body Moving_Flag_Continuation is
         := integer32(Checker_Localization_Patterns.Degree_of_Freedom(locmap));
 
   begin
+    if vrblvl > 0
+     then put_line("-> in moving_flag_continuation.Stay_Homotopy 5 ...");
+    end if;
     fail := true;
     Initialize_Homotopy_Symbols(natural32(dim),locmap);
    -- put_line(file,"The moving coordinates : "); put(file,xp);
@@ -1999,7 +2107,7 @@ package body Moving_Flag_Continuation is
      then Minimal_Flag_Conditions(n,k,xpm,cond,vf,gh);
      else Flag_Conditions(n,k,xpm,cond,vf,gh);
     end if;
-    Track_Next_Move(file,dim,nt,gh.all,tosqr,tol,sols,fail);
+    Track_Next_Move(file,dim,nt,gh.all,tosqr,tol,sols,fail,vrblvl-1);
     if not fail then
       put(file,"Transforming solution planes with critical row = ");
       put(file,ctr,1); put_line(file,".");
@@ -2019,14 +2127,15 @@ package body Moving_Flag_Continuation is
   end Stay_Homotopy;
 
   procedure Stay_Homotopy
-              ( file : in file_type; n,k,ctr,ind,nt : in integer32;
+              ( file : in file_type; n,k,ctr,nt : in integer32;
                 q,p,qr,qc,pr,pc : in Standard_Natural_Vectors.Vector;
                 verify,minrep,tosqr : in boolean;
                 cond : in Standard_Natural_VecVecs.VecVec;
                 vf : in QuadDobl_Complex_VecMats.VecMat;
                 mf,start_mf : in QuadDobl_Complex_Matrices.Matrix;
                 sols : in out QuadDobl_Complex_Solutions.Solution_List;
-                tol : in double_float; fail : out boolean ) is
+                tol : in double_float; fail : out boolean;
+                vrblvl : in integer32 := 0 ) is
 
     gh : QuadDobl_Complex_Poly_Systems.Link_to_Poly_Sys;
     xp : QuadDobl_Complex_Poly_Matrices.Matrix(1..n,1..k)
@@ -2038,6 +2147,9 @@ package body Moving_Flag_Continuation is
         := integer32(Checker_Localization_Patterns.Degree_of_Freedom(locmap));
 
   begin
+    if vrblvl > 0
+     then put_line("-> in moving_flag_continuation.Stay_Homotopy 6 ...");
+    end if;
     fail := true;
     Initialize_Homotopy_Symbols(natural32(dim),locmap);
    -- put_line(file,"The moving coordinates : "); put(file,xp);
@@ -2052,7 +2164,7 @@ package body Moving_Flag_Continuation is
      then Minimal_Flag_Conditions(n,k,xpm,cond,vf,gh);
      else Flag_Conditions(n,k,xpm,cond,vf,gh);
     end if;
-    Track_Next_Move(file,dim,nt,gh.all,tosqr,tol,sols,fail);
+    Track_Next_Move(file,dim,nt,gh.all,tosqr,tol,sols,fail,vrblvl-1);
     if not fail then
       put(file,"Transforming solution planes with critical row = ");
       put(file,ctr,1); put_line(file,".");
@@ -2072,14 +2184,15 @@ package body Moving_Flag_Continuation is
   end Stay_Homotopy;
 
   procedure Stay_Homotopy
-              ( n,k,ctr,ind,nt : in integer32;
+              ( n,k,ctr,nt : in integer32;
                 q,p,qr,qc,pr,pc : in Standard_Natural_Vectors.Vector;
                 minrep,tosqr : in boolean;
                 cond : in Standard_Natural_VecVecs.VecVec;
                 vf : in Standard_Complex_VecMats.VecMat;
                 mf,start_mf : in Standard_Complex_Matrices.Matrix;
                 sols : in out Standard_Complex_Solutions.Solution_List;
-                tol : in double_float; fail : out boolean ) is
+                tol : in double_float; fail : out boolean;
+                rpt : in boolean := true; vrblvl : in integer32 := 0 ) is
 
     gh : Standard_Complex_Poly_Systems.Link_to_Poly_Sys;
     xp : Standard_Complex_Poly_Matrices.Matrix(1..n,1..k)
@@ -2091,13 +2204,16 @@ package body Moving_Flag_Continuation is
         := integer32(Checker_Localization_Patterns.Degree_of_Freedom(locmap));
 
   begin
+    if vrblvl > 0
+     then put_line("-> in moving_flag_continuation.Stay_Homotopy 7 ...");
+    end if;
     fail := true;
     xpm := Moving_Flag(start_mf,xp);
     if minrep
      then Minimal_Flag_Conditions(n,k,xpm,cond,vf,gh);
      else Flag_Conditions(n,k,xpm,cond,vf,gh);
     end if;
-    Track_Next_Move(dim,nt,gh.all,tosqr,tol,sols,fail);
+    Track_Next_Move(dim,nt,gh.all,tosqr,tol,sols,fail,rpt,vrblvl-1);
     if not fail then
       Checker_Homotopies.Homotopy_Stay_Coordinates
         (n,k,ctr,q,qr,qc,mf,xpm,sols);
@@ -2110,14 +2226,15 @@ package body Moving_Flag_Continuation is
   end Stay_Homotopy;
 
   procedure Stay_Homotopy
-              ( n,k,ctr,ind,nt : in integer32;
+              ( n,k,ctr,nt : in integer32;
                 q,p,qr,qc,pr,pc : in Standard_Natural_Vectors.Vector;
                 minrep,tosqr : in boolean;
                 cond : in Standard_Natural_VecVecs.VecVec;
                 vf : in DoblDobl_Complex_VecMats.VecMat;
                 mf,start_mf : in DoblDobl_Complex_Matrices.Matrix;
                 sols : in out DoblDobl_Complex_Solutions.Solution_List;
-                tol : in double_float; fail : out boolean ) is
+                tol : in double_float; fail : out boolean;
+                vrblvl : in integer32 := 0 ) is
 
     gh : DoblDobl_Complex_Poly_Systems.Link_to_Poly_Sys;
     xp : DoblDobl_Complex_Poly_Matrices.Matrix(1..n,1..k)
@@ -2129,13 +2246,16 @@ package body Moving_Flag_Continuation is
         := integer32(Checker_Localization_Patterns.Degree_of_Freedom(locmap));
 
   begin
+    if vrblvl > 0
+     then put_line("-> in moving_flag_continuation.Stay_Homotopy 8 ...");
+    end if;
     fail := true;
     xpm := Moving_Flag(start_mf,xp);
     if minrep
      then Minimal_Flag_Conditions(n,k,xpm,cond,vf,gh);
      else Flag_Conditions(n,k,xpm,cond,vf,gh);
     end if;
-    Track_Next_Move(dim,nt,gh.all,tosqr,tol,sols,fail);
+    Track_Next_Move(dim,nt,gh.all,tosqr,tol,sols,fail,vrblvl-1);
     if not fail then
       Checker_Homotopies.Homotopy_Stay_Coordinates
         (n,k,ctr,q,qr,qc,mf,xpm,sols);
@@ -2148,14 +2268,15 @@ package body Moving_Flag_Continuation is
   end Stay_Homotopy;
 
   procedure Stay_Homotopy
-              ( n,k,ctr,ind,nt : in integer32;
+              ( n,k,ctr,nt : in integer32;
                 q,p,qr,qc,pr,pc : in Standard_Natural_Vectors.Vector;
                 minrep,tosqr : in boolean;
                 cond : in Standard_Natural_VecVecs.VecVec;
                 vf : in QuadDobl_Complex_VecMats.VecMat;
                 mf,start_mf : in QuadDobl_Complex_Matrices.Matrix;
                 sols : in out QuadDobl_Complex_Solutions.Solution_List;
-                tol : in double_float; fail : out boolean ) is
+                tol : in double_float; fail : out boolean;
+                vrblvl : in integer32 := 0 ) is
 
     gh : QuadDobl_Complex_Poly_Systems.Link_to_Poly_Sys;
     xp : QuadDobl_Complex_Poly_Matrices.Matrix(1..n,1..k)
@@ -2167,13 +2288,16 @@ package body Moving_Flag_Continuation is
         := integer32(Checker_Localization_Patterns.Degree_of_Freedom(locmap));
 
   begin
+    if vrblvl > 0
+     then put_line("-> in moving_flag_continuation.Stay_Homotopy 9 ...");
+    end if;
     fail := true;
     xpm := Moving_Flag(start_mf,xp);
     if minrep
      then Minimal_Flag_Conditions(n,k,xpm,cond,vf,gh);
      else Flag_Conditions(n,k,xpm,cond,vf,gh);
     end if;
-    Track_Next_Move(dim,nt,gh.all,tosqr,tol,sols,fail);
+    Track_Next_Move(dim,nt,gh.all,tosqr,tol,sols,fail,vrblvl-1);
     if not fail then
       Checker_Homotopies.Homotopy_Stay_Coordinates
         (n,k,ctr,q,qr,qc,mf,xpm,sols);
@@ -2191,7 +2315,7 @@ package body Moving_Flag_Continuation is
                 x : in out Standard_Complex_Poly_Matrices.Matrix;
                 ls : in out Standard_Complex_Solutions.Link_to_Solution;
                 rlq : out Standard_Complex_Polynomials.Poly;
-                pividx : out integer32 ) is
+                pividx : out integer32; vrblvl : in integer32 := 0 ) is
 
     use Recondition_Swap_Homotopies;
 
@@ -2200,6 +2324,10 @@ package body Moving_Flag_Continuation is
     sol : Standard_Complex_Solutions.Solution(ls.n+1);
 
   begin
+    if vrblvl > 0 then
+      put("-> in moving_flag_continuation.");
+      put_line("Recondition_Swap_Homotopy 1 ...");
+    end if;
     put_line(file,"reconditioning the swap homotopy ...");
     pividx := Checker_Localization_Patterns.Rank(locmap,r+1,s+1);
     put(file,"the index of variable x(r+1,s+1) : ");
@@ -2228,7 +2356,7 @@ package body Moving_Flag_Continuation is
                 x : in out DoblDobl_Complex_Poly_Matrices.Matrix;
                 ls : in out DoblDobl_Complex_Solutions.Link_to_Solution;
                 rlq : out DoblDobl_Complex_Polynomials.Poly;
-                pividx : out integer32 ) is
+                pividx : out integer32; vrblvl : in integer32 := 0 ) is
 
     use Recondition_Swap_Homotopies;
 
@@ -2237,6 +2365,10 @@ package body Moving_Flag_Continuation is
     sol : DoblDobl_Complex_Solutions.Solution(ls.n+1);
 
   begin
+    if vrblvl > 0 then
+      put("-> in moving_flag_continuation.");
+      put_line("Recondition_Swap_Homotopy 2 ...");
+    end if;
     put_line(file,"reconditioning the swap homotopy ...");
     pividx := Checker_Localization_Patterns.Rank(locmap,r+1,s+1);
     put(file,"the index of variable x(r+1,s+1) : ");
@@ -2265,7 +2397,7 @@ package body Moving_Flag_Continuation is
                 x : in out QuadDobl_Complex_Poly_Matrices.Matrix;
                 ls : in out QuadDobl_Complex_Solutions.Link_to_Solution;
                 rlq : out QuadDobl_Complex_Polynomials.Poly;
-                pividx : out integer32 ) is
+                pividx : out integer32; vrblvl : in integer32 := 0 ) is
 
     use Recondition_Swap_Homotopies;
 
@@ -2274,6 +2406,10 @@ package body Moving_Flag_Continuation is
     sol : QuadDobl_Complex_Solutions.Solution(ls.n+1);
 
   begin
+    if vrblvl > 0 then
+      put("-> in moving_flag_continuation.");
+      put_line("Recondition_Swap_Homotopy 3 ...");
+    end if;
     put_line(file,"reconditioning the swap homotopy ...");
     pividx := Checker_Localization_Patterns.Rank(locmap,r+1,s+1);
     put(file,"the index of variable x(r+1,s+1) : ");
@@ -2302,16 +2438,20 @@ package body Moving_Flag_Continuation is
                 x : in out Standard_Complex_Poly_Matrices.Matrix;
                 sols : in out Standard_Complex_Solutions.Solution_List;
                 rlq : out Standard_Complex_Polynomials.Poly;
-                pividx : out integer32 ) is
+                pividx : out integer32; vrblvl : in integer32 := 0 ) is
 
     use Standard_Complex_Solutions;
     use Recondition_Swap_Homotopies;
 
-    rowpiv : constant integer32
-           := Checker_Localization_Patterns.Row_of_Pivot(locmap,s+1);
+   -- rowpiv : constant integer32
+   --        := Checker_Localization_Patterns.Row_of_Pivot(locmap,s+1);
     rcndsols : Standard_Complex_Solutions.Solution_List;
 
   begin
+    if vrblvl > 0 then
+      put("-> in moving_flag_continuation.");
+      put_line("Recondition_Swap_Homotopy 4 ...");
+    end if;
     pividx := Checker_Localization_Patterns.Rank(locmap,r+1,s+1);
     if pividx /= 0 then
       Recondition(x,locmap,dim,s);
@@ -2328,16 +2468,20 @@ package body Moving_Flag_Continuation is
                 x : in out DoblDobl_Complex_Poly_Matrices.Matrix;
                 sols : in out DoblDobl_Complex_Solutions.Solution_List;
                 rlq : out DoblDobl_Complex_Polynomials.Poly;
-                pividx : out integer32 ) is
+                pividx : out integer32; vrblvl : in integer32 := 0 ) is
 
     use DoblDobl_Complex_Solutions;
     use Recondition_Swap_Homotopies;
 
-    rowpiv : constant integer32
-           := Checker_Localization_Patterns.Row_of_Pivot(locmap,s+1);
+   -- rowpiv : constant integer32
+   --        := Checker_Localization_Patterns.Row_of_Pivot(locmap,s+1);
     rcndsols : DoblDobl_Complex_Solutions.Solution_List;
 
   begin
+    if vrblvl > 0 then
+      put("-> in moving_flag_continuation.");
+      put_line("Recondition_Swap_Homotopy 5 ...");
+    end if;
     pividx := Checker_Localization_Patterns.Rank(locmap,r+1,s+1);
     if pividx /= 0 then
       Recondition(x,locmap,dim,s);
@@ -2354,16 +2498,20 @@ package body Moving_Flag_Continuation is
                 x : in out QuadDobl_Complex_Poly_Matrices.Matrix;
                 sols : in out QuadDobl_Complex_Solutions.Solution_List;
                 rlq : out QuadDobl_Complex_Polynomials.Poly;
-                pividx : out integer32 ) is
+                pividx : out integer32; vrblvl : in integer32 := 0 ) is
 
     use QuadDobl_Complex_Solutions;
     use Recondition_Swap_Homotopies;
 
-    rowpiv : constant integer32
-           := Checker_Localization_Patterns.Row_of_Pivot(locmap,s+1);
+   -- rowpiv : constant integer32
+   --        := Checker_Localization_Patterns.Row_of_Pivot(locmap,s+1);
     rcndsols : QuadDobl_Complex_Solutions.Solution_List;
 
   begin
+    if vrblvl > 0 then
+      put("-> in moving_flag_continuation.");
+      put_line("Recondition_Swap_Homotopy 6 ...");
+    end if;
     pividx := Checker_Localization_Patterns.Rank(locmap,r+1,s+1);
     if pividx /= 0 then
       Recondition(x,locmap,dim,s);
@@ -2380,7 +2528,7 @@ package body Moving_Flag_Continuation is
                 x : in out Standard_Complex_Poly_Matrices.Matrix;
                 sols : in out Standard_Complex_Solutions.Solution_List;
                 rlq : out Standard_Complex_Polynomials.Poly;
-                pividx : out integer32 ) is
+                pividx : out integer32; vrblvl : in integer32 := 0 ) is
 
     use Standard_Complex_Solutions;
     use Recondition_Swap_Homotopies;
@@ -2390,6 +2538,10 @@ package body Moving_Flag_Continuation is
     rcndsols : Standard_Complex_Solutions.Solution_List;
 
   begin
+    if vrblvl > 0 then
+      put("-> in moving_flag_continuation.");
+      put_line("Recondition_Swap_Homotopy 7 ...");
+    end if;
     put_line(file,"reconditioning the swap homotopy ...");
     pividx := Checker_Localization_Patterns.Rank(locmap,r+1,s+1);
     put(file,"the index of variable x(r+1,s+1) : ");
@@ -2418,7 +2570,7 @@ package body Moving_Flag_Continuation is
                 x : in out DoblDobl_Complex_Poly_Matrices.Matrix;
                 sols : in out DoblDobl_Complex_Solutions.Solution_List;
                 rlq : out DoblDobl_Complex_Polynomials.Poly;
-                pividx : out integer32 ) is
+                pividx : out integer32; vrblvl : in integer32 := 0 ) is
 
     use DoblDobl_Complex_Solutions;
     use Recondition_Swap_Homotopies;
@@ -2428,6 +2580,10 @@ package body Moving_Flag_Continuation is
     rcndsols : DoblDobl_Complex_Solutions.Solution_List;
 
   begin
+    if vrblvl > 0 then
+      put("-> in moving_flag_continuation.");
+      put_line("Recondition_Swap_Homotopy 8 ...");
+    end if;
     put_line(file,"reconditioning the swap homotopy ...");
     pividx := Checker_Localization_Patterns.Rank(locmap,r+1,s+1);
     put(file,"the index of variable x(r+1,s+1) : ");
@@ -2456,7 +2612,7 @@ package body Moving_Flag_Continuation is
                 x : in out QuadDobl_Complex_Poly_Matrices.Matrix;
                 sols : in out QuadDobl_Complex_Solutions.Solution_List;
                 rlq : out QuadDobl_Complex_Polynomials.Poly;
-                pividx : out integer32 ) is
+                pividx : out integer32; vrblvl : in integer32 := 0 ) is
 
     use QuadDobl_Complex_Solutions;
     use Recondition_Swap_Homotopies;
@@ -2466,6 +2622,10 @@ package body Moving_Flag_Continuation is
     rcndsols : QuadDobl_Complex_Solutions.Solution_List;
 
   begin
+    if vrblvl > 0 then
+      put("-> in moving_flag_continuation.");
+      put_line("Recondition_Swap_Homotopy 9 ...");
+    end if;
     put_line(file,"reconditioning the swap homotopy ...");
     pividx := Checker_Localization_Patterns.Rank(locmap,r+1,s+1);
     put(file,"the index of variable x(r+1,s+1) : ");
@@ -2496,7 +2656,8 @@ package body Moving_Flag_Continuation is
                 mf,start_mf : in Standard_Complex_Matrices.Matrix;
                 vf : in Standard_Complex_VecMats.VecMat;
                 ls : in out Standard_Complex_Solutions.Link_to_Solution;
-                tol : in double_float; fail : out boolean ) is
+                tol : in double_float; fail : out boolean;
+                rpt : in boolean := true; vrblvl : in integer32 := 0 ) is
 
     big_r : constant integer32 := Checker_Homotopies.Swap_Checker(q,qr,qc);
     dc : constant integer32 := Checker_Moves.Descending_Checker(q);
@@ -2513,6 +2674,9 @@ package body Moving_Flag_Continuation is
     pivot : integer32;
 
   begin
+    if vrblvl > 0
+     then put_line("-> in moving_flag_continuation.Swap_Homotopy 1 ...");
+    end if;
     Initialize_Homotopy_Symbols(natural32(dim),locmap);
    -- put_line(file,"The moving coordinates : "); put(file,xp); 
     if Checker_Homotopies.Is_Zone_A_Empty(locmap,p,ctr,s,dc)
@@ -2531,16 +2695,16 @@ package body Moving_Flag_Continuation is
     end if;
     if pivot = 0 then
       if ind = 0
-       then Track_First_Move(file,dim,gh.all,tosqr,tol,ls,fail);
-       else Track_Next_Move(file,dim,gh.all,tosqr,tol,ls,fail);
+       then Track_First_Move(file,dim,gh.all,tosqr,tol,ls,fail,rpt,vrblvl-1);
+       else Track_Next_Move(file,dim,gh.all,tosqr,tol,ls,fail,rpt,vrblvl-1);
       end if;
     else -- pivot /= 0, reconditioned homotopy has one extra variable
       Setup_Flag_Homotopies.Append(gh,rlq);
       put_line(file,"The reconditioned swap homotopy :");
       put_line(file,gh.all);
       if ind = 0
-       then Track_First_Move(file,dim+1,gh.all,tosqr,tol,ls,fail);
-       else Track_Next_Move(file,dim+1,gh.all,tosqr,tol,ls,fail);
+       then Track_First_Move(file,dim+1,gh.all,tosqr,tol,ls,fail,rpt,vrblvl-1);
+       else Track_Next_Move(file,dim+1,gh.all,tosqr,tol,ls,fail,rpt,vrblvl-1);
       end if;
       declare
         nls : constant Standard_Complex_Solutions.Solution
@@ -2581,7 +2745,8 @@ package body Moving_Flag_Continuation is
                 mf,start_mf : in DoblDobl_Complex_Matrices.Matrix;
                 vf : in DoblDobl_Complex_VecMats.VecMat;
                 ls : in out DoblDobl_Complex_Solutions.Link_to_Solution;
-                tol : in double_float; fail : out boolean ) is
+                tol : in double_float; fail : out boolean;
+                vrblvl : in integer32 := 0 ) is
 
     big_r : constant integer32 := Checker_Homotopies.Swap_Checker(q,qr,qc);
     dc : constant integer32 := Checker_Moves.Descending_Checker(q);
@@ -2598,6 +2763,9 @@ package body Moving_Flag_Continuation is
     pivot : integer32;
 
   begin
+    if vrblvl > 0
+     then put_line("-> in moving_flag_continuation.Swap_Homotopy 2 ...");
+    end if;
     Initialize_Homotopy_Symbols(natural32(dim),locmap);
    -- put_line(file,"The moving coordinates : "); put(file,xp); 
     if Checker_Homotopies.Is_Zone_A_Empty(locmap,p,ctr,s,dc)
@@ -2614,16 +2782,16 @@ package body Moving_Flag_Continuation is
     end if;
     if pivot = 0 then
       if ind = 0
-       then Track_First_Move(file,dim,gh.all,tosqr,tol,ls,fail);
-       else Track_Next_Move(file,dim,gh.all,tosqr,tol,ls,fail);
+       then Track_First_Move(file,dim,gh.all,tosqr,tol,ls,fail,vrblvl-1);
+       else Track_Next_Move(file,dim,gh.all,tosqr,tol,ls,fail,vrblvl-1);
       end if;
     else -- pivot /= 0, reconditioned homotopy has one extra variable
       Setup_Flag_Homotopies.Append(gh,rlq);
       put_line(file,"The reconditioned swap homotopy :");
       put_line(file,gh.all);
       if ind = 0
-       then Track_First_Move(file,dim+1,gh.all,tosqr,tol,ls,fail);
-       else Track_Next_Move(file,dim+1,gh.all,tosqr,tol,ls,fail);
+       then Track_First_Move(file,dim+1,gh.all,tosqr,tol,ls,fail,vrblvl-1);
+       else Track_Next_Move(file,dim+1,gh.all,tosqr,tol,ls,fail,vrblvl-1);
       end if;
       declare
         nls : constant DoblDobl_Complex_Solutions.Solution
@@ -2664,7 +2832,8 @@ package body Moving_Flag_Continuation is
                 mf,start_mf : in QuadDobl_Complex_Matrices.Matrix;
                 vf : in QuadDobl_Complex_VecMats.VecMat;
                 ls : in out QuadDobl_Complex_Solutions.Link_to_Solution;
-                tol : in double_float; fail : out boolean ) is
+                tol : in double_float; fail : out boolean;
+                vrblvl : in integer32 := 0 ) is
 
     big_r : constant integer32 := Checker_Homotopies.Swap_Checker(q,qr,qc);
     dc : constant integer32 := Checker_Moves.Descending_Checker(q);
@@ -2681,6 +2850,9 @@ package body Moving_Flag_Continuation is
     pivot : integer32;
 
   begin
+    if vrblvl > 0
+     then put_line("-> in moving_flag_continuation.Swap_Homotopy 3 ...");
+    end if;
     Initialize_Homotopy_Symbols(natural32(dim),locmap);
    -- put_line(file,"The moving coordinates : "); put(file,xp); 
     if Checker_Homotopies.Is_Zone_A_Empty(locmap,p,ctr,s,dc)
@@ -2697,16 +2869,16 @@ package body Moving_Flag_Continuation is
     end if;
     if pivot = 0 then
       if ind = 0
-       then Track_First_Move(file,dim,gh.all,tosqr,tol,ls,fail);
-       else Track_Next_Move(file,dim,gh.all,tosqr,tol,ls,fail);
+       then Track_First_Move(file,dim,gh.all,tosqr,tol,ls,fail,vrblvl-1);
+       else Track_Next_Move(file,dim,gh.all,tosqr,tol,ls,fail,vrblvl-1);
       end if;
     else -- pivot /= 0, reconditioned homotopy has one extra variable
       Setup_Flag_Homotopies.Append(gh,rlq);
       put_line(file,"The reconditioned swap homotopy :");
       put_line(file,gh.all);
       if ind = 0
-       then Track_First_Move(file,dim+1,gh.all,tosqr,tol,ls,fail);
-       else Track_Next_Move(file,dim+1,gh.all,tosqr,tol,ls,fail);
+       then Track_First_Move(file,dim+1,gh.all,tosqr,tol,ls,fail,vrblvl-1);
+       else Track_Next_Move(file,dim+1,gh.all,tosqr,tol,ls,fail,vrblvl-1);
       end if;
       declare
         nls : constant QuadDobl_Complex_Solutions.Solution
@@ -2740,14 +2912,15 @@ package body Moving_Flag_Continuation is
   end Swap_Homotopy;
 
   procedure Swap_Homotopy
-              ( file : in file_type; n,k,ctr,ind,nt : in integer32;
+              ( file : in file_type; n,k,ctr,nt : in integer32;
                 q,p,qr,qc,pr,pc : in Standard_Natural_Vectors.Vector;
                 verify,minrep,tosqr : in boolean;
                 cond : in Standard_Natural_VecVecs.VecVec;
                 mf,start_mf : in Standard_Complex_Matrices.Matrix;
                 vf : in Standard_Complex_VecMats.VecMat;
                 sols : in out Standard_Complex_Solutions.Solution_List;
-                tol : in double_float; fail : out boolean ) is
+                tol : in double_float; fail : out boolean;
+                rpt : in boolean := true; vrblvl : in integer32 := 0 ) is
 
     big_r : constant integer32 := Checker_Homotopies.Swap_Checker(q,qr,qc);
     dc : constant integer32 := Checker_Moves.Descending_Checker(q);
@@ -2764,6 +2937,9 @@ package body Moving_Flag_Continuation is
     pivot : integer32;
 
   begin
+    if vrblvl > 0
+     then put_line("-> in moving_flag_continuation.Swap_Homotopy 4 ...");
+    end if;
     Initialize_Homotopy_Symbols(natural32(dim),locmap);
    -- put_line(file,"The moving coordinates : "); put(file,xp); 
     if Checker_Homotopies.Is_Zone_A_Empty(locmap,p,ctr,s,dc)
@@ -2781,14 +2957,14 @@ package body Moving_Flag_Continuation is
      else Flag_Conditions(n,k,xpm,cond,vf,gh);
     end if;
     if pivot = 0 then
-      Track_Next_Move(file,dim,nt,gh.all,tosqr,tol,sols,fail);
+      Track_Next_Move(file,dim,nt,gh.all,tosqr,tol,sols,fail,rpt,vrblvl-1);
     else -- pivot /= 0, reconditioned homotopy has one extra variable
       Setup_Flag_Homotopies.Append(gh,rlq);
       put_line(file,"The reconditioned swap homotopy :");
       put_line(file,gh.all);
-      Track_Next_Move(file,dim+1,nt,gh.all,tosqr,tol,sols,fail);
+      Track_Next_Move(file,dim+1,nt,gh.all,tosqr,tol,sols,fail,rpt,vrblvl-1);
       declare
-        rsols : Standard_Complex_Solutions.Solution_List
+        rsols : constant Standard_Complex_Solutions.Solution_List
               := Recondition_Swap_Homotopies.Rescale_Solutions
                    (sols,s,locmap,xp,pivot);
         use Standard_Complex_Solutions;
@@ -2823,14 +2999,15 @@ package body Moving_Flag_Continuation is
   end Swap_Homotopy;
 
   procedure Swap_Homotopy
-              ( file : in file_type; n,k,ctr,ind,nt : in integer32;
+              ( file : in file_type; n,k,ctr,nt : in integer32;
                 q,p,qr,qc,pr,pc : in Standard_Natural_Vectors.Vector;
                 verify,minrep,tosqr : in boolean;
                 cond : in Standard_Natural_VecVecs.VecVec;
                 mf,start_mf : in DoblDobl_Complex_Matrices.Matrix;
                 vf : in DoblDobl_Complex_VecMats.VecMat;
                 sols : in out DoblDobl_Complex_Solutions.Solution_List;
-                tol : in double_float; fail : out boolean ) is
+                tol : in double_float; fail : out boolean;
+                vrblvl : in integer32 := 0 ) is
 
     big_r : constant integer32 := Checker_Homotopies.Swap_Checker(q,qr,qc);
     dc : constant integer32 := Checker_Moves.Descending_Checker(q);
@@ -2847,6 +3024,9 @@ package body Moving_Flag_Continuation is
     pivot : integer32;
 
   begin
+    if vrblvl > 0
+     then put_line("-> in moving_flag_continuation.Swap_Homotopy 5 ...");
+    end if;
     Initialize_Homotopy_Symbols(natural32(dim),locmap);
    -- put_line(file,"The moving coordinates : "); put(file,xp); 
     if Checker_Homotopies.Is_Zone_A_Empty(locmap,p,ctr,s,dc)
@@ -2864,14 +3044,14 @@ package body Moving_Flag_Continuation is
      else Flag_Conditions(n,k,xpm,cond,vf,gh);
     end if;
     if pivot = 0 then
-      Track_Next_Move(file,dim,nt,gh.all,tosqr,tol,sols,fail);
+      Track_Next_Move(file,dim,nt,gh.all,tosqr,tol,sols,fail,vrblvl-1);
     else -- pivot /= 0, reconditioned homotopy has one extra variable
       Setup_Flag_Homotopies.Append(gh,rlq);
       put_line(file,"The reconditioned swap homotopy :");
       put_line(file,gh.all);
-      Track_Next_Move(file,dim+1,nt,gh.all,tosqr,tol,sols,fail);
+      Track_Next_Move(file,dim+1,nt,gh.all,tosqr,tol,sols,fail,vrblvl-1);
       declare
-        rsols : DoblDobl_Complex_Solutions.Solution_List
+        rsols : constant DoblDobl_Complex_Solutions.Solution_List
               := Recondition_Swap_Homotopies.Rescale_Solutions
                    (sols,s,locmap,xp,pivot);
         use DoblDobl_Complex_Solutions;
@@ -2906,14 +3086,15 @@ package body Moving_Flag_Continuation is
   end Swap_Homotopy;
 
   procedure Swap_Homotopy
-              ( file : in file_type; n,k,ctr,ind,nt : in integer32;
+              ( file : in file_type; n,k,ctr,nt : in integer32;
                 q,p,qr,qc,pr,pc : in Standard_Natural_Vectors.Vector;
                 verify,minrep,tosqr : in boolean;
                 cond : in Standard_Natural_VecVecs.VecVec;
                 mf,start_mf : in QuadDobl_Complex_Matrices.Matrix;
                 vf : in QuadDobl_Complex_VecMats.VecMat;
                 sols : in out QuadDobl_Complex_Solutions.Solution_List;
-                tol : in double_float; fail : out boolean ) is
+                tol : in double_float; fail : out boolean;
+                vrblvl : in integer32 := 0 ) is
 
     big_r : constant integer32 := Checker_Homotopies.Swap_Checker(q,qr,qc);
     dc : constant integer32 := Checker_Moves.Descending_Checker(q);
@@ -2930,6 +3111,9 @@ package body Moving_Flag_Continuation is
     pivot : integer32;
 
   begin
+    if vrblvl > 0
+     then put_line("-> in moving_flag_continuation.Swap_Homotopy 6 ...");
+    end if;
     Initialize_Homotopy_Symbols(natural32(dim),locmap);
    -- put_line(file,"The moving coordinates : "); put(file,xp); 
     if Checker_Homotopies.Is_Zone_A_Empty(locmap,p,ctr,s,dc)
@@ -2947,14 +3131,14 @@ package body Moving_Flag_Continuation is
      else Flag_Conditions(n,k,xpm,cond,vf,gh);
     end if;
     if pivot = 0 then
-      Track_Next_Move(file,dim,nt,gh.all,tosqr,tol,sols,fail);
+      Track_Next_Move(file,dim,nt,gh.all,tosqr,tol,sols,fail,vrblvl-1);
     else -- pivot /= 0, reconditioned homotopy has one extra variable
       Setup_Flag_Homotopies.Append(gh,rlq);
       put_line(file,"The reconditioned swap homotopy :");
       put_line(file,gh.all);
-      Track_Next_Move(file,dim+1,nt,gh.all,tosqr,tol,sols,fail);
+      Track_Next_Move(file,dim+1,nt,gh.all,tosqr,tol,sols,fail,vrblvl-1);
       declare
-        rsols : QuadDobl_Complex_Solutions.Solution_List
+        rsols : constant QuadDobl_Complex_Solutions.Solution_List
               := Recondition_Swap_Homotopies.Rescale_Solutions
                    (sols,s,locmap,xp,pivot);
         use QuadDobl_Complex_Solutions;
@@ -2989,14 +3173,15 @@ package body Moving_Flag_Continuation is
   end Swap_Homotopy;
 
   procedure Swap_Homotopy
-              ( n,k,ctr,ind,nt : in integer32;
+              ( n,k,ctr,nt : in integer32;
                 q,p,qr,qc,pr,pc : in Standard_Natural_Vectors.Vector;
                 minrep,tosqr : in boolean;
                 cond : in Standard_Natural_VecVecs.VecVec;
                 mf,start_mf : in Standard_Complex_Matrices.Matrix;
                 vf : in Standard_Complex_VecMats.VecMat;
                 sols : in out Standard_Complex_Solutions.Solution_List;
-                tol : in double_float; fail : out boolean ) is
+                tol : in double_float; fail : out boolean;
+                rpt : in boolean := true; vrblvl : in integer32 := 0 ) is
 
     big_r : constant integer32 := Checker_Homotopies.Swap_Checker(q,qr,qc);
     dc : constant integer32 := Checker_Moves.Descending_Checker(q);
@@ -3013,6 +3198,9 @@ package body Moving_Flag_Continuation is
     pivot : integer32;
 
   begin
+    if vrblvl > 0
+     then put_line("-> in moving_flag_continuation.Swap_Homotopy 7 ...");
+    end if;
     if Checker_Homotopies.Is_Zone_A_Empty(locmap,p,ctr,s,dc)
      then pivot := 0; -- no reconditioning needed
      else Recondition_Swap_Homotopy(dim,ctr,s,locmap,xp,sols,rlq,pivot);
@@ -3024,15 +3212,14 @@ package body Moving_Flag_Continuation is
      else Flag_Conditions(n,k,xpm,cond,vf,gh);
     end if;
     if pivot = 0 then
-      Track_Next_Move(dim,nt,gh.all,tosqr,tol,sols,fail);
+      Track_Next_Move(dim,nt,gh.all,tosqr,tol,sols,fail,rpt,vrblvl-1);
     else -- pivot /= 0, reconditioned homotopy has one extra variable
       Setup_Flag_Homotopies.Append(gh,rlq);
-      Track_Next_Move(dim+1,nt,gh.all,tosqr,tol,sols,fail);
+      Track_Next_Move(dim+1,nt,gh.all,tosqr,tol,sols,fail,rpt,vrblvl-1);
       declare
-        rsols : Standard_Complex_Solutions.Solution_List
+        rsols : constant Standard_Complex_Solutions.Solution_List
               := Recondition_Swap_Homotopies.Rescale_Solutions
                    (sols,s,locmap,xp,pivot);
-        use Standard_Complex_Solutions;
       begin
         Standard_Complex_Solutions.Clear(sols);
         sols := rsols;
@@ -3055,14 +3242,15 @@ package body Moving_Flag_Continuation is
   end Swap_Homotopy;
 
   procedure Swap_Homotopy
-              ( n,k,ctr,ind,nt : in integer32;
+              ( n,k,ctr,nt : in integer32;
                 q,p,qr,qc,pr,pc : in Standard_Natural_Vectors.Vector;
                 minrep,tosqr : in boolean;
                 cond : in Standard_Natural_VecVecs.VecVec;
                 mf,start_mf : in DoblDobl_Complex_Matrices.Matrix;
                 vf : in DoblDobl_Complex_VecMats.VecMat;
                 sols : in out DoblDobl_Complex_Solutions.Solution_List;
-                tol : in double_float; fail : out boolean ) is
+                tol : in double_float; fail : out boolean;
+                vrblvl : in integer32 := 0 ) is
 
     big_r : constant integer32 := Checker_Homotopies.Swap_Checker(q,qr,qc);
     dc : constant integer32 := Checker_Moves.Descending_Checker(q);
@@ -3079,6 +3267,9 @@ package body Moving_Flag_Continuation is
     pivot : integer32;
 
   begin
+    if vrblvl > 0
+     then put_line("-> in moving_flag_continuation.Swap_Homotopy 8 ...");
+    end if;
     if Checker_Homotopies.Is_Zone_A_Empty(locmap,p,ctr,s,dc)
      then pivot := 0; -- no reconditioning needed
      else Recondition_Swap_Homotopy(dim,ctr,s,locmap,xp,sols,rlq,pivot);
@@ -3090,15 +3281,14 @@ package body Moving_Flag_Continuation is
      else Flag_Conditions(n,k,xpm,cond,vf,gh);
     end if;
     if pivot = 0 then
-      Track_Next_Move(dim,nt,gh.all,tosqr,tol,sols,fail);
+      Track_Next_Move(dim,nt,gh.all,tosqr,tol,sols,fail,vrblvl-1);
     else -- pivot /= 0, reconditioned homotopy has one extra variable
       Setup_Flag_Homotopies.Append(gh,rlq);
-      Track_Next_Move(dim+1,nt,gh.all,tosqr,tol,sols,fail);
+      Track_Next_Move(dim+1,nt,gh.all,tosqr,tol,sols,fail,vrblvl-1);
       declare
-        rsols : DoblDobl_Complex_Solutions.Solution_List
+        rsols : constant DoblDobl_Complex_Solutions.Solution_List
               := Recondition_Swap_Homotopies.Rescale_Solutions
                    (sols,s,locmap,xp,pivot);
-        use DoblDobl_Complex_Solutions;
       begin
         DoblDobl_Complex_Solutions.Clear(sols);
         sols := rsols;
@@ -3121,14 +3311,15 @@ package body Moving_Flag_Continuation is
   end Swap_Homotopy;
 
   procedure Swap_Homotopy
-              ( n,k,ctr,ind,nt : in integer32;
+              ( n,k,ctr,nt : in integer32;
                 q,p,qr,qc,pr,pc : in Standard_Natural_Vectors.Vector;
                 minrep,tosqr : in boolean;
                 cond : in Standard_Natural_VecVecs.VecVec;
                 mf,start_mf : in QuadDobl_Complex_Matrices.Matrix;
                 vf : in QuadDobl_Complex_VecMats.VecMat;
                 sols : in out QuadDobl_Complex_Solutions.Solution_List;
-                tol : in double_float; fail : out boolean ) is
+                tol : in double_float; fail : out boolean;
+                vrblvl : in integer32 := 0 ) is
 
     big_r : constant integer32 := Checker_Homotopies.Swap_Checker(q,qr,qc);
     dc : constant integer32 := Checker_Moves.Descending_Checker(q);
@@ -3145,6 +3336,9 @@ package body Moving_Flag_Continuation is
     pivot : integer32;
 
   begin
+    if vrblvl > 0
+     then put_line("-> in moving_flag_continuation.Swap_Homotopy 9 ...");
+    end if;
     if Checker_Homotopies.Is_Zone_A_Empty(locmap,p,ctr,s,dc)
      then pivot := 0; -- no reconditioning needed
      else Recondition_Swap_Homotopy(dim,ctr,s,locmap,xp,sols,rlq,pivot);
@@ -3156,15 +3350,14 @@ package body Moving_Flag_Continuation is
      else Flag_Conditions(n,k,xpm,cond,vf,gh);
     end if;
     if pivot = 0 then
-      Track_Next_Move(dim,nt,gh.all,tosqr,tol,sols,fail);
+      Track_Next_Move(dim,nt,gh.all,tosqr,tol,sols,fail,vrblvl-1);
     else -- pivot /= 0, reconditioned homotopy has one extra variable
       Setup_Flag_Homotopies.Append(gh,rlq);
-      Track_Next_Move(dim+1,nt,gh.all,tosqr,tol,sols,fail);
+      Track_Next_Move(dim+1,nt,gh.all,tosqr,tol,sols,fail,vrblvl-1);
       declare
-        rsols : QuadDobl_Complex_Solutions.Solution_List
+        rsols : constant QuadDobl_Complex_Solutions.Solution_List
               := Recondition_Swap_Homotopies.Rescale_Solutions
                    (sols,s,locmap,xp,pivot);
-        use QuadDobl_Complex_Solutions;
       begin
         QuadDobl_Complex_Solutions.Clear(sols);
         sols := rsols;

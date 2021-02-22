@@ -1,3 +1,18 @@
+Sun 13 Dec 2020 : to {standard,dobldobl,quaddobl}_blackbox_continuations,
+  added procedures to provide the gamma for Laurent systems.
+
+Sun 6 Dec 2020 : moved mainpoco into main_homotopy_continuation.
+
+Sun 22 Nov 2020 : moved bablpoco into standard_blackbox_continuations,
+  bablpoco2, bablpoco4 into {dobldobl,quaddobl}_blackbox_continuations.
+
+Sun 8 Nov 2020 : renamed drivers_for_poly_continuation into main_poly_
+  continuation, adjusted mainpoco.adb.
+
+Sun 1 Nov 2020 : added test on Is_Null(sinsols) in {dobldobl,quaddobl}_
+  blackbox_refiners.adb to avoid a crash with phc -b2 -t and phc -b4 -t
+  in case the system has no singular solutions.
+
 Tue 6 Aug 2019 : modified drivers_for_poly_continuation.adb so prclvl = 0 also
   stands for double precision, as a result of changing default from 0 to 1.
 

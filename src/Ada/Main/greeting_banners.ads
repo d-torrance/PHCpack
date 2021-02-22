@@ -5,13 +5,13 @@ package Greeting_Banners is
 --   Exports the version string.
 
   welcome : constant string :=
-    "Welcome to PHC (Polynomial Homotopy Continuation) v2.4.78 30 Jun 2020";
+    "Welcome to PHC (Polynomial Homotopy Continuation) v2.4.83 15 Dec 2020";
 
   compban : constant string :=
     "a numerical irreducible decomposition for solution sets";
 
   enumban : constant string :=
-    "SAGBI/Pieri homotopies to solve a problem in enumerative geometry.";
+    "SAGBI/Pieri and Littlewood-Richardson homotopies";
 
   facban : constant string :=
     "Factor a pure dimensional solution set into irreducibles";

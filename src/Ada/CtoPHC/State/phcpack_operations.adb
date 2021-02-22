@@ -51,7 +51,7 @@ with Standard_IncFix_Continuation;
 with DoblDobl_IncFix_Continuation;
 with QuadDobl_IncFix_Continuation;
 with Multprec_IncFix_Continuation;
-with Drivers_for_Poly_Continuation;
+with Main_Poly_Continuation;
 with Drivers_for_Path_Directions;
 with Standard_Root_Refiners;
 with Witness_Sets,Witness_Sets_io;
@@ -550,6 +550,42 @@ package body PHCpack_Operations is
     Multprec_Complex_Numbers.Copy(gamma,mp_gamma_constant);
   end Store_Gamma_Constant;
 
+  procedure Retrieve_Gamma_Constant
+              ( gamma : out Standard_Complex_Numbers.Complex_Number ) is
+  begin
+    if zero_standard_constant
+     then gamma := Standard_Complex_Numbers.Create(0.0);
+     else gamma := st_gamma_constant;
+    end if;
+  end Retrieve_Gamma_Constant;
+
+  procedure Retrieve_Gamma_Constant
+              ( gamma : out DoblDobl_Complex_Numbers.Complex_Number ) is
+  begin
+    if zero_dobldobl_constant
+     then gamma := DoblDobl_Complex_Numbers.Create(integer(0));
+     else gamma := dd_gamma_constant;
+    end if;
+  end Retrieve_Gamma_Constant;
+
+  procedure Retrieve_Gamma_Constant
+              ( gamma : out QuadDobl_Complex_Numbers.Complex_Number ) is
+  begin
+    if zero_dobldobl_constant
+     then gamma := QuadDobl_Complex_Numbers.Create(integer(0));
+     else gamma := qd_gamma_constant;
+    end if;
+  end Retrieve_Gamma_Constant;
+
+  procedure Retrieve_Gamma_Constant
+              ( gamma : out Multprec_Complex_Numbers.Complex_Number ) is
+  begin
+    if zero_dobldobl_constant
+     then gamma := Multprec_Complex_Numbers.Create(integer(0));
+     else Multprec_Complex_Numbers.Copy(mp_gamma_constant,gamma);
+    end if;
+  end Retrieve_Gamma_Constant;
+
   procedure Copy_Labels is
 
   -- DESCRIPTION :
@@ -676,7 +712,8 @@ package body PHCpack_Operations is
   end Create_Multprec_Homotopy;
 
   procedure Create_Standard_Homotopy
-              ( gamma : in Standard_Complex_Numbers.Complex_Number ) is
+              ( gamma : in Standard_Complex_Numbers.Complex_Number;
+                pwrt : in natural32 := 2 ) is
   begin
     if not empty_standard_homotopy then
       Standard_Homotopy.Clear;
@@ -697,7 +734,7 @@ package body PHCpack_Operations is
    -- put(" number of equations in target : "); put(st_target_sys'last,1);
    -- put(" number of equations in start : "); put(st_start_sys'last,1);
    -- new_line;
-    Standard_Homotopy.Create(st_target_sys.all,st_start_sys.all,2,gamma);
+    Standard_Homotopy.Create(st_target_sys.all,st_start_sys.all,pwrt,gamma);
     empty_standard_homotopy := false;
   exception
     when others => put_line("exception raised when creating a homotopy");
@@ -705,7 +742,8 @@ package body PHCpack_Operations is
   end Create_Standard_Homotopy;
 
   procedure Create_DoblDobl_Homotopy
-              ( gamma : in DoblDobl_Complex_Numbers.Complex_Number ) is
+              ( gamma : in DoblDobl_Complex_Numbers.Complex_Number;
+                pwrt : in natural32 := 2 ) is
   begin
     if not empty_dobldobl_homotopy then
       DoblDobl_Homotopy.Clear;
@@ -713,7 +751,7 @@ package body PHCpack_Operations is
     else
       empty_dobldobl_homotopy := false;
     end if;
-    DoblDobl_Homotopy.Create(dd_target_sys.all,dd_start_sys.all,2,gamma);
+    DoblDobl_Homotopy.Create(dd_target_sys.all,dd_start_sys.all,pwrt,gamma);
     empty_dobldobl_homotopy := false;
   exception
     when others => put_line("exception raised when creating a homotopy");
@@ -721,7 +759,8 @@ package body PHCpack_Operations is
   end Create_DoblDobl_Homotopy;
 
   procedure Create_QuadDobl_Homotopy
-              ( gamma : in QuadDobl_Complex_Numbers.Complex_Number ) is
+              ( gamma : in QuadDobl_Complex_Numbers.Complex_Number;
+                pwrt : in natural32 := 2 ) is
   begin
     if not empty_quaddobl_homotopy then
       QuadDobl_Homotopy.Clear;
@@ -729,7 +768,7 @@ package body PHCpack_Operations is
     else
       empty_quaddobl_homotopy := false;
     end if;
-    QuadDobl_Homotopy.Create(qd_target_sys.all,qd_start_sys.all,2,gamma);
+    QuadDobl_Homotopy.Create(qd_target_sys.all,qd_start_sys.all,pwrt,gamma);
     empty_quaddobl_homotopy := false;
   exception
     when others => put_line("exception raised when creating a homotopy");
@@ -737,7 +776,8 @@ package body PHCpack_Operations is
   end Create_QuadDobl_Homotopy;
 
   procedure Create_Multprec_Homotopy
-              ( gamma : in Multprec_Complex_Numbers.Complex_Number ) is
+              ( gamma : in Multprec_Complex_Numbers.Complex_Number;
+                pwrt : in natural32 := 2 ) is
   begin
     if not empty_multprec_homotopy then
       Multprec_Homotopy.Clear;
@@ -745,7 +785,7 @@ package body PHCpack_Operations is
     else
       empty_multprec_homotopy := false;
     end if;
-    Multprec_Homotopy.Create(mp_target_sys.all,mp_start_sys.all,2,gamma);
+    Multprec_Homotopy.Create(mp_target_sys.all,mp_start_sys.all,pwrt,gamma);
     empty_multprec_homotopy := false;
   exception
     when others => put_line("exception raised when creating a homotopy");
@@ -2413,7 +2453,7 @@ package body PHCpack_Operations is
 
     use Standard_Complex_Numbers,Standard_Complex_Norms_Equals;
     use Standard_IncFix_Continuation;
-    use Drivers_for_Poly_Continuation;
+    use Main_Poly_Continuation;
     use Drivers_for_Path_Directions;
 
     k : natural32 := 2;
@@ -2565,7 +2605,7 @@ package body PHCpack_Operations is
 
     use DoblDobl_Complex_Numbers,DoblDobl_Complex_Vector_Norms;
     use DoblDobl_IncFix_Continuation;
-    use Drivers_for_Poly_Continuation;
+    use Main_Poly_Continuation;
     use Drivers_for_Path_Directions;
 
     k : natural32 := 2;
@@ -2713,7 +2753,7 @@ package body PHCpack_Operations is
 
     use QuadDobl_Complex_Numbers,QuadDobl_Complex_Vector_Norms;
     use QuadDobl_IncFix_Continuation;
-    use Drivers_for_Poly_Continuation;
+    use Main_Poly_Continuation;
     use Drivers_for_Path_Directions;
 
     k : natural32 := 2;

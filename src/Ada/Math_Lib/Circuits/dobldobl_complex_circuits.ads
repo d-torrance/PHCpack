@@ -21,6 +21,7 @@ package DoblDobl_Complex_Circuits is
 
   type Circuit ( nbr : integer32 ) is record
     dim : integer32;                               -- dimension
+    pdg : integer32;                               -- polynomial degree
     xps : Standard_Integer_VecVecs.VecVec(1..nbr); -- exponents
     idx : Standard_Integer_VecVecs.VecVec(1..nbr); -- indices of exponents
     fac : Standard_Integer_VecVecs.VecVec(1..nbr); -- factor indices
@@ -248,6 +249,8 @@ package DoblDobl_Complex_Circuits is
   -- DESCRIPTION :
   --   Evaluates the circuit c at x, computes the Hessian matrix A,
   --   and computes the singular value decomposition of A.
+  --   In the special case of c.pdg = 1, all values in s are set to zero
+  --   and nothing else is computed.
 
   -- REQUIRED :
   --   x'range = 1..c.dim, yd'range = 0..c.dim,

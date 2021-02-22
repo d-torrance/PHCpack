@@ -176,15 +176,34 @@ package QuadDobl_BlackBox_Continuations is
 -- CONTINUATION for Laurent systems :
 
   procedure Black_Box_Polynomial_Continuation
+               ( p,q : in Laur_Sys; gamma : in Complex_Number;
+                 sols : in out Solution_List;
+                 pocotime : out duration; verbose : in integer32 := 0 );
+  procedure Black_Box_Polynomial_Continuation
                ( p,q : in Laur_Sys; sols : in out Solution_List;
+                 pocotime : out duration; verbose : in integer32 := 0 );
+  procedure Black_Box_Polynomial_Continuation
+               ( nt : in integer32;
+                 p,q : in Laur_Sys; gamma : in Complex_Number;
+                 sols : in out Solution_List;
                  pocotime : out duration; verbose : in integer32 := 0 );
   procedure Black_Box_Polynomial_Continuation
                ( nt : in integer32;
                  p,q : in Laur_Sys; sols : in out Solution_List;
                  pocotime : out duration; verbose : in integer32 := 0 );
   procedure Black_Box_Polynomial_Continuation
+               ( file : in file_type;
+                 p,q : in Laur_Sys; gamma : in Complex_Number;
+                 sols : in out Solution_List;
+                 pocotime : out duration; verbose : in integer32 := 0 );
+  procedure Black_Box_Polynomial_Continuation
                ( file : in file_type; 
                  p,q : in Laur_Sys; sols : in out Solution_List;
+                 pocotime : out duration; verbose : in integer32 := 0 );
+  procedure Black_Box_Polynomial_Continuation
+               ( file : in file_type; nt : in integer32;
+                 p,q : in Laur_Sys; gamma : in Complex_Number;
+                 sols : in out Solution_List;
                  pocotime : out duration; verbose : in integer32 := 0 );
   procedure Black_Box_Polynomial_Continuation
                ( file : in file_type; nt : in integer32;
@@ -202,11 +221,26 @@ package QuadDobl_BlackBox_Continuations is
   --   nt        number of tasks, must be larger than zero to have effect;
   --   p         target polynomial system;
   --   q         a start system for solving p;
+  --   gamma     optional complex gamma constant;
   --   sols      solutions of q, without zero components;
   --   verbose   the verbose level.
 
   -- ON RETURN :
   --   sols      solutions of p, obtained from sols;
   --   pocotime  elapsed user cpu time for continuation.
+
+  procedure Main ( targetname,startname,outfilename : in string;
+                   verbose : in integer32 := 0 );
+
+  -- DESCRIPTION :
+  --   Defines phc -b4 -p to track paths in quad double precision.
+  --   If the names of the file do not lead to the proper data,
+  --   then the user is prompted to provide file names.
+
+  -- ON INPUT :
+  --   targetname      name of the file where the target system is;
+  --   startname       name of the file where the start system is;
+  --   outfilename     name of the output file;
+  --   verbose         the verbose level.
 
 end QuadDobl_BlackBox_Continuations;

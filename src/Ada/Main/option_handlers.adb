@@ -3,25 +3,42 @@ with Standard_Natural_Numbers;           use Standard_Natural_Numbers;
 with Standard_Integer_Numbers_io;        use Standard_Integer_Numbers_io;
 with Characters_and_Numbers;             use Characters_and_Numbers;
 with Standard_Random_Numbers;
+with Main_Root_Counters;
 with Write_Seed_Number;
 with Greeting_Banners;
 with Actions_and_Options;
-with mainphc,bablphc,bablphc2,bablphc4;
-with maingood,mainsymb;
-with mainscal,mainred,mainred2,mainred4;
-with bablroco,mainroco;
-with babldmvc,mainsmvc;
-with mainpoco,bablpoco,bablpoco2,bablpoco4;
-with mainadep,maintrack;
-with mainfac,maindeco;
-with mainenum,bablenum,mainfeed;
-with mainseries;
-with mainvali,bablvali,bablvali2,bablvali4;
-with compsolve,compsolve2,compsolve4;
-with mainsolve;
-with mainhyp,mainhyp2,mainhyp4;
-with mainsam,mainwit;
-with maindict,mainzip;
+with Standard_BlackBox_Solvers;
+with DoblDobl_BlackBox_Solvers;
+with QuadDobl_BlackBox_Solvers;
+with Polynomial_Homotopy_Continuation;
+with Parse_Strings_to_Polynomials;
+with Symbol_Table_Order;
+with Main_Reduction;
+with Main_Scaling;
+with Black_Box_Root_Counters;
+with Black_Polyhedral_Continuations;
+with Mixed_Volume_Calculator;
+with Standard_BlackBox_Continuations;
+with DoblDobl_BlackBox_Continuations;
+with QuadDobl_BlackBox_Continuations;
+with Main_Homotopy_Continuation;
+with Main_Trackers;
+with Main_Pade_Trackers;
+with Main_ADE_Trackers;
+with Main_Factorization;
+with Main_Decomposition;
+with Main_Output_Feedback;
+with Main_Pieri_Count;
+with Main_Schubert_Induction;
+with Main_Verification;
+with Black_Box_Root_Refiners;
+with Main_Component_Solvers;
+with Main_Eqn_by_Eqn_Solvers;
+with Main_Hypersurface_Witsets;
+with Main_Samplers;
+with Main_Intersection;
+with Main_Dictionary_Solutions;
+with Main_Maple_Solutions;
 
 package body Option_Handlers is
 
@@ -142,8 +159,8 @@ package body Option_Handlers is
     end if;
     put_line(welcome);
     if nt > 0
-     then mainphc(nt,infile,outfile,vrblvl);
-     else mainphc(0,infile,outfile,vrblvl);
+     then Polynomial_Homotopy_Continuation.Main(nt,infile,outfile,vrblvl);
+     else Polynomial_Homotopy_Continuation.Main(0,infile,outfile,vrblvl);
     end if;
   end Full_Mode_Handler;
 
@@ -160,7 +177,7 @@ package body Option_Handlers is
       if infile = "" or outfile = ""  -- still interactive input needed
        then put_line(welcome); put_line(goodban);
       end if;
-      maingood(infile,outfile);
+      Parse_Strings_to_Polynomials.Main(infile,outfile);
     end if;
   end Good_Format_Handler;
 
@@ -191,7 +208,7 @@ package body Option_Handlers is
       Greeting_Banners.help4eqnbyeqn;
     else
       put_line(welcome); put_line(slvban);
-      mainsolve(infile,outfile);
+      Main_Eqn_by_Eqn_Solvers.Main(infile,outfile);
     end if;
   end EqnByEqn_Solver_Handler;
 
@@ -223,54 +240,54 @@ package body Option_Handlers is
     if hpos1 >= integer32(opts'first) or hpos2 >= integer32(opts'first) then
       Greeting_Banners.help4blackbox;
     elsif spos >= integer32(opts'first) then
-      mainscal(file1,file2,vrblvl);
+      Main_Scaling.Main(file1,file2,vrblvl);
     elsif epos >= integer32(opts'first) then
-      bablenum(file1,file2,vrblvl);
+      Main_Pieri_Count.Main(file1,file2,vrblvl);
     elsif dpos >= integer32(opts'first) then
       if redprc = 2 then
-        mainred2(file1,file2,vrblvl);
+        Main_Reduction.DoblDobl_Main(file1,file2,vrblvl);
       elsif redprc = 4 then
-        mainred4(file1,file2,vrblvl);
+        Main_Reduction.QuadDobl_Main(file1,file2,vrblvl);
       else
-        mainred(file1,file2,vrblvl);
+        Main_Reduction.Standard_Main(file1,file2,vrblvl);
       end if;
     elsif rpos >= integer32(opts'first) then
       if nt > 0
-       then bablroco(nt,file1,file2,vrblvl);
-       else bablroco(0,file1,file2,vrblvl);
+       then Black_Box_Root_Counters.Main(nt,file1,file2,vrblvl);
+       else Black_Box_Root_Counters.Main(0,file1,file2,vrblvl);
       end if;
     elsif mpos >= integer32(opts'first) then
       if nt > 0
-       then babldmvc(nt,file1,file2);
-       else babldmvc(0,file1,file2);
+       then Black_Polyhedral_Continuations.Main(nt,file1,file2);
+       else Black_Polyhedral_Continuations.Main(0,file1,file2);
       end if;
     elsif ppos >= integer32(opts'first) then
       if bbprc = 2 or contprc = 2 then
-        bablpoco2(file1,file2,file3,vrblvl);
+        DoblDobl_BlackBox_Continuations.Main(file1,file2,file3,vrblvl);
       elsif bbprc = 4 or contprc = 4 then
-        bablpoco4(file1,file2,file3,vrblvl);
+        QuadDobl_BlackBox_Continuations.Main(file1,file2,file3,vrblvl);
       else
-        bablpoco(file1,file2,file3,vrblvl);
+        Standard_BlackBox_Continuations.Main(file1,file2,file3,vrblvl);
       end if;
     elsif vpos >= integer32(opts'first) then
       if bbprc = 2 or valiprc = 2 then
-        bablvali2(file1,file2,vrblvl);
+        Black_Box_Root_Refiners.DoblDobl_Main(file1,file2,vrblvl);
       elsif bbprc = 4 or valiprc = 4 then
-        bablvali4(file1,file2,vrblvl);
+        Black_Box_Root_Refiners.QuadDobl_Main(file1,file2,vrblvl);
       else
-        bablvali(file1,file2,vrblvl);
+        Black_Box_Root_Refiners.Standard_Main(file1,file2,vrblvl);
       end if;
     elsif nt > 0 then
       case bbprc is
-        when 2 => bablphc2(nt,file1,file2,vrblvl);
-        when 4 => bablphc4(nt,file1,file2,vrblvl);
-        when others => bablphc(nt,file1,file2,vrblvl);
+        when 2 => DoblDobl_BlackBox_Solvers.Main(nt,file1,file2,vrblvl);
+        when 4 => QuadDobl_BlackBox_Solvers.Main(nt,file1,file2,vrblvl);
+        when others => Standard_BlackBox_Solvers.Main(nt,file1,file2,vrblvl);
       end case;
     else
       case bbprc is
-        when 2 => bablphc2(0,file1,file2,vrblvl);
-        when 4 => bablphc4(0,file1,file2,vrblvl);
-        when others => bablphc(0,file1,file2,vrblvl);
+        when 2 => DoblDobl_BlackBox_Solvers.Main(0,file1,file2,vrblvl);
+        when 4 => QuadDobl_BlackBox_Solvers.Main(0,file1,file2,vrblvl);
+        when others => Standard_BlackBox_Solvers.Main(0,file1,file2,vrblvl);
       end case;
     end if;
   end BlackBox_Solver_Handler;
@@ -292,15 +309,21 @@ package body Option_Handlers is
     else
       if nt > 0 then
         case compprc is
-          when 2 => compsolve2(nt,infile,outfile,vrblvl);
-          when 4 => compsolve4(nt,infile,outfile,vrblvl);
-          when others => compsolve(nt,infile,outfile,vrblvl);
+          when 2 =>
+            Main_Component_Solvers.DoblDobl_Main(nt,infile,outfile,vrblvl);
+          when 4 =>
+            Main_Component_Solvers.QuadDobl_Main(nt,infile,outfile,vrblvl);
+          when others =>
+            Main_Component_Solvers.Standard_Main(nt,infile,outfile,vrblvl);
         end case;
       else 
         case compprc is
-          when 2 => compsolve2(0,infile,outfile,vrblvl);
-          when 4 => compsolve4(0,infile,outfile,vrblvl);
-          when others => compsolve(0,infile,outfile,vrblvl);
+          when 2 =>
+            Main_Component_Solvers.DoblDobl_Main(0,infile,outfile,vrblvl);
+          when 4 =>
+            Main_Component_Solvers.QuadDobl_Main(0,infile,outfile,vrblvl);
+          when others =>
+            Main_Component_Solvers.Standard_Main(0,infile,outfile,vrblvl);
         end case;
       end if;
     end if;
@@ -318,7 +341,7 @@ package body Option_Handlers is
       Greeting_Banners.help4scaling;
     else
       put_line(welcome); put_line(scalban);
-      mainscal(infile,outfile,vrblvl);
+      Main_Scaling.Main(infile,outfile,vrblvl);
     end if;
   end Scaling_Handler;
 
@@ -338,11 +361,11 @@ package body Option_Handlers is
     else
       put_line(welcome); put_line(reduban);
       if redprc = 2 then
-        mainred2(infile,outfile,vrblvl);
+        Main_Reduction.DoblDobl_Main(infile,outfile,vrblvl);
       elsif redprc = 4 then
-        mainred4(infile,outfile,vrblvl);
+        Main_Reduction.QuadDobl_Main(infile,outfile,vrblvl);
       else
-        mainred(infile,outfile,vrblvl);
+        Main_Reduction.Standard_Main(infile,outfile,vrblvl);
       end if;
     end if;
   end Reduction_Handler;
@@ -362,18 +385,18 @@ package body Option_Handlers is
       Greeting_Banners.help4rootcounts;
     elsif bpos >= integer32(opts'first) then
       if nt > 0 
-       then bablroco(nt,infile,outfile,vrblvl);
-       else bablroco(0,infile,outfile,vrblvl);
+       then Black_Box_Root_Counters.Main(nt,infile,outfile,vrblvl);
+       else Black_Box_Root_Counters.Main(0,infile,outfile,vrblvl);
       end if;
     elsif nt = 0 then
       put_line(welcome); put_line(rocoban & ", no multitasking.");
-      mainroco(0,infile,outfile,vrblvl);
+      Main_Root_Counters.Main(0,infile,outfile,vrblvl);
     else    
       declare
         ns : constant string := Convert(integer32(nt));
       begin
         put_line(welcome); put_line(rocoban & ", with " & ns & " tasks.");
-        mainroco(nt,infile,outfile,vrblvl);
+        Main_Root_Counters.Main(nt,infile,outfile,vrblvl);
       end;
     end if;
   end Root_Count_Handler;
@@ -393,34 +416,36 @@ package body Option_Handlers is
       Greeting_Banners.help4mixvol;
     elsif bpos >= integer32(opts'first) then
       if nt > 0 
-       then babldmvc(nt,infile,outfile);
-       else babldmvc(0,infile,outfile);
+       then Black_Polyhedral_Continuations.Main(nt,infile,outfile);
+       else Black_Polyhedral_Continuations.Main(0,infile,outfile);
       end if;
     elsif nt > 0 then
       declare
         ns : constant string := Convert(integer32(nt));
       begin
         put_line(welcome); put_line(mvcban & ", with " & ns & " tasks.");
-        mainsmvc(nt,infile,outfile,vrblvl);
+        Mixed_Volume_Calculator.Main(nt,infile,outfile,vrblvl);
       end;
     else
       put_line(welcome); put_line(mvcban & ", no multitasking.");
-      mainsmvc(0,infile,outfile,vrblvl);
+      Mixed_Volume_Calculator.Main(0,infile,outfile,vrblvl);
     end if;
   end Mixed_Volume_Handler;
 
   procedure Symbols_Handler
-              ( opts : in string; infile,outfile : in string ) is
+              ( args : in Array_of_Strings;
+                opts : in string; infile,outfile : in string ) is
 
     hpos1 : constant integer32 := Actions_and_Options.Position(opts,'h');
     hpos2 : constant integer32 := Actions_and_Options.Position(opts,'-');
+    vrblvl : constant integer32 := Actions_and_Options.Verbose_Level(args);
 
   begin
     if hpos1 >= integer32(opts'first) or hpos2 >= integer32(opts'first) then
       Greeting_Banners.help4symbols;
     else
       put_line(welcome); put_line(symbban);
-      mainsymb(infile,outfile);
+      Symbol_Table_Order.Main(infile,outfile,vrblvl);
     end if;
   end Symbols_Handler;
 
@@ -442,22 +467,22 @@ package body Option_Handlers is
       Greeting_Banners.help4continuation;
     elsif bpos >= integer32(opts'first) then
       if contprc = 2 or bbprc = 2 then
-        bablpoco2(file1,file2,file3,vrblvl);
+        DoblDobl_BlackBox_Continuations.Main(file1,file2,file3,vrblvl);
       elsif contprc = 4 or bbprc = 4 then
-        bablpoco4(file1,file2,file3,vrblvl);
+        QuadDobl_BlackBox_Continuations.Main(file1,file2,file3,vrblvl);
       else
-        bablpoco(file1,file2,file3,vrblvl);
+        Standard_BlackBox_Continuations.Main(file1,file2,file3,vrblvl);
       end if;
     elsif nt = 0 then
       put_line(welcome); put_line(pocoban & ", no multitasking.");
-      mainpoco(0,file1,file2,contprc,vrblvl);
+      Main_Homotopy_Continuation.Main(0,file1,file2,contprc,vrblvl);
     else
       declare
         ns : constant string := Convert(integer32(nt));
       begin
         put_line(welcome);
         put_line(pocoban & ", with " & ns & " tasks.");
-        mainpoco(nt,file1,file2,contprc,vrblvl);
+        Main_Homotopy_Continuation.Main(nt,file1,file2,contprc,vrblvl);
       end;
     end if;
   end Continuation_Handler;
@@ -475,22 +500,23 @@ package body Option_Handlers is
       Greeting_Banners.help4jumpstart;
     else
       put_line(welcome); put_line(trackban);
-      maintrack(file1,file2,file3,vrblvl);
+      Main_Trackers.Main(file1,file2,file3,vrblvl);
     end if;
   end Jumpstart_Handler;
 
   procedure Algorithmic_Differentiation_Handler
-              ( opts : in string; file1,file2,file3 : in string ) is
+              ( args : in Array_of_Strings; opts : in string ) is
 
     hpos1 : constant integer32 := Actions_and_Options.Position(opts,'h');
     hpos2 : constant integer32 := Actions_and_Options.Position(opts,'-');
+    vrblvl : constant integer32 := Actions_and_Options.Verbose_Level(args);
 
   begin
     if hpos1 >= integer32(opts'first) or hpos2 >= integer32(opts'first) then
       Greeting_Banners.help4adepath;
     else
       put_line(welcome); put_line(adepban);
-      mainadep(file1,file2,file3);
+      Main_ADE_Trackers.Main(vrblvl);
     end if;
   end Algorithmic_Differentiation_Handler;
 
@@ -498,6 +524,7 @@ package body Option_Handlers is
               ( args : in Array_of_Strings;
                 opts : in string; infile,outfile : in string ) is
 
+    nt : constant natural32 := Actions_and_Options.Number_of_Tasks(args);
     hpos1 : constant integer32 := Actions_and_Options.Position(opts,'h');
     hpos2 : constant integer32 := Actions_and_Options.Position(opts,'-');
     bpos : constant integer32 := Actions_and_Options.Position(opts,'b');
@@ -507,10 +534,21 @@ package body Option_Handlers is
     if hpos1 >= integer32(opts'first) or hpos2 >= integer32(opts'first) then
       Greeting_Banners.help4enumeration;
     elsif bpos >= integer32(opts'first) then
-      bablenum(infile,outfile,vrblvl);
+      Main_Pieri_Count.Main(infile,outfile,vrblvl);
     else
-      put_line(welcome); put_line(enumban);
-      mainenum(vrblvl);
+      if nt > 0 then
+        declare
+          ns : constant string := Convert(integer32(nt));
+        begin
+          put_line(welcome);
+          put_line(enumban & " with " & ns & " tasks.");
+          Main_Schubert_Induction.Main(nt,vrblvl);
+        end;
+      else
+        put_line(welcome);
+        put_line(enumban & ", no multitasking.");
+        Main_Schubert_Induction.Main(0,vrblvl);
+      end if;
     end if;
   end Enumeration_Handler;
 
@@ -525,7 +563,7 @@ package body Option_Handlers is
   begin
     if hpos1 >= integer32(opts'first) or hpos2 >= integer32(opts'first)
      then Greeting_Banners.help4feedback;
-     else mainfeed(infile,outfile,vrblvl);
+     else Main_Output_Feedback.Main(infile,outfile,vrblvl);
     end if;
   end Feedback_Handler;
 
@@ -548,11 +586,11 @@ package body Option_Handlers is
         begin
           put_line(welcome);
           put_line(compban & " with " & ns & " tasks");
-          maindeco(nt,infile,outfile,vrblvl);
+          Main_Decomposition.Main(nt,infile,outfile,vrblvl);
         end;
       else
         put_line(welcome); put_line(compban);
-        maindeco(0,infile,outfile,vrblvl);
+        Main_Decomposition.Main(0,infile,outfile,vrblvl);
       end if;
     end if;
   end Decomposition_Handler;
@@ -564,6 +602,7 @@ package body Option_Handlers is
     nt : constant natural32 := Actions_and_Options.Number_of_Tasks(args);
     hpos1 : constant integer32 := Actions_and_Options.Position(opts,'h');
     hpos2 : constant integer32 := Actions_and_Options.Position(opts,'-');
+    vrblvl : constant integer32 := Actions_and_Options.Verbose_Level(args);
 
   begin
     if hpos1 >= integer32(opts'first) or hpos2 >= integer32(opts'first) then
@@ -579,7 +618,7 @@ package body Option_Handlers is
           put_line(facban & ", with " & ns & " tasks.");
         end;
       end if;
-      mainfac(nt,infile,outfile);
+      Main_Factorization.Main(nt,infile,outfile,vrblvl);
     end if;
   end Factorization_Handler;
 
@@ -603,16 +642,28 @@ package body Option_Handlers is
         case prc is
           when 1 =>
             put_line(seriesban & ", in double precision.");
-            mainseries(0,'1',infile,outfile,vrblvl);
+            Main_Pade_Trackers.Main(infile,outfile,0,'1',vrblvl);
           when 2 =>
             put_line(seriesban & ", in double double precision.");
-            mainseries(0,'2',infile,outfile,vrblvl);
+            Main_Pade_Trackers.Main(infile,outfile,0,'2',vrblvl);
+          when 3 =>
+            put_line(seriesban & ", in triple double precision.");
+            Main_Pade_Trackers.Main(infile,outfile,0,'3',vrblvl);
           when 4 =>
             put_line(seriesban & ", in quad double precision.");
-            mainseries(0,'4',infile,outfile,vrblvl);
+            Main_Pade_Trackers.Main(infile,outfile,0,'4',vrblvl);
+          when 5 =>
+            put_line(seriesban & ", in penta double precision.");
+            Main_Pade_Trackers.Main(infile,outfile,0,'5',vrblvl);
+          when 6 =>
+            put_line(seriesban & ", in octo double precision.");
+            Main_Pade_Trackers.Main(infile,outfile,0,'6',vrblvl);
+          when 7 =>
+            put_line(seriesban & ", in deca double precision.");
+            Main_Pade_Trackers.Main(infile,outfile,0,'7',vrblvl);
           when others =>
             put_line(seriesban & ".");
-            mainseries(0,'0',infile,outfile,vrblvl);
+            Main_Pade_Trackers.Main(infile,outfile,0,'0',vrblvl);
         end case;
       else
         declare
@@ -622,18 +673,34 @@ package body Option_Handlers is
             when 1 =>
               put(seriesban & ", in double precision");
               put_line(", with " & ns & " tasks.");
-              mainseries(nt,'1',infile,outfile,vrblvl);
+              Main_Pade_Trackers.Main(infile,outfile,nt,'1',vrblvl);
             when 2 =>
               put(seriesban & ", in double double precision");
               put_line(", with " & ns & " tasks.");
-              mainseries(nt,'2',infile,outfile,vrblvl);
+              Main_Pade_Trackers.Main(infile,outfile,nt,'2',vrblvl);
+            when 3 =>
+              put(seriesban & ", in triple double precision");
+              put_line(", with " & ns & " tasks.");
+              Main_Pade_Trackers.Main(infile,outfile,nt,'3',vrblvl);
             when 4 =>
               put(seriesban & ", in quad double precision");
               put_line(", with " & ns & " tasks.");
-              mainseries(nt,'4',infile,outfile,vrblvl);
+              Main_Pade_Trackers.Main(infile,outfile,nt,'4',vrblvl);
+            when 5 =>
+              put(seriesban & ", in penta double precision");
+              put_line(", with " & ns & " tasks.");
+              Main_Pade_Trackers.Main(infile,outfile,nt,'5',vrblvl);
+            when 6 =>
+              put(seriesban & ", in octo double precision");
+              put_line(", with " & ns & " tasks.");
+              Main_Pade_Trackers.Main(infile,outfile,nt,'6',vrblvl);
+            when 7 =>
+              put(seriesban & ", in deca double precision");
+              put_line(", with " & ns & " tasks.");
+              Main_Pade_Trackers.Main(infile,outfile,nt,'7',vrblvl);
             when others =>
               put_line(seriesban & ", with " & ns & " tasks.");
-              mainseries(nt,'0',infile,outfile,vrblvl);
+              Main_Pade_Trackers.Main(infile,outfile,nt,'0',vrblvl);
           end case;
         end;
       end if;
@@ -658,15 +725,15 @@ package body Option_Handlers is
       Greeting_Banners.help4verification;
     elsif bpos >= integer32(opts'first) then 
       if veriprc = 2 or bbprc = 2 then
-        bablvali2(infile,outfile,vrblvl);
+        Black_Box_Root_Refiners.DoblDobl_Main(infile,outfile,vrblvl);
       elsif veriprc = 4 or bbprc = 4 then
-        bablvali4(infile,outfile,vrblvl);
+        Black_Box_Root_Refiners.QuadDobl_Main(infile,outfile,vrblvl);
       else
-        bablvali(infile,outfile,vrblvl);
+        Black_Box_Root_Refiners.Standard_Main(infile,outfile,vrblvl);
       end if;
     else
       put_line(welcome); put_line(veriban);
-      mainvali(infile,outfile,vrblvl);
+      Main_Verification.Main(infile,outfile,vrblvl);
     end if;
   end Verification_Handler;
 
@@ -678,6 +745,7 @@ package body Option_Handlers is
     hpos2 : constant integer32 := Actions_and_Options.Position(opts,'-');
     precision : constant natural32
               := Actions_and_Options.Scan_Precision(args,'l');
+    vrblvl : constant integer32 := Actions_and_Options.Verbose_Level(args);
 
   begin
     if hpos1 >= integer32(opts'first) or hpos2 >= integer32(opts'first) then
@@ -687,18 +755,23 @@ package body Option_Handlers is
        then put_line(welcome); put_line(hypban);
       end if;
       case precision is
-        when 2 => mainhyp2(polyfile,logfile);
-        when 4 => mainhyp4(polyfile,logfile);
-        when others => mainhyp(polyfile,logfile);
+        when 2 =>
+          Main_Hypersurface_Witsets.DoblDobl_Main(polyfile,logfile,vrblvl);
+        when 4 =>
+          Main_Hypersurface_Witsets.QuadDobl_Main(polyfile,logfile,vrblvl);
+        when others =>
+          Main_Hypersurface_Witsets.Standard_Main(polyfile,logfile,vrblvl);
       end case;
     end if;
   end Witness_Set_for_Hypersurface_Handler;
 
   procedure Witness_Set_Intersection_Handler
-              ( opts,witset_one,witset_two,logfile : in string ) is
+              ( args : in Array_of_Strings;
+                opts,witset_one,witset_two,logfile : in string ) is
 
     hpos1 : constant integer32 := Actions_and_Options.Position(opts,'h');
     hpos2 : constant integer32 := Actions_and_Options.Position(opts,'-');
+    vrblvl : constant integer32 := Actions_and_Options.Verbose_Level(args);
 
   begin
     if hpos1 >= integer32(opts'first) or hpos2 >= integer32(opts'first) then
@@ -707,7 +780,7 @@ package body Option_Handlers is
       if witset_one = "" or witset_two = "" or logfile = ""
        then put_line(welcome); put_line(witban);
       end if;
-      mainwit(witset_one,witset_two,logfile);
+      Main_Intersection.Main(witset_one,witset_two,logfile,vrblvl);
     end if;
   end Witness_Set_Intersection_Handler;
 
@@ -722,7 +795,7 @@ package body Option_Handlers is
       Greeting_Banners.help4sampler;
     else
       put_line(welcome); put_line(samban);
-      mainsam(infile,outfile);
+      Main_Samplers.Main(infile,outfile);
     end if;
   end Witness_Set_Sampler_Handler;
 
@@ -737,7 +810,7 @@ package body Option_Handlers is
   begin
     if hpos1 >= integer32(opts'first) or hpos2 >= integer32(opts'first)
      then Greeting_Banners.help4mapleform;
-     else mainzip(infile,outfile,vrblvl);
+     else Main_Maple_Solutions.Main(infile,outfile,vrblvl);
     end if;
   end Maple_Format_Handler;
 
@@ -752,7 +825,7 @@ package body Option_Handlers is
   begin
     if hpos1 >= integer32(opts'first) or hpos2 >= integer32(opts'first)
      then Greeting_Banners.help4pythondict;
-     else maindict(infile,outfile,vrblvl);
+     else Main_Dictionary_Solutions.Main(infile,outfile,vrblvl);
     end if;
   end Python_Format_Handler;
 
@@ -786,10 +859,10 @@ package body Option_Handlers is
         when 'd' => Reduction_Handler(args,opts,a1,a2);
         when 'r' => Root_Count_Handler(args,opts,a1,a2);
         when 'm' => Mixed_Volume_Handler(args,opts,a1,a2);
-        when 'o' => Symbols_Handler(opts,a1,a2);
+        when 'o' => Symbols_Handler(args,opts,a1,a2);
         when 'p' => Continuation_Handler(args,opts,a1,a2,a3);
         when 'q' => Jumpstart_Handler(args,opts,a1,a2,a3);
-        when 'j' => Algorithmic_Differentiation_Handler(opts,a1,a2,a3);
+        when 'j' => Algorithmic_Differentiation_Handler(args,opts);
         when 'c' => Decomposition_Handler(args,opts,a1,a2);
         when 'e' => Enumeration_Handler(args,opts,a1,a2);
         when 'k' => Feedback_Handler(args,opts,a1,a2);
@@ -797,7 +870,7 @@ package body Option_Handlers is
         when 'u' => Series_Handler(args,opts,a1,a2);
         when 'v' => Verification_Handler(args,opts,a1,a2);
         when 'l' => Witness_Set_for_Hypersurface_Handler(args,opts,a1,a2);
-        when 'w' => Witness_Set_Intersection_Handler(opts,a1,a2,a3);
+        when 'w' => Witness_Set_Intersection_Handler(args,opts,a1,a2,a3);
         when 'x' => Python_Format_Handler(args,opts,a1,a2);
         when 'y' => Witness_Set_Sampler_Handler(opts,a1,a2);
         when 'z' => Maple_Format_Handler(args,opts,a1,a2);
@@ -832,7 +905,7 @@ package body Option_Handlers is
   procedure Handle_no_Options ( infile,outfile : in string ) is
   begin
     put_line(welcome);
-    mainphc(0,infile,outfile);
+    Polynomial_Homotopy_Continuation.Main(0,infile,outfile);
   exception
     when others =>
       put_line("Oops, an unhandled exception occurred.");

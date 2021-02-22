@@ -1,5 +1,113 @@
+Mon 14 Dec 2020 : updated greeting_banners for version 2.4.83.
+
+Sun 13 Dec 2020 : extended black_box_solvers with the return of gamma.
+  Also extended black_box_polyhedral_solvers with the return of gamma.
+
+Tue 8 Dec 2020 : updated option_handlers.adb so phc -u passes the precision
+  and the number of tasks.
+
+Sat 6 Dec 2020 : updated option_handlers.adb for the move of babldmvc into
+  the package black_polyhedral_continuations.  Updated option_handlers.adb
+  for the move of mainpoco into the package main_homotopy_continuation.
+  Updated option_handlers.ads and option_handlers.adb for the move of
+  mainadep into the package main_ade_trackers.
+
+Sat 5 Dec 2020 : updated option_handlers for the replacement of the procedure
+  mainsymb by the package symbol_table_order.
+
+Fri 4 Dec 2020 : extended option_handlers.ads and updated option_handlers.adb
+  for the new package main_intersection.  Updated option_handlers.adb for the
+  new package main_factorization and the removal of the mainfac procedure.
+  Updated option_handlers for the replacement of the procedure mainsmvc
+  by the package mixed_volume_calculator.
+
+Thu 3 Dec 2020 : updated option_handlers.adb for the move of the mainsam
+  procedure into the package main_samplers.  Updated option_handlers.adb
+  for the move of bablenum into the package main_pieri_count.
+  Updated option_handlers for the move of maindeco to main_decomposition.
+
+Wed 2 Dec 2020 : replace mainfeed by the package main_output_feedback,
+  updated option_handlers.adb.  Updated option_handlers.adb for the
+  elimination of the procedure maingood from the Math_Lib/Polynomials.
+  Updated option_handlers.adb for the elimination of mainsolve.adb.
+
+Tue 1 Dec 2020 : updated option_handlers.adb for the removal of mainseries.
+  Replaced mainphc by the package Polynomial_Homotopy_Continuation and
+  updated option_handlers.adb for the removal of the mainphc procedure.
+
+Mon 30 Nov 2020 : updated black_box_solvers with procedures that return
+  the start system and the start solutions.  To black_box_polyhedral_solvers,
+  added procedures that return the start system and the start solutions.
+  Adjusted greeting_banners for version 2.4.82.
+
+Sun 29 Nov 2020 : updated option_handlers.adb for the renaming of the package
+  drivers_for_schubert_induction into main_schubert_induction.
+  Updated mainphc.adb and option_handlers.adb for the main_scaling package.
+
+Sun 22 Nov 2020 : removed bablvali, bablvali2, bablvali4, and updated
+  option_handlers.adb.  Updated mainphc.adb and option_handlers.adb
+  for the renaming of drivers_for_reduction into main_reduction.
+  Updated option_handlers.adb for the move of bablpoco, bablpoco2, bablpoco4
+  into the {standard,dobldobl,quaddobl}_blackbox_continuations.
+  Updated option_handlers.adb for the move of mainhyp, mainhyp2, mainhyp4
+  into the new package main_hypersurface_witsets.
+
+Sat 21 Nov 2020 : the procedures compsolve, compsolve2, compsolve4 are
+  packaged into the new main_component_solvers, updated option_handlers.adb.
+  Replaced the procedure bablphc by the package standard_blackbox_solvers,
+  bablphc2 and bablphc4 by {dobldobl,quaddobl}_blackbox_solvers.
+  Updated option_handlers.adb.  Moved bablroco.adb into the Main procedure
+  of black_box_root_counters.  Updated option_handlers.adb once more.
+
+Fri 20 Nov 2020 : replaced the procedure mainvali with the package 
+  main_verification, and replaced maintrack with main_trackers.
+  Updated option_handlers.adb.
+
+Sun 8 Nov 2020 : updated mainphc.adb and driver_for_own_start_system.adb for
+  the renaming of drivers_for_poly_continuation into main_poly_continuation.
+
+Sun 1 Nov 2020 : new packages main_dictionary_solutions and main_maple_
+  solutions replace the maindict and mainzip procedures respectively.
+  Updated option_handlers.adb.
+
+Sat 31 Oct 2020 : updated greeting_banners for version 2.4.81.
+
+Tue 29 Sep 2020 : updated greeting_banners for version 2.4.80.
+
+Mon 28 Sep 2020 : new package test_standard_solver with code from ts_bbsolve.
+  Exported the pipelined_stable_continuation in black_box_root_counters.
+  Move the polyhedral_solve procedures from black_box_solvers into the
+  new package black_box_polyhedral_solvers.  Extended the packages 
+  black_box_{mixed_volumes, polyhedral_solvers}, test_standard_solver
+  with procedures which output to file and with multitasking.
+
+Sun 27 Sep 2020 : new test procedure ts_bbsolve with a basic test on the
+  new polyhedral black box solver.
+
+Sat 26 Sep 2020 : moved special cases from black_box_solver_cases into
+  new packages: black_box_helpers, black_box_single_solvers,
+  black_box_linear_solvers, black_box_square_solvers, which changed
+  black_box_solvers.adb, bablphc.adb, bablphc2.adb, and bablphc4.adb.
+  Extended black_box_solvers with polyhedral_solve procedures,
+  calling procedures from the new black_box_mixed_volumes package,
+  with extensions done in root_counters_output.
+
+Sun 23 Aug 2020 : in mainvali.adb passed the verbose level to deflation.
+
+Tue 4 Aug 2020 : modified greeting_banners.ads and greeting_banners.adb,
+  adding the Littlewood-Richardson homotopies in the banner and removing
+  one character from the help output.  Updated option_handlers.adb to pass
+  the number of tasks to the main procedure for enumerative geometry.
+
+Thu 30 Jul 2020 : updated greeting_banners for version 2.4.49.
+
+Thu 23 Jul 2020 : updated black_box_solvers.adb and black_box_solver_cases.adb
+  to pass the verbose level to the black box continuation procedures.
+  Updated bablphc.adb, black_box_solver_cases.adb, and black_box_solvers.adb
+  for passing of verbose level to the black box simplex/binomial solvers.
+
 Tue 30 Jun 2020 : updated banner for phc -u in greeting_banners.ads.
-  Updated greeting_banners for version 2.4.77.
+  Updated greeting_banners for version 2.4.78.
   Adjusted option_handlers.adb for the number of tasks in mainseries.
 
 Fri 12 Jun 2020 : updated greeting_banners for version 2.4.77.

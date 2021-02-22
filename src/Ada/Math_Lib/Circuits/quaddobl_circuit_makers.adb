@@ -8,6 +8,7 @@ with QuadDobl_Random_Numbers;
 with Standard_Natural_Vectors;
 with Standard_Natural_Vectors_io;         use Standard_Natural_Vectors_io;
 with Standard_Integer_Vectors_io;         use Standard_Integer_Vectors_io;
+with Standard_Integer_VecVecs;
 with Standard_Random_Vectors;
 with QuadDobl_Random_Vectors;
 with QuadDobl_Complex_Poly_Functions;
@@ -88,6 +89,28 @@ package body QuadDobl_Circuit_Makers is
     end loop;
     res.cff := QuadDobl_Random_Vectors.Random_Vector(1,nbr);
     res.cst := QuadDobl_Random_Numbers.Random1;
+    res.pdg := Exponent_Indices.Polynomial_Degree(res.xps);
+    return res;
+  end Random_Complex_Circuit;
+
+  function Random_Complex_Circuit
+             ( nbr,dim,pwr : integer32 )
+             return QuadDobl_Complex_Circuits.Circuit is
+
+    res : QuadDobl_Complex_Circuits.Circuit(nbr)
+        := QuadDobl_Complex_Circuits.Allocate(nbr,dim);
+    xpk : Standard_Integer_Vectors.Vector(1..dim);
+
+  begin
+    for k in 1..nbr loop
+      xpk := Standard_Random_Vectors.Random_Vector(1,dim,0,pwr);
+      res.xps(k) := new Standard_Integer_Vectors.Vector'(xpk);
+      res.idx(k) := Exponent_Indices.Exponent_Index(res.xps(k));
+      res.fac(k) := Exponent_Indices.Factor_Index(res.xps(k));
+    end loop;
+    res.cff := QuadDobl_Random_Vectors.Random_Vector(1,nbr);
+    res.cst := QuadDobl_Random_Numbers.Random1;
+    res.pdg := Exponent_Indices.Polynomial_Degree(res.xps);
     return res;
   end Random_Complex_Circuit;
 
@@ -116,26 +139,6 @@ package body QuadDobl_Circuit_Makers is
     end loop;
     return res;
   end Random_Complex_Circuits;
-
-  function Random_Complex_Circuit
-             ( nbr,dim,pwr : integer32 )
-             return QuadDobl_Complex_Circuits.Circuit is
-
-    res : QuadDobl_Complex_Circuits.Circuit(nbr)
-        := QuadDobl_Complex_Circuits.Allocate(nbr,dim);
-    xpk : Standard_Integer_Vectors.Vector(1..dim);
-
-  begin
-    for k in 1..nbr loop
-      xpk := Standard_Random_Vectors.Random_Vector(1,dim,0,pwr);
-      res.xps(k) := new Standard_Integer_Vectors.Vector'(xpk);
-      res.idx(k) := Exponent_Indices.Exponent_Index(res.xps(k));
-      res.fac(k) := Exponent_Indices.Factor_Index(res.xps(k));
-    end loop;
-    res.cff := QuadDobl_Random_Vectors.Random_Vector(1,nbr);
-    res.cst := QuadDobl_Random_Numbers.Random1;
-    return res;
-  end Random_Complex_Circuit;
 
   function Random_Complex_System
              ( neq,nbr,dim,pwr : integer32 )
@@ -327,6 +330,7 @@ package body QuadDobl_Circuit_Makers is
 
   begin
     res.dim := dim;
+    res.pdg := Degree(p);
     res.cst := cst;
     Visit_Terms(p);
     return res;
@@ -355,6 +359,7 @@ package body QuadDobl_Circuit_Makers is
           put(c(k).cff(i)); put(c(k).xps(i)); new_line;
         end loop;
         put(c(k).cst); new_line;
+        put("polynomial degree : "); put(c(k).pdg); new_line;
       end if;
     end loop;
     d := c(c'first).dim;
@@ -371,5 +376,88 @@ package body QuadDobl_Circuit_Makers is
       end loop;
     end loop;
   end Write_Matrix;
+
+-- FROM CONVOLUTION CIRCUITS TO COMPLEX CIRCUITS :
+
+  function Make_Complex_Circuit
+             ( c : QuadDobl_Speelpenning_Convolutions.Circuit )
+             return QuadDobl_Complex_Circuits.Circuit is
+
+    res : QuadDobl_Complex_Circuits.Circuit(c.nbr)
+        := QuadDobl_Complex_Circuits.Allocate(c.nbr,c.dim);
+    lnk : QuadDobl_Complex_Vectors.Link_to_Vector;
+
+    use QuadDobl_Complex_Vectors;
+
+  begin
+    Standard_Integer_VecVecs.Copy(c.xps,res.xps);
+    Standard_Integer_VecVecs.Copy(c.idx,res.idx);
+    Standard_Integer_VecVecs.Copy(c.fac,res.fac);
+    res.pdg := Exponent_Indices.Polynomial_Degree(res.xps);
+    for k in 1..c.nbr loop 
+      lnk := c.cff(k);         -- coefficient power series
+      res.cff(k) := lnk(0);    -- take leading coefficient
+    end loop;
+    if c.cst = null
+     then res.cst := QuadDobl_Complex_Numbers.Create(integer(0));
+     else res.cst := c.cst(0);
+    end if;
+    return res;
+  end Make_Complex_Circuit;
+
+  function Make_Complex_Circuit
+             ( c : QuadDobl_Speelpenning_Convolutions.Link_to_Circuit )
+             return QuadDobl_Complex_Circuits.Link_to_Circuit is
+
+    res : QuadDobl_Complex_Circuits.Link_to_Circuit;
+
+    use QuadDobl_Speelpenning_Convolutions;
+
+  begin
+    if c /= null then
+      declare
+        crc : constant QuadDobl_Complex_Circuits.Circuit(c.nbr)
+            := Make_Complex_Circuit(c.all);
+      begin
+        res := new QuadDobl_Complex_Circuits.Circuit'(crc);
+      end;
+    end if;
+    return res;
+  end Make_Complex_Circuit;
+
+  function Make_Complex_System
+             ( s : QuadDobl_Speelpenning_Convolutions.System )
+             return QuadDobl_Complex_Circuits.System is
+
+    res : QuadDobl_Complex_Circuits.System(s.neq,s.dim);
+    crc : QuadDobl_Complex_Circuits.Circuits(s.crc'range);
+
+  begin
+    for k in crc'range loop
+      crc(k) := Make_Complex_Circuit(s.crc(k));
+    end loop;
+    res := QuadDobl_Complex_Circuits.Create(crc,s.dim);
+    return res;
+  end Make_Complex_System;
+
+  function Make_Complex_System
+             ( s : QuadDobl_Speelpenning_Convolutions.Link_to_System )
+             return QuadDobl_Complex_Circuits.Link_to_System is
+
+    res : QuadDobl_Complex_Circuits.Link_to_System;
+
+    use QuadDobl_Speelpenning_Convolutions;
+
+  begin
+    if s /= null then
+      declare
+        cfs : constant QuadDobl_Complex_Circuits.System(s.neq,s.dim)
+            := Make_Complex_System(s.all);
+      begin
+        res := new QuadDobl_Complex_Circuits.System'(cfs);
+      end;
+    end if;
+    return res;
+  end Make_Complex_System;
 
 end QuadDobl_Circuit_Makers;

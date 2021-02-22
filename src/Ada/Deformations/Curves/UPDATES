@@ -1,3 +1,139 @@
+Tue 15 Dec 2020 : in {trip,pent,octo,deca}dobl_newton_matrix_series.adb,
+  applied the echelon solvers for linear systems.
+
+Thu 10 Dec 2020 : to fabry_on_homotopy_helpers.adb, *_fabry_on_homotopy.adb,
+  for * in {standard, *dobl}, applied the procedures in numbers_io,
+  to make the prompting of input parameters more robust.
+
+Wed 9 Dec 2020 : added a procedure to fabry_homotopy_on_helpers and
+  rearranged code in standard_fabry_on_homotopy to ask for all input
+  of the user before the time consuming creation of the homotopy.
+  Updated {dobl,trip,quad}dobl_fabry_on_homotopy similarly.
+  Updated {pent,octo,deca}dobl_fabry_on_homotopy similarly.
+
+Tue 8 Dec 2020 : extended *dobl_fabry_on_homotopy.adb with multitasked runs.
+  Updated standard_fabry_on_homotopy.ads and its body in the .adb file.
+  Added a test to newton_fabry_on_homotopy to generate a test homotopy,
+  which can be called from ts_fabryhom.
+  Updated all *_fabry_on_homotopy packages to pass the number of tasks
+  and updated main_pade_trackers.
+
+Mon 7 Dec 2020 : fixed *_newton_convolution_steps.adb so the output is
+  properly written to file in verbose mode.  Extended to write to output
+  file the procedures in decadobl_fabry_on_homotopy.  New package
+  fabry_on_homotopy_helpers, used in all *_fabry_on_homotopy.adb files.
+  Extended all *_fabry_on_homotopy packages to procedures that write to file.
+
+Sat 5 Dec 2020 : extended main_pade_trackers.adb to run Newton's method
+  starting at a constant term in triple double precision, using the new
+  package tripdobl_newton_matrix_series, the extended series_and_solutions,
+  power_series_methods, and run_power_series_methods.
+  New {pent,octo,deca}dobl_newton_matrix_series, with extensions in
+  series_and_solutions, power_series_methods, run_power_series_methods,
+  and main_pade_trackers to penta, octo, and deca double precision.
+
+Tue 1 Dec 2020 : eliminated the procedure mainseries, as it only calls the
+  Main of the main_pade_trackers.  New package test_series_solutions with
+  code taken from ts_sersol.adb.
+
+Fri 23 Oct 2020 : new packages {tripdobl,pentdobl,octodobl,decadobl}_
+  rational_approximations, test_rational_approximations, called by ts_ratapp.
+
+Tue 29 Sep 2020 : new package run_power_series_methods with code taken
+  from mainseries.adb.  Moved the code from the test procedure ts_serpade
+  into the packages test_{standard,dobldobl,quaddobl}_pade_approximants.
+  Moved code from mainseries.adb to main_pade_trackers.
+
+Fri 25 Sep 2020 : new {standard,dobldobl,tripdobl,quaddobl}_convolution_steps,
+  with code taken from newton_power_convolutions (which will be removed),
+  and test_{standard,dobldobl,tripdobl,quaddobl}_newtconvsteps, with code
+  from ts_sernewcnv.  The removal of newton_power_convolutions leads to
+  updates in {standard,dobldobl,quaddobl}_predictor_convolutions.adb
+  and {dobl,trip,quad}dobl_fabry_on_homotopy.  Extended ts_sernewcnv
+  to penta, octo, and deca double precision with the new packages
+  {pent,octo,deca}dobl_newton_convolution_steps and
+  test_{pent,octo,deca}dobl_newtconvsteps.
+  To series_and_homotopies, series_path_trackers, test_series_predictors,
+  homotopy_series_readers added operations with penta, octo, and deca doubles.
+  New packages {pent,octo,deca}dobl_homotopy_convolutions_io and
+  {pent,octo,deca}dobl_fabry_on_homotopy, called in ts_fabryhom.
+
+Wed 23 Sep 2020 : bug fix in mainseries.adb so menus options 1 and 2
+  of phc -u are again accessible for proper choices of precision levels.
+  New packages {standard,dobldobl,quaddobl}_fabry_on_homotopy with code
+  from ts_fabryhom.  For triple double precision, extended 
+  newton_power_convolutions, series_and_homotopies, series_path_trackers,
+  homotopy_series_readers, test_series_predictors, with new packages
+  tripdobl_homotopy_convolutions_io and tripdobl_fabry_on_homotopy,
+  called by ts_fabryhom.
+
+Tue 22 Sep 2020 : because of split of newton_convolutions package,
+  updated {standard,dobldobl,quaddobl}_predictor_convolutions.adb,
+  newton_power_convolutions.adb, staggered_newton_convolutions.adb,
+  ts_sernewcnv.adb, and ts_fabryhom.adb.
+
+Wed 12 Aug 2020 : extended ts_fabryhom with test procedures in double double
+  and quad double precision.
+
+Tue 11 Aug 2020 : new test procedure ts_fabryhom on the application of
+  Fabry's theorem to a homotopy defined as a coefficient convolution system.
+  Added the convergence radius estimates to ts_fabryhom.
+
+Mon 10 Aug 2020 : the "n" as the parameter in the Run procedures of
+  wrapped_pade_trackers is changed into "idxpar", as this better indicates
+  that it is the index of the continuation parameter.
+
+Fri 7 Aug 2020 : added mhom := 0 for the natural parameter homotopies in
+  {standard,dobldobl,quaddobl}_homotopy_convolutions_io.adb.
+  Corrected call to the Run in ts_wrappade.adb to p'last+1 = #variables.
+  Extended wrapped_pade_trackers with procedures on lists of solutions,
+  with more tests in ts_wrappade.  Fixed a test in ts_wrappade and
+  simplified code for the run on one pathin wrapped_pade_trackers.adb.
+
+Thu 6 Aug 2020 : new package wrapped_pade_trackers, tested by ts_wrappade.
+
+Thu 30 Jul 2020 : in track_path_convolutions.adb, set the default to 
+  coefficient convolution circuits.
+
+Thu 23 Jul 2020 : applied the inlined singular value computation in
+  standard_predictor_convolutions.
+
+Thu 16 Jul 2020 : minor improvement in the menu for the settings of the
+  parameters in homotopy_continuation_parameters_io.adb.
+
+Tue 14 Jul 2020 : to staggered_newton_convolutions, added indexed LU Newton
+  procedures, tested by ts_sernewcnv.  In standard_predictor_convolutions.adb,
+  replaced the Inlined_LU_Newton_Steps by Indexed_LU_Newton_Steps.
+  Added verbose level to the main procedures in track_path_convolutions,
+  predictor_corrector_trackers, predictor_corrector_loops, and
+  standard_predictor_convolutions.
+
+Sun 12 Jul 2020 : updated standard_predictor_convolutions.adb so that for
+  lower degree polynomials the Hessians are computed only once.
+
+Sat 11 Jul 2020 : to standard_predictor_convolutions, added procedure to
+  compute the singular values of Hessians only once for low degree polynomials.
+
+Thu 9 Jul 2020 : bug fix in predictor_corrector_loops.adb, added the case
+  for when the predictor is of LU type.
+
+Wed 8 Jul 2020 : to staggered_newton_convolutions, added inlined procedures,
+  added tests to ts_sernewcnv.  In predictor_corrector_trackers.adb,
+  changed the predictor type to LU for coefficient convolutions,
+  in predictor_corrector_loops.adb, added the call to the LU_Predictor
+  procedure in case the predictor is of type LU, and changed the
+  LU_Newton_Steps to staggered ones in standard_predictor_convolutions,
+  for homotopies given as coefficient convolution systems.
+  To standard_predictor_convolutions, added the 8 parameters for the
+  staggered inlined LU Newton steps to the LU_Predictor type and
+  applied the inlined LU in the Newton_Fabry procedures.
+
+Fri 3 Jul 2020 : updated predictor_corrector_trackers for the new
+  package standard_floating_vecvecvecs, updated ts_pcscnv.
+
+Thu 2 Jul 2020 : in predictor_corrector_{loops,trackers}.adb replaced
+  the Newton steps on coefficient circuits by inlined versions.
+
 Tue 30 Jun 2020 : updated track_path_convolutions.adb to reflect that
   homogeneous coordinates are not yet supported for coefficient circuits.
   Adjusted mainseries to pass the number of tasks at the command line.

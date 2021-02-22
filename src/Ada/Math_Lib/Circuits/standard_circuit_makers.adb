@@ -91,6 +91,7 @@ package body Standard_Circuit_Makers is
     end loop;
     res.cff := Standard_Random_Vectors.Random_Vector(1,nbr);
     res.cst := Standard_Random_Numbers.Random1;
+    res.pdg := Exponent_Indices.Polynomial_Degree(res.xps);
     return res;
   end Random_Complex_Circuit;
 
@@ -111,6 +112,7 @@ package body Standard_Circuit_Makers is
     end loop;
     res.cff := Standard_Random_Vectors.Random_Vector(1,nbr);
     res.cst := Standard_Random_Numbers.Random1;
+    res.pdg := Exponent_Indices.Polynomial_Degree(res.xps);
     return res;
   end Random_Complex_Circuit;
 
@@ -177,6 +179,7 @@ package body Standard_Circuit_Makers is
     use QuadDobl_Complex_Vectors_cv;
 
   begin
+    res.pdg := c.pdg;
     res.xps := c.xps;
     res.idx := c.idx;
     res.fac := c.fac;
@@ -252,6 +255,7 @@ package body Standard_Circuit_Makers is
         := Standard_Coefficient_Circuits.Allocate(c.nbr,c.dim);
 
   begin
+    res.pdg := c.pdg;
     for k in 1..c.nbr loop
       res.xps(k) := new Standard_Integer_Vectors.Vector'(c.xps(k).all);
       res.idx(k) := Exponent_Indices.Exponent_Index(res.xps(k));
@@ -452,6 +456,7 @@ package body Standard_Circuit_Makers is
 
   begin
     res.dim := dim;
+    res.pdg := Degree(p);
     res.cst := cst;
     Visit_Terms(p);
     return res;
@@ -508,6 +513,7 @@ package body Standard_Circuit_Makers is
 
   begin
     res.dim := dim;
+    res.pdg := Degree(p);
     res.rcst := Standard_Complex_Numbers.REAL_PART(cst);
     res.icst := Standard_Complex_Numbers.IMAG_PART(cst);
     Visit_Terms(p);
@@ -533,6 +539,7 @@ package body Standard_Circuit_Makers is
           put(c(k).cff(i)); put(c(k).xps(i)); new_line;
         end loop;
         put(c(k).cst); new_line;
+        put("polynomial degree : "); put(c(k).pdg); new_line;
       end if;
     end loop;
     d := c(c'first).dim;
@@ -560,6 +567,7 @@ package body Standard_Circuit_Makers is
           put(c(k).xps(i)); new_line;
         end loop;
         put(c(k).rcst); put("  "); put(c(k).icst); new_line;
+        put("polynomial degree : "); put(c(k).pdg); new_line;
       end if;
     end loop;
     d := c(c'first).dim;
@@ -576,6 +584,89 @@ package body Standard_Circuit_Makers is
       end loop;
     end loop;
   end Write_Matrix;
+
+-- FROM CONVOLUTION CIRCUITS TO COMPLEX CIRCUITS :
+
+  function Make_Complex_Circuit
+             ( c : Standard_Speelpenning_Convolutions.Circuit )
+             return Standard_Complex_Circuits.Circuit is
+
+    res : Standard_Complex_Circuits.Circuit(c.nbr)
+        := Standard_Complex_Circuits.Allocate(c.nbr,c.dim);
+    lnk : Standard_Complex_Vectors.Link_to_Vector;
+
+    use Standard_Complex_Vectors;
+
+  begin
+    Standard_Integer_VecVecs.Copy(c.xps,res.xps);
+    Standard_Integer_VecVecs.Copy(c.idx,res.idx);
+    Standard_Integer_VecVecs.Copy(c.fac,res.fac);
+    res.pdg := Exponent_Indices.Polynomial_Degree(res.xps);
+    for k in 1..c.nbr loop 
+      lnk := c.cff(k);         -- coefficient power series
+      res.cff(k) := lnk(0);    -- take leading coefficient
+    end loop;
+    if c.cst = null
+     then res.cst := Standard_Complex_Numbers.Create(0.0);
+     else res.cst := c.cst(0);
+    end if;
+    return res;
+  end Make_Complex_Circuit;
+
+  function Make_Complex_Circuit
+             ( c : Standard_Speelpenning_Convolutions.Link_to_Circuit )
+             return Standard_Complex_Circuits.Link_to_Circuit is
+
+    res : Standard_Complex_Circuits.Link_to_Circuit;
+
+    use Standard_Speelpenning_Convolutions;
+
+  begin
+    if c /= null then
+      declare
+        crc : constant Standard_Complex_Circuits.Circuit(c.nbr)
+            := Make_Complex_Circuit(c.all);
+      begin
+        res := new Standard_Complex_Circuits.Circuit'(crc);
+      end;
+    end if;
+    return res;
+  end Make_Complex_Circuit;
+
+  function Make_Complex_System
+             ( s : Standard_Speelpenning_Convolutions.System )
+             return Standard_Complex_Circuits.System is
+
+    res : Standard_Complex_Circuits.System(s.neq,s.dim);
+    crc : Standard_Complex_Circuits.Circuits(s.crc'range);
+
+  begin
+    for k in crc'range loop
+      crc(k) := Make_Complex_Circuit(s.crc(k));
+    end loop;
+    res := Standard_Complex_Circuits.Create(crc,s.dim);
+    return res;
+  end Make_Complex_System;
+
+  function Make_Complex_System
+             ( s : Standard_Speelpenning_Convolutions.Link_to_System )
+             return Standard_Complex_Circuits.Link_to_System is
+
+    res : Standard_Complex_Circuits.Link_to_System;
+
+    use Standard_Speelpenning_Convolutions;
+
+  begin
+    if s /= null then
+      declare
+        cfs : constant Standard_Complex_Circuits.System(s.neq,s.dim)
+            := Make_Complex_System(s.all);
+      begin
+        res := new Standard_Complex_Circuits.System'(cfs);
+      end;
+    end if;
+    return res;
+  end Make_Complex_System;
 
 -- FROM CONVOLUTION COEFFICIENT CIRCUIT TO COEFFICIENT CIRCUIT :
 
@@ -605,6 +696,7 @@ package body Standard_Circuit_Makers is
       lnk := c.rcf(k); res.rcf(k) := lnk(0);
       lnk := c.icf(k); res.icf(k) := lnk(0);
     end loop;
+    res.pdg := Exponent_Indices.Polynomial_Degree(res.xps);
     return res;
   end Make_Coefficient_Circuit;
 

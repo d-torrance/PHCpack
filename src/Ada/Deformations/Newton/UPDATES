@@ -1,3 +1,18 @@
+Sun 22 Nov 2020 : moved bablvali, bablvali2, bablvali4 into the package
+  black_box_root_refiners.
+
+Sun 23 Aug 2020 : added verbose level to drivers_to_deflate_singularities.
+
+Thu 16 Jul 2020 : in standard_inlined_newton_circuits.adb ,added check 
+  on divergence to the LU_Newton_Steps procedures.
+
+Fri 10 Jul 2020 : in standard_refiner_circuits.adb, placed "if verbose"
+  condition in case of a failed solution path.
+
+Thu 2 Jul 2020 : eliminated the rcols, icols parameters from the procedures
+  in standard_inlined_newton_circuits, with updated ts_newcirc, and
+  updated calls in standard_refiner_circuits.adb.
+
 Tue 30 Jun 2020 : toggled off the verbose mode when making a circuit from
   a polynomial system in standard_newton_refiners.adb.
   Refactored Run procedures in standard_refiner_circuits.

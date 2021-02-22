@@ -1,3 +1,90 @@
+Tue 15 Dec 2020 : new {trip,pent,octo,deca}dobl_echelon_forms and
+  {trip,pent,octo,deca}dobl_interpolating_cseries to implement the echelon
+  solvers in {trip,pent,octo,deca}dobl_series_matrix_solvers.
+
+Tue 22 Sep 2020 : new test_{standard,dobldobl,quaddobl}_cseries_systems
+  with test procedures from ts_csersys.
+
+Mon 21 Sep 2020 : new test_{standard,dobldobl,quaddobl}_cseries_polynomials
+  with test procedures from ts_cserpol.  Instantiated cseries polynomials
+  in {trip,pent,octo,deca}dobl_cseries_polynomials, with _io as well.
+  Defined {trip,pent,octo,deca}dobl_cseries_poly_{functions,systems,sysfun},
+  i/o in {trip,pent,octo,deca}dobl_cseries_poly_systems_io, and
+  {trip,pent,octo,deca}dobl_cseries_jaco_matrices.  Defined series with
+  polynomial coefficients in {trip,pent,octo,deca}dobl_polynomial_cseries.
+  New test_{trip,pent,octo,deca}dobl_cseries_polynomials and extended
+  complex_series_and_polynomials, the _io, and ts_cserpol.
+
+Fri 18 Sep 2020 : new test_{standard,dobldobl,quaddobl}_linearization with
+  procedures from ts_cserlin.  New packages for linearization in the new
+  precisions: {trip,pent,octo,pent}dobl_series_matrix_solvers, tested by
+  test_{trip,pent,octo,pent}dobl_linearization, updated ts_cserlin.
+  Moved the test procedures from ts_cserlin2 into the test packages
+  test_{standard,dobldobl,quaddobl}_linearization, which makes the file
+  ts_cserlin2.adb redundant, so this file must be removed.  Extended 
+  test_{trip,pent,octo,deca}dobl_linearization with a coefficient test,
+  after adding to series_coefficient_vectors the linearization functions
+  in triple, penta, octo, and deca double precision.
+
+Thu 17 Sep 2020 : new {trip,pent,octo,deca}dobl_complex_vector_series,
+  and _io, with corresponding _random_series_vectors, _cseries_vector_norms,
+  and test_{trip,pent,octo,deca}dobl_vector_series, called by ts_cservec.
+  New {trip,pent,octo,deca}dobl_cseries_vector_functions packages.
+  Moved procedures from ts_csermat.adb into new test packages:
+  test_{standard,dobldobl,quaddobl}_matrix_series.
+  New {trip,pent,octo,deca}dobl_complex_series_matrices,
+  {trip,pent,octo,deca}dobl_complex_matrix_series, and its _io,
+  {trip,pent,octo,deca}dobl_random_series_matrices,
+  {trip,pent,octo,deca}dobl_series_{linear_solvers, least_squares),
+  test_{trip,pent,octo,deca}_matrix_series, extended ts_csermat.
+
+Wed 16 Sep 2020 : added skip_line before prompting for a shift parameter
+  in test_{dobldobl,tripdobl,quaddobl}_complex_series.adb.
+  New {trip,pent,octo,deca}dobl_complex_series_transforms, with tests added
+  to test_{trip,pent,octo,deca}dobl_complex_series.
+  Corrected prompt in test_dobldobl_complex_series.adb
+  Moved test procedures from ts_cservec.adb into new packages
+  test_{standard,dobldobl,quaddobl}_vector_series.
+
+Tue 15 Sep 2020 : instantiated {trip,pent,octo,deca}dobl_complex_series_ring
+  and its i/o in {trip,pent,octo,deca}dobl_complex_series_ring_io, for use
+  in {trip,pent,octo,deca}dobl_complex_series_vectors to define vectors of
+  series and its i/o in {trip,pent,octo,deca}dobl_complex_series_vectors_io.
+  New packages {trip,pent,octo,deca}dobl_complex_series_vecvecs.
+  Defined {trip,pent,octo,deca}dobl_complex_algebraic_series
+  and {trip,pent,octo,deca}dobl_complex_series_norms.  Extended binomials
+  with functions in triple, penta, octo, and deca double precision.
+  New {trip,pent,octo,deca}dobl_compelx_series_functions.
+  Extended test_{trip,pent,octo,deca}dobl_complex_series.
+
+Tue 8 Sep 2020 : new test_{standard,dobldobl,quaddobl}_complex_series,
+  with code taken from ts_cseries.  Instantiated tripdobl_complex_series,
+  defined tripdobl_complex_{series_io,random_series}, extended ts_cseries,
+  with a call to test_tripdobl_complex_series.  Added the analogue packages
+  for penta, octo, and deca double precision.
+
+Mon 13 Jul 2020 : to ts_perfserlin, added a test procedure for the indexed
+  solving of a linear system of power series, for use in a staggered Newton.
+
+Thu 9 Jul 2020 : added procedures to standard_inlined_linearization for
+  an indexed solving of linear series systems.
+
+Tue 7 Jul 2020 : improved standard_inlined_linearization, moving all
+  parts/merge procedures to the wrappers, added versions for use in
+  the staggered Newton methods; updated ts_perfserlin.
+  Corrected some spelling mistakes in standard_inlined_linearization.ads.
+
+Mon 6 Jul 2020 : added timer to ts_perfserlin.  Added lufco procedures
+  to standard_inlined_linearization, tested in ts_perfserling.
+
+Sun 5 Jul 2020 : moved the allocate procedure from ts_perfserlin into
+  the package standard_floating_vecvecvecs.  Moved the split_rows from
+  ts_perfserlin to standard_matrix_splitters and move the solver procedures
+  from ts_perfserlin to the new package standard_inlined_linearization.
+
+Sat 4 Jul 2020 : new ts_perfserlin to develop a better performing solver
+  for linear systems of power series.
+
 Fri 26 Jun 2020 : to standard_series_matrix_solvers, added procedures to
   pass the degree of the series for use in a staggered iterative solving.
 

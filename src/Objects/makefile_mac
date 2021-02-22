@@ -8,15 +8,12 @@
 # This makefile is specific for Mac OS X, mainly because of the
 # Python bindings and the use of MPI.
 
-PYTHON=/Library/Frameworks/Python.framework/Versions/2.7/include/python2.7
+PYTHON=/System/Library/Frameworks/Python.framework/Versions/2.7/include/python2.7
 # PYTHON=/usr/include/python2.7
-PYTHON37=/Library/Frameworks/Python.framework/Versions/3.7/include/python3.7m
-PYTHON37lib=/Library/Frameworks/Python.framework/Versions/3.7/lib
-PYTHON36=/Library/Frameworks/Python.framework/Versions/3.6/include/python3.6m
-PYTHON36lib=/Library/Frameworks/Python.framework/Versions/3.6/lib
-PYTHON35=/Library/Frameworks/Python.framework/Versions/3.5/include/python3.5m
-PYTHON35lib=/Library/Frameworks/Python.framework/Versions/3.5/lib
+PYTHON38=/opt/miniconda3/include/python3.8
 MPI_HOME=/usr/local
+
+ADALIB=/Users/jan/opt/GNAT/2020/lib/gcc/x86_64-apple-darwin17.7.0/8.4.1/adalib
 
 # which gcc to use
 gcc=/usr/bin/gcc
@@ -32,7 +29,8 @@ SAGEPYTHONLIB=/Users/jan/sage-8.5/local/lib
 
 # The location of the QD library
 
-QD_ROOT=/usr/local/qd-2.3.17
+# QD_ROOT=/usr/local/qd-2.3.17
+QD_ROOT=../QD/qd-2.3.22
 QD_LIB=/usr/local/lib
 
 # Definitions of the PHCpack specific names start here:
@@ -66,13 +64,13 @@ INCLULIBS=-I$(PHCAda)/System -I$(PHCAda)/System/Unix_Timer \
  -I$(PHCAda)/CtoPHC/Funky -I$(PHCAda)/CtoPHC/State -I$(MPILib) \
  -I$(PHCAda)/PHCtoC -I$(PHCAda)/Tasking -I$(PHCAda)/Main
 # flags with full optimization
-GNATFLAGS=-gnatv -O3 -gnatp -gnatf
-GNATOPTFLAGS=-gnatv -O3 -gnatp -gnatf
+# GNATFLAGS=-gnatv -O3 -gnatp -gnatf
+# GNATOPTFLAGS=-gnatv -O3 -gnatp -gnatf
 # GNATOPTFLAGS=-gnatv -O3 -gnatp -gnatf --GNATBIND="gnatbind -static"
 # flags to turn on all warnings and validity checks
 GNATNOPFLAGS=-gnatv -gnatwa -gnatVa
-# GNATOPTFLAGS=-gnatv -gnatwa -gnatVa
-# GNATFLAGS=-gnatv -gnatwa -gnatVa
+GNATOPTFLAGS=-gnatv -gnatwa -gnatVa
+GNATFLAGS=-gnatv -gnatwa -gnatVa
 # GNATFLAGS=-gnatv --GNATBIND="gnatbind -static"
 
 COFLAGS = -O2
@@ -278,8 +276,50 @@ ts_ddfun:
 ts_qdfun:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_qdfun.adb -o $(BIN)/ts_qdfun
 
+ts_tdfun:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_tdfun.adb -o $(BIN)/ts_tdfun
+
+ts_pdfun:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_pdfun.adb -o $(BIN)/ts_pdfun
+
+ts_odfun:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_odfun.adb -o $(BIN)/ts_odfun
+
+ts_dafun:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_dafun.adb -o $(BIN)/ts_dafun
+
 ts_cmpexp:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_cmpexp.adb -o $(BIN)/ts_cmpexp
+
+ts_tridbl:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_tridbl.adb -o $(BIN)/ts_tridbl
+
+ts_octdbl:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_octdbl.adb -o $(BIN)/ts_octdbl
+
+ts_tdcmplx:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_tdcmplx.adb \
+              -o $(BIN)/ts_tdcmplx
+
+ts_odcmplx:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_odcmplx.adb \
+              -o $(BIN)/ts_odcmplx
+
+ts_pentadbl:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_pentadbl.adb \
+              -o $(BIN)/ts_pentadbl
+
+ts_decadbl:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_decadbl.adb \
+              -o $(BIN)/ts_decadbl
+
+ts_pdcmplx:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_pdcmplx.adb \
+              -o $(BIN)/ts_pdcmplx
+
+ts_dacmplx:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_dacmplx.adb \
+              -o $(BIN)/ts_dacmplx
 
 # Test programs for Math_Lib/Vectors :
 
@@ -315,6 +355,18 @@ ts_perfqdvc:
 ts_nesvec:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_nesvec.adb -o $(BIN)/ts_nesvec
 
+ts_tdvec:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_tdvec.adb -o $(BIN)/ts_tdvec
+
+ts_pdvec:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_pdvec.adb -o $(BIN)/ts_pdvec
+
+ts_odvec:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_odvec.adb -o $(BIN)/ts_odvec
+
+ts_davec:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_davec.adb -o $(BIN)/ts_davec
+
 # Test programs for Math_Lib/Matrices :
 
 ts_natmat:
@@ -337,6 +389,18 @@ ts_ddmat:
 
 ts_qdmat:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_qdmat.adb -o $(BIN)/ts_qdmat
+
+ts_tdmat:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_tdmat.adb -o $(BIN)/ts_tdmat
+
+ts_pdmat:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_pdmat.adb -o $(BIN)/ts_pdmat
+
+ts_odmat:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_odmat.adb -o $(BIN)/ts_odmat
+
+ts_damat:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_damat.adb -o $(BIN)/ts_damat
 
 # Test programs for Math_Lib/Divisors :
 
@@ -374,8 +438,56 @@ ts_qdlu:
 ts_qrd:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_qrd.adb -o $(BIN)/ts_qrd
 
+ts_dqrd:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_dqrd.adb -o $(BIN)/ts_dqrd
+
+ts_ddqrd:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_ddqrd.adb -o $(BIN)/ts_ddqrd
+
+ts_tdqrd:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_tdqrd.adb -o $(BIN)/ts_tdqrd
+
+ts_qdqrd:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_qdqrd.adb -o $(BIN)/ts_qdqrd
+
+ts_pdqrd:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_pdqrd.adb -o $(BIN)/ts_pdqrd
+
+ts_odqrd:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_odqrd.adb -o $(BIN)/ts_odqrd
+
+ts_daqrd:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_daqrd.adb -o $(BIN)/ts_daqrd
+
+ts_mpqrd:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_mpqrd.adb -o $(BIN)/ts_mpqrd
+
 ts_svd:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_svd.adb -o $(BIN)/ts_svd
+
+ts_dsvd:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_dsvd.adb -o $(BIN)/ts_dsvd
+
+ts_ddsvd:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_ddsvd.adb -o $(BIN)/ts_ddsvd
+
+ts_tdsvd:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_tdsvd.adb -o $(BIN)/ts_tdsvd
+
+ts_qdsvd:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_qdsvd.adb -o $(BIN)/ts_qdsvd
+
+ts_pdsvd:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_pdsvd.adb -o $(BIN)/ts_pdsvd
+
+ts_odsvd:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_odsvd.adb -o $(BIN)/ts_odsvd
+
+ts_dasvd:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_dasvd.adb -o $(BIN)/ts_dasvd
+
+ts_mpsvd:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_mpsvd.adb -o $(BIN)/ts_mpsvd
 
 ts_rowred:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_rowred.adb -o $(BIN)/ts_rowred
@@ -400,11 +512,45 @@ ts_perfdlu:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_perfdlu.adb \
               -o $(BIN)/ts_perfdlu
 
+ts_perfdsvd:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_perfdsvd.adb \
+              -o $(BIN)/ts_perfdsvd
+
 ts_vvlu:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_vvlu.adb -o $(BIN)/ts_vvlu
 
 ts_vmplu:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_vmplu.adb -o $(BIN)/ts_vmplu
+
+ts_tdlu:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_tdlu.adb -o $(BIN)/ts_tdlu
+
+ts_pdlu:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_pdlu.adb -o $(BIN)/ts_pdlu
+
+ts_odlu:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_odlu.adb -o $(BIN)/ts_odlu
+
+ts_dalu:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_dalu.adb -o $(BIN)/ts_dalu
+
+ts_ddnorm:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_ddnorm.adb -o $(BIN)/ts_ddnorm
+
+ts_tdnorm:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_tdnorm.adb -o $(BIN)/ts_tdnorm
+
+ts_qdnorm:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_qdnorm.adb -o $(BIN)/ts_qdnorm
+
+ts_pdnorm:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_pdnorm.adb -o $(BIN)/ts_pdnorm
+
+ts_odnorm:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_odnorm.adb -o $(BIN)/ts_odnorm
+
+ts_danorm:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_danorm.adb -o $(BIN)/ts_danorm
 
 # Test programs for Math_Lib/Polynomials :
 
@@ -686,6 +832,10 @@ ts_cserlin2:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_cserlin2.adb \
               -o $(BIN)/ts_cserlin2
 
+ts_perfserlin:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_perfserlin.adb \
+              -o $(BIN)/ts_perfserlin
+
 ts_serinv:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_serinv.adb \
               -o $(BIN)/ts_serinv
@@ -798,15 +948,15 @@ ts_mixres:
 
 # Test programs for the Deformations/Homotopy library :
 
-ts_drivscal:
-	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_drivscal -o $(BIN)/ts_drivscal
+ts_mainscal:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_mainscal -o $(BIN)/ts_mainscal
 
 ts_scal:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_scal.adb -o $(BIN)/ts_scal
 
-ts_drivred:
-	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_drivred.adb \
-                 -o $(BIN)/ts_drivred
+ts_reduce:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_reduce.adb \
+                 -o $(BIN)/ts_reduce
 
 ts_homotopy:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_homotopy.adb \
@@ -1000,6 +1150,14 @@ ts_scalecnv:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_scalecnv.adb \
                  -o $(BIN)/ts_scalecnv
 
+ts_wrappade:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_wrappade.adb \
+                 -o $(BIN)/ts_wrappade
+
+ts_fabryhom:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_fabryhom.adb \
+                 -o $(BIN)/ts_fabryhom
+
 # Test programs for the Deformations/End_Games library :
 
 ts_vlprs:
@@ -1082,16 +1240,17 @@ ts_strpart:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_strpart.adb \
                  -o $(BIN)/ts_strpart
 
-ts_drivmhom:
-	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_drivmhom.adb \
-                 -o $(BIN)/ts_drivmhom
+ts_mainmhom:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_mainmhom.adb \
+                 -o $(BIN)/ts_mainmhom
 
-ts_drivmuho:
-	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_drivmuho.adb \
-                 -o $(BIN)/ts_drivmuho
+ts_mainmuho:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_mainmuho.adb \
+                 -o $(BIN)/ts_mainmuho
 
-ts_drivss:
-	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_drivss.adb -o $(BIN)/ts_drivss
+ts_mainsets:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_mainsets.adb \
+              -o $(BIN)/ts_mainsets
 
 ts_strset:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_strset.adb -o $(BIN)/ts_strset
@@ -1162,9 +1321,9 @@ ts_transfo:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_transfo.adb \
                  -o $(BIN)/ts_transfo
 
-ts_drivpts:
-	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_drivpts.adb \
-                 -o $(BIN)/ts_drivpts
+ts_mainvpts:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_mainvpts.adb \
+                 -o $(BIN)/ts_mainvpts
 
 ts_impvol:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_impvol.adb \
@@ -2524,18 +2683,21 @@ ts_mtshiftcnv:
 ts_mtpcscnv:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_mtpcscnv.adb \
               -o $(BIN)/ts_mtpcscnv
+ts_mtprdcnv:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_mtprdcnv.adb \
+              -o $(BIN)/ts_mtprdcnv
 
 # Test programs for the Main interactive drivers :
 
-ts_drivroco: inputData.o outputData.o iTest.o fTest.o simplex4phc.o \
+ts_mainroco: inputData.o outputData.o iTest.o fTest.o simplex4phc.o \
              reltab.o mvc4phc.o demicsrun4phc.o
 	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
-	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) ts_drivroco.adb \
-                 -o ts_drivroco.o
-	gnatbind ts_drivroco use_c2phc
-	gnatlink ts_drivroco inputData.o outputData.o iTest.o fTest.o \
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) ts_mainroco.adb \
+                 -o ts_mainroco.o
+	gnatbind ts_mainroco use_c2phc
+	gnatlink ts_mainroco inputData.o outputData.o iTest.o fTest.o \
                  simplex4phc.o reltab.o mvc4phc.o demicsrun4phc.o \
-                 -o $(BIN)/ts_drivroco \
+                 -o $(BIN)/ts_mainroco \
                  /usr/lib/libc++.dylib \
                  /usr/lib/libstdc++.dylib \
                  --LINK=g++
@@ -2562,7 +2724,8 @@ ts_opthand: corecount.o inputData.o outputData.o iTest.o fTest.o \
 	$(gpp) -O2 -Dcompilewgpp=1 -c $(PHCLib)/syscon.c
 	$(gpp) -O2 -Dcompilewgpp=1 -c $(PHCLib)/solcon.c
 	$(gpp) -O2 -Dcompilewgpp=1 -c $(PHCLib)/phcpack.c
-	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) ts_opthand.adb
+	gnatmake -c $(INCLULIBS) -I$(PHCAda)/PHCtoC/Main_full \
+                    $(GNATOPTFLAGS) ts_opthand.adb
 	gnatmake -c $(INCLULIBS) $(GNATFLAGS) use_c2phc.adb
 	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) pieri_solver.adb
 	gnatbind ts_opthand use_c2phc mainfeed pieri_solver
@@ -2573,6 +2736,19 @@ ts_opthand: corecount.o inputData.o outputData.o iTest.o fTest.o \
                             lib.a feedback.o \
                  /usr/lib/libc++.dylib /usr/lib/libstdc++.dylib \
                  -o $(BIN)/ts_opthand --LINK=g++
+
+ts_bbsolve: inputData.o outputData.o iTest.o fTest.o simplex4phc.o \
+            reltab.o mvc4phc.o demicsrun4phc.o
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
+	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) ts_bbsolve.adb \
+                 -o ts_bbsolve.o
+	gnatbind ts_bbsolve use_c2phc
+	gnatlink ts_bbsolve inputData.o outputData.o iTest.o fTest.o \
+                 simplex4phc.o reltab.o mvc4phc.o demicsrun4phc.o \
+                 -o $(BIN)/ts_bbsolve \
+                 /usr/lib/libc++.dylib \
+                 /usr/lib/libstdc++.dylib \
+                 --LINK=g++
 
 # Test programs for the Library Lib :
 
@@ -3331,9 +3507,8 @@ phcpy2c2.so: lib2path.o parameter.o inputData.o outputData.o iTest.o fTest.o \
             simplex4phc.o reltab.o mvc4phc.o demicsrun4phc.o \
             parameter.o lib2path.o $(QD_LIB)/libqd.a \
                  -o ../Python/PHCpy2/phcpy/phcpy2c2.so \
-                 /usr/lib/libc++.dylib /usr/lib/libstdc++.dylib \
                  -lm --LINK=$(gpp) -Wl,-no_compact_unwind \
--L/Library/Frameworks/Python.framework/Versions/2.7/lib/python2.7/config \
+-L/System/Library/Frameworks/Python.framework/Versions/2.7/lib/python2.7/config \
 -lpython2.7 -ldl -framework CoreFoundation
 
 # The above last two lines are the output of python-config --ldflags,
@@ -3402,7 +3577,7 @@ sage_phcpy2c2.so: parameter.o lib2path.o inputData.o outputData.o iTest.o \
 # (4) With the sage python interpreter do 'python setup.py install'
 #     and then check if import phcpy works at the sage prompt.
 
-phcpy2c36.so: parameter.o lib2path.o inputData.o outputData.o iTest.o fTest.o \
+phcpy2c3.so: parameter.o lib2path.o inputData.o outputData.o iTest.o fTest.o \
              simplex4phc.o reltab.o mvc4phc.o demicsrun4phc.o
 	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/syscon.c
 	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/tabform.c
@@ -3428,69 +3603,26 @@ phcpy2c36.so: parameter.o lib2path.o inputData.o outputData.o iTest.o fTest.o \
 	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/syspool.c
 	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/series.c
 	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/padcon.c
-	$(gpp) -Dcompilewgpp=1 -c -O3 -I$(PYTHON36) \
-               -I$(PYTHON36)/Include $(PHCLib)/phcpy2c3.c
+	$(gpp) -Dcompilewgpp=1 -c -O3 \
+               -I/opt/miniconda3/include -I$(PYTHON38) $(PHCLib)/phcpy2c3.c
 	gnatmake -c -O3 -static $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
-	gnatbind -n -static use_c2phc
-	gnatlink -dynamiclib -C use_c2phc phcpy2c3.o phcpack.o syscon.o \
-            solcon.o witset.o mapcon.o jump_track.o next_track.o unisolvers.o \
-            giftwrappers.o product.o lists_and_strings.o celcon.o intcelcon.o \
-            scalers.o reducers.o sweep.o multiplicity.o numbtrop.o schubert.o \
-            syspool.o series.o witsols.o padcon.o tabform.o \
-            inputData.o outputData.o iTest.o fTest.o \
-            simplex4phc.o reltab.o mvc4phc.o demicsrun4phc.o \
-            parameter.o lib2path.o $(QD_LIB)/libqd.a \
-                  /usr/lib/libc++.dylib /usr/lib/libstdc++.dylib \
-               -o ../Python/PHCpy3/phcpy/phcpy2c3.so \
-               $(PYTHON36lib)/libpython3.6m.dylib \
-               -lm --LINK=$(gpp) -Wl,-no_compact_unwind
+	gnatbind -n -static use_c2phc -o use_c2phc_binder.adb
+	gnatmake -static -c use_c2phc_binder.adb
+	ar ruv phcpy2c3.a *.o
+	ranlib phcpy2c3.a
+	g++ -dynamiclib -undefined dynamic_lookup phcpy2c3.o \
+               -L/opt/miniconda3/lib \
+               -arch x86_64 -L/opt/miniconda3/lib -arch x86_64 \
+               -L/opt/miniconda3/lib/python3.8/site-packages \
+               phcpy2c3.a $(QD_LIB)/libqd.a $(ADALIB)/libgnat.a \
+               $(ADALIB)/libgnarl.a -lm -Wl,-no_compact_unwind \
+               -L/opt/miniconda3/lib/python3.8/config-3.8-darwin \
+               -ldl -framework CoreFoundation \
+               -o ../Python/PHCpy3/phcpy/phcpy2c3.so
 
-phcpy2c37.so: parameter.o lib2path.o inputData.o outputData.o iTest.o fTest.o \
-             simplex4phc.o reltab.o mvc4phc.o demicsrun4phc.o
-	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/syscon.c
-	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/tabform.c
-	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/solcon.c
-	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/product.c
-	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/lists_and_strings.c
-	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/celcon.c
-	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/intcelcon.c
-	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/scalers.c
-	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/reducers.c
-	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/sweep.c
-	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/multiplicity.c
-	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/numbtrop.c
-	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/witset.c
-	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/witsols.c
-	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/schubert.c
-	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/unisolvers.c
-	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/giftwrappers.c
-	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/phcpack.c
-	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/mapcon.c
-	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/jump_track.c
-	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/next_track.c
-	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/syspool.c
-	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/series.c
-	$(gpp) -Dcompilewgpp=1 -c -O3 $(PHCLib)/padcon.c
-	$(gpp) -Dcompilewgpp=1 -c -O3 -I$(PYTHON36) \
-               -I$(PYTHON37)/Include $(PHCLib)/phcpy2c3.c
-	gnatmake -c -O3 -static $(INCLULIBS) $(GNATOPTFLAGS) use_c2phc.adb
-	gnatbind -n -static use_c2phc
-	gnatlink -dynamiclib -C use_c2phc phcpy2c3.o phcpack.o syscon.o \
-            solcon.o witset.o mapcon.o jump_track.o next_track.o unisolvers.o \
-            giftwrappers.o product.o lists_and_strings.o celcon.o intcelcon.o \
-            scalers.o reducers.o sweep.o multiplicity.o numbtrop.o schubert.o \
-            syspool.o series.o witsols.o padcon.o tabform.o \
-            inputData.o outputData.o iTest.o fTest.o \
-            simplex4phc.o reltab.o mvc4phc.o demicsrun4phc.o \
-            parameter.o lib2path.o $(QD_LIB)/libqd.a \
-                /usr/lib/libc++.dylib /usr/lib/libstdc++.dylib \
-               -o ../Python/PHCpy3/phcpy/phcpy2c3.so \
-               -lm --LINK=$(gpp) -Wl,-no_compact_unwind \
--L/Users/jan/miniconda3/lib/python3.7/config-3.7m-darwin -lpython3.7m -ldl \
--framework CoreFoundation
-
-# The last lines above were gotten from the output of
+# In setting up the last linker instruction, the output of
 # python3-config --ldflags
+# turned out useful.  Adding the phcpy2c3.o was needed...
 
 # phcpy2c with double version of Path library :
 

@@ -5,15 +5,20 @@ with C_Double_Arrays;                   use C_Double_Arrays;
 function use_c2phc4c ( job : integer32;
                        a : C_intarrs.Pointer;
 		       b : C_intarrs.Pointer;
-                       c : C_dblarrs.Pointer ) return integer32;
+                       c : C_dblarrs.Pointer;
+                       vrblvl : integer32 := 0 ) return integer32;
 
 -- DESCRIPTION :
 --   Provides a gateway from C to the operations in PHCpack.
 
 -- ON ENTRY :
 --   job   =   0 : display the menu of all available options;
---         = 998 : fixes the seed of the random number generator;
---         = 999 : returns the version string of PHCpack.
+--         = 998 : sets the seed of the random number generator,
+--                 on entry in a[0] is the value for the seed;
+--         = 997 : returns the seed of the random number generator in a;
+--         = 999 : returns the version string of PHCpack,
+--                 in a are the characters of the string,
+--                 and in b[0] is the number of characters.
 --
 -- moving data from PHCpack_operations from and to containers :
 --
@@ -1260,6 +1265,20 @@ function use_c2phc4c ( job : integer32;
 --                 then a[1] contains the number of characters in b,
 --                 where b is the root counter output string.
 --
+-- set and get the value of the gamma constant :
+--
+--   job   = 995 : returns the value of the complex gamma constant
+--                 used in the solver (if the system was not special),
+--                 on entry in a[0] is 1, 2, or 4, respectively for
+--                 double, double double, or quad double precision,
+--                 on return in c[0] is the real part of gamma,
+--                 and in c[1] is the imaginary part of gamma;
+--         = 996 : sets the value of the complex gamma constant,
+--                 on entry in a[0] is 1, 2, or 4, respectively for
+--                 double, double double, or quad double precision,
+--                 and in c[0] is the real part of gamma,
+--                 in c[1] is the imaginary part of gamma.
+--
 -- the size limit of the string representation of a polynomial :
 -- 
 --   job   = 600 : given on entry in a[0] the index k of a polynomial in
@@ -1723,13 +1742,13 @@ function use_c2phc4c ( job : integer32;
 --         = 152 : create homotopy with random gamma constant;
 --         = 153 : create homotopy with gamma given in c;
 --         = 154 : clear the homotopy.
---         = 155 : track one path with a silent homotopy,
+--         = 155 : track one path silently, without intermediate output,
 --                 with in a the dimension of the solution,
 --                      in b the multiplicity flag, and
 --                      in c the coordinates of the start solution,
 --                 on return is the solution at the end of the path,
 --                 and in a are (#step,#fail,#iter,#syst);
---         = 156 : track one path with a silent homotopy,
+--         = 156 : track one path with intermediate output,
 --                 with in a the dimension of the solution,
 --                      in b the multiplicity flag, and
 --                      in c the coordinates of the start solution,
@@ -1822,13 +1841,13 @@ function use_c2phc4c ( job : integer32;
 --         = 173 : make a homotopy in double double precision
 --                 with a given gamma constant.
 --         = 174 : clear the homotopy.
---         = 175 : track one path with a silent homotopy,
+--         = 175 : track one path silently, without intermediate output,
 --                 with in a the dimension of the solution,
 --                      in b the multiplicity flag, and
 --                      in c the coordinates of the start solution,
 --                 on return is the solution at the end of the path,
 --                 and in a are (#step,#fail,#iter,#syst);
---         = 176 : track one path with a reporting homotopy,
+--         = 176 : track one path with intermediate output,
 --                 with in a the dimension of the solution,
 --                      in b the multiplicity flag, and
 --                      in c the coordinates of the start solution,
@@ -1846,13 +1865,13 @@ function use_c2phc4c ( job : integer32;
 --         = 183 : create homotopy in quad double precision,
 --                 with a given gamma constant.
 --         = 184 : clear the homotopy.
---         = 185 : track one path with a silent homotopy,
+--         = 185 : track one path silently, without intermediate output,
 --                 with in a the dimension of the solution,
 --                      in b the multiplicity flag, and
 --                      in c the coordinates of the start solution,
 --                 on return is the solution at the end of the path,
 --                 and in a are (#step,#fail,#iter,#syst);
---         = 186 : track one path with a reporting homotopy,
+--         = 186 : track one path with intermediate output,
 --                 with in a the dimension of the solution,
 --                      in b the multiplicity flag, and
 --                      in c the coordinates of the start solution,
@@ -1927,7 +1946,7 @@ function use_c2phc4c ( job : integer32;
 --                 on return in a is the computed multiplicity
 --                 and in b are order+1 integers with the values
 --                 of the Hilbert function;
---   job   = 732 : computes in double double precision,
+--   job   = 733 : computes in double double precision,
 --                 on entry in a[0] is the maximum deflation order
 --                 in b[0] is 0 or 1, as a flag to indicate whether
 --                 to be silent or verbose (to screen) respectively,
@@ -1935,7 +1954,7 @@ function use_c2phc4c ( job : integer32;
 --                 on return in a is the computed multiplicity
 --                 and in b are order+1 integers with the values
 --                 of the Hilbert function;
---   job   = 733 : computes in quad double precision,
+--   job   = 734 : computes in quad double precision,
 --                 on entry in a[0] is the maximum deflation order
 --                 in b[0] is 0 or 1, as a flag to indicate whether
 --                 to be silent or verbose (to screen) respectively,

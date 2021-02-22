@@ -8,11 +8,11 @@
 
 #ifdef compilewgpp
 extern "C" void adainit( void );
-extern "C" int _ada_use_c2phc4c ( int task, int *a, int *b, double *c );
+extern "C" int _ada_use_c2phc ( int task, int *a, int *b, double *c, int v );
 extern "C" void adafinal( void );
 #else
 extern void adainit( void );
-extern int _ada_use_c2phc4c ( int task, int *a, int *b, double *c );
+extern int _ada_use_c2phc ( int task, int *a, int *b, double *c, int v );
 extern void adafinal( void );
 #endif
 
@@ -42,17 +42,30 @@ int get_seed ( int *seed );
  *   for debugging and testing benchmark problems. */
 
 int solve_standard_system
- ( int *root_count, int silent, int *nrcs, char *rocos, int nbtasks );
+ ( int *root_count, int silent, int *nrcs, char *rocos, int nbtasks,
+   int mvfocus, int vrb );
 /*
  * DESCRIPTION :
  *   Calls the blackbox solver on the standard double polynomial systems
  *   container.  The solutions on return are in the solution container.
+ *   The start system can be retrieved with the function
+ *   copy_standard_Laurent_start_system_to_container(); and
+ *   the start solutions with the function
+ *   copy_start_solutions_to_container(); and
+ *   the gamma constant can be retrieved with the function
+ *   get_gamma_constant().
  *
  * ON ENTRY :
  *   silent     if 1, then the solver will not write the computed root
  *              counts to screen, otherwise, if 0, the user will see
- *              the computed root counts to screen.
- *   nbtasks    number of threads to be used, if 0, then no multitasking.
+ *              the computed root counts to screen;
+ *   nbtasks    number of threads to be used, if 0, then no multitasking;
+ *   mvfocus    if zero, then various root counts are computed, otherwise,
+ *              if one, then the focus is on mixed volumes and polyhedral
+ *              homotopies, and then degree bounds will not be computed;
+ *   vrb        is the verbose level, if 0, nothing will be written,
+ *              for vrb > 0, the value of vrb is the depth of the tree
+ *              of nested subroutine calls for which information is shown.
  *
  * ON RETURN :
  *   root_count is the root count used in the homotopy;
@@ -61,7 +74,7 @@ int solve_standard_system
  *              but only if silent = 0. */
 
 int solve_dobldobl_system
- ( int *root_count, int silent, int *nrcs, char *rocos, int nbtasks );
+ ( int *root_count, int silent, int *nrcs, char *rocos, int nbtasks, int vrb );
 /*
  * DESCRIPTION :
  *   Calls the blackbox solver on the double double polynomial systems
@@ -70,8 +83,11 @@ int solve_dobldobl_system
  * ON ENTRY :
  *   silent     if 1, then the solver will not write the computed root
  *              counts to screen, otherwise, if 0, the user will see
- *              the computed root counts to screen.
- *   nbtasks    number of threads to be used, if 0, then no multitasking.
+ *              the computed root counts to screen;
+ *   nbtasks    number of threads to be used, if 0, then no multitasking;
+ *   vrb        is the verbose level, if 0, nothing will be written,
+ *              for vrb > 0, the value of vrb is the depth of the tree
+ *              of nested subroutine calls for which information is shown.
  *
  * ON RETURN :
  *   root_count is the root count used in the homotopy;
@@ -80,7 +96,7 @@ int solve_dobldobl_system
  *              but only if silent = 0. */
 
 int solve_quaddobl_system
- ( int *root_count, int silent, int *nrcs, char *rocos, int nbtasks );
+ ( int *root_count, int silent, int *nrcs, char *rocos, int nbtasks, int vrb );
 /*
  * DESCRIPTION :
  *   Calls the blackbox solver on the quad double polynomial systems
@@ -89,8 +105,11 @@ int solve_quaddobl_system
  * ON ENTRY :
  *   silent     if 1, then the solver will not write the computed root
  *              counts to screen, otherwise, if 0, the user will see
- *              the computed root counts to screen.
- *   nbtasks    number of threads to be used, if 0, then no multitasking.
+ *              the computed root counts to screen;
+ *   nbtasks    number of threads to be used, if 0, then no multitasking;
+ *   vrb        is the verbose level, if 0, nothing will be written,
+ *              for vrb > 0, the value of vrb is the depth of the tree
+ *              of nested subroutine calls for which information is shown.
  *
  * ON RETURN :
  *   root_count is the root count used in the homotopy;
@@ -99,7 +118,8 @@ int solve_quaddobl_system
  *              but only if silent = 0. */
 
 int solve_standard_Laurent_system
- ( int *root_count, int silent, int *nrcs, char *rocos, int nbtasks );
+ ( int *root_count, int silent, int *nrcs, char *rocos, int nbtasks,
+   int mvfocus, int vrb );
 /*
  * DESCRIPTION :
  *   Calls the blackbox solver on the standard double Laurent systems
@@ -108,8 +128,16 @@ int solve_standard_Laurent_system
  * ON ENTRY :
  *   silent     if 1, then the solver will not write the computed root
  *              counts to screen, otherwise, if 0, the user will see
- *              the computed root counts to screen.
- *   nbtasks    number of threads to be used, if 0, then no multitasking.
+ *              the computed root counts to screen;
+ *   nbtasks    number of threads to be used, if 0, then no multitasking;
+ *   mvfocus    if zero, then various root counts are computed, otherwise,
+ *              if one, then the focus is on mixed volumes and polyhedral
+ *              homotopies, and then degree bounds will not be computed;
+ *              the focus on polyhedral homotopies is automatic if the
+ *              system is genuinely Laurent and has negative exponents;
+ *   vrb        is the verbose level, if 0, nothing will be written,
+ *              for vrb > 0, the value of vrb is the depth of the tree
+ *              of nested subroutine calls for which information is shown.
  *
  * ON RETURN :
  *   root_count is the root count used in the homotopy;
@@ -118,7 +146,7 @@ int solve_standard_Laurent_system
  *              but only if silent = 0. */
 
 int solve_dobldobl_Laurent_system
- ( int *root_count, int silent, int *nrcs, char *rocos, int nbtasks );
+ ( int *root_count, int silent, int *nrcs, char *rocos, int nbtasks, int vrb );
 /*
  * DESCRIPTION :
  *   Calls the blackbox solver on the double double Laurent systems
@@ -127,8 +155,11 @@ int solve_dobldobl_Laurent_system
  * ON ENTRY :
  *   silent     if 1, then the solver will not write the computed root
  *              counts to screen, otherwise, if 0, the user will see
- *              the computed root counts to screen.
- *   nbtasks    number of threads to be used, if 0, then no multitasking.
+ *              the computed root counts to screen;
+ *   nbtasks    number of threads to be used, if 0, then no multitasking;
+ *   vrb        is the verbose level, if 0, nothing will be written,
+ *              for vrb > 0, the value of vrb is the depth of the tree
+ *              of nested subroutine calls for which information is shown.
  *
  * ON RETURN :
  *   root_count is the root count used in the homotopy;
@@ -137,7 +168,7 @@ int solve_dobldobl_Laurent_system
  *              but only if silent = 0. */
 
 int solve_quaddobl_Laurent_system
- ( int *root_count, int silent, int *nrcs, char *rocos, int nbtasks );
+ ( int *root_count, int silent, int *nrcs, char *rocos, int nbtasks, int vrb );
 /*
  * DESCRIPTION :
  *   Calls the blackbox solver on the quad double Laurent systems
@@ -146,14 +177,55 @@ int solve_quaddobl_Laurent_system
  * ON ENTRY :
  *   silent     if 1, then the solver will not write the computed root
  *              counts to screen, otherwise, if 0, the user will see
- *              the computed root counts to screen.
- *   nbtasks    number of threads to be used, if 0, then no multitasking.
+ *              the computed root counts to screen;
+ *   nbtasks    number of threads to be used, if 0, then no multitasking;
+ *   vrb        is the verbose level, if 0, nothing will be written,
+ *              for vrb > 0, the value of vrb is the depth of the tree
+ *              of nested subroutine calls for which information is shown.
  *
  * ON RETURN :
  *   root_count is the root count used in the homotopy;
  *   nrcs       the number of characters in rocos, only if silent = 0;
  *   rocos      string with the output of the root counters, of size nrcs,
  *              but only if silent = 0. */
+
+int set_gamma_constant
+ ( double regamma, double imgamma, int precision, int vrb );
+/*
+ * DESCRIPTION :
+ *   Sets the value of the gamma constant.
+ *
+ * ON ENTRY :
+ *   precision  indicates the precision of the solver,
+ *                1 for double precision,
+ *                2 for double double precision,
+ *                4 for then quad double precision.
+ *   regamma    the real part of the complex gamma constant;
+ *   imgamma    the imaginary part of the complex gamma constant;
+ *   vrb        is the verbose level, if 0, nothing will be written,
+ *              for vrb > 0, the value of vrb is the depth of the tree
+ *              of nested subroutine calls for which information is shown. */
+
+int get_gamma_constant
+ ( double *regamma, double *imgamma, int precision, int vrb );
+/*
+ * DESCRIPTION :
+ *   Returns the value of the gamma constant used in the blackbox solver.
+ *   If the system was so special that no homotopy was needed,
+ *   then the gamma on return is zero.
+ *
+ * ON ENTRY :
+ *   precision  indicates the precision of the solver,
+ *                1 for double precision,
+ *                2 for double double precision,
+ *                4 for then quad double precision;
+ *   vrb        is the verbose level, if 0, nothing will be written,
+ *              for vrb > 0, the value of vrb is the depth of the tree
+ *              of nested subroutine calls for which information is shown.
+ *
+ * ON RETURN :
+ *   regamma    the real part of the complex gamma constant;
+ *   imgamma    the imaginary part of the complex gamma constant. */
 
 int mixed_volume ( int *mv );
 /*
@@ -754,36 +826,41 @@ int create_quaddobl_Laurent_homotopy ( void );
  *   Creates a homotopy with the Laurent systems stored
  *   as target and start in quad double precision. */
 
-int create_homotopy_with_given_gamma ( double gamma_re, double gamma_im );
+int create_homotopy_with_given_gamma
+ ( double gamma_re, double gamma_im, int pwt );
 /*
  * DESCRIPTION :
  *   Creates a homotopy in standard double precision,
  *   between the stored target and start system,
- *   using the gamma, given by its real and imaginary part. */
+ *   using the gamma, given by its real and imaginary part.
+ *   The power of t in the homotopy is given by pwt */
 
 int create_dobldobl_homotopy_with_given_gamma
- ( double gamma_re, double gamma_im );
+ ( double gamma_re, double gamma_im, int pwt );
 /*
  * DESCRIPTION :
  *   Creates a homotopy in double double precision,
  *   between the stored target and start system,
- *   using the gamma, given by its real and imaginary part. */
+ *   using the gamma, given by its real and imaginary part.
+ *   The power of t in the homotopy is given by pwt. */
 
 int create_quaddobl_homotopy_with_given_gamma
- ( double gamma_re, double gamma_im );
+ ( double gamma_re, double gamma_im, int pwt );
 /*
  * DESCRIPTION :
  *   Creates a homotopy in quad double precision,
  *   between the stored target and start system,
- *   using the gamma, given by its real and imaginary part. */
+ *   using the gamma, given by its real and imaginary part.
+ *   The power of t in the homotopy is given by pwt. */
 
 int create_multprec_homotopy_with_given_gamma
- ( double gamma_re, double gamma_im );
+ ( double gamma_re, double gamma_im, int pwt );
 /*
  * DESCRIPTION :
  *   Creates a homotopy in multiprecision,
  *   between the stored target and start system,
- *   using the gamma, given by its real and imaginary part. */
+ *   using the gamma, given by its real and imaginary part.
+ *   The power of t in the homotopy is given by pwt. */
 
 int clear_homotopy ( void );
 /*

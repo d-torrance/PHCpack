@@ -6,20 +6,29 @@ with Communications_with_User;
 with Standard_Natural_Numbers;          use Standard_Natural_Numbers;
 with Standard_Natural_Numbers_io;       use Standard_Natural_Numbers_io;
 with Standard_Floating_Numbers;         use Standard_Floating_Numbers;
+with Double_Double_Numbers;             use Double_Double_Numbers;
+with Quad_Double_Numbers;               use Quad_Double_Numbers;
+with Standard_Complex_Numbers;
+with DoblDobl_Complex_Numbers;
+with QuadDobl_Complex_Numbers;
 with Standard_Random_Numbers;
 with Standard_Natural_Vectors;
 with Standard_Integer_Vectors;
+with Standard_Floating_Vectors;
 with Arrays_of_Floating_Vector_Lists;
 with Standard_Complex_Poly_Systems;
 with Standard_Complex_Poly_Systems_io;  use Standard_Complex_Poly_Systems_io;
 with Standard_Complex_Laur_Systems;
 with Standard_Laur_Poly_Convertors;
+with Standard_Poly_Laur_Convertors;
 with DoblDobl_Complex_Poly_Systems;
 with DoblDobl_Complex_Laur_Systems;
 with DoblDobl_Laur_Poly_Convertors;
+with DoblDobl_Poly_Laur_Convertors;
 with QuadDobl_Complex_Poly_Systems;
 with QuadDobl_Complex_Laur_Systems;
 with QuadDobl_Laur_Poly_Convertors;
+with QuadDobl_Poly_Laur_Convertors;
 with Standard_Complex_Solutions;
 with Standard_Complex_Solutions_io;
 with DoblDobl_Complex_Solutions;
@@ -31,6 +40,7 @@ with Standard_Refiner_Circuits;
 with Floating_Mixed_Subdivisions;
 with Black_Mixed_Volume_Computations;
 with Black_Box_Solvers;
+with Black_Box_Polyhedral_Solvers;
 with Greeting_Banners;
 with Assignments_in_Ada_and_C;          use Assignments_in_Ada_and_C;
 with Standard_PolySys_Container;
@@ -43,6 +53,7 @@ with QuadDobl_PolySys_Container;
 with QuadDobl_LaurSys_Container;
 with QuadDobl_Solutions_Container;
 with Cells_Container;
+with PHCpack_Operations;
 
 package body Job_Handlers is
 
@@ -118,11 +129,12 @@ package body Job_Handlers is
     use Interfaces.C;
 
    -- n : constant natural := Standard_PolySys_Container.Dimension;
-    v_b : constant C_Integer_Array(0..1)
-        := C_Intarrs.Value(b,Interfaces.C.ptrdiff_t(2));
+    v_b : constant C_Integer_Array(0..2)
+        := C_Intarrs.Value(b,Interfaces.C.ptrdiff_t(3));
     silval : constant natural32 := natural32(v_b(v_b'first));
     silent : constant boolean := (silval = 1);
     ntasks : constant natural32 := natural32(v_b(v_b'first+1));
+    mvfocus : constant natural32 := natural32(v_b(v_b'first+2));
     lp : constant Link_to_Poly_Sys := Standard_PolySys_Container.Retrieve;
     nv : constant natural32 := Size_of_Support(lp.all);
     nq : constant natural32 := natural32(lp'last);
@@ -130,6 +142,8 @@ package body Job_Handlers is
     rcnr : Standard_Integer_Vectors.Vector(1..2);
     sols : Solution_List;
     lsroco : Link_to_String;
+    gamma : Standard_Complex_Numbers.Complex_Number
+          := Standard_Complex_Numbers.Create(0.0);
 
   begin
     if vrblvl > 0
@@ -144,35 +158,71 @@ package body Job_Handlers is
       return 77;
     end if;
    -- Black_Box_Solvers.Solve(ntasks,lp.all,silent,rc,sols);
-    if silent then
-      if ntasks = 0
-       then Black_Box_Solvers.Solve(lp.all,silent,true,rc,sols);
-       else Black_Box_Solvers.Solve(ntasks,lp.all,silent,true,rc,sols);
-      end if;
-    else
-      if ntasks = 0
-       then Black_Box_Solvers.Solve(lp.all,true,rc,lsroco,sols);
-       else Black_Box_Solvers.Solve(ntasks,lp.all,true,rc,lsroco,sols);
-      end if;
-      if lsroco = null then
-        nr := 0;
+    declare
+      q : Poly_Sys(lp'range);
+      qsols : Standard_Complex_Solutions.Solution_List;
+    begin
+      if silent then
+        if mvfocus = 0 then
+          if ntasks = 0 then
+            Black_Box_Solvers.Solve
+              (lp.all,silent,true,rc,gamma,q,qsols,sols,vrblvl-1);
+          else
+            Black_Box_Solvers.Solve
+              (ntasks,lp.all,silent,true,rc,gamma,q,qsols,sols,vrblvl-1);
+          end if;
+        else
+          if ntasks = 0 then
+            Black_Box_Polyhedral_Solvers.Solve
+              (lp.all,silent,true,rc,gamma,q,qsols,sols,vrblvl-1);
+          else
+            Black_Box_Polyhedral_Solvers.Solve
+              (ntasks,lp.all,silent,true,rc,gamma,q,qsols,sols,vrblvl-1);
+          end if;
+        end if;
       else
-        nr := natural32(lsroco'last);
-        declare
-          sv : constant Standard_Integer_Vectors.Vector
-             := String_to_Integer_Vector(lsroco.all);
-        begin
-          Assign(sv,b);
-        end;
-        Clear(lsroco);
+        if mvfocus = 0 then
+          if ntasks = 0 then
+            Black_Box_Solvers.Solve
+              (lp.all,true,rc,lsroco,gamma,q,qsols,sols,vrblvl-1);
+          else
+            Black_Box_Solvers.Solve
+              (ntasks,lp.all,true,rc,lsroco,gamma,q,qsols,sols,vrblvl-1);
+          end if;
+        else
+          if ntasks = 0 then
+            Black_Box_Polyhedral_Solvers.Solve
+              (lp.all,true,rc,lsroco,gamma,q,qsols,sols,vrblvl-1);
+          else
+            Black_Box_Polyhedral_Solvers.Solve
+              (ntasks,lp.all,true,rc,lsroco,gamma,q,qsols,sols,vrblvl-1);
+          end if;
+        end if;
+        if lsroco = null then
+          nr := 0;
+        else
+          nr := natural32(lsroco'last);
+          declare
+            sv : constant Standard_Integer_Vectors.Vector
+               := String_to_Integer_Vector(lsroco.all);
+          begin
+            Assign(sv,b);
+          end;
+          Clear(lsroco);
+        end if;
       end if;
-    end if;
-   -- Assign(integer32(rc),a);
-   -- put("nr = "); put(integer32(nr),1); new_line;
-    rcnr(1) := integer32(rc);
-    rcnr(2) := integer32(nr);
-    Assign(rcnr,a);
-    Standard_Solutions_Container.Initialize(sols);
+     -- Assign(integer32(rc),a);
+     -- put("nr = "); put(integer32(nr),1); new_line;
+      rcnr(1) := integer32(rc);
+      rcnr(2) := integer32(nr);
+      Assign(rcnr,a);
+      Standard_Solutions_Container.Initialize(sols);
+      PHCpack_Operations.Store_Start_System(q);
+      PHCpack_Operations.Store_Start_Solutions(qsols);
+      PHCpack_Operations.Store_Gamma_Constant(gamma);
+      Standard_Complex_Poly_Systems.Clear(q);
+      Standard_Complex_Solutions.Deep_Clear(qsols);
+    end;
     return 0;
   exception
     when others =>
@@ -191,11 +241,12 @@ package body Job_Handlers is
     use Standard_Complex_Laur_Systems;
     use Interfaces.C;
 
-    v_b : constant C_Integer_Array(0..1)
-        := C_Intarrs.Value(b,Interfaces.C.ptrdiff_t(2));
+    v_b : constant C_Integer_Array(0..2)
+        := C_Intarrs.Value(b,Interfaces.C.ptrdiff_t(3));
     silval : constant natural32 := natural32(v_b(v_b'first));
     silent : constant boolean := (silval = 1);
     ntasks : constant natural32 := natural32(v_b(v_b'first+1));
+    mvfocus : constant natural32 := natural32(v_b(v_b'first+2));
     lp : constant Link_to_Laur_Sys := Standard_LaurSys_Container.Retrieve;
     nv : constant natural32 := Size_of_Support(lp.all);
     nq : constant natural32 := natural32(lp'last);
@@ -203,6 +254,8 @@ package body Job_Handlers is
     rcnr : Standard_Integer_Vectors.Vector(1..2);
     lsroco : Link_to_String;
     sols : Solution_List;
+    gamma : Standard_Complex_Numbers.Complex_Number
+          := Standard_Complex_Numbers.Create(0.0);
 
   begin
     if vrblvl > 0
@@ -218,45 +271,91 @@ package body Job_Handlers is
       return 75;
     end if;
     if Standard_Laur_Poly_Convertors.Is_Genuine_Laurent(lp.all) then
-     -- Black_Box_Solvers.Solve(ntasks,lp.all,silent,rc,sols);
-      if silent then
-        if ntasks = 0 -- patch for multitasking and deflation
-         then Black_Box_Solvers.Solve(lp.all,silent,rc,sols);
-         else Black_Box_Solvers.Solve(ntasks,lp.all,silent,rc,sols);
-        end if;
-      else
-        if ntasks = 0 -- patch for multitasking and deflation
-         then Black_Box_Solvers.Solve(lp.all,rc,lsroco,sols);
-         else Black_Box_Solvers.Solve(ntasks,lp.all,rc,lsroco,sols);
-        end if;
-        if lsroco = null then
-          nr := 0;
+      declare
+        q : Laur_Sys(lp'range);
+        qsols : Standard_Complex_Solutions.Solution_List;
+      begin
+       -- Black_Box_Solvers.Solve(ntasks,lp.all,silent,rc,sols);
+        if silent then
+          if ntasks = 0 then -- patch for multitasking and deflation
+            Black_Box_Solvers.Solve
+              (lp.all,silent,rc,gamma,q,qsols,sols,vrblvl-1);
+          else
+            Black_Box_Solvers.Solve
+              (ntasks,lp.all,silent,rc,gamma,q,qsols,sols,vrblvl-1);
+          end if;
         else
-          nr := natural32(lsroco'last);
-          declare
-            sv : constant Standard_Integer_Vectors.Vector
-               := String_to_Integer_Vector(lsroco.all);
-          begin
-            Assign(sv,b);
-          end;
-          Clear(lsroco);
+          if ntasks = 0 then -- patch for multitasking and deflation
+            Black_Box_Solvers.Solve
+              (lp.all,rc,lsroco,gamma,q,qsols,sols,vrblvl-1);
+          else
+            Black_Box_Solvers.Solve
+             (ntasks,lp.all,rc,lsroco,gamma,q,qsols,sols,vrblvl-1);
+          end if;
+          if lsroco = null then
+            nr := 0;
+          else
+            nr := natural32(lsroco'last);
+            declare
+              sv : constant Standard_Integer_Vectors.Vector
+                 := String_to_Integer_Vector(lsroco.all);
+            begin
+              Assign(sv,b);
+            end;
+            Clear(lsroco);
+          end if;
         end if;
-      end if;
+        PHCpack_Operations.Store_Start_System(q);
+        PHCpack_Operations.Store_Start_Solutions(qsols);
+        PHCpack_Operations.Store_Gamma_Constant(gamma);
+        Standard_Complex_Laur_Systems.Clear(q);
+        Standard_Complex_Solutions.Deep_Clear(qsols);
+      end;
     else
       declare
         use Standard_Laur_Poly_Convertors;
+        use Standard_Poly_Laur_Convertors;
         p : Poly_Sys(lp'range) := Positive_Laurent_Polynomial_System(lp.all);
+        q : Poly_Sys(p'range);
+        qq : Laur_Sys(p'range);
+        qsols : Solution_List;
       begin
        -- Black_Box_Solvers.Solve(ntasks,p,silent,rc,sols);
         if silent then
-          if ntasks = 0 -- patch for deflation with multitasking
-           then Black_Box_Solvers.Solve(p,silent,true,rc,sols);
-           else Black_Box_Solvers.Solve(ntasks,p,silent,true,rc,sols);
+          if mvfocus = 0 then
+            if ntasks = 0 then -- patch for deflation with multitasking
+              Black_Box_Solvers.Solve
+                (p,silent,true,rc,gamma,q,qsols,sols,vrblvl-1);
+            else
+              Black_Box_Solvers.Solve
+                (ntasks,p,silent,true,rc,gamma,q,qsols,sols,vrblvl-1);
+            end if;
+          else 
+            if ntasks = 0 then -- patch for deflation with multitasking
+              Black_Box_Polyhedral_Solvers.Solve
+                (p,silent,true,rc,gamma,q,qsols,sols,vrblvl-1);
+            else
+              Black_Box_Polyhedral_Solvers.Solve
+                (ntasks,p,silent,true,rc,gamma,q,qsols,sols,vrblvl-1);
+            end if;
           end if;
         else
-          if ntasks = 0 -- patch for deflation with multitasking
-           then Black_Box_Solvers.Solve(p,true,rc,lsroco,sols);
-           else Black_Box_Solvers.Solve(ntasks,p,true,rc,lsroco,sols);
+          if mvfocus = 0 then
+            if ntasks = 0 then -- patch for deflation with multitasking
+              Black_Box_Solvers.Solve
+                (p,true,rc,lsroco,gamma,q,qsols,sols,vrblvl-1);
+            else
+              Black_Box_Solvers.Solve
+                (ntasks,p,true,rc,lsroco,gamma,q,qsols,sols,vrblvl-1);
+            end if;
+          else
+            if ntasks = 0 then -- patch for deflation with multitasking
+              Black_Box_Polyhedral_Solvers.Solve
+                (p,true,rc,lsroco,gamma,q,qsols,sols,vrblvl-1);
+            else
+              Black_Box_Polyhedral_Solvers.Solve
+                (ntasks,p,true,rc,lsroco,gamma,q,qsols,sols,vrblvl-1);
+            end if;
           end if;
           if lsroco = null then
             nr := 0;
@@ -272,9 +371,16 @@ package body Job_Handlers is
           end if;
         end if;
         Standard_Complex_Poly_Systems.Clear(p);
+        qq := Polynomial_to_Laurent_System(q);
+        PHCpack_Operations.Store_Start_System(qq);
+        PHCpack_Operations.Store_Start_Solutions(qsols);
+        PHCpack_Operations.Store_Gamma_Constant(gamma);
+        Standard_Complex_Poly_Systems.Clear(q);
+        Standard_Complex_Laur_Systems.Clear(qq);
+        Standard_Complex_Solutions.Deep_Clear(qsols);
       end;
+     -- Assign(integer32(rc),a);
     end if;
-   -- Assign(integer32(rc),a);
     rcnr(1) := integer32(rc);
     rcnr(2) := integer32(nr);
     Assign(rcnr,a);
@@ -308,6 +414,8 @@ package body Job_Handlers is
     rcnr : Standard_Integer_Vectors.Vector(1..2);
     lsroco : Link_to_String;
     sols : Solution_List;
+    gamma : DoblDobl_Complex_Numbers.Complex_Number
+          := DoblDobl_Complex_Numbers.Create(integer(0));
 
   begin
     if vrblvl > 0
@@ -321,29 +429,45 @@ package body Job_Handlers is
       put_line("The system is underdetermined, add linear equations.");
       return 700;
     end if;
-    if silent then
-      if ntasks = 0 -- patch for multitasking and deflation
-       then Black_Box_Solvers.Solve(lp.all,silent,rc,sols);
-       else Black_Box_Solvers.Solve(ntasks,lp.all,silent,rc,sols);
-      end if;
-    else
-      if ntasks = 0 -- patch for multitasking and deflation
-       then Black_Box_Solvers.Solve(lp.all,rc,lsroco,sols);
-       else Black_Box_Solvers.Solve(ntasks,lp.all,rc,lsroco,sols);
-      end if;
-      if lsroco = null then
-        nr := 0;
+    declare
+      q : Poly_Sys(lp'range);
+      qsols : Solution_List;
+    begin
+      if silent then
+        if ntasks = 0 then -- patch for multitasking and deflation
+          Black_Box_Solvers.Solve
+            (lp.all,silent,rc,gamma,q,qsols,sols,vrblvl-1);
+        else
+          Black_Box_Solvers.Solve
+            (ntasks,lp.all,silent,rc,gamma,q,qsols,sols,vrblvl-1);
+        end if;
       else
-        nr := natural32(lsroco'last); 
-        declare
-          sv : constant Standard_Integer_Vectors.Vector
-             := String_to_Integer_Vector(lsroco.all);
-        begin
-          Assign(sv,b);
-        end;
-        Clear(lsroco);
+        if ntasks = 0 then -- patch for multitasking and deflation
+          Black_Box_Solvers.Solve
+            (lp.all,rc,lsroco,gamma,q,qsols,sols,vrblvl-1);
+        else
+          Black_Box_Solvers.Solve
+            (ntasks,lp.all,rc,lsroco,gamma,q,qsols,sols,vrblvl-1);
+        end if;
+        if lsroco = null then
+          nr := 0;
+        else
+          nr := natural32(lsroco'last); 
+          declare
+            sv : constant Standard_Integer_Vectors.Vector
+               := String_to_Integer_Vector(lsroco.all);
+          begin
+            Assign(sv,b);
+          end;
+          Clear(lsroco);
+        end if;
       end if;
-    end if;
+      PHCpack_Operations.Store_Start_System(q);
+      PHCpack_Operations.Store_Start_Solutions(qsols);
+      PHCpack_Operations.Store_Gamma_Constant(gamma);
+      DoblDobl_Complex_Poly_Systems.Clear(q);
+      DoblDobl_Complex_Solutions.Deep_Clear(qsols);
+    end;
     rcnr(1) := integer32(rc);
     rcnr(2) := integer32(nr);
     Assign(rcnr,a);
@@ -378,6 +502,8 @@ package body Job_Handlers is
     rcnr : Standard_Integer_Vectors.Vector(1..2);
     lsroco : Link_to_String;
     sols : Solution_List;
+    gamma : DoblDobl_Complex_Numbers.Complex_Number
+          := DoblDobl_Complex_Numbers.Create(integer(0));
 
   begin
     if vrblvl > 0
@@ -393,43 +519,25 @@ package body Job_Handlers is
       return 701;
     end if;
     if DoblDobl_Laur_Poly_Convertors.Is_Genuine_Laurent(lp.all) then
-      if silent then
-        if ntasks = 0 -- patch for multitasking and deflation
-         then Black_Box_Solvers.Solve(lp.all,silent,rc,sols);
-         else Black_Box_Solvers.Solve(ntasks,lp.all,silent,rc,sols);
-        end if;
-      else
-        if ntasks = 0 -- patch for multitasking and deflation
-         then Black_Box_Solvers.Solve(lp.all,rc,lsroco,sols);
-         else Black_Box_Solvers.Solve(ntasks,lp.all,rc,lsroco,sols);
-        end if;
-        if lsroco = null then
-          nr := 0;
-        else
-          nr := natural32(lsroco'last);
-          declare
-            sv : constant Standard_Integer_Vectors.Vector
-               := String_to_Integer_Vector(lsroco.all);
-          begin
-            Assign(sv,b);
-          end;
-          Clear(lsroco);
-        end if;
-      end if;
-    else
       declare
-        use DoblDobl_Laur_Poly_Convertors;
-        p : constant Poly_Sys := Positive_Laurent_Polynomial_System(lp.all);
+        q : Laur_Sys(lp'range);
+        qsols : Solution_List;
       begin
         if silent then
-          if ntasks = 0 -- patch for multitasking and deflation
-           then Black_Box_Solvers.Solve(p,silent,rc,sols);
-           else Black_Box_Solvers.Solve(ntasks,p,silent,rc,sols);
+          if ntasks = 0 then -- patch for multitasking and deflation
+            Black_Box_Solvers.Solve
+              (lp.all,silent,rc,gamma,q,qsols,sols,vrblvl-1);
+          else
+            Black_Box_Solvers.Solve
+              (ntasks,lp.all,silent,rc,gamma,q,qsols,sols,vrblvl-1);
           end if;
         else
-          if ntasks = 0 -- patch for multitasking and deflation
-           then Black_Box_Solvers.Solve(p,rc,lsroco,sols);
-           else Black_Box_Solvers.Solve(ntasks,p,rc,lsroco,sols);
+          if ntasks = 0 then -- patch for multitasking and deflation
+            Black_Box_Solvers.Solve
+              (lp.all,rc,lsroco,gamma,q,qsols,sols,vrblvl-1);
+          else
+            Black_Box_Solvers.Solve
+              (ntasks,lp.all,rc,lsroco,gamma,q,qsols,sols,vrblvl-1);
           end if;
           if lsroco = null then
             nr := 0;
@@ -444,6 +552,55 @@ package body Job_Handlers is
             Clear(lsroco);
           end if;
         end if;
+        PHCpack_Operations.Store_Start_System(q);
+        PHCpack_Operations.Store_Start_Solutions(qsols);
+        PHCpack_Operations.Store_Gamma_Constant(gamma);
+        DoblDobl_Complex_Laur_Systems.Clear(q);
+        DoblDobl_Complex_Solutions.Deep_Clear(qsols);
+      end;
+    else
+      declare
+        use DoblDobl_Laur_Poly_Convertors;
+        use DoblDobl_Poly_Laur_Convertors;
+        p : constant Poly_Sys := Positive_Laurent_Polynomial_System(lp.all);
+        q : Poly_Sys(p'range);
+        qq : Laur_Sys(p'range);
+        qsols : Solution_List;
+      begin
+        if silent then
+          if ntasks = 0 then -- patch for multitasking and deflation
+            Black_Box_Solvers.Solve(p,silent,rc,gamma,q,qsols,sols,vrblvl-1);
+          else
+            Black_Box_Solvers.Solve
+              (ntasks,p,silent,rc,gamma,q,qsols,sols,vrblvl-1);
+          end if;
+        else
+          if ntasks = 0 then -- patch for multitasking and deflation
+            Black_Box_Solvers.Solve(p,rc,lsroco,gamma,q,qsols,sols,vrblvl-1);
+          else
+            Black_Box_Solvers.Solve
+              (ntasks,p,rc,lsroco,gamma,q,qsols,sols,vrblvl-1);
+          end if;
+          if lsroco = null then
+            nr := 0;
+          else
+            nr := natural32(lsroco'last);
+            declare
+              sv : constant Standard_Integer_Vectors.Vector
+                 := String_to_Integer_Vector(lsroco.all);
+            begin
+              Assign(sv,b);
+            end;
+            Clear(lsroco);
+          end if;
+        end if;
+        qq := Polynomial_to_Laurent_System(q);
+        PHCpack_Operations.Store_Start_System(qq);
+        PHCpack_Operations.Store_Start_Solutions(qsols);
+        PHCpack_Operations.Store_Gamma_Constant(gamma);
+        DoblDobl_Complex_Poly_Systems.Clear(q);
+        DoblDobl_Complex_Laur_Systems.Clear(qq);
+        DoblDobl_Complex_Solutions.Deep_Clear(qsols);
       end;
     end if;
     rcnr(1) := integer32(rc);
@@ -479,6 +636,8 @@ package body Job_Handlers is
     rcnr : Standard_Integer_Vectors.Vector(1..2);
     lsroco : Link_to_String;
     sols : Solution_List;
+    gamma : QuadDobl_Complex_Numbers.Complex_Number
+          := QuadDobl_Complex_Numbers.Create(integer(0));
 
   begin
     if vrblvl > 0
@@ -492,29 +651,45 @@ package body Job_Handlers is
       put_line("The system is underdetermined, add linear equations.");
       return 702;
     end if;
-    if silent then
-      if ntasks = 0 -- patch for multitasking and deflation
-       then Black_Box_Solvers.Solve(lp.all,silent,rc,sols);
-       else Black_Box_Solvers.Solve(ntasks,lp.all,silent,rc,sols);
-      end if;
-    else
-      if ntasks = 0 -- patch for multitasking and deflation
-       then Black_Box_Solvers.Solve(lp.all,rc,lsroco,sols);
-       else Black_Box_Solvers.Solve(ntasks,lp.all,rc,lsroco,sols);
-      end if;
-      if lsroco = null then
-        nr := 0;
+    declare
+      q : Poly_Sys(lp'range);
+      qsols : Solution_List;
+    begin
+      if silent then
+        if ntasks = 0 then -- patch for multitasking and deflation
+          Black_Box_Solvers.Solve
+            (lp.all,silent,rc,gamma,q,qsols,sols,vrblvl-1);
+        else
+          Black_Box_Solvers.Solve
+            (ntasks,lp.all,silent,rc,gamma,q,qsols,sols,vrblvl-1);
+        end if;
       else
-        nr := natural32(lsroco'last);
-        declare
-          sv : constant Standard_Integer_Vectors.Vector
-             := String_to_Integer_Vector(lsroco.all);
-        begin
-          Assign(sv,b);
-        end;
-        Clear(lsroco);
+        if ntasks = 0 then -- patch for multitasking and deflation
+          Black_Box_Solvers.Solve
+            (lp.all,rc,lsroco,gamma,q,qsols,sols,vrblvl-1);
+        else
+          Black_Box_Solvers.Solve
+            (ntasks,lp.all,rc,lsroco,gamma,q,qsols,sols,vrblvl-1);
+        end if;
+        if lsroco = null then
+          nr := 0;
+        else
+          nr := natural32(lsroco'last);
+          declare
+            sv : constant Standard_Integer_Vectors.Vector
+               := String_to_Integer_Vector(lsroco.all);
+          begin
+            Assign(sv,b);
+          end;
+          Clear(lsroco);
+        end if;
       end if;
-    end if;
+      PHCpack_Operations.Store_Start_System(q);
+      PHCpack_Operations.Store_Start_Solutions(qsols);
+      PHCpack_Operations.Store_Gamma_Constant(gamma);
+      QuadDobl_Complex_Poly_Systems.Clear(q);
+      QuadDobl_Complex_Solutions.Deep_Clear(qsols);
+    end;
     rcnr(1) := integer32(rc);
     rcnr(2) := integer32(nr);
     Assign(rcnr,a);
@@ -549,6 +724,8 @@ package body Job_Handlers is
     rcnr : Standard_Integer_Vectors.Vector(1..2);
     lsroco : Link_to_String;
     sols : Solution_List;
+    gamma : QuadDobl_Complex_Numbers.Complex_Number
+          := QuadDobl_Complex_Numbers.Create(integer(0));
 
   begin
     if vrblvl > 0
@@ -564,43 +741,25 @@ package body Job_Handlers is
       return 703;
     end if;
     if QuadDobl_Laur_Poly_Convertors.Is_Genuine_Laurent(lp.all) then
-      if silent then
-        if ntasks = 0 -- patch for multitasking and deflation
-         then Black_Box_Solvers.Solve(lp.all,silent,rc,sols);
-         else Black_Box_Solvers.Solve(ntasks,lp.all,silent,rc,sols);
-        end if;
-      else
-        if ntasks = 0 -- patch for multitasking and deflation
-         then Black_Box_Solvers.Solve(lp.all,rc,lsroco,sols);
-         else Black_Box_Solvers.Solve(ntasks,lp.all,rc,lsroco,sols);
-        end if;
-        if lsroco = null then
-          nr := 0;
-        else
-          nr := natural32(lsroco'last);
-          declare
-            sv : constant Standard_Integer_Vectors.Vector
-               := String_to_Integer_Vector(lsroco.all);
-          begin
-            Assign(sv,b);
-          end;
-          Clear(lsroco);
-        end if;
-      end if;
-    else
       declare
-        use QuadDobl_Laur_Poly_Convertors;
-        p : constant Poly_Sys := Positive_Laurent_Polynomial_System(lp.all);
+        q : Laur_Sys(lp'range);
+        qsols : Solution_List;
       begin
         if silent then
-          if ntasks = 0 -- patch for multitasking and deflation
-           then Black_Box_Solvers.Solve(p,silent,rc,sols);
-           else Black_Box_Solvers.Solve(ntasks,p,silent,rc,sols);
+          if ntasks = 0 then -- patch for multitasking and deflation
+            Black_Box_Solvers.Solve
+              (lp.all,silent,rc,gamma,q,qsols,sols,vrblvl-1);
+          else
+            Black_Box_Solvers.Solve
+              (ntasks,lp.all,silent,rc,gamma,q,qsols,sols,vrblvl-1);
           end if;
         else
-          if ntasks = 0 -- patch for multitasking and deflation
-           then Black_Box_Solvers.Solve(p,rc,lsroco,sols);
-           else Black_Box_Solvers.Solve(ntasks,p,rc,lsroco,sols);
+          if ntasks = 0 then -- patch for multitasking and deflation
+            Black_Box_Solvers.Solve
+              (lp.all,rc,lsroco,gamma,q,qsols,sols,vrblvl-1);
+          else
+            Black_Box_Solvers.Solve
+              (ntasks,lp.all,rc,lsroco,gamma,q,qsols,sols,vrblvl-1);
           end if;
           if lsroco = null then
             nr := 0;
@@ -615,6 +774,55 @@ package body Job_Handlers is
             Clear(lsroco);
           end if;
         end if;
+        PHCpack_Operations.Store_Start_System(q);
+        PHCpack_Operations.Store_Start_Solutions(qsols);
+        PHCpack_Operations.Store_Gamma_Constant(gamma);
+        QuadDobl_Complex_Laur_Systems.Clear(q);
+        QuadDobl_Complex_Solutions.Deep_Clear(qsols);
+      end;
+    else
+      declare
+        use QuadDobl_Laur_Poly_Convertors;
+        use QuadDobl_Poly_Laur_Convertors;
+        p : constant Poly_Sys := Positive_Laurent_Polynomial_System(lp.all);
+        q : Poly_Sys(p'range);
+        qq : Laur_Sys(q'range);
+        qsols : Solution_List;
+      begin
+        if silent then
+          if ntasks = 0 then -- patch for multitasking and deflation
+            Black_Box_Solvers.Solve(p,silent,rc,gamma,q,qsols,sols,vrblvl-1);
+          else
+            Black_Box_Solvers.Solve
+              (ntasks,p,silent,rc,gamma,q,qsols,sols,vrblvl-1);
+          end if;
+        else
+          if ntasks = 0 then -- patch for multitasking and deflation
+            Black_Box_Solvers.Solve(p,rc,lsroco,gamma,q,qsols,sols,vrblvl-1);
+          else
+            Black_Box_Solvers.Solve
+              (ntasks,p,rc,lsroco,gamma,q,qsols,sols,vrblvl-1);
+          end if;
+          if lsroco = null then
+            nr := 0;
+          else
+            nr := natural32(lsroco'last);
+            declare
+              sv : constant Standard_Integer_Vectors.Vector
+                 := String_to_Integer_Vector(lsroco.all);
+            begin
+              Assign(sv,b);
+            end;
+            Clear(lsroco);
+          end if;
+        end if;
+        qq := Polynomial_to_Laurent_System(q);
+        PHCpack_Operations.Store_Start_System(qq);
+        PHCpack_Operations.Store_Start_Solutions(qsols);
+        PHCpack_Operations.Store_Gamma_Constant(gamma);
+        QuadDobl_Complex_Poly_Systems.Clear(q);
+        QuadDobl_Complex_Laur_Systems.Clear(qq);
+        QuadDobl_Complex_Solutions.Deep_Clear(qsols);
       end;
     end if;
     rcnr(1) := integer32(rc);
@@ -630,6 +838,112 @@ package body Job_Handlers is
       end if;
       return 703;
   end QuadDobl_Laurent_Solver;
+
+  function Get_Gamma_Constant
+             ( a : C_intarrs.Pointer; c : C_dblarrs.Pointer;
+               vrblvl : integer32 := 0 ) return integer32 is
+
+    v_a : constant C_Integer_Array
+        := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
+    prc : constant natural32 := natural32(v_a(v_a'first));
+    gamma : Standard_Floating_Vectors.Vector(1..2);
+    regamma,imgamma : double_float;
+    ddregamma,ddimgamma : double_double;
+    qdregamma,qdimgamma : quad_double;
+    dgamma : Standard_Complex_Numbers.Complex_Number;
+    ddgamma : DoblDobl_Complex_Numbers.Complex_Number;
+    qdgamma : QuadDobl_Complex_Numbers.Complex_Number;
+
+  begin
+    if vrblvl > 0
+     then put_line("-> in job_handlers.Get_Gamma_Constant ...");
+    end if;
+    case prc is
+      when 1 => 
+        PHCpack_Operations.Retrieve_Gamma_Constant(dgamma);
+        regamma := Standard_Complex_Numbers.REAL_PART(dgamma);
+        imgamma := Standard_Complex_Numbers.IMAG_PART(dgamma);
+      when 2 => 
+        PHCpack_Operations.Retrieve_Gamma_Constant(ddgamma);
+        ddregamma := DoblDobl_Complex_Numbers.REAL_PART(ddgamma);
+        ddimgamma := DoblDobl_Complex_Numbers.IMAG_PART(ddgamma);
+        regamma := hi_part(ddregamma);
+        imgamma := hi_part(ddimgamma);
+      when 4 => 
+        PHCpack_Operations.Retrieve_Gamma_Constant(qdgamma);
+        qdregamma := QuadDobl_Complex_Numbers.REAL_PART(qdgamma);
+        qdimgamma := QuadDobl_Complex_Numbers.IMAG_PART(qdgamma);
+        regamma := hihi_part(qdregamma);
+        imgamma := hihi_part(qdimgamma);
+      when others =>
+        if vrblvl > 0 then
+          put("Value for precision "); put(prc,1);
+          put_line(" is not valid.");
+        end if;
+    end case;
+    gamma(1) := regamma;
+    gamma(2) := imgamma;
+    Assign(gamma,c);
+    return 0;
+  exception
+    when others =>
+      if vrblvl > 0 then
+        put("Exception raised");
+        put_line(" in job_handlers.Get_Gamma_Constant.");
+      end if;
+      return 995;
+  end Get_Gamma_Constant;
+
+  function Set_Gamma_Constant
+             ( a : C_intarrs.Pointer; c : C_dblarrs.Pointer;
+               vrblvl : integer32 := 0 ) return integer32 is
+
+    use Interfaces.C;
+
+    v_a : constant C_Integer_Array
+        := C_intarrs.Value(a,Interfaces.C.ptrdiff_t(1));
+    prc : constant natural32 := natural32(v_a(v_a'first));
+    v_c : constant C_Double_Array
+        := C_dblarrs.Value(c,Interfaces.C.ptrdiff_t(2));
+    regamma : constant double_float := double_float(v_c(v_c'first));
+    imgamma : constant double_float := double_float(v_c(v_c'first+1));
+    ddregamma,ddimgamma : double_double;
+    qdregamma,qdimgamma : quad_double;
+    dgamma : Standard_Complex_Numbers.Complex_Number;
+    ddgamma : DoblDobl_Complex_Numbers.Complex_Number;
+    qdgamma : QuadDobl_Complex_Numbers.Complex_Number;
+
+  begin
+    if vrblvl > 0
+     then put_line("-> in job_handlers.Set_Gamma_Constant ...");
+    end if;
+    case prc is
+      when 1 => 
+        dgamma := Standard_Complex_Numbers.Create(regamma,imgamma);
+        PHCpack_Operations.Store_Gamma_Constant(dgamma);
+      when 2 =>
+        ddregamma := create(regamma); ddimgamma := create(imgamma);
+        ddgamma := DoblDobl_Complex_Numbers.Create(ddregamma,ddimgamma);
+        PHCpack_Operations.Store_Gamma_Constant(ddgamma);
+      when 4 =>
+        qdregamma := create(regamma); qdimgamma := create(imgamma);
+        qdgamma := QuadDobl_Complex_Numbers.Create(qdregamma,qdimgamma);
+        PHCpack_Operations.Store_Gamma_Constant(qdgamma);
+      when others =>
+        if vrblvl > 0 then
+          put("Value for precision "); put(prc,1);
+          put_line(" is not valid.");
+        end if;
+    end case;
+    return 0;
+  exception
+    when others =>
+      if vrblvl > 0 then
+        put("Exception raised");
+        put_line(" in job_handlers.Set_Gamma_Constant.");
+      end if;
+      return 996;
+  end Set_Gamma_Constant;
 
   function Mixed_Volume
              ( a : C_intarrs.Pointer; vrblvl : integer32 := 0 )

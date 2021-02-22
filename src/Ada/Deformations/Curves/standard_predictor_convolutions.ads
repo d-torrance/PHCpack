@@ -5,8 +5,9 @@ with Standard_Floating_Numbers;          use Standard_Floating_Numbers;
 with Standard_Complex_Numbers;           use Standard_Complex_Numbers;
 with Standard_Integer_Vectors;
 with Standard_Floating_Vectors;
-with Standard_Complex_Vectors;
 with Standard_Floating_VecVecs;
+with Standard_Floating_VecVecVecs;
+with Standard_Complex_Vectors;
 with Standard_Complex_VecVecs;
 with Standard_Complex_Matrices;          use Standard_Complex_Matrices;
 with Standard_Complex_VecMats;
@@ -41,6 +42,11 @@ package Standard_Predictor_Convolutions is
     padepiv : Standard_Integer_Vectors.Vector(1..dendeg); -- pivots for Pade
     mat : Matrix(1..dendeg,1..dendeg); -- matrix for the rational approximation
     rhs : Standard_Complex_Vectors.Vector(1..dendeg); -- right hand side
+   -- work space for the inlined Newton on linear systems of series
+    rc,ic : Standard_Floating_VecVecs.Link_to_VecVec;       -- cols of A(0)
+    rv,iv : Standard_Floating_VecVecVecs.Link_to_VecVecVec; -- row space
+    rb,ib : Standard_Floating_VecVecs.Link_to_VecVec;       -- rhs
+    ry,iy : Standard_Floating_Vectors.Link_to_Vector;       -- work vectors
   end record;
 
   type Link_to_LU_Predictor is access LU_Predictor;
@@ -117,6 +123,14 @@ package Standard_Predictor_Convolutions is
     ewrk : Standard_Complex_Vectors.Vector(1..dim);      -- work values
     vals : Standard_Complex_Vectors.Vector(0..dim);      -- singular values
     work : Standard_Complex_Vectors.Vector(1..dim);      -- work space for SVD
+    first : boolean;                                     -- first time flag
+   -- work space for the inlined singular value computation
+    sr,si : Standard_Floating_Vectors.Link_to_Vector;   -- singular values
+    er,ei : Standard_Floating_Vectors.Link_to_Vector;   -- real and imag error
+    xrv,xiv : Standard_Floating_VecVecs.Link_to_VecVec; -- columns of H
+    urv,uiv : Standard_Floating_VecVecs.Link_to_VecVec; -- columns of U
+    vrv,viv : Standard_Floating_VecVecs.Link_to_VecVec; -- columns of V
+    wr,wi : Standard_Floating_Vectors.Link_to_Vector;   -- work space
   end record;
 
   type Link_to_SVD_Hessians is access SVD_Hessians;
@@ -127,9 +141,11 @@ package Standard_Predictor_Convolutions is
 -- CONSTRUCTORS :
 
   function Create ( sol : Standard_Complex_Vectors.Vector;
-	            neq,deg,numdeg,dendeg : integer32 ) return LU_Predictor;
+	            neq,deg,numdeg,dendeg : integer32;
+                    inlined : boolean := true ) return LU_Predictor;
   function Create ( sol : Standard_Complex_Vectors.Vector;
-                    neq,deg,numdeg,dendeg : integer32 )
+                    neq,deg,numdeg,dendeg : integer32;
+                    inlined : boolean := true )
                   return Link_to_LU_Predictor;
   function Create ( sol : Standard_Complex_Vectors.Vector;
 	            neq,deg,numdeg,dendeg : integer32 ) return SVD_Predictor;
@@ -146,7 +162,9 @@ package Standard_Predictor_Convolutions is
   --   neq      number of equations in the homotopy;
   --   deg      degree of the power series;
   --   numdeg   degree of the numerator of the rational approximation;
-  --   dendeg   degree of the denominator of the rational approximation.
+  --   dendeg   degree of the denominator of the rational approximation;
+  --   inlined  by default, space will be allocated for the inlined
+  --            versions of the linearization.
 
   -- ON RETURN :
   --   data allocated to run the Newton-Fabry-Pade predictor.
@@ -159,7 +177,8 @@ package Standard_Predictor_Convolutions is
 
   function Create ( sol : Standard_Complex_Vectors.Vector;
                     neq,deg,numdeg,dendeg : integer32;
-                    kind : Predictor_Type ) return Predictor;
+                    kind : Predictor_Type; 
+                    inlined : boolean := true ) return Predictor;
 
   -- DESCRIPTION :
   --   Given solution vector, dimensions, and the kind,
@@ -168,7 +187,8 @@ package Standard_Predictor_Convolutions is
   function Create ( nbr : integer32;
                     sol : Standard_Complex_Vectors.Vector;
                     neq,deg,numdeg,dendeg : integer32;
-                    kind : Predictor_Type ) return Predictor_Array;
+                    kind : Predictor_Type;
+                    inlined : boolean := true ) return Predictor_Array;
 
   -- DESCRIPTION :
   --   Given solution vector, dimensions, and the kind,
@@ -238,7 +258,7 @@ package Standard_Predictor_Convolutions is
                 maxit : in integer32; tol : in double_float;
                 nbrit : out integer32; absdx : out double_float;
                 fail : out boolean; z : out Complex_Number;
-                rad,err : out double_float );
+                rad,err : out double_float; vrblvl : in integer32 := 0 );
   procedure Newton_Fabry
               ( file : in file_type;
                 hom : in Standard_Coefficient_Convolutions.Link_to_System;
@@ -247,7 +267,8 @@ package Standard_Predictor_Convolutions is
                 maxit : in integer32; tol : in double_float;
                 nbrit : out integer32; absdx : out double_float;
                 fail : out boolean; z : out Complex_Number;
-                rad,err : out double_float; output : in boolean );
+                rad,err : out double_float; output : in boolean;
+                vrblvl : in integer32 := 0 );
 
   -- DESCRIPTION :
   --   Runs Newton's method on the power series in prd with LU,
@@ -264,7 +285,8 @@ package Standard_Predictor_Convolutions is
   --   maxit    maximum number of iterations in Newton's method;
   --   tol      tolerance on the correction term;
   --   output   flag to indicate data output during computations,
-  --            if a file is provided.
+  --            if a file is provided;
+  --   vrblvl   the verbose level.
 
   -- ON RETURN :
   --   prd      contains solution series and Pade approximants;
@@ -282,7 +304,7 @@ package Standard_Predictor_Convolutions is
                 maxit : in integer32; tol : in double_float;
                 nbrit : out integer32; absdx,rcond : out double_float;
                 fail : out boolean; z : out Complex_Number;
-                rad,err : out double_float );
+                rad,err : out double_float; vrblvl : in integer32 := 0 );
   procedure Newton_Fabry
               ( file : in file_type;
                 hom : in Standard_Coefficient_Convolutions.Link_to_System;
@@ -291,7 +313,8 @@ package Standard_Predictor_Convolutions is
                 maxit : in integer32; tol : in double_float;
                 nbrit : out integer32; absdx,rcond : out double_float;
                 fail : out boolean; z : out Complex_Number;
-                rad,err : out double_float; output : in boolean );
+                rad,err : out double_float; output : in boolean;
+                vrblvl : in integer32 := 0 );
 
   -- DESCRIPTION :
   --   Runs Newton's method on the power series in prd with SVD,
@@ -307,7 +330,8 @@ package Standard_Predictor_Convolutions is
   --   maxit    maximum number of iterations in Newton's method;
   --   tol      tolerance on the correction term;
   --   output   flag to indicate data output during computations,
-  --            if a file is given on input.
+  --            if a file is given on input;
+  --   vrblvl   the verbose level.
 
   -- ON RETURN :
   --   prd      contains solution series and Pade approximants;
@@ -327,7 +351,7 @@ package Standard_Predictor_Convolutions is
                 maxit : in integer32; tol : in double_float;
                 nbrit : out integer32; absdx : out double_float;
                 fail : out boolean; z : out Complex_Number;
-                rad,err : out double_float );
+                rad,err : out double_float; vrblvl : in integer32 := 0 );
   procedure Newton_Fabry
               ( file : in file_type;
                 hom : in Standard_Speelpenning_Convolutions.Link_to_System;
@@ -335,7 +359,8 @@ package Standard_Predictor_Convolutions is
                 maxit : in integer32; tol : in double_float;
                 nbrit : out integer32; absdx : out double_float;
                 fail : out boolean; z : out Complex_Number;
-                rad,err : out double_float; output : in boolean );
+                rad,err : out double_float; output : in boolean;
+                vrblvl : in integer32 := 0 );
 
   -- DESCRIPTION :
   --   Runs Newton's method on the power series in prd with LU,
@@ -349,7 +374,8 @@ package Standard_Predictor_Convolutions is
   --   maxit    maximum number of iterations in Newton's method;
   --   tol      tolerance on the correction term;
   --   output   flag to indicate data output during computations,
-  --            if a file is provided.
+  --            if a file is provided;
+  --   vrblvl   the verbose level.
 
   -- ON RETURN :
   --   prd      contains solution series and Pade approximants;
@@ -366,7 +392,7 @@ package Standard_Predictor_Convolutions is
                 maxit : in integer32; tol : in double_float;
                 nbrit : out integer32; absdx,rcond : out double_float;
                 fail : out boolean; z : out Complex_Number;
-                rad,err : out double_float );
+                rad,err : out double_float; vrblvl : in integer32 := 0 );
   procedure Newton_Fabry
               ( file : in file_type;
                 hom : in Standard_Speelpenning_Convolutions.Link_to_System;
@@ -374,7 +400,8 @@ package Standard_Predictor_Convolutions is
                 maxit : in integer32; tol : in double_float;
                 nbrit : out integer32; absdx,rcond : out double_float;
                 fail : out boolean; z : out Complex_Number;
-                rad,err : out double_float; output : in boolean );
+                rad,err : out double_float; output : in boolean;
+                vrblvl : in integer32 := 0 );
 
   -- DESCRIPTION :
   --   Runs Newton's method on the power series in prd with SVD,
@@ -388,7 +415,8 @@ package Standard_Predictor_Convolutions is
   --   maxit    maximum number of iterations in Newton's method;
   --   tol      tolerance on the correction term;
   --   output   flag to indicate data output during computations,
-  --            if a file is given on input.
+  --            if a file is given on input;
+  --   vrblvl   the verbose level.
 
   -- ON RETURN :
   --   prd      contains solution series and Pade approximants;
@@ -408,6 +436,18 @@ package Standard_Predictor_Convolutions is
 
 -- HESSE-PADE ON COEFFICIENT CIRCUITS :
 
+  procedure Cached_Singular_Values
+              ( cfs : in Standard_Coefficient_Circuits.Link_to_System;
+                svh : in Link_to_SVD_Hessians;
+                xr,xi : in Standard_Floating_Vectors.Link_to_Vector;
+                vh : in Standard_Complex_VecMats.VecMat;
+                svls : in Standard_Complex_VecVecs.VecVec );
+
+  -- DESCRIPTION :
+  --   Computes the singular values of the Hessians with caching for
+  --   lower degree polynomials if not svh.first.
+  --   The other parameters are the same as in the Hesse_Pade procedure.
+
   procedure Hesse_Pade
               ( cfs : in Standard_Coefficient_Circuits.Link_to_System;
                 prd : in Link_to_LU_Predictor;
@@ -416,7 +456,8 @@ package Standard_Predictor_Convolutions is
                 vh : in Standard_Complex_VecMats.VecMat;
                 svls : in Standard_Complex_VecVecs.VecVec;
                 res : out Standard_Complex_Vectors.Vector;
-                beta2 : in double_float; eta,nrm,step : out double_float );
+                beta2 : in double_float; eta,nrm,step : out double_float;
+                vrblvl : in integer32 := 0 );
   procedure Hesse_Pade
               ( file : in file_type;
                 cfs : in Standard_Coefficient_Circuits.Link_to_System;
@@ -427,7 +468,7 @@ package Standard_Predictor_Convolutions is
                 svls : in Standard_Complex_VecVecs.VecVec;
                 res : out Standard_Complex_Vectors.Vector;
                 beta2 : in double_float; eta,nrm,step : out double_float;
-                verbose : in boolean := true );
+                verbose : in boolean := true; vrblvl : in integer32 := 0 );
 
   -- DESCRIPTION :
   --   Computes the singular values of the Hessians and estimates the
@@ -435,7 +476,7 @@ package Standard_Predictor_Convolutions is
 
   -- ON ENTRY :
   --   file     to write the output to if verbose (optional);
-  --   cfs      coefficient circuit system
+  --   cfs      coefficient circuit system;
   --   prd      predictor data for LU Newton and Pade approximants;
   --   svh      data for the curvature estimation;
   --   xr       real parts of the solution vector;
@@ -447,7 +488,8 @@ package Standard_Predictor_Convolutions is
   --            for k in vh'range.
   --   beta2    multiplication factor for the curvature step;
   --   verbose  flag for intermediate numerical output,
-  --            if a file is given on input.
+  --            if a file is given on input;
+  --   vrblvl   the verbose level.
 
   -- ON RETURN :
   --   res      solution error estimated by Pade approximants in prd,
@@ -463,7 +505,8 @@ package Standard_Predictor_Convolutions is
                 vh : in Standard_Complex_VecMats.VecMat;
                 svls : in Standard_Complex_VecVecs.VecVec;
                 res : out Standard_Complex_Vectors.Vector;
-                beta2 : in double_float; eta,nrm,step : out double_float );
+                beta2 : in double_float; eta,nrm,step : out double_float;
+                vrblvl : in integer32 := 0 );
   procedure Hesse_Pade
               ( file : in file_type;
                 cfs : in Standard_Coefficient_Circuits.Link_to_System;
@@ -474,7 +517,7 @@ package Standard_Predictor_Convolutions is
                 svls : in Standard_Complex_VecVecs.VecVec;
                 res : out Standard_Complex_Vectors.Vector;
                 beta2 : in double_float; eta,nrm,step : out double_float;
-                verbose : in boolean := true );
+                verbose : in boolean := true; vrblvl : in integer32 := 0 );
 
   -- DESCRIPTION :
   --   Computes the singular values of the Hessians and estimates the
@@ -494,7 +537,8 @@ package Standard_Predictor_Convolutions is
   --            for k in vh'range.
   --   beta2    multiplication factor for the curvature step;
   --   verbose  flag for intermediate numerical output,
-  --            if a file is given on input.
+  --            if a file is given on input;
+  --   vrblvl   the verbose level.
 
   -- ON RETURN :
   --   res      solution error estimated by Pade approximants in prd,
@@ -519,7 +563,8 @@ package Standard_Predictor_Convolutions is
                 svh : in Link_to_SVD_Hessians;
                 sol : in Standard_Complex_Vectors.Vector;
                 res : out Standard_Complex_Vectors.Vector;
-                beta2 : in double_float; eta,nrm,step : out double_float );
+                beta2 : in double_float; eta,nrm,step : out double_float;
+                vrblvl : in integer32 := 0 );
   procedure Hesse_Pade
               ( file : in file_type;
                 hom : in Standard_Speelpenning_Convolutions.Link_to_System;
@@ -528,7 +573,7 @@ package Standard_Predictor_Convolutions is
                 sol : in Standard_Complex_Vectors.Vector;
                 res : out Standard_Complex_Vectors.Vector;
                 beta2 : in double_float; eta,nrm,step : out double_float;
-                verbose : in boolean := true );
+                verbose : in boolean := true; vrblvl : in integer32 := 0 );
 
   -- DESCRIPTION :
   --   Computes the singular values of the Hessians and estimates the
@@ -542,7 +587,8 @@ package Standard_Predictor_Convolutions is
   --   sol      the leading coefficients of the solution series;
   --   beta2    multiplication factor for the curvature step;
   --   verbose  flag for intermediate numerical output,
-  --            if a file is given on input.
+  --            if a file is given on input;
+  --   vrblvl   the verbose level.
 
   -- ON RETURN :
   --   res      solution error estimated by Pade approximants in prd,
@@ -556,7 +602,8 @@ package Standard_Predictor_Convolutions is
                 svh : in Link_to_SVD_Hessians;
                 sol : in Standard_Complex_Vectors.Vector;
                 res : out Standard_Complex_Vectors.Vector;
-                beta2 : in double_float; eta,nrm,step : out double_float );
+                beta2 : in double_float; eta,nrm,step : out double_float;
+                vrblvl : in integer32 := 0 );
   procedure Hesse_Pade
               ( file : in file_type;
                 hom : in Standard_Speelpenning_Convolutions.Link_to_System;
@@ -565,7 +612,7 @@ package Standard_Predictor_Convolutions is
                 sol : in Standard_Complex_Vectors.Vector;
                 res : out Standard_Complex_Vectors.Vector;
                 beta2 : in double_float; eta,nrm,step : out double_float;
-                verbose : in boolean := true );
+                verbose : in boolean := true; vrblvl : in integer32 := 0 );
 
   -- DESCRIPTION :
   --   Computes the singular values of the Hessians and estimates the
@@ -579,7 +626,8 @@ package Standard_Predictor_Convolutions is
   --   sol      the leading coefficients of the solution series;
   --   beta2    multiplication factor for the curvature step;
   --   verbose  flag for intermediate numerical output,
-  --            if a file is given on input.
+  --            if a file is given on input;
+  --   vrblvl   the verbose level.
 
   -- ON RETURN :
   --   res      solution error estimated by Pade approximants in prd,
@@ -622,7 +670,8 @@ package Standard_Predictor_Convolutions is
                 psv : in out Predictor_Vectors;
                 numcff,dencff : in Standard_Complex_VecVecs.VecVec;
                 step : in out double_float; minstep,alpha : in double_float;
-                nrm,mixres : out double_float; nbfail : out integer32 );
+                nrm,mixres : out double_float; nbfail : out integer32;
+                vrblvl : in integer32 := 0 );
   procedure Predictor_Feedback
               ( file : in file_type;
                 hom : in Standard_Coefficient_Convolutions.Link_to_System;
@@ -632,7 +681,7 @@ package Standard_Predictor_Convolutions is
                 numcff,dencff : in Standard_Complex_VecVecs.VecVec;
                 step : in out double_float; minstep,alpha : in double_float;
                 nrm,mixres : out double_float; nbfail : out integer32;
-                verbose : in boolean := true );
+                verbose : in boolean := true; vrblvl : in integer32 := 0 );
 
   -- DESCRIPTION :
   --   Given a step size, runs a predictor feedback loop,
@@ -655,7 +704,8 @@ package Standard_Predictor_Convolutions is
   --   minstep  the minimum step size;
   --   alpha    tolerance on the mixed predictor residual;
   --   verbose  flag for extra output if true,
-  --            if a file is given on input.
+  --            if a file is given on input;
+  --   vrblvl   the verbose level.
 
   -- ON RETURN :
   --   step     shorter step size if nbfail > 0;
@@ -674,7 +724,8 @@ package Standard_Predictor_Convolutions is
                 psv : in out Predictor_Vectors;
                 numcff,dencff : in Standard_Complex_VecVecs.VecVec;
                 step : in out double_float; minstep,alpha : in double_float;
-                nrm,mixres : out double_float; nbfail : out integer32 );
+                nrm,mixres : out double_float; nbfail : out integer32;
+                vrblvl : in integer32 := 0 );
   procedure Predictor_Feedback
               ( file : in file_type;
                 hom : in Standard_Speelpenning_Convolutions.Link_to_System;
@@ -683,7 +734,7 @@ package Standard_Predictor_Convolutions is
                 numcff,dencff : in Standard_Complex_VecVecs.VecVec;
                 step : in out double_float; minstep,alpha : in double_float;
                 nrm,mixres : out double_float; nbfail : out integer32;
-                verbose : in boolean := true );
+                verbose : in boolean := true; vrblvl : in integer32 := 0 );
 
   -- DESCRIPTION :
   --   Given a step size, runs a predictor feedback loop,
@@ -702,7 +753,8 @@ package Standard_Predictor_Convolutions is
   --   minstep  the minimum step size;
   --   alpha    tolerance on the mixed predictor residual;
   --   verbose  flag for extra output if true,
-  --            if a file is given on input.
+  --            if a file is given on input;
+  --   vrblvl   the verbose level.
 
   -- ON RETURN :
   --   step     shorter step size if nbfail > 0;
@@ -728,7 +780,8 @@ package Standard_Predictor_Convolutions is
                 alpha,beta1,beta2,maxstep,minstep,endt : in double_float;
                 acct : in out double_float;
                 fail : out boolean; step : out double_float;
-                nbpole,nbhess,nbmaxm : in out natural32 );
+                nbpole,nbhess,nbmaxm : in out natural32;
+                vrblvl : in integer32 := 0 );
   procedure LU_Prediction
               ( file : in file_type;
                 hom : in Standard_Coefficient_Convolutions.Link_to_System;
@@ -744,7 +797,8 @@ package Standard_Predictor_Convolutions is
                 acct : in out double_float;
                 fail : out boolean; step : out double_float;
                 nbpole,nbhess,nbmaxm : in out natural32;
-                output : in boolean := false; verbose : in boolean := false );
+                output : in boolean := false; verbose : in boolean := false;
+                vrblvl : in integer32 := 0 );
 
   -- DESCRIPTION :
   --   Runs Newton's method on the power series in prd with LU,
@@ -783,7 +837,8 @@ package Standard_Predictor_Convolutions is
   --   output   flag to indicate data output during computations,
   --            if a file is given on input;
   --   verbose  flag for intermediate numerical output,
-  --            if a file is given on input.
+  --            if a file is given on input;
+  --   vrblvl   the verbose level.
 
   -- ON RETURN :
   --   prd      contains solution series and Pade approximants;
@@ -811,7 +866,8 @@ package Standard_Predictor_Convolutions is
                 alpha,beta1,beta2,maxstep,minstep,endt : in double_float;
                 acct : in out double_float;
                 fail : out boolean; step : out double_float;
-                nbpole,nbhess,nbmaxm : in out natural32 );
+                nbpole,nbhess,nbmaxm : in out natural32;
+                vrblvl : in integer32 := 0 );
   procedure SVD_Prediction
               ( file : in file_type;
                 hom : in Standard_Coefficient_Convolutions.Link_to_System;
@@ -827,7 +883,8 @@ package Standard_Predictor_Convolutions is
                 acct : in out double_float;
                 fail : out boolean; step : out double_float;
                 nbpole,nbhess,nbmaxm : in out natural32;
-                output : in boolean := false; verbose : in boolean := false );
+                output : in boolean := false; verbose : in boolean := false;
+                vrblvl : in integer32 := 0 );
 
   -- DESCRIPTION :
   --   Runs Newton's method on the power series in prd with SVD,
@@ -866,7 +923,8 @@ package Standard_Predictor_Convolutions is
   --   output   flag to indicate data output during computations,
   --            if a file is given on input;
   --   verbose  flag for intermediate numerical output,
-  --            if a file is given on input.
+  --            if a file is given on input;
+  --   vrblvl   the verbose level.
 
   -- ON RETURN :
   --   prd      contains solution series and Pade approximants;
@@ -892,7 +950,8 @@ package Standard_Predictor_Convolutions is
                 alpha,beta1,beta2,maxstep,minstep,endt : in double_float;
                 acct : in out double_float;
                 fail : out boolean; step : out double_float;
-                nbpole,nbhess,nbmaxm : in out natural32 );
+                nbpole,nbhess,nbmaxm : in out natural32;
+                vrblvl : in integer32 := 0 );
   procedure LU_Prediction
               ( file : in file_type;
                 hom : in Standard_Speelpenning_Convolutions.Link_to_System;
@@ -904,7 +963,8 @@ package Standard_Predictor_Convolutions is
                 acct : in out double_float;
                 fail : out boolean; step : out double_float;
                 nbpole,nbhess,nbmaxm : in out natural32;
-                output : in boolean := false; verbose : in boolean := false );
+                output : in boolean := false; verbose : in boolean := false;
+                vrblvl : in integer32 := 0 );
 
   -- DESCRIPTION :
   --   Runs Newton's method on the power series in prd with LU,
@@ -934,7 +994,8 @@ package Standard_Predictor_Convolutions is
   --   output   flag to indicate data output during computations,
   --            if a file is given on input;
   --   verbose  flag for intermediate numerical output,
-  --            if a file is given on input.
+  --            if a file is given on input;
+  --   vrblvl   the verbose level.
 
   -- ON RETURN :
   --   prd      contains solution series and Pade approximants;
@@ -958,7 +1019,8 @@ package Standard_Predictor_Convolutions is
                 alpha,beta1,beta2,maxstep,minstep,endt : in double_float;
                 acct : in out double_float;
                 fail : out boolean; step : out double_float;
-                nbpole,nbhess,nbmaxm : in out natural32 );
+                nbpole,nbhess,nbmaxm : in out natural32;
+                vrblvl : in integer32 := 0 );
   procedure SVD_Prediction
               ( file : in file_type;
                 hom : in Standard_Speelpenning_Convolutions.Link_to_System;
@@ -970,7 +1032,8 @@ package Standard_Predictor_Convolutions is
                 acct : in out double_float;
                 fail : out boolean; step : out double_float;
                 nbpole,nbhess,nbmaxm : in out natural32;
-                output : in boolean := false; verbose : in boolean := false );
+                output : in boolean := false; verbose : in boolean := false;
+                vrblvl : in integer32 := 0 );
 
   -- DESCRIPTION :
   --   Runs Newton's method on the power series in prd with SVD,
@@ -1001,7 +1064,8 @@ package Standard_Predictor_Convolutions is
   --   output   flag to indicate data output during computations,
   --            if a file is given on input;
   --   verbose  flag for intermediate numerical output,
-  --            if a file is given on input.
+  --            if a file is given on input;
+  --   vrblvl   the verbose level.
 
   -- ON RETURN :
   --   prd      contains solution series and Pade approximants;
@@ -1036,6 +1100,7 @@ package Standard_Predictor_Convolutions is
   -- DESCRIPTION :
   --   Deallocates the memory occupied by p.
 
+  procedure Clear ( h : in out SVD_Hessians );
   procedure Clear ( h : in out Link_to_SVD_Hessians );
 
   -- DESCRIPTION :

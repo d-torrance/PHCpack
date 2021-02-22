@@ -1,3 +1,23 @@
+Fri 23 Oct 2020 : new packages test_product_systems, test_pivot_selection,
+  and test_start_systems, with code extracted from respectively ts_prodsys,
+  ts_pivset, and ts_startsys.
+
+Sun 4 Oct 2020 : to main_{m_homogenization,multi_homogenization,set_structures}
+  added a Main without parameters, with code from ts_mainmhom, ts_mainmuho,
+  and ts_mainsets.
+
+Sat 3 Oct 2020 : renamed the package drivers_for_m_homogenization into 
+  main_m_homogenization and factored out the main procedures with the
+  specifications properly documented in the package specification.
+  Renamed the test procedure ts_drivmhom.adb into ts_mainmhom.adb.
+  Renamed drivers_for_set_structures into main_set_structures and
+  drivers_for_multi_homogenization into main_multi_homogenization,
+  with correspoinding test procedures ts_drivss and ts_drivmuho
+  renamed into ts_mainsets and ts_mainmuho.
+
+Wed 23 Sep 2020 : updated degrees_in_sets_of_unknowns for polynomials
+  in triple, penta, octo, and deca double precision.
+
 Fri 16 Aug 2019 : added access type to partitions_of_sets_of_unknowns.
 
 Thu 15 Aug 2019 : extended degrees_in_sets_of_unknowns with functions for

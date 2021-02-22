@@ -1,4 +1,4 @@
-Static lifting for mixed volumes and polyhedral continuation in PHCv2.4.68
+Static lifting for mixed volumes and polyhedral continuation in PHCv2.4.82
 
 In release 2.3, one file had to be changed for the optimizer in Mac OS X
 and default options were set to floating-point point-wise lifting.
@@ -32,7 +32,8 @@ There are four parts in this library:
 file name                         : short description
 -------------------------------------------------------------------------------
 random_coefficient_systems        : create random systems with given supports
-ts_rndcff                         : test creation of random systems
+test_rndcff_systems               : tests the making of random systems
+ts_rndcff                         : calls the main test on random systems
 integer_mixed_subdivisions        : mixed subdivisions with integer lifting
 integer_mixed_subdivisions_io     : input/output of mixed subdivisions
 integer_lifting_functions         : lifting supports with integer values
@@ -42,6 +43,7 @@ integer_polyhedral_continuation   : polyhedral continuation by integer lifting
 mixed_volume_computation          : functions to compute mixed volumes
 ts_mixvol                         : mixed volume of supports
 bkk_bound_computations            : black-box mixed volumes and solvers
+main_lifting_functions            : determines lifting based on user input
 ts_userlift                       : test user defined integer lifting
 -------------------------------------------------------------------------------
 floating_integer_convertors       : convertors integer<->floating data
@@ -55,7 +57,8 @@ floating_polyhedral_continuation  : polyhedral continuation by floating lifting
 dobldobl_polyhedral_continuation  : versions for double double coefficients
 quaddobl_polyhedral_continuation  : versions for quad double coefficients
 stable_polyhedral_continuation    : to compute solutions with zero components
-ts_stable                         : test on stable mixed volumes
+test_stable_mixed_volumes         : test on stable mixed volumes
+ts_stable                         : calls the test on stable mixed volumes
 -------------------------------------------------------------------------------
 inner_normal_cones                : representations of cones of inner normals
 normal_cone_intersections         : taking intersections of normal cones
@@ -84,7 +87,8 @@ jumpstart_polyhedral_homotopies   : drivers to jumpstart polyhedral trackers
 ts_exptrack                       : test exponential continuation parameters
 -------------------------------------------------------------------------------
 lifted_configurations             : for balancing the lifting values
-ts_balance                        : development of balancing lifting values
+test_balance_lifting              : development of balancing lifting values
+ts_balance                        : calls the main test on balancing
 -------------------------------------------------------------------------------
 
 Subdivisions induced by integer lifting functions have to be recursive,

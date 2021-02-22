@@ -1,3 +1,37 @@
+Sun 29 Nov 2020 : renamed drivers_for_scaling into scaling_methods.
+  Reworked the procedure mainenum into the package main_scaling.
+  Renamed ts_drivscal.adb into ts_mainscal.adb.
+
+Sun 22 Nov 2020 : renamed drivers_for_reduction into main_reduction and
+  moved mainred, mainred2, and mainred4 into main_reduction.
+  Changed the name of ts_drivred into ts_reduce.
+
+Fri 25 Sep 2020 : extended homogenization, projective_transformations, and
+  multi_projective_transformations for penta, octo, and deca doubles.
+
+Thu 24 Sep 2020 : new test_ packages on polynomial homotopies in double,
+  double double, triple double, penta double, octo double, and deca double
+  precision, to test the new {pent,octo,deca}dobl_homotopy.
+  Added test_standard_laur_homotopy, all called in ts_homotopy.
+  Moved code from ts_evalhomt into test_{standard,dobldobl}_coeff_homotopy.
+  Made {trip,pent,octo,deca}dobl_coefficient_homotopy and the test packages
+  test_{trip,quad,pent,octo,deca}doble_coeff_homotopy, called by ts_evalhomt.
+  Extended artificial_parameter_homotopy_io with versions for penta,
+  octo, and deca double precision.
+
+Wed 23 Sep 2020 : added tripdobl_homotopy and tripdobl_coefficient_homotopy,
+  extended homogenization, (multi_)projective_transformations, and
+  artificial_parameter_homotopy_io for triple double precision.
+
+Fri 7 Aug 2020 : added functions to wrapped_solution_vectors to chop the
+  last coordinate of solutions extended with the continuation parameter.
+
+Thu 6 Aug 2020 : new package wrapped_solution_vectors with code extracted
+  for the wrapped_path_trackers used in the Littlewood-Richardson homotopies.
+
+Thu 9 Jul 2020 : updated {standard,dobldobl,quaddobl}_coefficient_homotopy,
+  because of compiler warnings.
+
 Fri 24 Apr 2020 : updated hyperplane_solution_scaling for m-homogenization.
 
 Thu 5 Mar 2020 : new package artificial_parameter_homotopy_io to prompt

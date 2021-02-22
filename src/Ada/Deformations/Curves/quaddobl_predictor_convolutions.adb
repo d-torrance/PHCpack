@@ -9,8 +9,8 @@ with QuadDobl_Complex_Vector_Norms;
 with QuadDobl_Complex_Singular_Values;
 with QuadDobl_Mixed_Residuals;
 with QuadDobl_Rational_Approximations;
-with Newton_Convolutions;
-with Newton_Power_Convolutions;
+with QuadDobl_Newton_Convolutions;
+with QuadDobl_Newton_Convolution_Steps;
 with Convergence_Radius_Estimates;
 with Jacobian_Convolution_Circuits;
 with Hessian_Convolution_Circuits;
@@ -33,7 +33,7 @@ package body QuadDobl_Predictor_Convolutions is
          := (0..dendeg => zero);
 
   begin
-    res.sol := Newton_Convolutions.Series_Coefficients(sol,deg);
+    res.sol := QuadDobl_Newton_Convolutions.Series_Coefficients(sol,deg);
     res.wrk := new QuadDobl_Complex_Vectors.Vector'(1..neq => zero);
     for k in sol'range loop
       res.numcff(k) := new QuadDobl_Complex_Vectors.Vector'(knum);
@@ -55,7 +55,7 @@ package body QuadDobl_Predictor_Convolutions is
          := (0..dendeg => zero);
 
   begin
-    res.sol := Newton_Convolutions.Series_Coefficients(sol,deg);
+    res.sol := QuadDobl_Newton_Convolutions.Series_Coefficients(sol,deg);
     res.wrk := new QuadDobl_Complex_Vectors.Vector'(1..neq => zero);
     res.ewrk := new QuadDobl_Complex_Vectors.Vector'(1..dim => zero);
     res.dx := Allocate_Coefficients(dim,deg);
@@ -251,7 +251,7 @@ package body QuadDobl_Predictor_Convolutions is
                 rad,err : out quad_double ) is
 
     use QuadDobl_Rational_Approximations;
-    use Newton_Power_Convolutions;
+    use QuadDobl_Newton_Convolution_Steps;
 
     info : integer32;
 
@@ -274,7 +274,7 @@ package body QuadDobl_Predictor_Convolutions is
                 rad,err : out quad_double; output : in boolean ) is
 
     use QuadDobl_Rational_Approximations;
-    use Newton_Power_Convolutions;
+    use QuadDobl_Newton_Convolution_Steps;
 
     info : integer32;
 
@@ -303,7 +303,7 @@ package body QuadDobl_Predictor_Convolutions is
                 rad,err : out quad_double ) is
 
     use QuadDobl_Rational_Approximations;
-    use Newton_Power_Convolutions;
+    use QuadDobl_Newton_Convolution_Steps;
 
     info : integer32;
 
@@ -326,7 +326,7 @@ package body QuadDobl_Predictor_Convolutions is
                 rad,err : out quad_double; output : in boolean ) is
 
     use QuadDobl_Rational_Approximations;
-    use Newton_Power_Convolutions;
+    use QuadDobl_Newton_Convolution_Steps;
 
     info : integer32;
 
@@ -588,7 +588,10 @@ package body QuadDobl_Predictor_Convolutions is
 
   begin
     Newton_Fabry(hom,prd,maxit,tol,nbrit,absdx,fail,z,r,err);
-    pole_step := beta1*r;
+    if fail
+     then pole_step := qd_maxstep;
+     else pole_step := beta1*r;
+    end if;
     for k in prd.sol'range loop
       lnk := prd.sol(k); psv.sol(k) := lnk(0);
     end loop;
@@ -622,7 +625,10 @@ package body QuadDobl_Predictor_Convolutions is
 
   begin
     Newton_Fabry(file,hom,prd,maxit,tol,nbrit,absdx,fail,z,r,err,output);
-    pole_step := beta1*r;
+    if fail
+     then pole_step := qd_maxstep;
+     else pole_step := beta1*r;
+    end if;
     if verbose then
       Newton_Fabry_Report(file,nbrit,absdx,fail,z,r,err,
         pole_step,prd.numcff,prd.dencff,output);
@@ -659,7 +665,10 @@ package body QuadDobl_Predictor_Convolutions is
 
   begin
     Newton_Fabry(hom,prd,maxit,tol,nbrit,absdx,rcond,fail,z,r,err);
-    pole_step := beta1*r;
+    if fail
+     then pole_step := qd_maxstep;
+     else pole_step := beta1*r;
+    end if;
     for k in prd.sol'range loop
       lnk := prd.sol(k); psv.sol(k) := lnk(0);
     end loop;
@@ -693,7 +702,10 @@ package body QuadDobl_Predictor_Convolutions is
 
   begin
     Newton_Fabry(file,hom,prd,maxit,tol,nbrit,absdx,rcond,fail,z,r,err,output);
-    pole_step := beta1*r;
+    if fail
+     then pole_step := qd_maxstep;
+     else pole_step := beta1*r;
+    end if;
     if verbose then
       Newton_Fabry_Report(file,nbrit,absdx,fail,z,r,err,
         pole_step,prd.numcff,prd.dencff,output);

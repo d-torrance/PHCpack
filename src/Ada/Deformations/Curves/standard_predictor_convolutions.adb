@@ -6,11 +6,13 @@ with Standard_Mathematical_Functions;
 with Standard_Complex_Vectors_io;        use Standard_Complex_Vectors_io;
 with Standard_Complex_Vector_Norms;
 with Standard_Vector_Splitters;
+with Standard_Matrix_Splitters;
 with Standard_Complex_Singular_Values;
+with Standard_Inlined_Singular_Values;
 with Standard_Mixed_Residuals;
 with Standard_Rational_Approximations;
-with Newton_Convolutions;
-with Newton_Power_Convolutions;
+with Standard_Newton_Convolutions;
+with Standard_Newton_Convolution_Steps;
 with Staggered_Newton_Convolutions;
 with Convergence_Radius_Estimates;
 with Jacobian_Convolution_Circuits;
@@ -24,7 +26,8 @@ package body Standard_Predictor_Convolutions is
 -- CONSTRUCTORS :
 
   function Create ( sol : Standard_Complex_Vectors.Vector;
-                    neq,deg,numdeg,dendeg : integer32 ) return LU_Predictor is
+                    neq,deg,numdeg,dendeg : integer32;
+                    inlined : boolean := true ) return LU_Predictor is
 
     res : LU_Predictor(sol'last,deg,numdeg,dendeg);
     zero : constant Complex_Number := Create(0.0);
@@ -34,12 +37,22 @@ package body Standard_Predictor_Convolutions is
          := (0..dendeg => zero);
 
   begin
-    res.sol := Newton_Convolutions.Series_Coefficients(sol,deg);
+    res.sol := Standard_Newton_Convolutions.Series_Coefficients(sol,deg);
     res.wrk := new Standard_Complex_Vectors.Vector'(1..neq => zero);
     for k in sol'range loop
       res.numcff(k) := new Standard_Complex_Vectors.Vector'(knum);
       res.dencff(k) := new Standard_Complex_Vectors.Vector'(kden);
     end loop;
+    if inlined then
+      Standard_Floating_VecVecVecs.Allocate(res.rv,1,deg,1,neq,1,neq);
+      Standard_Floating_VecVecVecs.Allocate(res.iv,1,deg,1,neq,1,neq);
+      res.rc := Standard_Vector_Splitters.Allocate(neq,neq,1,1);
+      res.ic := Standard_Vector_Splitters.Allocate(neq,neq,1,1);
+      res.rb := Standard_Vector_Splitters.Allocate(deg,neq,0,1);
+      res.ib := Standard_Vector_Splitters.Allocate(deg,neq,0,1);
+      res.ry := new Standard_Floating_Vectors.Vector'(1..neq => 0.0);
+      res.iy := new Standard_Floating_Vectors.Vector'(1..neq => 0.0);
+    end if;
     return res;
   end Create;
 
@@ -58,7 +71,7 @@ package body Standard_Predictor_Convolutions is
     use Standard_Speelpenning_Convolutions;
 
   begin
-    res.sol := Newton_Convolutions.Series_Coefficients(sol,deg);
+    res.sol := Standard_Newton_Convolutions.Series_Coefficients(sol,deg);
     res.wrk := new Standard_Complex_Vectors.Vector'(1..neq => zero);
     res.ewrk := new Standard_Complex_Vectors.Vector'(1..dim => zero);
     res.dx := Allocate_Coefficients(dim,deg);
@@ -72,11 +85,12 @@ package body Standard_Predictor_Convolutions is
   end Create;
 
   function Create ( sol : Standard_Complex_Vectors.Vector;
-                    neq,deg,numdeg,dendeg : integer32 ) 
+                    neq,deg,numdeg,dendeg : integer32;
+                    inlined : boolean := true ) 
                   return Link_to_LU_Predictor is
 
     prd : constant LU_Predictor(sol'last,deg,numdeg,dendeg)
-        := Create(sol,neq,deg,numdeg,dendeg);
+        := Create(sol,neq,deg,numdeg,dendeg,inlined);
     res : constant Link_to_LU_Predictor := new LU_Predictor'(prd);
 
   begin
@@ -116,14 +130,15 @@ package body Standard_Predictor_Convolutions is
 
   function Create ( sol : Standard_Complex_Vectors.Vector;
 	            neq,deg,numdeg,dendeg : integer32;
-                    kind : Predictor_Type ) return Predictor is
+                    kind : Predictor_Type;
+                    inlined : boolean := true ) return Predictor is
   begin
     case kind is
       when LU =>
         declare
           res : Predictor(LU);
         begin
-          res.ludata := Create(sol,neq,deg,numdeg,dendeg);
+          res.ludata := Create(sol,neq,deg,numdeg,dendeg,inlined);
           return res;
         end;
       when SVD =>
@@ -139,13 +154,14 @@ package body Standard_Predictor_Convolutions is
   function Create ( nbr : integer32;
                     sol : Standard_Complex_Vectors.Vector;
                     neq,deg,numdeg,dendeg : integer32;
-                    kind : Predictor_Type ) return Predictor_Array is
+                    kind : Predictor_Type;
+                    inlined : boolean := true ) return Predictor_Array is
 
     res : Predictor_Array(1..nbr);
 
   begin
     for k in 1..nbr loop
-      res(k) := Create(sol,neq,deg,numdeg,dendeg,kind);
+      res(k) := Create(sol,neq,deg,numdeg,dendeg,kind,inlined);
     end loop;
     return res;
   end Create;
@@ -169,6 +185,20 @@ package body Standard_Predictor_Convolutions is
 
   begin
     hss.vals := (hss.vals'range => Standard_Complex_Numbers.Create(0.0));
+    hss.first := true;
+    hss.sr := new Standard_Floating_Vectors.Vector'(1..dim+1 => 0.0);
+    hss.si := new Standard_Floating_Vectors.Vector'(1..dim+1 => 0.0);
+    hss.er := new Standard_Floating_Vectors.Vector'(1..dim => 0.0);
+    hss.ei := new Standard_Floating_Vectors.Vector'(1..dim => 0.0);
+    hss.wr := new Standard_Floating_Vectors.Vector'(1..dim => 0.0);
+    hss.wi := new Standard_Floating_Vectors.Vector'(1..dim => 0.0);
+    hss.xrv := Standard_Vector_Splitters.Allocate(dim,dim,1,1);
+    hss.xiv := Standard_Vector_Splitters.Allocate(dim,dim,1,1);
+   -- job = 0, so no allocations for urv, uiv, vrv, and viv
+   -- hss.urv := Standard_Vector_Splitters.Allocate(dim,dim,1,1);
+   -- hss.urv := Standard_Vector_Splitters.Allocate(dim,dim,1,1);
+   -- hss.viv := Standard_Vector_Splitters.Allocate(dim,dim,1,1);
+   -- hss.viv := Standard_Vector_Splitters.Allocate(dim,dim,1,1);
     res := new SVD_Hessians'(hss);
     return res;
   end Create;
@@ -251,18 +281,33 @@ package body Standard_Predictor_Convolutions is
                 maxit : in integer32; tol : in double_float;
                 nbrit : out integer32; absdx : out double_float;
                 fail : out boolean; z : out Complex_Number;
-                rad,err : out double_float ) is
+                rad,err : out double_float; vrblvl : in integer32 := 0 ) is
 
     use Standard_Rational_Approximations;
 
     info : integer32;
+    idxtol : integer32;
 
   begin
+    if vrblvl > 0 then
+      put_line("-> in standard_predictor_convolutions.Newton_Fabry 1 ...");
+    end if;
     nbrit := 0;
+   -- Standard_Newton_Convolution_Steps.LU_Newton_Steps
+   --  LU_Newton_Steps was first replaced by a staggered version
    -- Staggered_Newton_Convolutions.LU_Newton_Steps
-    Newton_Power_Convolutions.LU_Newton_Steps
-      (hom,prd.sol,rx,ix,maxit,nbrit,tol,absdx,fail,
-       info,prd.newtpiv,prd.wrk,false,false);
+   --   (hom,prd.sol,rx,ix,maxit,nbrit,tol,absdx,fail,
+   --    info,prd.newtpiv,prd.wrk,false,false);
+   --  and then by an inlined version
+   -- Staggered_Newton_Convolutions.Inlined_LU_Newton_Steps
+   --   (hom,prd.sol,rx,ix,maxit,nbrit,tol,absdx,fail,info,prd.newtpiv,
+   --    prd.rc,prd.ic,prd.rv,prd.iv,prd.rb,prd.ib,prd.ry,prd.iy,
+   --    false,false);
+   -- and finally with an indexed version ...
+    Staggered_Newton_Convolutions.Indexed_LU_Newton_Steps
+      (hom,prd.sol,rx,ix,maxit,nbrit,tol,idxtol,absdx,fail,info,prd.newtpiv,
+       prd.rc,prd.ic,prd.rv,prd.iv,prd.rb,prd.ib,prd.ry,prd.iy,
+       false,false);
     Convergence_Radius_Estimates.Fabry(prd.sol,z,rad,err,fail,2,false);
     Pade_Vector(prd.numdeg,prd.dendeg,prd.sol,prd.numcff,prd.dencff,
                 prd.mat,prd.rhs,prd.padepiv,info,false);
@@ -276,25 +321,46 @@ package body Standard_Predictor_Convolutions is
                 maxit : in integer32; tol : in double_float;
                 nbrit : out integer32; absdx : out double_float;
                 fail : out boolean; z : out Complex_Number;
-                rad,err : out double_float; output : in boolean ) is
+                rad,err : out double_float; output : in boolean;
+                vrblvl : in integer32 := 0 ) is
 
     use Standard_Rational_Approximations;
 
     info : integer32;
+    idxtol : integer32;
 
   begin
+    if vrblvl > 0 then
+      put_line("-> in standard_predictor_convolutions.Newton_Fabry 2 ...");
+    end if;
     nbrit := 0;
     if output then
-     -- Newton_Power_Convolutions.LU_Newton_Steps
-      Staggered_Newton_Convolutions.LU_Newton_Steps
-        (file,hom,prd.sol,rx,ix,maxit,nbrit,tol,absdx,fail,
-         info,prd.newtpiv,prd.wrk,false);
+     -- Standard_Newton_Convolution_Steps.LU_Newton_Steps
+     -- Staggered_Newton_Convolutions.LU_Newton_Steps
+     --   (file,hom,prd.sol,rx,ix,maxit,nbrit,tol,absdx,fail,
+     --    info,prd.newtpiv,prd.wrk,false);
+     -- Staggered_Newton_Convolutions.Inlined_LU_Newton_Steps
+     --   (file,hom,prd.sol,rx,ix,maxit,nbrit,tol,absdx,fail,info,
+     --    prd.newtpiv,prd.rc,prd.ic,prd.rv,prd.iv,prd.rb,prd.ib,prd.ry,prd.iy,
+     --    true);
+      Staggered_Newton_Convolutions.Indexed_LU_Newton_Steps
+        (file,hom,prd.sol,rx,ix,maxit,nbrit,tol,idxtol,absdx,fail,info,
+         prd.newtpiv,prd.rc,prd.ic,prd.rv,prd.iv,prd.rb,prd.ib,prd.ry,prd.iy,
+         true);
       Convergence_Radius_Estimates.Fabry(file,prd.sol,z,rad,err,fail,2);
     else
-     -- Newton_Power_Convolutions.LU_Newton_Steps
-      Staggered_Newton_Convolutions.LU_Newton_Steps
-        (hom,prd.sol,rx,ix,maxit,nbrit,tol,absdx,fail,
-         info,prd.newtpiv,prd.wrk,false,false);
+     -- Standard_Newton_Convolution_Steps.LU_Newton_Steps
+     -- Staggered_Newton_Convolutions.LU_Newton_Steps
+     --   (hom,prd.sol,rx,ix,maxit,nbrit,tol,absdx,fail,
+     --    info,prd.newtpiv,prd.wrk,false,false);
+     -- Staggered_Newton_Convolutions.Inlined_LU_Newton_Steps
+     --   (hom,prd.sol,rx,ix,maxit,nbrit,tol,absdx,fail,info,
+     --    prd.newtpiv,prd.rc,prd.ic,prd.rv,prd.iv,prd.rb,prd.ib,prd.ry,prd.iy,
+     --    false,false);
+      Staggered_Newton_Convolutions.Indexed_LU_Newton_Steps
+        (hom,prd.sol,rx,ix,maxit,nbrit,tol,idxtol,absdx,fail,info,
+         prd.newtpiv,prd.rc,prd.ic,prd.rv,prd.iv,prd.rb,prd.ib,prd.ry,prd.iy,
+         false,false);
       Convergence_Radius_Estimates.Fabry(prd.sol,z,rad,err,fail,2,false);
     end if;
     Pade_Vector(prd.numdeg,prd.dendeg,prd.sol,prd.numcff,prd.dencff,
@@ -308,16 +374,19 @@ package body Standard_Predictor_Convolutions is
                 maxit : in integer32; tol : in double_float;
                 nbrit : out integer32; absdx,rcond : out double_float;
                 fail : out boolean; z : out Complex_Number;
-                rad,err : out double_float ) is
+                rad,err : out double_float; vrblvl : in integer32 := 0 ) is
 
     use Standard_Rational_Approximations;
 
     info : integer32;
 
   begin
+    if vrblvl > 0 then
+      put_line("-> in standard_predictor_convolutions.Newton_Fabry 3 ...");
+    end if;
     nbrit := 0;
-   -- Staggered_Newton_Convolutions.SVD_Newton_Steps
-    Newton_Power_Convolutions.SVD_Newton_Steps
+   -- Standard_Newton_Convolution_Steps.SVD_Newton_Steps
+    Staggered_Newton_Convolutions.SVD_Newton_Steps
       (hom,prd.sol,prd.dx,prd.xd,rx,ix,maxit,nbrit,tol,absdx,fail,
        prd.svl,prd.U,prd.V,info,rcond,prd.ewrk,prd.wrk,false,false);
     Convergence_Radius_Estimates.Fabry(prd.sol,z,rad,err,fail,2,false);
@@ -333,23 +402,26 @@ package body Standard_Predictor_Convolutions is
                 maxit : in integer32; tol : in double_float;
                 nbrit : out integer32; absdx,rcond : out double_float;
                 fail : out boolean; z : out Complex_Number;
-                rad,err : out double_float; output : in boolean ) is
+                rad,err : out double_float; output : in boolean;
+                vrblvl : in integer32 := 0 ) is
 
     use Standard_Rational_Approximations;
 
     info : integer32;
 
   begin
-   -- put_line("in Newton_Fabry ...");
+    if vrblvl > 0 then
+      put_line("-> in standard_predictor_convolutions.Newton_Fabry 4 ...");
+    end if;
     nbrit := 0;
     if output then
-     -- Newton_Power_Convolutions.SVD_Newton_Steps
+     -- Standard_Newton_Convolution_Steps.SVD_Newton_Steps
       Staggered_Newton_Convolutions.SVD_Newton_Steps
         (file,hom,prd.sol,prd.dx,prd.xd,rx,ix,maxit,nbrit,tol,absdx,
-         fail, prd.svl,prd.U,prd.V,info,rcond,prd.ewrk,prd.wrk,false);
+         fail,prd.svl,prd.U,prd.V,info,rcond,prd.ewrk,prd.wrk,false);
       Convergence_Radius_Estimates.Fabry(file,prd.sol,z,rad,err,fail,2);
     else
-     -- Newton_Power_Convolutions.SVD_Newton_Steps
+     -- Standard_Newton_Convolution_Steps.SVD_Newton_Steps
       Staggered_Newton_Convolutions.SVD_Newton_Steps
         (hom,prd.sol,prd.dx,prd.xd,rx,ix,maxit,nbrit,tol,absdx,fail,
          prd.svl,prd.U,prd.V,info,rcond,prd.ewrk,prd.wrk,false,false);
@@ -367,14 +439,17 @@ package body Standard_Predictor_Convolutions is
                 maxit : in integer32; tol : in double_float;
                 nbrit : out integer32; absdx : out double_float;
                 fail : out boolean; z : out Complex_Number;
-                rad,err : out double_float ) is
+                rad,err : out double_float; vrblvl : in integer32 := 0 ) is
 
     use Standard_Rational_Approximations;
-    use Newton_Power_Convolutions;
+    use Standard_Newton_Convolution_Steps;
 
     info : integer32;
 
   begin
+    if vrblvl > 0 then
+      put_line("-> in standard_predictor_convolutions.Newton_Fabry 5 ...");
+    end if;
     nbrit := 0;
     LU_Newton_Steps
       (hom,prd.sol,maxit,nbrit,tol,absdx,fail,
@@ -391,14 +466,18 @@ package body Standard_Predictor_Convolutions is
                 maxit : in integer32; tol : in double_float;
                 nbrit : out integer32; absdx : out double_float;
                 fail : out boolean; z : out Complex_Number;
-                rad,err : out double_float; output : in boolean ) is
+                rad,err : out double_float; output : in boolean;
+                vrblvl : in integer32 := 0 ) is
 
     use Standard_Rational_Approximations;
-    use Newton_Power_Convolutions;
+    use Standard_Newton_Convolution_Steps;
 
     info : integer32;
 
   begin
+    if vrblvl > 0 then
+      put_line("-> in standard_predictor_convolutions.Newton_Fabry 6 ...");
+    end if;
     nbrit := 0;
     if output then
       LU_Newton_Steps
@@ -421,14 +500,17 @@ package body Standard_Predictor_Convolutions is
                 maxit : in integer32; tol : in double_float;
                 nbrit : out integer32; absdx,rcond : out double_float;
                 fail : out boolean; z : out Complex_Number;
-                rad,err : out double_float ) is
+                rad,err : out double_float; vrblvl : in integer32 := 0 ) is
 
     use Standard_Rational_Approximations;
-    use Newton_Power_Convolutions;
+    use Standard_Newton_Convolution_Steps;
 
     info : integer32;
 
   begin
+    if vrblvl > 0 then
+      put_line("-> in standard_predictor_convolutions.Newton_Fabry 7 ...");
+    end if;
     nbrit := 0;
     SVD_Newton_Steps
       (hom,prd.sol,prd.dx,prd.xd,maxit,nbrit,tol,absdx,fail,
@@ -445,14 +527,18 @@ package body Standard_Predictor_Convolutions is
                 maxit : in integer32; tol : in double_float;
                 nbrit : out integer32; absdx,rcond : out double_float;
                 fail : out boolean; z : out Complex_Number;
-                rad,err : out double_float; output : in boolean ) is
+                rad,err : out double_float; output : in boolean;
+                vrblvl : in integer32 := 0 ) is
 
     use Standard_Rational_Approximations;
-    use Newton_Power_Convolutions;
+    use Standard_Newton_Convolution_Steps;
 
     info : integer32;
 
   begin
+    if vrblvl > 0 then
+      put_line("-> in standard_predictor_convolutions.Newton_Fabry 8 ...");
+    end if;
     nbrit := 0;
     if output then
       SVD_Newton_Steps
@@ -486,6 +572,79 @@ package body Standard_Predictor_Convolutions is
 
 -- HESSE-PADE ON COEFFICIENT CIRCUITS :
 
+  procedure Cached_Singular_Values
+              ( cfs : in Standard_Coefficient_Circuits.Link_to_System;
+                svh : in Link_to_SVD_Hessians;
+                xr,xi : in Standard_Floating_Vectors.Link_to_Vector;
+                vh : in Standard_Complex_VecMats.VecMat;
+                svls : in Standard_Complex_VecVecs.VecVec ) is
+
+    use Standard_Coefficient_Circuits;
+
+    info : integer32;
+    rlnk,ilnk : Standard_Floating_Vectors.Link_to_Vector;
+    mat : Standard_Complex_Matrices.Link_to_Matrix;
+    hrprow,hiprow : Standard_Floating_Vectors.Link_to_Vector;
+
+  begin
+    if svh.first then
+      Singular_Values(cfs,xr,xi,vh,svh.U,svh.V,svh.ewrk,svls);
+      svh.first := false;
+    else
+      Power_Table(cfs.mxe,xr,xi,cfs.rpwt,cfs.ipwt);
+     -- EvalDiff2(cfs.crc,xr,xi,cfs.ryd,cfs.iyd,cfs.rpwt,cfs.ipwt,cfs.jrc.all,
+     --           cfs.jic.all,cfs.hrp.all,cfs.hip.all,cfs.fx,cfs.jm,vh);
+      for i in cfs.crc'range loop
+        if cfs.crc(i).pdg <= 2 then -- no Hessian evaluation needed
+         -- code copied from Standard_Coefficient_Circuits.EvalDiff
+          Speel(cfs.crc(i).all,xr,xi,cfs.ryd,cfs.iyd,cfs.rpwt,cfs.ipwt);
+          cfs.fx(i) := Create(cfs.ryd(0),cfs.iyd(0));
+          for j in cfs.jm'range(2) loop
+            cfs.jm(i,j) := Create(cfs.ryd(j),cfs.iyd(j));
+            rlnk := cfs.jrc(j);    ilnk := cfs.jic(j);
+            rlnk(i) := cfs.ryd(j); ilnk(i) := cfs.iyd(j);
+            cfs.ryd(j) := 0.0;     cfs.iyd(j) := 0.0;
+          end loop;
+        else -- for pdg > 2, compute the Hessian matrix
+         -- code copied from Standard_Coefficient_Circuits.EvalDiff2
+          Speel(cfs.crc(i).all,xr,xi,cfs.ryd,cfs.iyd,cfs.rpwt,cfs.ipwt,
+                cfs.hrp.all,cfs.hip.all);
+          cfs.fx(i) := Create(cfs.ryd(0),cfs.iyd(0));
+          for j in cfs.jm'range(2) loop
+            cfs.jm(i,j) := Create(cfs.ryd(j),cfs.iyd(j));
+            rlnk := cfs.jrc(j);    ilnk := cfs.jic(j);
+            rlnk(i) := cfs.ryd(j); ilnk(i) := cfs.iyd(j);
+            cfs.ryd(j) := 0.0;     cfs.iyd(j) := 0.0;
+          end loop;
+          mat := vh(i);
+          for j in cfs.hrp'range loop
+            hrprow := cfs.hrp(j); hiprow := cfs.hip(j);
+            for k in hrprow'range loop
+              mat(j,k) := Create(hrprow(k),hiprow(k));
+            end loop;
+          end loop;
+        end if;
+      end loop;
+     -- Standard_Complex_Singular_Values.SVD
+     --   (cfs.jm,cfs.dim,cfs.dim,svls(0).all,svh.ewrk,svh.U,svh.V,0,info);
+      Standard_Matrix_Splitters.Complex_Parts(cfs.jm,svh.xrv,svh.xiv);
+      Standard_Inlined_Singular_Values.SVD
+        (svh.xrv,svh.xiv,svh.dim,svh.dim,svh.sr,svh.si,svh.er,svh.ei,
+         svh.urv,svh.uiv,svh.vrv,svh.viv,0,info,svh.wr,svh.wi);
+      for k in vh'range loop
+        if cfs.crc(k).pdg > 2 then
+         -- Standard_Complex_Singular_Values.SVD
+         --   (vh(k).all,cfs.dim,cfs.dim,svls(k).all,
+         --    svh.ewrk,svh.U,svh.V,0,info);
+          Standard_Matrix_Splitters.Complex_Parts(vh(k).all,svh.xrv,svh.xiv);
+          Standard_Inlined_Singular_Values.SVD
+            (svh.xrv,svh.xiv,svh.dim,svh.dim,svh.sr,svh.si,svh.er,svh.ei,
+             svh.urv,svh.uiv,svh.vrv,svh.viv,0,info,svh.wr,svh.wi);
+        end if;
+      end loop;
+    end if;
+  end Cached_Singular_Values;
+
   procedure Hesse_Pade
               ( cfs : in Standard_Coefficient_Circuits.Link_to_System;
                 prd : in Link_to_LU_Predictor;
@@ -494,12 +653,13 @@ package body Standard_Predictor_Convolutions is
                 vh : in Standard_Complex_VecMats.VecMat;
                 svls : in Standard_Complex_VecVecs.VecVec;
                 res : out Standard_Complex_Vectors.Vector;
-                beta2 : in double_float; eta,nrm,step : out double_float ) is
-
-    use Standard_Coefficient_Circuits;
-
+                beta2 : in double_float; eta,nrm,step : out double_float;
+                vrblvl : in integer32 := 0 ) is
   begin
-    Singular_Values(cfs,xr,xi,vh,svh.U,svh.V,svh.ewrk,svls);
+    if vrblvl > 0 then
+      put_line("-> in standard_predictor_convolutions.Hesse_Pade 1 ...");
+    end if;
+    Cached_Singular_Values(cfs,svh,xr,xi,vh,svls);
     svh.vals(0) := svls(0)(svh.dim); -- smallest singular value of Jacobian
     for k in 1..svls'last loop
       svh.vals(k) := svls(k)(1);  -- largest singular value of k-th Hessian
@@ -521,12 +681,12 @@ package body Standard_Predictor_Convolutions is
                 svls : in Standard_Complex_VecVecs.VecVec;
                 res : out Standard_Complex_Vectors.Vector;
                 beta2 : in double_float; eta,nrm,step : out double_float;
-                verbose : in boolean := true ) is
-
-    use Standard_Coefficient_Circuits;
-
+                verbose : in boolean := true; vrblvl : in integer32 := 0 ) is
   begin
-    Singular_Values(cfs,xr,xi,vh,svh.U,svh.V,svh.ewrk,svls);
+    if vrblvl > 0 then
+      put_line("-> in standard_predictor_convolutions.Hesse_Pade 2 ...");
+    end if;
+    Cached_Singular_Values(cfs,svh,xr,xi,vh,svls);
     svh.vals(0) := svls(0)(svh.dim); -- smallest singular value of Jacobian
     for k in 1..svls'last loop
       svh.vals(k) := svls(k)(1);  -- largest singular value of k-th Hessian
@@ -554,12 +714,13 @@ package body Standard_Predictor_Convolutions is
                 vh : in Standard_Complex_VecMats.VecMat;
                 svls : in Standard_Complex_VecVecs.VecVec;
                 res : out Standard_Complex_Vectors.Vector;
-                beta2 : in double_float; eta,nrm,step : out double_float ) is
-
-    use Standard_Coefficient_Circuits;
-
+                beta2 : in double_float; eta,nrm,step : out double_float;
+                vrblvl : in integer32 := 0 ) is
   begin
-    Singular_Values(cfs,xr,xi,vh,svh.U,svh.V,svh.ewrk,svls);
+    if vrblvl > 0 then
+      put_line("-> in standard_predictor_convolutions.Hesse_Pade 3 ...");
+    end if;
+    Cached_Singular_Values(cfs,svh,xr,xi,vh,svls);
     svh.vals(0) := svls(0)(svh.dim); -- smallest singular value of Jacobian
     for k in 1..svls'last loop
       svh.vals(k) := svls(k)(1);  -- largest singular value of k-th Hessian
@@ -581,12 +742,12 @@ package body Standard_Predictor_Convolutions is
                 svls : in Standard_Complex_VecVecs.VecVec;
                 res : out Standard_Complex_Vectors.Vector;
                 beta2 : in double_float; eta,nrm,step : out double_float;
-                verbose : in boolean := true ) is
-
-    use Standard_Coefficient_Circuits;
-
+                verbose : in boolean := true; vrblvl : in integer32 := 0 ) is
   begin
-    Singular_Values(cfs,xr,xi,vh,svh.U,svh.V,svh.ewrk,svls);
+    if vrblvl > 0 then
+      put_line("-> in standard_predictor_convolutions.Hesse_Pade 4 ...");
+    end if;
+    Cached_Singular_Values(cfs,svh,xr,xi,vh,svls);
     svh.vals(0) := svls(0)(svh.dim); -- smallest singular value of Jacobian
     for k in 1..svls'last loop
       svh.vals(k) := svls(k)(1);  -- largest singular value of k-th Hessian
@@ -633,13 +794,17 @@ package body Standard_Predictor_Convolutions is
                 svh : in Link_to_SVD_Hessians;
                 sol : in Standard_Complex_Vectors.Vector;
                 res : out Standard_Complex_Vectors.Vector;
-                beta2 : in double_float; eta,nrm,step : out double_float ) is
+                beta2 : in double_float; eta,nrm,step : out double_float;
+                vrblvl : in integer32 := 0 ) is
 
     info : integer32;
 
     use Standard_Complex_Singular_Values;
 
   begin -- with LU, the system is square so svh.H work space works
+    if vrblvl > 0 then
+      put_line("-> in standard_predictor_convolutions.Hesse_Pade 5 ...");
+    end if;
     svh.H := Jacobian_Convolution_Circuits.Jacobian(hom.crc,sol);
     SVD(svh.H,svh.dim,svh.dim,svh.svl,svh.ewrk,svh.U,svh.V,0,info,svh.work);
     svh.vals(0) := svh.svl(svh.dim);
@@ -659,13 +824,16 @@ package body Standard_Predictor_Convolutions is
                 sol : in Standard_Complex_Vectors.Vector;
                 res : out Standard_Complex_Vectors.Vector;
                 beta2 : in double_float; eta,nrm,step : out double_float;
-                verbose : in boolean := true ) is
+                verbose : in boolean := true; vrblvl : in integer32 := 0 ) is
 
     info : integer32;
 
     use Standard_Complex_Singular_Values;
 
   begin -- with LU, the system is square so svh.H work space works
+    if vrblvl > 0 then
+      put_line("-> in standard_predictor_convolutions.Hesse_Pade 6 ...");
+    end if;
     svh.H := Jacobian_Convolution_Circuits.Jacobian(hom.crc,sol);
     SVD(svh.H,svh.dim,svh.dim,svh.svl,svh.ewrk,svh.U,svh.V,0,info,svh.work);
     svh.vals(0) := svh.svl(svh.dim);
@@ -691,8 +859,12 @@ package body Standard_Predictor_Convolutions is
                 svh : in Link_to_SVD_Hessians;
                 sol : in Standard_Complex_Vectors.Vector;
                 res : out Standard_Complex_Vectors.Vector;
-                beta2 : in double_float; eta,nrm,step : out double_float ) is
+                beta2 : in double_float; eta,nrm,step : out double_float;
+                vrblvl : in integer32 := 0 ) is
   begin
+    if vrblvl > 0 then
+      put_line("-> in standard_predictor_convolutions.Hesse_Pade 7 ...");
+    end if;
     svh.vals(0) := prd.svl(prd.dim);
     Second(hom,svh,sol);
     eta := Distance(svh);
@@ -710,8 +882,11 @@ package body Standard_Predictor_Convolutions is
                 sol : in Standard_Complex_Vectors.Vector;
                 res : out Standard_Complex_Vectors.Vector;
                 beta2 : in double_float; eta,nrm,step : out double_float;
-                verbose : in boolean := true ) is
+                verbose : in boolean := true; vrblvl : in integer32 := 0 ) is
   begin
+    if vrblvl > 0 then
+      put_line("-> in standard_predictor_convolutions.Hesse_Pade 8 ...");
+    end if;
     svh.vals(0) := prd.svl(prd.dim);
     Second(hom,svh,sol);
     if verbose
@@ -787,8 +962,13 @@ package body Standard_Predictor_Convolutions is
                 psv : in out Predictor_Vectors;
                 numcff,dencff : in Standard_Complex_VecVecs.VecVec;
                 step : in out double_float; minstep,alpha : in double_float;
-                nrm,mixres : out double_float; nbfail : out integer32 ) is
+                nrm,mixres : out double_float; nbfail : out integer32;
+                vrblvl : in integer32 := 0 ) is
   begin
+    if vrblvl > 0 then
+      put("-> in standard_predictor_convolutions.");
+      put_line("Predictor_Feedback 1 ...");
+    end if;
     nbfail := 0;
     loop
       Standard_Rational_Approximations.Evaluate(numcff,dencff,step,psv.sol);
@@ -821,8 +1001,12 @@ package body Standard_Predictor_Convolutions is
                 numcff,dencff : in Standard_Complex_VecVecs.VecVec;
                 step : in out double_float; minstep,alpha : in double_float;
                 nrm,mixres : out double_float; nbfail : out integer32;
-                verbose : in boolean := true ) is
+                verbose : in boolean := true; vrblvl : in integer32 := 0 ) is
   begin
+    if vrblvl > 0 then
+      put("-> in standard_predictor_convolutions.");
+      put_line("Predictor_Feedback 2 ...");
+    end if;
     nbfail := 0;
     loop
       if verbose then
@@ -870,13 +1054,18 @@ package body Standard_Predictor_Convolutions is
                 psv : in out Predictor_Vectors;
                 numcff,dencff : in Standard_Complex_VecVecs.VecVec;
                 step : in out double_float; minstep,alpha : in double_float;
-                nrm,mixres : out double_float; nbfail : out integer32 ) is
+                nrm,mixres : out double_float; nbfail : out integer32;
+                vrblvl : in integer32 := 0 ) is
 
     z : Standard_Complex_Numbers.Complex_Number;
 
     use Standard_Speelpenning_Convolutions;
 
   begin
+    if vrblvl > 0 then
+      put("-> in standard_predictor_convolutions.");
+      put_line("Predictor_Feedback 3 ...");
+    end if;
     nbfail := 0;
     loop
       Standard_Rational_Approximations.Evaluate(numcff,dencff,step,psv.sol);
@@ -903,13 +1092,17 @@ package body Standard_Predictor_Convolutions is
                 numcff,dencff : in Standard_Complex_VecVecs.VecVec;
                 step : in out double_float; minstep,alpha : in double_float;
                 nrm,mixres : out double_float; nbfail : out integer32;
-                verbose : in boolean := true ) is
+                verbose : in boolean := true; vrblvl : in integer32 := 0 ) is
 
     z : Standard_Complex_Numbers.Complex_Number;
 
     use Standard_Speelpenning_Convolutions;
 
   begin
+    if vrblvl > 0 then
+      put("-> in standard_predictor_convolutions.");
+      put_line("Predictor_Feedback 4 ...");
+    end if;
     nbfail := 0;
     loop
       if verbose then
@@ -959,7 +1152,8 @@ package body Standard_Predictor_Convolutions is
                 alpha,beta1,beta2,maxstep,minstep,endt : in double_float;
                 acct : in out double_float;
                 fail : out boolean; step : out double_float;
-                nbpole,nbhess,nbmaxm : in out natural32 ) is
+                nbpole,nbhess,nbmaxm : in out natural32;
+                vrblvl : in integer32 := 0 ) is
 
     z : Standard_Complex_Numbers.Complex_Number;
     r,err,absdx,pole_step,eta,nrm,curv_step,mixres : double_float;
@@ -969,17 +1163,24 @@ package body Standard_Predictor_Convolutions is
     use Three_Way_Minima;
 
   begin
-    Newton_Fabry(hom,prd,rx,ix,maxit,tol,nbrit,absdx,fail,z,r,err);
-    pole_step := beta1*r;
+    if vrblvl > 0 then
+      put_line("-> in standard_predictor_convolutions.LU_Prediction 1 ...");
+    end if;
+    Newton_Fabry(hom,prd,rx,ix,maxit,tol,nbrit,absdx,fail,z,r,err,vrblvl-1);
+    if fail
+     then pole_step := maxstep;
+     else pole_step := beta1*r;
+    end if;
     for k in prd.sol'range loop
       lnk := prd.sol(k); psv.sol(k) := lnk(0);
     end loop;
     Standard_Vector_Splitters.Complex_Parts(psv.sol,xr,xi);
-    Hesse_Pade(cfh,prd,svh,xr,xi,vh,svls,psv.res,beta2,eta,nrm,curv_step);
+    Hesse_Pade(cfh,prd,svh,xr,xi,vh,svls,psv.res,
+               beta2,eta,nrm,curv_step,vrblvl-1);
     Minimum(pole_step,curv_step,maxstep,step,nbpole,nbhess,nbmaxm);
     Bounded_Update(acct,step,endt,minstep);
     Predictor_Feedback(hom,cfh,xr,xi,psv,prd.numcff,prd.dencff,
-                       step,minstep,alpha,nrm,mixres,nbfail);
+                       step,minstep,alpha,nrm,mixres,nbfail,vrblvl-1);
     fail := (mixres > alpha);
   end LU_Prediction;
 
@@ -999,7 +1200,8 @@ package body Standard_Predictor_Convolutions is
                 fail : out boolean; step : out double_float;
                 nbpole,nbhess,nbmaxm : in out natural32;
                 output : in boolean := false;
-                verbose : in boolean := false ) is
+                verbose : in boolean := false;
+                vrblvl : in integer32 := 0 ) is
 
     z : Standard_Complex_Numbers.Complex_Number;
     r,err,absdx,pole_step,eta,nrm,curv_step,mixres : double_float;
@@ -1009,18 +1211,25 @@ package body Standard_Predictor_Convolutions is
     use Three_Way_Minima;
 
   begin
-    Newton_Fabry(file,hom,prd,rx,ix,maxit,tol,nbrit,absdx,fail,z,r,err,output);
-    pole_step := beta1*r;
+    if vrblvl > 0 then
+      put_line("-> in standard_predictor_convolutions.LU_Prediction 2 ...");
+    end if;
+    Newton_Fabry(file,hom,prd,rx,ix,maxit,tol,nbrit,absdx,fail,z,r,err,
+                 output,vrblvl-1);
+    if fail
+     then pole_step := maxstep;
+     else pole_step := beta1*r;
+    end if;
     for k in prd.sol'range loop
       lnk := prd.sol(k); psv.sol(k) := lnk(0);
     end loop;
     Standard_Vector_Splitters.Complex_Parts(psv.sol,xr,xi);
     Hesse_Pade(file,cfh,prd,svh,xr,xi,vh,svls,psv.res,beta2,
-               eta,nrm,curv_step,verbose);
+               eta,nrm,curv_step,verbose,vrblvl-1);
     Minimum(pole_step,curv_step,maxstep,step,nbpole,nbhess,nbmaxm);
     Bounded_Update(acct,step,endt,minstep);
     Predictor_Feedback(file,hom,cfh,xr,xi,psv,prd.numcff,prd.dencff,
-                       step,minstep,alpha,nrm,mixres,nbfail,verbose);
+                       step,minstep,alpha,nrm,mixres,nbfail,verbose,vrblvl-1);
     fail := (mixres > alpha);
   end LU_Prediction;
 
@@ -1037,7 +1246,8 @@ package body Standard_Predictor_Convolutions is
                 alpha,beta1,beta2,maxstep,minstep,endt : in double_float;
                 acct : in out double_float;
                 fail : out boolean; step : out double_float;
-                nbpole,nbhess,nbmaxm : in out natural32 ) is
+                nbpole,nbhess,nbmaxm : in out natural32;
+                vrblvl : in integer32 := 0 ) is
 
     z : Standard_Complex_Numbers.Complex_Number;
     r,err,absdx,rcond,pole_step,eta,nrm,curv_step,mixres : double_float;
@@ -1047,17 +1257,25 @@ package body Standard_Predictor_Convolutions is
     use Three_Way_Minima;
 
   begin
-    Newton_Fabry(hom,prd,rx,ix,maxit,tol,nbrit,absdx,rcond,fail,z,r,err);
-    pole_step := beta1*r;
+    if vrblvl > 0 then
+      put_line("-> in standard_predictor_convolutions.SVD_Prediction 1 ...");
+    end if;
+    Newton_Fabry(hom,prd,rx,ix,maxit,tol,nbrit,absdx,rcond,fail,
+                 z,r,err,vrblvl-1);
+    if fail
+     then pole_step := maxstep;
+     else pole_step := beta1*r;
+    end if;
     for k in prd.sol'range loop
       lnk := prd.sol(k); psv.sol(k) := lnk(0);
     end loop;
     Standard_Vector_Splitters.Complex_Parts(psv.sol,xr,xi);
-    Hesse_Pade(cfh,prd,svh,xr,xi,vh,svls,psv.res,beta2,eta,nrm,curv_step);
+    Hesse_Pade(cfh,prd,svh,xr,xi,vh,svls,psv.res,
+               beta2,eta,nrm,curv_step,vrblvl-1);
     Minimum(pole_step,curv_step,maxstep,step,nbpole,nbhess,nbmaxm);
     Bounded_Update(acct,step,endt,minstep);
     Predictor_Feedback(hom,cfh,xr,xi,psv,prd.numcff,prd.dencff,
-                       step,minstep,alpha,nrm,mixres,nbfail);
+                       step,minstep,alpha,nrm,mixres,nbfail,vrblvl-1);
     fail := (mixres > alpha);
   end SVD_Prediction;
 
@@ -1077,7 +1295,8 @@ package body Standard_Predictor_Convolutions is
                 fail : out boolean; step : out double_float;
                 nbpole,nbhess,nbmaxm : in out natural32;
                 output : in boolean := false;
-                verbose : in boolean := false ) is
+                verbose : in boolean := false;
+                vrblvl : in integer32 := 0 ) is
 
     z : Standard_Complex_Numbers.Complex_Number;
     r,err,absdx,rcond,pole_step,eta,nrm,curv_step,mixres : double_float;
@@ -1087,19 +1306,25 @@ package body Standard_Predictor_Convolutions is
     use Three_Way_Minima;
 
   begin
+    if vrblvl > 0 then
+      put_line("-> in standard_predictor_convolutions.SVD_Prediction 2 ...");
+    end if;
     Newton_Fabry(file,hom,prd,rx,ix,maxit,tol,nbrit,absdx,rcond,
-                 fail,z,r,err,output);
-    pole_step := beta1*r;
+                 fail,z,r,err,output,vrblvl-1);
+    if fail
+     then pole_step := maxstep;
+     else pole_step := beta1*r;
+    end if;
     for k in prd.sol'range loop
       lnk := prd.sol(k); psv.sol(k) := lnk(0);
     end loop;
     Standard_Vector_Splitters.Complex_Parts(psv.sol,xr,xi);
     Hesse_Pade(file,cfh,prd,svh,xr,xi,vh,svls,psv.res,beta2,
-               eta,nrm,curv_step,verbose);
+               eta,nrm,curv_step,verbose,vrblvl-1);
     Minimum(pole_step,curv_step,maxstep,step,nbpole,nbhess,nbmaxm);
     Bounded_Update(acct,step,endt,minstep);
     Predictor_Feedback(file,hom,cfh,xr,xi,psv,prd.numcff,prd.dencff,
-                       step,minstep,alpha,nrm,mixres,nbfail,verbose);
+                       step,minstep,alpha,nrm,mixres,nbfail,verbose,vrblvl-1);
     fail := (mixres > alpha);
   end SVD_Prediction;
 
@@ -1114,7 +1339,8 @@ package body Standard_Predictor_Convolutions is
                 alpha,beta1,beta2,maxstep,minstep,endt : in double_float;
                 acct : in out double_float;
                 fail : out boolean; step : out double_float;
-                nbpole,nbhess,nbmaxm : in out natural32 ) is
+                nbpole,nbhess,nbmaxm : in out natural32;
+                vrblvl : in integer32 := 0 ) is
 
     z : Standard_Complex_Numbers.Complex_Number;
     r,err,absdx,pole_step,eta,nrm,curv_step,mixres : double_float;
@@ -1124,16 +1350,22 @@ package body Standard_Predictor_Convolutions is
     use Three_Way_Minima;
 
   begin
-    Newton_Fabry(hom,prd,maxit,tol,nbrit,absdx,fail,z,r,err);
-    pole_step := beta1*r;
+    if vrblvl > 0 then
+      put_line("-> in standard_predictor_convolutions.LU_Prediction 3 ...");
+    end if;
+    Newton_Fabry(hom,prd,maxit,tol,nbrit,absdx,fail,z,r,err,vrblvl-1);
+    if fail
+     then pole_step := maxstep;
+     else pole_step := beta1*r;
+    end if;
     for k in prd.sol'range loop
       lnk := prd.sol(k); psv.sol(k) := lnk(0);
     end loop;
-    Hesse_Pade(hom,prd,svh,psv.sol,psv.res,beta2,eta,nrm,curv_step);
+    Hesse_Pade(hom,prd,svh,psv.sol,psv.res,beta2,eta,nrm,curv_step,vrblvl-1);
     Minimum(pole_step,curv_step,maxstep,step,nbpole,nbhess,nbmaxm);
     Bounded_Update(acct,step,endt,minstep);
     Predictor_Feedback(hom,abh,psv,prd.numcff,prd.dencff,
-                       step,minstep,alpha,nrm,mixres,nbfail);
+                       step,minstep,alpha,nrm,mixres,nbfail,vrblvl-1);
     fail := (mixres > alpha);
   end LU_Prediction;
 
@@ -1149,7 +1381,8 @@ package body Standard_Predictor_Convolutions is
                 fail : out boolean; step : out double_float;
                 nbpole,nbhess,nbmaxm : in out natural32;
                 output : in boolean := false;
-                verbose : in boolean := false ) is
+                verbose : in boolean := false;
+                vrblvl : in integer32 := 0 ) is
 
     z : Standard_Complex_Numbers.Complex_Number;
     r,err,absdx,pole_step,eta,nrm,curv_step,mixres : double_float;
@@ -1159,8 +1392,15 @@ package body Standard_Predictor_Convolutions is
     use Three_Way_Minima;
 
   begin
-    Newton_Fabry(file,hom,prd,maxit,tol,nbrit,absdx,fail,z,r,err,output);
-    pole_step := beta1*r;
+    if vrblvl > 0 then
+      put_line("-> in standard_predictor_convolutions.LU_Prediction 4 ...");
+    end if;
+    Newton_Fabry(file,hom,prd,maxit,tol,nbrit,absdx,fail,
+                 z,r,err,output,vrblvl-1);
+    if fail
+     then pole_step := maxstep;
+     else pole_step := beta1*r;
+    end if;
     if verbose then
       Newton_Fabry_Report(file,nbrit,absdx,fail,z,r,err,
         pole_step,prd.numcff,prd.dencff,output);
@@ -1169,11 +1409,11 @@ package body Standard_Predictor_Convolutions is
       lnk := prd.sol(k); psv.sol(k) := lnk(0);
     end loop;
     Hesse_Pade(file,hom,prd,svh,psv.sol,psv.res,beta2,
-               eta,nrm,curv_step,verbose);
+               eta,nrm,curv_step,verbose,vrblvl-1);
     Minimum(pole_step,curv_step,maxstep,step,nbpole,nbhess,nbmaxm);
     Bounded_Update(acct,step,endt,minstep);
     Predictor_Feedback(file,hom,abh,psv,prd.numcff,prd.dencff,
-                       step,minstep,alpha,nrm,mixres,nbfail,verbose);
+                       step,minstep,alpha,nrm,mixres,nbfail,verbose,vrblvl-1);
     fail := (mixres > alpha);
   end LU_Prediction;
 
@@ -1186,7 +1426,8 @@ package body Standard_Predictor_Convolutions is
                 alpha,beta1,beta2,maxstep,minstep,endt : in double_float;
                 acct : in out double_float;
                 fail : out boolean; step : out double_float;
-                nbpole,nbhess,nbmaxm : in out natural32 ) is
+                nbpole,nbhess,nbmaxm : in out natural32;
+                vrblvl : in integer32 := 0 ) is
 
     z : Standard_Complex_Numbers.Complex_Number;
     r,err,absdx,rcond,pole_step,eta,nrm,curv_step,mixres : double_float;
@@ -1196,16 +1437,22 @@ package body Standard_Predictor_Convolutions is
     use Three_Way_Minima;
 
   begin
-    Newton_Fabry(hom,prd,maxit,tol,nbrit,absdx,rcond,fail,z,r,err);
-    pole_step := beta1*r;
+    if vrblvl > 0 then
+      put_line("-> in standard_predictor_convolutions.SVD_Prediction 3 ...");
+    end if;
+    Newton_Fabry(hom,prd,maxit,tol,nbrit,absdx,rcond,fail,z,r,err,vrblvl-1);
+    if fail
+     then pole_step := maxstep;
+     else pole_step := beta1*r;
+    end if;
     for k in prd.sol'range loop
       lnk := prd.sol(k); psv.sol(k) := lnk(0);
     end loop;
-    Hesse_Pade(hom,prd,svh,psv.sol,psv.res,beta2,eta,nrm,curv_step);
+    Hesse_Pade(hom,prd,svh,psv.sol,psv.res,beta2,eta,nrm,curv_step,vrblvl-1);
     Minimum(pole_step,curv_step,maxstep,step,nbpole,nbhess,nbmaxm);
     Bounded_Update(acct,step,endt,minstep);
     Predictor_Feedback(hom,abh,psv,prd.numcff,prd.dencff,
-      step,minstep,alpha,nrm,mixres,nbfail);
+      step,minstep,alpha,nrm,mixres,nbfail,vrblvl-1);
     fail := (mixres > alpha);
   end SVD_Prediction;
 
@@ -1221,7 +1468,8 @@ package body Standard_Predictor_Convolutions is
                 fail : out boolean; step : out double_float;
                 nbpole,nbhess,nbmaxm : in out natural32;
                 output : in boolean := false;
-                verbose : in boolean := false ) is
+                verbose : in boolean := false;
+                vrblvl : in integer32 := 0 ) is
 
     z : Standard_Complex_Numbers.Complex_Number;
     r,err,absdx,rcond,pole_step,eta,nrm,curv_step,mixres : double_float;
@@ -1231,9 +1479,15 @@ package body Standard_Predictor_Convolutions is
     use Three_Way_Minima;
 
   begin
+    if vrblvl > 0 then
+      put_line("-> in standard_predictor_convolutions.SVD_Prediction 4 ...");
+    end if;
     Newton_Fabry
-      (file,hom,prd,maxit,tol,nbrit,absdx,rcond,fail,z,r,err,output);
-    pole_step := beta1*r;
+      (file,hom,prd,maxit,tol,nbrit,absdx,rcond,fail,z,r,err,output,vrblvl-1);
+    if fail
+     then pole_step := maxstep;
+     else pole_step := beta1*r;
+    end if;
     if verbose then
       Newton_Fabry_Report(file,nbrit,absdx,fail,z,r,err,
         pole_step,prd.numcff,prd.dencff,output);
@@ -1242,7 +1496,7 @@ package body Standard_Predictor_Convolutions is
       lnk := prd.sol(k); psv.sol(k) := lnk(0);
     end loop;
     Hesse_Pade(file,hom,prd,svh,psv.sol,psv.res,beta2,
-               eta,nrm,curv_step,verbose);
+               eta,nrm,curv_step,verbose,vrblvl-1);
     Minimum(pole_step,curv_step,maxstep,step,nbpole,nbhess,nbmaxm);
     Bounded_Update(acct,step,endt,minstep);
     Predictor_Feedback(file,hom,abh,psv,prd.numcff,prd.dencff,
@@ -1263,6 +1517,14 @@ package body Standard_Predictor_Convolutions is
       Standard_Complex_Vectors.Clear(p.wrk);
       Standard_Complex_VecVecs.Clear(p.numcff);
       Standard_Complex_VecVecs.Clear(p.dencff);
+      Standard_Floating_VecVecs.Deep_Clear(p.rc);
+      Standard_Floating_VecVecs.Deep_Clear(p.ic);
+      Standard_Floating_VecVecVecs.Clear(p.rv);
+      Standard_Floating_VecVecVecs.Clear(p.iv);
+      Standard_Floating_VecVecs.Deep_Clear(p.rb);
+      Standard_Floating_VecVecs.Deep_Clear(p.ib);
+      Standard_Floating_Vectors.Clear(p.ry);
+      Standard_Floating_Vectors.Clear(p.iy);
       free(p);
     end if;
   end Clear;
@@ -1304,14 +1566,32 @@ package body Standard_Predictor_Convolutions is
     end if;
   end Clear;
 
+  procedure Clear ( h : in out SVD_Hessians ) is
+  begin
+    Standard_Floating_Vectors.Clear(h.sr);
+    Standard_Floating_Vectors.Clear(h.si);
+    Standard_Floating_Vectors.Clear(h.er);
+    Standard_Floating_Vectors.Clear(h.ei);
+    Standard_Floating_Vectors.Clear(h.wr);
+    Standard_Floating_Vectors.Clear(h.wi);
+    Standard_Floating_VecVecs.Deep_Clear(h.xrv);
+    Standard_Floating_VecVecs.Deep_Clear(h.xiv);
+   -- not allocated because job = 0
+   -- Standard_Floating_VecVecs.Deep_Clear(h.urv);
+   -- Standard_Floating_VecVecs.Deep_Clear(h.uiv);
+   -- Standard_Floating_VecVecs.Deep_Clear(h.vrv);
+   -- Standard_Floating_VecVecs.Deep_Clear(h.viv);
+  end Clear;
+
   procedure Clear ( h : in out Link_to_SVD_Hessians ) is
 
     procedure free is
       new unchecked_deallocation(SVD_Hessians,Link_to_SVD_Hessians);
 
   begin
-    if h /= null
-     then free(h);
+    if h /= null then
+      Clear(h.all);
+      free(h);
     end if;
   end Clear;
 

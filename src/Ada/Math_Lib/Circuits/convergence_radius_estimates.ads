@@ -2,16 +2,32 @@ with text_io;                            use text_io;
 with Standard_Integer_Numbers;           use Standard_Integer_Numbers;
 with Standard_Floating_Numbers;          use Standard_Floating_Numbers;
 with Double_Double_Numbers;              use Double_Double_Numbers;
+with Triple_Double_Numbers;              use Triple_Double_Numbers;
 with Quad_Double_Numbers;                use Quad_Double_Numbers;
+with Penta_Double_Numbers;               use Penta_Double_Numbers;
+with Octo_Double_Numbers;                use Octo_Double_Numbers;
+with Deca_Double_Numbers;                use Deca_Double_Numbers;
 with Standard_Complex_Numbers;
 with DoblDobl_Complex_Numbers;
+with TripDobl_Complex_Numbers;
 with QuadDobl_Complex_Numbers;
+with PentDobl_Complex_Numbers;
+with OctoDobl_Complex_Numbers;
+with DecaDobl_Complex_Numbers;
 with Standard_Complex_Vectors;
 with Standard_Complex_VecVecs;
 with DoblDobl_Complex_Vectors;
 with DoblDobl_Complex_VecVecs;
+with TripDobl_Complex_Vectors;
+with TripDobl_Complex_VecVecs;
 with QuadDobl_Complex_Vectors;
 with QuadDobl_Complex_VecVecs;
+with PentDobl_Complex_Vectors;
+with PentDobl_Complex_VecVecs;
+with OctoDobl_Complex_Vectors;
+with OctoDobl_Complex_VecVecs;
+with DecaDobl_Complex_Vectors;
+with DecaDobl_Complex_VecVecs;
 
 package Convergence_Radius_Estimates is
 
@@ -24,7 +40,15 @@ package Convergence_Radius_Estimates is
                    return boolean;
   function Is_Zero ( z : DoblDobl_Complex_Numbers.Complex_Number )
                    return boolean;
+  function Is_Zero ( z : TripDobl_Complex_Numbers.Complex_Number )
+                   return boolean;
   function Is_Zero ( z : QuadDobl_Complex_Numbers.Complex_Number )
+                   return boolean;
+  function Is_Zero ( z : PentDobl_Complex_Numbers.Complex_Number )
+                   return boolean;
+  function Is_Zero ( z : OctoDobl_Complex_Numbers.Complex_Number )
+                   return boolean;
+  function Is_Zero ( z : DecaDobl_Complex_Numbers.Complex_Number )
                    return boolean;
 
   -- DESCRIPTION :
@@ -39,9 +63,25 @@ package Convergence_Radius_Estimates is
                     z : out DoblDobl_Complex_Numbers.Complex_Number;
                     e : out double_double; fail : out boolean;
                     offset : in integer32 := 0 );
+  procedure Fabry ( c : in TripDobl_Complex_Vectors.Vector;
+                    z : out TripDobl_Complex_Numbers.Complex_Number;
+                    e : out triple_double; fail : out boolean;
+                    offset : in integer32 := 0 );
   procedure Fabry ( c : in QuadDobl_Complex_Vectors.Vector;
                     z : out QuadDobl_Complex_Numbers.Complex_Number;
                     e : out quad_double; fail : out boolean;
+                    offset : in integer32 := 0 );
+  procedure Fabry ( c : in PentDobl_Complex_Vectors.Vector;
+                    z : out PentDobl_Complex_Numbers.Complex_Number;
+                    e : out penta_double; fail : out boolean;
+                    offset : in integer32 := 0 );
+  procedure Fabry ( c : in OctoDobl_Complex_Vectors.Vector;
+                    z : out OctoDobl_Complex_Numbers.Complex_Number;
+                    e : out octo_double; fail : out boolean;
+                    offset : in integer32 := 0 );
+  procedure Fabry ( c : in DecaDobl_Complex_Vectors.Vector;
+                    z : out DecaDobl_Complex_Numbers.Complex_Number;
+                    e : out deca_double; fail : out boolean;
                     offset : in integer32 := 0 );
 
   -- DESCRIPTION :
@@ -94,6 +134,19 @@ package Convergence_Radius_Estimates is
                     e : out double_double; fail : out boolean;
                     offset : in integer32 := 0;
                     verbose : in boolean := true );
+  procedure Fabry ( c : in TripDobl_Complex_VecVecs.VecVec;
+                    z : out TripDobl_Complex_Numbers.Complex_Number;
+                    r : out triple_double;
+                    e : out triple_double; fail : out boolean;
+                    offset : in integer32 := 0;
+                    verbose : in boolean := true );
+  procedure Fabry ( file : in file_type;
+                    c : in TripDobl_Complex_VecVecs.VecVec;
+                    z : out TripDobl_Complex_Numbers.Complex_Number;
+                    r : out triple_double;
+                    e : out triple_double; fail : out boolean;
+                    offset : in integer32 := 0;
+                    verbose : in boolean := true );
   procedure Fabry ( c : in QuadDobl_Complex_VecVecs.VecVec;
                     z : out QuadDobl_Complex_Numbers.Complex_Number;
                     r : out quad_double;
@@ -105,6 +158,45 @@ package Convergence_Radius_Estimates is
                     z : out QuadDobl_Complex_Numbers.Complex_Number;
                     r : out quad_double;
                     e : out quad_double; fail : out boolean;
+                    offset : in integer32 := 0;
+                    verbose : in boolean := true );
+  procedure Fabry ( c : in PentDobl_Complex_VecVecs.VecVec;
+                    z : out PentDobl_Complex_Numbers.Complex_Number;
+                    r : out penta_double;
+                    e : out penta_double; fail : out boolean;
+                    offset : in integer32 := 0;
+                    verbose : in boolean := true );
+  procedure Fabry ( file : in file_type;
+                    c : in PentDobl_Complex_VecVecs.VecVec;
+                    z : out PentDobl_Complex_Numbers.Complex_Number;
+                    r : out penta_double;
+                    e : out penta_double; fail : out boolean;
+                    offset : in integer32 := 0;
+                    verbose : in boolean := true );
+  procedure Fabry ( c : in OctoDobl_Complex_VecVecs.VecVec;
+                    z : out OctoDobl_Complex_Numbers.Complex_Number;
+                    r : out octo_double;
+                    e : out octo_double; fail : out boolean;
+                    offset : in integer32 := 0;
+                    verbose : in boolean := true );
+  procedure Fabry ( file : in file_type;
+                    c : in OctoDobl_Complex_VecVecs.VecVec;
+                    z : out OctoDobl_Complex_Numbers.Complex_Number;
+                    r : out octo_double;
+                    e : out octo_double; fail : out boolean;
+                    offset : in integer32 := 0;
+                    verbose : in boolean := true );
+  procedure Fabry ( c : in DecaDobl_Complex_VecVecs.VecVec;
+                    z : out DecaDobl_Complex_Numbers.Complex_Number;
+                    r : out deca_double;
+                    e : out deca_double; fail : out boolean;
+                    offset : in integer32 := 0;
+                    verbose : in boolean := true );
+  procedure Fabry ( file : in file_type;
+                    c : in DecaDobl_Complex_VecVecs.VecVec;
+                    z : out DecaDobl_Complex_Numbers.Complex_Number;
+                    r : out deca_double;
+                    e : out deca_double; fail : out boolean;
                     offset : in integer32 := 0;
                     verbose : in boolean := true );
 
@@ -131,5 +223,64 @@ package Convergence_Radius_Estimates is
   --                only if fail is false;
   --   fail         true if the last coefficient of all series in c is zero,
   --                false otherwise.
+
+-- WRAPPERS :
+
+  procedure Apply_Fabry
+              ( c : in Standard_Complex_VecVecs.VecVec;
+                verbose : in boolean := true );
+  procedure Apply_Fabry
+              ( file : in file_type;
+                c : in Standard_Complex_VecVecs.VecVec;
+                verbose : in boolean := true );
+  procedure Apply_Fabry
+              ( c : in DoblDobl_Complex_VecVecs.VecVec;
+                verbose : in boolean := true );
+  procedure Apply_Fabry
+              ( file : in file_type;
+                c : in DoblDobl_Complex_VecVecs.VecVec;
+                verbose : in boolean := true );
+  procedure Apply_Fabry
+              ( c : in TripDobl_Complex_VecVecs.VecVec;
+                verbose : in boolean := true );
+  procedure Apply_Fabry
+              ( file : in file_type;
+                c : in TripDobl_Complex_VecVecs.VecVec;
+                verbose : in boolean := true );
+  procedure Apply_Fabry
+              ( c : in QuadDobl_Complex_VecVecs.VecVec;
+                verbose : in boolean := true );
+  procedure Apply_Fabry
+              ( file : in file_type;
+                c : in QuadDobl_Complex_VecVecs.VecVec;
+                verbose : in boolean := true );
+  procedure Apply_Fabry
+              ( c : in PentDobl_Complex_VecVecs.VecVec;
+                verbose : in boolean := true );
+  procedure Apply_Fabry
+              ( file : in file_type;
+                c : in PentDobl_Complex_VecVecs.VecVec;
+                verbose : in boolean := true );
+  procedure Apply_Fabry
+              ( c : in OctoDobl_Complex_VecVecs.VecVec;
+                verbose : in boolean := true );
+  procedure Apply_Fabry
+              ( file : in file_type;
+                c : in OctoDobl_Complex_VecVecs.VecVec;
+                verbose : in boolean := true );
+  procedure Apply_Fabry
+              ( c : in DecaDobl_Complex_VecVecs.VecVec;
+                verbose : in boolean := true );
+  procedure Apply_Fabry
+              ( file : in file_type;
+                c : in DecaDobl_Complex_VecVecs.VecVec;
+                verbose : in boolean := true );
+
+  -- DESCRIPTION :
+  --   Estimates the radius of convergence of the power series
+  --   with the application of the theorem of Fabry,
+  --   in double, double double, triple double, quad double,
+  --   penta double, octo double, or deca double precision,
+  --   writing output to screen or to file if verbose.
 
 end Convergence_Radius_Estimates;

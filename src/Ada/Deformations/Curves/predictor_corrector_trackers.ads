@@ -8,6 +8,7 @@ with Standard_Natural_Vectors;
 with Standard_Integer_Vectors;
 with Standard_Floating_Vectors;
 with Standard_Floating_VecVecs;
+with Standard_Floating_VecVecVecs;
 with Standard_Complex_Vectors;
 with Standard_Complex_VecVecs;
 with Standard_Complex_VecMats;
@@ -39,8 +40,8 @@ package Predictor_Corrector_Trackers is
 
   procedure Track_One_Path
               ( hom : in Standard_Coefficient_Convolutions.Link_to_System;
-                rcf : in Standard_Coefficient_Convolutions.Link_to_VecVecVec;
-                icf : in Standard_Coefficient_Convolutions.Link_to_VecVecVec;
+                rcf : in Standard_Floating_VecVecVecs.Link_to_VecVecVec;
+                icf : in Standard_Floating_VecVecVecs.Link_to_VecVecVec;
                 cfh,abh : in Standard_Coefficient_Circuits.Link_to_System;
                 pars : in Homotopy_Continuation_Parameters.Parameters;
                 maxit : in integer32; mhom : in integer32;
@@ -57,12 +58,12 @@ package Predictor_Corrector_Trackers is
                 acct,mixres : in out double_float;
                 tnbrit,nbpole,nbhess,nbmaxm,nbsteps : out natural32;
                 minstpz,maxstpz : out double_float;
-                fail : out boolean );
+                fail : out boolean; vrblvl : in integer32 := 0 );
   procedure Track_One_Path
               ( file : in file_type;
                 hom : in Standard_Coefficient_Convolutions.Link_to_System;
-                rcf : in Standard_Coefficient_Convolutions.Link_to_VecVecVec;
-                icf : in Standard_Coefficient_Convolutions.Link_to_VecVecVec;
+                rcf : in Standard_Floating_VecVecVecs.Link_to_VecVecVec;
+                icf : in Standard_Floating_VecVecVecs.Link_to_VecVecVec;
                 cfh,abh : in Standard_Coefficient_Circuits.Link_to_System;
                 pars : in Homotopy_Continuation_Parameters.Parameters;
                 maxit : in integer32; mhom : in integer32;
@@ -79,7 +80,8 @@ package Predictor_Corrector_Trackers is
                 acct,mixres : in out double_float;
                 tnbrit,nbpole,nbhess,nbmaxm,nbsteps : out natural32;
                 minstpz,maxstpz : out double_float;
-                fail : out boolean; verbose : in boolean := true );
+                fail : out boolean; verbose : in boolean := true;
+                vrblvl : in integer32 := 0 );
 
   -- DESCRIPTION :
   --   Tracks one path in double precision.
@@ -117,7 +119,8 @@ package Predictor_Corrector_Trackers is
   --            pwt'range = 0..deg, where deg is the degree of the series;
   --   acct     start value for the homotopy continuation parameter t;
   --   verbose  indicates if extra output is requested,
-  --            if a file is given on input.
+  --            if a file is given on input;
+  --   vrblvl   the verbose level.
 
   -- ON RETURN :
   --   psv.sol  the corrected solution;
@@ -141,7 +144,8 @@ package Predictor_Corrector_Trackers is
                 sols : in out Standard_Complex_Solutions.Solution_List;
                 pars : in Homotopy_Continuation_Parameters.Parameters;
                 mhom : in integer32;
-                idz : in Standard_Natural_Vectors.Link_to_Vector );
+                idz : in Standard_Natural_Vectors.Link_to_Vector;
+                vrblvl : in integer32 := 0 );
   procedure Track_All_Paths
               ( hom : in Standard_Coefficient_Convolutions.Link_to_System;
                 cfh,abh : in Standard_Coefficient_Circuits.Link_to_System;
@@ -151,7 +155,8 @@ package Predictor_Corrector_Trackers is
                 idz : in Standard_Natural_Vectors.Link_to_Vector;
                 minpastp,maxpastp,ratpole,rathess,ratmaxm : out double_float;
                 mincorsteps,maxcorsteps : out natural32;
-                minnbrsteps,maxnbrsteps : out natural32 );
+                minnbrsteps,maxnbrsteps : out natural32;
+                vrblvl : in integer32 := 0 );
 
   -- DESCRIPTION :
   --   Tracks all solution paths defined by the homotopy in hom,
@@ -169,7 +174,7 @@ package Predictor_Corrector_Trackers is
   --   idz      the index representation of the partition of the variables,
   --            idz(k) returns a value between 1 and m,
   --            depending on which set the k-th variable belongs to;
-  --   verbose  indicates if extra output is requested.
+  --   vrblvl   the verbose level.
   
   -- ON RETURN :
   --   sols     solutions at the end of the paths;
@@ -191,7 +196,7 @@ package Predictor_Corrector_Trackers is
                 pars : in Homotopy_Continuation_Parameters.Parameters;
                 mhom : in integer32;
                 idz : in Standard_Natural_Vectors.Link_to_Vector;
-                verbose : in boolean := true );
+                verbose : in boolean := true; vrblvl : in integer32 := 0 );
 
   -- DESCRIPTION :
   --   Tracks all solution paths defined by the homotopy in hom,
@@ -210,7 +215,8 @@ package Predictor_Corrector_Trackers is
   --   idz      the index representation of the partition of the variables,
   --            idz(k) returns a value between 1 and m,
   --            depending on which set the k-th variable belongs to;
-  --   verbose  indicates if extra output is requested.
+  --   verbose  indicates if extra output is requested;
+  --   vrblvl   the verbose level.
   
   -- ON RETURN :
   --   sols     solutions at the end of the paths.
@@ -232,7 +238,8 @@ package Predictor_Corrector_Trackers is
                 wrk : in Standard_Complex_Vectors.Link_to_Vector;
                 acct,mixres : in out double_float;
                 tnbrit,nbpole,nbhess,nbmaxm,nbsteps : out natural32;
-                minstpz,maxstpz : out double_float; fail : out boolean );
+                minstpz,maxstpz : out double_float; fail : out boolean;
+                vrblvl : in integer32 := 0 );
   procedure Track_One_Path
               ( file : in file_type;
                 hom : in Standard_Speelpenning_Convolutions.Link_to_System;
@@ -250,7 +257,8 @@ package Predictor_Corrector_Trackers is
                 acct,mixres : in out double_float;
                 tnbrit,nbpole,nbhess,nbmaxm,nbsteps : out natural32;
                 minstpz,maxstpz : out double_float;
-                fail : out boolean; verbose : in boolean := true );
+                fail : out boolean; verbose : in boolean := true;
+                vrblvl : in integer32 := 0 );
   procedure Track_One_Path
               ( hom : in DoblDobl_Speelpenning_Convolutions.Link_to_System;
                 abh : in DoblDobl_Speelpenning_Convolutions.Link_to_System;
@@ -266,7 +274,8 @@ package Predictor_Corrector_Trackers is
                 wrk : in DoblDobl_Complex_Vectors.Link_to_Vector;
                 acct,mixres : in out double_double;
                 tnbrit,nbpole,nbhess,nbmaxm,nbsteps : out natural32;
-                minstpz,maxstpz : out double_float; fail : out boolean );
+                minstpz,maxstpz : out double_float; fail : out boolean;
+                vrblvl : in integer32 := 0 );
   procedure Track_One_Path
               ( file : in file_type;
                 hom : in DoblDobl_Speelpenning_Convolutions.Link_to_System;
@@ -284,7 +293,8 @@ package Predictor_Corrector_Trackers is
                 acct,mixres : in out double_double;
                 tnbrit,nbpole,nbhess,nbmaxm,nbsteps : out natural32;
                 minstpz,maxstpz : out double_float;
-                fail : out boolean; verbose : in boolean := true );
+                fail : out boolean; verbose : in boolean := true;
+                vrblvl : in integer32 := 0 );
   procedure Track_One_Path
               ( hom : in QuadDobl_Speelpenning_Convolutions.Link_to_System;
                 abh : in QuadDobl_Speelpenning_Convolutions.Link_to_System;
@@ -300,7 +310,8 @@ package Predictor_Corrector_Trackers is
                 wrk : in QuadDobl_Complex_Vectors.Link_to_Vector;
                 acct,mixres : in out quad_double;
                 tnbrit,nbpole,nbhess,nbmaxm,nbsteps : out natural32;
-                minstpz,maxstpz : out double_float; fail : out boolean );
+                minstpz,maxstpz : out double_float; fail : out boolean;
+                vrblvl : in integer32 := 0 );
   procedure Track_One_Path
               ( file : in file_type;
                 hom : in QuadDobl_Speelpenning_Convolutions.Link_to_System;
@@ -318,7 +329,8 @@ package Predictor_Corrector_Trackers is
                 acct,mixres : in out quad_double;
                 tnbrit,nbpole,nbhess,nbmaxm,nbsteps : out natural32;
                 minstpz,maxstpz : out double_float;
-                fail : out boolean; verbose : in boolean := true );
+                fail : out boolean; verbose : in boolean := true;
+                vrblvl : in integer32 := 0 );
 
   -- DESCRIPTION :
   --   Tracks one path in double, double double, or quad double precision.
@@ -345,7 +357,8 @@ package Predictor_Corrector_Trackers is
   --            during the shifting of the coefficients;
   --   acct     start value for the homotopy continuation parameter t;
   --   verbose  indicates if extra output is requested,
-  --            if a file is given on input.
+  --            if a file is given on input;
+  --   vrblvl   the verbose level.
 
   -- ON RETURN :
   --   psv.sol  the corrected solution;
@@ -371,7 +384,7 @@ package Predictor_Corrector_Trackers is
                 pars : in Homotopy_Continuation_Parameters.Parameters;
                 mhom : in integer32;
                 idz : in Standard_Natural_Vectors.Link_to_Vector;
-                verbose : in boolean := true );
+                verbose : in boolean := true; vrblvl : in integer32 := 0 );
   procedure Track_All_Paths
               ( file : in file_type;
                 hom : in DoblDobl_Speelpenning_Convolutions.Link_to_System;
@@ -380,7 +393,7 @@ package Predictor_Corrector_Trackers is
                 pars : in Homotopy_Continuation_Parameters.Parameters;
                 mhom : in integer32;
                 idz : in Standard_Natural_Vectors.Link_to_Vector;
-                verbose : in boolean := true );
+                verbose : in boolean := true; vrblvl : in integer32 := 0 );
   procedure Track_All_Paths
               ( file : in file_type;
                 hom : in QuadDobl_Speelpenning_Convolutions.Link_to_System;
@@ -389,7 +402,7 @@ package Predictor_Corrector_Trackers is
                 pars : in Homotopy_Continuation_Parameters.Parameters;
                 mhom : in integer32;
                 idz : in Standard_Natural_Vectors.Link_to_Vector;
-                verbose : in boolean := true );
+                verbose : in boolean := true; vrblvl : in integer32 := 0 );
 
   -- DESCRIPTION :
   --   Tracks all paths starting at the solutions in sols,
@@ -407,7 +420,8 @@ package Predictor_Corrector_Trackers is
   --   idz      the index representation of the partition of the variables,
   --            idz(k) returns a value between 1 and m,
   --            depending on which set the k-th variable belongs to;
-  --   verbose  indicates if extra output is requested.
+  --   verbose  indicates if extra output is requested;
+  --   vrblvl   the verbose level.
   
   -- ON RETURN :
   --   sols     solutions at the end of the paths.

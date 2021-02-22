@@ -1,3 +1,102 @@
+Sat 5 Dec 2020 : added wrappers to convergence_radius_estimates.
+
+Sat 24 Oct 2020 : to decadobl_circuit_makers added functions to convert
+  circuits with coefficients in deca double precision to lower precision.
+
+Fri 23 Oct 2020 : refactored the main test in test_hessian_circuits to
+  make room for triple, penta, octo, and deca double precision.
+  New packages {tripdobl,pentdobl,octodobl,decadobl}_hessian_updaters
+  {tripdobl,pentdobl,octodobl,decadobl}_complex_circuits, and
+  {tripdobl,pentdobl,octodobl,decadobl}_circuit_makers, with added
+  procedures in test_hessian_circuits.
+
+Thu 22 Oct 2020 : moved code from ts_perfhess.adb into a new package
+  test_hessian_circuits.
+
+Wed 21 Oct 2020 : extended evaluation_differentiation_errors with
+  operations in triple double precision.  Then extended that package again
+  for penta, octo, and deca double precision.  Extended random_convolution_ 
+  circuits, evaluation_differentiation_errors, system_convolution_circuits,
+  mainly to reach deca double precision.
+
+Tue 20 Oct 2020 : extended random_convolution_circuits with procedures
+  to generate random circuits with triple double precision coefficients.
+  Extended system_convolution_circuits with convertors from quad double
+  to triple double precision.
+
+Wed 23 Sep 2020 : to test the Fabry ratio theorem with octo and deca doubles,
+  extended {system,homotopy}_convolution_circuits, and the operations in
+  convergence_radius_estimates; added new {octo,deca}dobl_newton_convolutions
+  and test_{octo,deca}dobl_fabry, with extensions in ts_fabry.
+
+Tue 22 Sep 2020 : {trip,pent,octo,deca}dobl_speelpenning_convolutions are
+  instantiations of generic_speelpenning_convolutions.  Extended reference
+  code in series_polynomial_gradient and made new test packages
+  test_{trip,pent,octo,deca}dobl_speel_convolutions, called in ts_speelser.
+  Splitted the package newton_convolutions into three separate packages:
+  {standard,dobldobl,quaddobl}_newton_convolutions, which changed
+  random_convolution_circuits.adb, newton_coefficient_convolutions.adb,
+  and test_{standard,dobldobl,quaddobl}_fabry.adb.  Extended
+  {system,homotopy}_convolution_circuits and convergence_radius_estimates
+  to triple double precision, added new tripdobl_newton_convolutions and
+  test_tripdobl_fabry, called in ts_fabry.  For penta doubles, extended
+  {system,homotopy}_convolution_circuits and convergence_radius_estimates,
+  added pentdobl_newton_convolutions, test_pentdobl_fabry, updated ts_fabry.
+
+Mon 21 Sep 2020 : new test_{standard,dobldobl,quaddobl}_speel_convolutions
+  with code from ts_speelser and moved code from ts_speelcnv into new
+  packages test_{standard,dobldobl,quaddobl}_coeff_convolutions.
+
+Sun 20 Sep 2020 : new test_{standard,dobldobl,quaddobl}_fabry packages,
+  with test procedures from ts_fabry.
+
+Thu 20 Aug 2020 : added functions to {dobldobl,quaddobl}_circuit_makers
+  to make complex circuits from Speelpenning convolution circuits.
+
+Wed 19 Aug 2020 : extended standard_circuit_makers with function to make
+  complex circuits from Speelpenning convolution circuits.
+
+Wed 15 Jul 2020 : shortened output in newton_coefficient_convolutions.adb,
+  in the staggered procedures.  Bug fix in the staggered indexed procedures
+  of newton_coefficient_convolution.adb.
+
+Tue 14 Jul 2020 : in newton_coefficient_convolutions.adb, fixed the writing
+  of the tolerance index to file.
+
+Mon 13 Jul 2020 : added indexed versions of the LU Newton steps to
+  newton_coefficient_convolutions, with updates in newton_convolutions,
+  tested by ts_fabry.  To newton_coefficient_convolutions, added the
+  definition of the tolerance index to compute the progress of the
+  convergence of Newton's method, tested by ts_fabry.
+
+Sun 12 Jul 2020 : added copying of pdg in the procedure Copy of 
+  standard_coefficient_circuits.adb.
+
+Sat 11 Jul 2020 : in evaluation_differentiation_errors removed superfluous
+  with statements, added Polynomial_Degree functions to exponent_indices.
+  To standard_{complex,coefficient}_circuits, added "pdg" to Circuit type,
+  and added this pdg also in {dobldobl,quaddobl}_complex_circuits,
+  updated {standard,dobldobl,quaddobl}_circuit_makers, with added output
+  statement when making a system from a given polynomial system.
+  To all *complex_circuits and *coefficient_circuits, the special case
+  of a linear polynomial degree is added.
+
+Tue 7 Jul 2020 : added procedures with the inlined linearization procedures
+  in newton_coefficient_convolutions, with added tests in ts_fabry.
+  Added inlined lufco procedures to newton_coefficient_convolutions,
+  and added tests to ts_fabry.
+
+Fri 3 Jul 2020 : moved the definition of VecVecVec from the package
+  standard_coefficient_convolutions into a new package, updated
+  standard_coefficient_storage, shift_coefficient_convolutions,
+  standard_convolution_splitters, dobldobl_convolution_splitters,
+  quaddobl_convolution_splitters, dobldobl_coefficient_convolutions,
+  quaddobl_coefficient_convolutions, and ts_shiftcnv.
+
+Thu 2 Jul 2020 : to standard_coefficient_circuits, added work space
+  vectors for the real and imaginary parts of the columns of the Jacobian,
+  with an extra test in ts_perfade.
+
 Mon 29 Jun 2020 : fixed bug in copy of standard_coefficients_circuits,
   adding the forgotten allocation of the Hessian space.
 

@@ -1,4 +1,4 @@
-Generalized Bezout numbers and linear-product start systems in PHCv2.4.72
+Generalized Bezout numbers and linear-product start systems in PHCv2.4.81
 
 Four types of start systems are implemented, based on total degree,
 m-homogeneous, multi-homegenous, and generalized Bezout number.
@@ -18,7 +18,8 @@ file name                          : short description
 ------------------------------------------------------------------------------
 lexicographic_root_enumeration     : lexicographic enumeration of roots
 total_degree_start_systems         : start systems based on total degree
-ts_startsys                        : test on total-degree based start systems
+test_start_systems                 : test on total-degree based start systems
+ts_startsys                        : calls the main test on start systems
 ------------------------------------------------------------------------------
 sets_of_unknowns                   : set of unknowns of polynomials
 sets_of_unknowns_io                : input/output for sets of unknowns
@@ -43,17 +44,18 @@ ts_permstar                        : mirroring permanent computations
 m_homogeneous_start_systems        : creation of m-homogeneous start systems
 interpolating_homotopies           : homotopies based on interpolation
 interpolating_homotopies_driver    : driver for interpolating homotopies
-drivers_for_m_homogenization       : menu-driver for m-homogenization
-ts_drivmhom                        : calls the driver for m-homogenization
+main_m_homogenization              : main interactive m-homogenization
+ts_mainvmhom                       : calls the main m-homogenization
 ------------------------------------------------------------------------------
 generate_unions                    : all unions of k numbers from a range
 degree_structure                   : model for multi-homogeneous structure
 multi_homogeneous_start_systems    : construct multi-homogeneous start systems
-drivers_for_multi_homogenization   : menu-driver for multi-homogenization
-ts_drivmuho                        : calls the driver for multi-homogenization
+main_multi_homogenization          : main procedure for multi-homogenization
+ts_mainmuho                        : calls the main multi-homogenization
 ------------------------------------------------------------------------------
 pivot_selection                    : algorithms for pivot selection
-ts_pivsel                          : test pivot selection problem
+test_pivot_selection               : tests pivot selection algorithms
+ts_pivsel                          : calls the main test on pivot selection
 ------------------------------------------------------------------------------
 set_structure                      : model of general degree structure
 set_structure_io                   : input/output of set structures
@@ -62,8 +64,9 @@ supporting_set_structure           : does set structure support polynomials?
 degree_sets_tables                 : generalized permanents
 degree_sets_tables_io              : output of degree sets tables
 random_product_start_systems       : construct random linear-product systems
-drivers_for_set_structures         : menu-driver for set structures
+main_set_structures                : main procedure for set structures
 ts_strset                          : test on set structures as strings
-ts_drivss                          : calls the driver for set structures
-ts_prodsys                         : test on jumpstarting product systems
+ts_mainsets                        : calls the main for set structures
+test_product_systems               : test on jumpstarting product systems
+ts_prodsys                         : calls the main test on product systems
 ------------------------------------------------------------------------------

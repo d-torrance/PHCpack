@@ -1,4 +1,4 @@
-Numerical Schubert Calculus using SAGBI homotopy in PHCv2.4.29
+Numerical Schubert Calculus using SAGBI homotopy in PHCv2.4.82
 
 This directory was delivered with release 2 of PHCpack, and stowed
 away in a separate directory in release 2.2.
@@ -44,7 +44,7 @@ evaluated_minors                 : determinant computations
 minor_computations               : computes all minors to check signs
 maximal_minors                   : magnitude computation of maximal minors 
 sagbi_homotopies                 : set up of the SAGBI homotopies
-drivers_for_sagbi_homotopies     : driver procedures to the SAGBI homotopies
+main_sagbi_homotopies            : main procedures to run SAGBI homotopies
 -------------------------------------------------------------------------------
 ts_subsets                       : test generation of subsets
 ts_brackets                      : test manipulation of brackets 

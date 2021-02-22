@@ -1,8 +1,10 @@
 with Ada.Calendar;
+with Communications_with_User;           use Communications_with_User;
 with Timing_Package;                     use Timing_Package;
 with File_Scanning,Time_Stamps;          use File_Scanning,Time_Stamps;
 with Standard_Natural_Numbers;           use Standard_Natural_Numbers;
 with Standard_Natural_Numbers_io;        use Standard_Natural_Numbers_io;
+with Standard_Integer_Numbers_io;        use Standard_Integer_Numbers_io;
 with Double_Double_Numbers;              use Double_Double_Numbers;
 with DoblDobl_Complex_Numbers_io;        use DoblDobl_Complex_Numbers_io;
 with DoblDobl_Random_Numbers;            use DoblDobl_Random_Numbers;
@@ -840,11 +842,11 @@ package body DoblDobl_BlackBox_Continuations is
 -- for Laurent polynomial systems :
 
   procedure Black_Box_Polynomial_Continuation
-               ( p,q : in Laur_Sys; sols : in out Solution_List;
+               ( p,q : in Laur_Sys; gamma : in Complex_Number;
+                 sols : in out Solution_List;
                  pocotime : out duration; verbose : in integer32 := 0 ) is
 
     k : constant natural32 := 2;
-    gamma : constant Complex_Number := Random1;
     one : constant double_double := create(1.0);
     target : constant Complex_Number := Create(one);
    -- proj : constant boolean := false;
@@ -868,21 +870,35 @@ package body DoblDobl_BlackBox_Continuations is
     pocotime := Elapsed_User_Time(timer);
     Silent_Black_Box_Refine(p,sols);
     DoblDobl_Laurent_Homotopy.Clear;
-  end black_Box_Polynomial_Continuation;
+  end Black_Box_Polynomial_Continuation;
 
   procedure Black_Box_Polynomial_Continuation
-               ( nt : in integer32;
-                 p,q : in Laur_Sys; sols : in out Solution_List;
+               ( p,q : in Laur_Sys; sols : in out Solution_List;
                  pocotime : out duration; verbose : in integer32 := 0 ) is
 
-    k : constant natural32 := 2;
     gamma : constant Complex_Number := Random1;
-    timer : Timing_Widget;
 
   begin
     if verbose > 0 then
       put("-> in dobldobl_blackbox_continuations.");
       put_line("Black_Box_Polynomial_Continuation 20 ...");
+    end if;
+    Black_Box_Polynomial_Continuation(p,q,gamma,sols,pocotime,verbose-1);
+  end Black_Box_Polynomial_Continuation;
+
+  procedure Black_Box_Polynomial_Continuation
+               ( nt : in integer32;
+                 p,q : in Laur_Sys; gamma : in Complex_Number;
+                 sols : in out Solution_List;
+                 pocotime : out duration; verbose : in integer32 := 0 ) is
+
+    k : constant natural32 := 2;
+    timer : Timing_Widget;
+
+  begin
+    if verbose > 0 then
+      put("-> in dobldobl_blackbox_continuations.");
+      put_line("Black_Box_Polynomial_Continuation 21 ...");
     end if;
     DoblDobl_Laurent_Homotopy.Create(p,q,k,gamma);
     Continuation_Parameters.Tune(0); --,32);
@@ -892,15 +908,30 @@ package body DoblDobl_BlackBox_Continuations is
     pocotime := Elapsed_User_Time(timer);
     Silent_Black_Box_Refine(p,sols);
     DoblDobl_Laurent_Homotopy.Clear;
-  end black_Box_Polynomial_Continuation;
+  end Black_Box_Polynomial_Continuation;
 
   procedure Black_Box_Polynomial_Continuation
-               ( file : in file_type; 
+               ( nt : in integer32;
                  p,q : in Laur_Sys; sols : in out Solution_List;
                  pocotime : out duration; verbose : in integer32 := 0 ) is
 
-    k : constant natural32 := 2;
     gamma : constant Complex_Number := Random1;
+
+  begin
+    if verbose > 0 then
+      put("-> in dobldobl_blackbox_continuations.");
+      put_line("Black_Box_Polynomial_Continuation 22 ...");
+    end if;
+    Black_Box_Polynomial_Continuation(nt,p,q,gamma,sols,pocotime,verbose-1);
+  end Black_Box_Polynomial_Continuation;
+
+  procedure Black_Box_Polynomial_Continuation
+               ( file : in file_type;
+                 p,q : in Laur_Sys; gamma : in Complex_Number;
+                 sols : in out Solution_List;
+                 pocotime : out duration; verbose : in integer32 := 0 ) is
+
+    k : constant natural32 := 2;
     one : constant double_double := create(1.0);
     target : constant Complex_Number := Create(one);
    -- proj : constant boolean := false;
@@ -914,7 +945,7 @@ package body DoblDobl_BlackBox_Continuations is
   begin
     if verbose > 0 then
       put("-> in dobldobl_blackbox_continuations.");
-      put_line("Black_Box_Polynomial_Continuation 21 ...");
+      put_line("Black_Box_Polynomial_Continuation 23 ...");
     end if;
     DoblDobl_Laurent_Homotopy.Create(p,q,k,gamma);
     Tune_Continuation_Parameters(file);
@@ -927,20 +958,40 @@ package body DoblDobl_BlackBox_Continuations is
   end Black_Box_Polynomial_Continuation;
 
   procedure Black_Box_Polynomial_Continuation
-               ( file : in file_type; nt : in integer32;
+               ( file : in file_type; 
                  p,q : in Laur_Sys; sols : in out Solution_List;
+                 pocotime : out duration; verbose : in integer32 := 0 ) is
+
+    gamma : constant Complex_Number := Random1;
+
+    procedure Cont is
+      new Reporting_Continue
+            (Max_Norm,DoblDobl_Laurent_Homotopy.Eval,
+             DoblDobl_Laurent_Homotopy.Diff,DoblDobl_Laurent_Homotopy.Diff);
+
+  begin
+    if verbose > 0 then
+      put("-> in dobldobl_blackbox_continuations.");
+      put_line("Black_Box_Polynomial_Continuation 24 ...");
+    end if;
+    Black_Box_Polynomial_Continuation(file,p,q,gamma,sols,pocotime,verbose-1);
+  end Black_Box_Polynomial_Continuation;
+
+  procedure Black_Box_Polynomial_Continuation
+               ( file : in file_type; nt : in integer32;
+                 p,q : in Laur_Sys; gamma : in Complex_Number;
+                 sols : in out Solution_List;
                  pocotime : out duration; verbose : in integer32 := 0 ) is
 
     start_moment : constant Ada.Calendar.Time := Ada.Calendar.Clock;
     ended_moment : Ada.Calendar.Time;
     k : constant natural32 := 2;
-    gamma : constant Complex_Number := Random1;
     timer : Timing_Widget;
 
   begin
     if verbose > 0 then
       put("-> in dobldobl_blackbox_continuations.");
-      put_line("Black_Box_Polynomial_Continuation 22 ...");
+      put_line("Black_Box_Polynomial_Continuation 25 ...");
     end if;
     DoblDobl_Laurent_Homotopy.Create(p,q,k,gamma);
     Tune_Continuation_Parameters(file);
@@ -955,5 +1006,52 @@ package body DoblDobl_BlackBox_Continuations is
     Reporting_Black_Box_Refine(file,nt,p,sols);
     DoblDobl_Laurent_Homotopy.Clear;
   end Black_Box_Polynomial_Continuation;
+
+  procedure Black_Box_Polynomial_Continuation
+               ( file : in file_type; nt : in integer32;
+                 p,q : in Laur_Sys; sols : in out Solution_List;
+                 pocotime : out duration; verbose : in integer32 := 0 ) is
+
+    gamma : constant Complex_Number := Random1;
+
+  begin
+    if verbose > 0 then
+      put("-> in dobldobl_blackbox_continuations.");
+      put_line("Black_Box_Polynomial_Continuation 26 ...");
+    end if;
+    Black_Box_Polynomial_Continuation
+      (file,nt,p,q,gamma,sols,pocotime,verbose-1);
+  end Black_Box_Polynomial_Continuation;
+
+  procedure Main ( targetname,startname,outfilename : in string;
+                   verbose : in integer32 := 0 ) is
+
+    targetfile,startfile,outfile : file_type;
+    poco : duration;
+
+  begin
+    if verbose > 0 then
+      put("At verbose level "); put(verbose,1);
+      put_line(", in dobldobl_blackbox_continuations.Main ...");
+    end if;
+    if targetname /= "" then
+      Open_Input_File(targetfile,targetname);
+    else
+      new_line;
+      put_line("Reading the name of the file for the target system.");
+      Read_Name_and_Open_File(targetfile);
+    end if;
+    if startname /= "" then
+      Open_Input_File(startfile,startname);
+    else
+      new_line;
+      put_line("Reading the name of the file for the start system.");
+      Read_Name_and_Open_File(startfile);
+    end if;
+    Create_Output_File(outfile,outfilename);
+    Black_Box_Polynomial_Continuation
+      (targetfile,startfile,outfile,poco,verbose-1);
+    Close(targetfile); Close(startfile); Close(outfile);
+  end Main;
 
 end DoblDobl_BlackBox_Continuations;

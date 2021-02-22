@@ -1,7 +1,7 @@
 with Standard_Floating_Numbers_io;       use Standard_Floating_Numbers_io;
 with Double_Double_Numbers_io;           use Double_Double_Numbers_io;
 with Quad_Double_Numbers_io;             use Quad_Double_Numbers_io;
-with Standard_Newton_Circuits;
+with Standard_Inlined_Newton_Circuits;
 with Standard_Rational_Approximations;
 with DoblDobl_Rational_Approximations;
 with QuadDobl_Rational_Approximations;
@@ -30,34 +30,54 @@ package body Predictor_Corrector_Loops is
                 endt : in double_float; acct : in out double_float;
                 step,mixres : out double_float; nbrit : out integer32;
                 nbpole,nbhess,nbmaxm : in out natural32;
-                fail : out boolean ) is
+                fail : out boolean; vrblvl : in integer32 := 0 ) is
 
     initres,res,err : double_float;
     info : integer32;
     nbr : natural32;
     xtr : constant natural32 := 1; -- one extra Newton step
 
+    use Standard_Predictor_Convolutions;
+
   begin
+    if vrblvl > 0 then
+      put("-> in predictor_corrector_loops.");
+      put_line("Predictor_Corrector_Loop 1 ...");
+    end if;
     Standard_Predictor_Convolutions.Set_Lead_Coefficients(prd,psv.sol);
-    Standard_Predictor_Convolutions.SVD_Prediction
-      (hom,cfh,prd.svdata,svh,rx,ix,xr,xi,vh,svls,psv,maxit,
-       pars.tolres,pars.alpha,pars.pbeta,pars.cbeta,pars.maxsize,pars.minsize,
-       endt,acct,fail,step,nbpole,nbhess,nbmaxm);
+    case prd.kind is
+      when LU =>
+        Standard_Predictor_Convolutions.LU_Prediction
+          (hom,cfh,prd.ludata,svh,rx,ix,xr,xi,vh,svls,psv,maxit,
+           pars.tolres,pars.alpha,pars.pbeta,pars.cbeta,pars.maxsize,
+           pars.minsize,endt,acct,fail,step,nbpole,nbhess,nbmaxm,vrblvl-1);
+      when SVD =>
+        Standard_Predictor_Convolutions.SVD_Prediction
+          (hom,cfh,prd.svdata,svh,rx,ix,xr,xi,vh,svls,psv,maxit,
+           pars.tolres,pars.alpha,pars.pbeta,pars.cbeta,pars.maxsize,
+           pars.minsize,endt,acct,fail,step,nbpole,nbhess,nbmaxm,vrblvl-1);
+    end case;
     if pars.corsteps = 0 then -- no corrector for zero pars.corsteps
       mixres := 1.0; nbrit := 0;
     else
       nbrit := 0;
       loop
         Standard_Predictor_Convolutions.EvalCffRad(hom,cfh,abh,step);
-        Standard_Newton_Circuits.LU_Newton_Steps
+        Standard_Inlined_Newton_Circuits.LU_Newton_Steps
           (cfh,abh,psv.sol,psv.radsol,xr,xi,pars.corsteps,pars.tolres,
            pars.tolres,ipvt,info,initres,res,err,mixres,nbr,fail,xtr);
         nbrit := nbrit + integer32(nbr);
         exit when not fail;
         step := step/2.0;
         exit when (step < pars.minsize);
-        Standard_Rational_Approximations.Evaluate
-          (prd.svdata.numcff,prd.svdata.dencff,step,psv.sol);
+        case prd.kind is
+          when LU =>
+            Standard_Rational_Approximations.Evaluate
+              (prd.ludata.numcff,prd.ludata.dencff,step,psv.sol);
+          when SVD =>
+            Standard_Rational_Approximations.Evaluate
+              (prd.svdata.numcff,prd.svdata.dencff,step,psv.sol);
+        end case;
       end loop;
     end if;
   end Predictor_Corrector_Loop;
@@ -80,20 +100,36 @@ package body Predictor_Corrector_Loops is
                 endt : in double_float; acct : in out double_float;
                 step,mixres : out double_float; nbrit : out integer32;
                 nbpole,nbhess,nbmaxm : in out natural32;
-                fail : out boolean; verbose : in boolean := true ) is
+                fail : out boolean; verbose : in boolean := true;
+                vrblvl : in integer32 := 0 ) is
 
     initres,res,err : double_float;
     info : integer32;
     nbr : natural32;
     xtr : constant natural32 := 1; -- one extra Newton step
 
+    use Standard_Predictor_Convolutions;
+
   begin
+    if vrblvl > 0 then
+      put("-> in predictor_corrector_loops.");
+      put_line("Predictor_Corrector_Loop 2 ...");
+    end if;
     Standard_Predictor_Convolutions.Set_Lead_Coefficients(prd,psv.sol);
-    Standard_Predictor_Convolutions.SVD_Prediction
-      (file,hom,cfh,prd.svdata,svh,rx,ix,xr,xi,vh,svls,psv,maxit,
-       pars.tolres,pars.alpha,pars.pbeta,pars.cbeta,pars.maxsize,pars.minsize,
-       endt,acct,fail,step,nbpole,nbhess,nbmaxm,verbose,verbose);
-     --false,verbose);
+    case prd.kind is
+      when LU =>
+        Standard_Predictor_Convolutions.LU_Prediction
+          (file,hom,cfh,prd.ludata,svh,rx,ix,xr,xi,vh,svls,psv,maxit,
+           pars.tolres,pars.alpha,pars.pbeta,pars.cbeta,pars.maxsize,
+           pars.minsize,endt,acct,fail,step,nbpole,nbhess,nbmaxm,
+           verbose,verbose,vrblvl-1); -- false,verbose);
+      when SVD =>
+        Standard_Predictor_Convolutions.SVD_Prediction
+          (file,hom,cfh,prd.svdata,svh,rx,ix,xr,xi,vh,svls,psv,maxit,
+           pars.tolres,pars.alpha,pars.pbeta,pars.cbeta,pars.maxsize,
+           pars.minsize,endt,acct,fail,step,nbpole,nbhess,nbmaxm,
+           verbose,verbose,vrblvl-1); -- false,verbose);
+    end case;
     if verbose then
       if fail
        then put(file,"Predictor failed to reach tolerance");
@@ -108,7 +144,7 @@ package body Predictor_Corrector_Loops is
       nbrit := 0;
       loop
         Standard_Predictor_Convolutions.EvalCffRad(hom,cfh,abh,step);
-        Standard_Newton_Circuits.LU_Newton_Steps
+        Standard_Inlined_Newton_Circuits.LU_Newton_Steps
           (file,cfh,abh,psv.sol,psv.radsol,xr,xi,pars.corsteps,pars.tolres,
            pars.tolres,ipvt,info,initres,res,err,mixres,nbr,fail,xtr,verbose);
         nbrit := nbrit + integer32(nbr);
@@ -119,8 +155,14 @@ package body Predictor_Corrector_Loops is
           put(file,"Reduced step size to"); put(file,step,3);
           put_line(file,".");
         end if;
-        Standard_Rational_Approximations.Evaluate
-          (prd.svdata.numcff,prd.svdata.dencff,step,psv.sol);
+        case prd.kind is
+          when LU =>
+            Standard_Rational_Approximations.Evaluate
+              (prd.ludata.numcff,prd.ludata.dencff,step,psv.sol);
+          when SVD =>
+            Standard_Rational_Approximations.Evaluate
+              (prd.svdata.numcff,prd.svdata.dencff,step,psv.sol);
+        end case;
       end loop;
     end if;
   end Predictor_Corrector_Loop;
@@ -142,7 +184,7 @@ package body Predictor_Corrector_Loops is
                 endt : in double_float; acct : in out double_float;
                 step,mixres : out double_float; nbrit : out integer32;
                 nbpole,nbhess,nbmaxm : in out natural32;
-                fail : out boolean ) is
+                fail : out boolean; vrblvl : in integer32 := 0 ) is
 
     use Standard_Predictor_Convolutions;
 
@@ -151,6 +193,10 @@ package body Predictor_Corrector_Loops is
     xtr : constant integer32 := 1; -- one extra Newton step
 
   begin
+    if vrblvl > 0 then
+      put("-> in predictor_corrector_loops.");
+      put_line("Predictor_Corrector_Loop 3 ...");
+    end if;
     Set_Lead_Coefficients(prd,psv.sol);
     if mhom = 1 then
       Hyperplane_Convolution_Scaling.Scale_and_Adjust(hom,psv.sol);
@@ -161,7 +207,7 @@ package body Predictor_Corrector_Loops is
     end if;
     SVD_Prediction(hom,abh,prd.svdata,svh,psv,maxit,pars.tolres,
       pars.alpha,pars.pbeta,pars.cbeta,pars.maxsize,pars.minsize,
-      endt,acct,fail,step,nbpole,nbhess,nbmaxm);
+      endt,acct,fail,step,nbpole,nbhess,nbmaxm,vrblvl-1);
     if pars.corsteps = 0 then -- no corrector for zero pars.corsteps
       mixres := 1.0; nbrit := 0;
     else
@@ -199,7 +245,8 @@ package body Predictor_Corrector_Loops is
                 endt : in double_float; acct : in out double_float;
                 step,mixres : out double_float; nbrit : out integer32;
                 nbpole,nbhess,nbmaxm : in out natural32;
-                fail : out boolean; verbose : in boolean := true ) is
+                fail : out boolean; verbose : in boolean := true;
+                vrblvl : in integer32 := 0 ) is
 
     use Standard_Predictor_Convolutions;
 
@@ -208,6 +255,10 @@ package body Predictor_Corrector_Loops is
     xtr : constant integer32 := 1; -- one extra Newton step
 
   begin
+    if vrblvl > 0 then
+      put("-> in predictor_corrector_loops.");
+      put_line("Predictor_Corrector_Loop 4 ...");
+    end if;
     Set_Lead_Coefficients(prd,psv.sol);
     if mhom = 1 then
       Hyperplane_Convolution_Scaling.Scale_and_Adjust(hom,psv.sol);
@@ -218,7 +269,7 @@ package body Predictor_Corrector_Loops is
     end if;
     SVD_Prediction(file,hom,abh,prd.svdata,svh,psv,maxit,pars.tolres,
       pars.alpha,pars.pbeta,pars.cbeta,pars.maxsize,pars.minsize,
-      endt,acct,fail,step,nbpole,nbhess,nbmaxm,false,verbose);
+      endt,acct,fail,step,nbpole,nbhess,nbmaxm,false,verbose,vrblvl-1);
     if verbose then
       if fail
        then put(file,"Predictor failed to reach tolerance");
@@ -268,7 +319,7 @@ package body Predictor_Corrector_Loops is
                 endt : in double_float; acct : in out double_double;
                 step,mixres : out double_double; nbrit : out integer32;
                 nbpole,nbhess,nbmaxm : in out natural32;
-                fail : out boolean ) is
+                fail : out boolean; vrblvl : in integer32 := 0 ) is
 
     use DoblDobl_Predictor_Convolutions;
 
@@ -277,6 +328,10 @@ package body Predictor_Corrector_Loops is
     xtr : constant integer32 := 1; -- one extra Newton step
 
   begin
+    if vrblvl > 0 then
+      put("-> in predictor_corrector_loops.");
+      put_line("Predictor_Corrector_Loop 5 ...");
+    end if;
     Set_Lead_Coefficients(prd,psv.sol);
     if mhom = 1 then
       Hyperplane_Convolution_Scaling.Scale_and_Adjust(hom,psv.sol);
@@ -325,7 +380,8 @@ package body Predictor_Corrector_Loops is
                 endt : in double_float; acct : in out double_double;
                 step,mixres : out double_double; nbrit : out integer32;
                 nbpole,nbhess,nbmaxm : in out natural32;
-                fail : out boolean; verbose : in boolean := true ) is
+                fail : out boolean; verbose : in boolean := true;
+                vrblvl : in integer32 := 0 ) is
 
     use DoblDobl_Predictor_Convolutions;
 
@@ -334,6 +390,10 @@ package body Predictor_Corrector_Loops is
     xtr : constant integer32 := 1; -- one extra Newton step
 
   begin
+    if vrblvl > 0 then
+      put("-> in predictor_corrector_loops.");
+      put_line("Predictor_Corrector_Loop 6 ...");
+    end if;
     Set_Lead_Coefficients(prd,psv.sol);
     if mhom = 1 then
       Hyperplane_Convolution_Scaling.Scale_and_Adjust(hom,psv.sol);
@@ -394,7 +454,7 @@ package body Predictor_Corrector_Loops is
                 endt : in double_float; acct : in out quad_double;
                 step,mixres : out quad_double; nbrit : out integer32;
                 nbpole,nbhess,nbmaxm : in out natural32;
-                fail : out boolean ) is
+                fail : out boolean; vrblvl : in integer32 := 0 ) is
 
     use QuadDobl_Predictor_Convolutions;
 
@@ -403,6 +463,10 @@ package body Predictor_Corrector_Loops is
     xtr : constant integer32 := 1; -- one extra Newton step
 
   begin
+    if vrblvl > 0 then
+      put("-> in predictor_corrector_loops.");
+      put_line("Predictor_Corrector_Loop 7 ...");
+    end if;
     Set_Lead_Coefficients(prd,psv.sol);
     if mhom = 1 then
       Hyperplane_Convolution_Scaling.Scale_and_Adjust(hom,psv.sol);
@@ -451,7 +515,8 @@ package body Predictor_Corrector_Loops is
                 endt : in double_float; acct : in out quad_double;
                 step,mixres : out quad_double; nbrit : out integer32;
                 nbpole,nbhess,nbmaxm : in out natural32;
-                fail : out boolean; verbose : in boolean := true ) is
+                fail : out boolean; verbose : in boolean := true;
+                vrblvl : in integer32 := 0 ) is
 
     use QuadDobl_Predictor_Convolutions;
 
@@ -460,6 +525,10 @@ package body Predictor_Corrector_Loops is
     xtr : constant integer32 := 1; -- one extra Newton step
 
   begin
+    if vrblvl > 0 then
+      put("-> in predictor_corrector_loops.");
+      put_line("Predictor_Corrector_Loop 8 ...");
+    end if;
     Set_Lead_Coefficients(prd,psv.sol);
     if mhom = 1 then
       Hyperplane_Convolution_Scaling.Scale_and_Adjust(hom,psv.sol);

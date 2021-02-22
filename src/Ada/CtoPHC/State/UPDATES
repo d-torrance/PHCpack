@@ -1,3 +1,203 @@
+Tue 15 Dec 2020 : updated integer_cells_container.adb for compiler warnings.
+
+Mon 14 Dec 2020 : extended job_handlers and use_c2phc4c with functions
+  to set and get the gamma constant.  Added verbose level incoming message
+  in the set and get of gamma constant in job_handlers.adb.
+
+Sun 13 Dec 2020 : updated job_handlers.adb for the return of gamma in
+  the blackbox solver and in the blackbox_polyhedral_solvers.
+  To phcpack_operations, added procedures to retrieve the stored gamma.
+
+Fri 11 Dec 2020 : extended phcpack_operations with the option to set the
+  power of t with a homotopy definition; updated path_trackers_interface
+  and use_track.adb.
+
+Mon 30 Nov 2020 : updated job_handlers so the solvers store the start
+  system and start solutions in the data management package.
+  Adjusted use_c2phc.ads and use_c2phc.adb so the verbose level is passed.
+
+Sun 29 Nov 2020 : updated schubert_interface.adb for the renaming of the
+  package drivers_for_schubert_induction into main_schubert_induction.
+  Updated pieri_interface.adb for the renamed make_input_planes and
+  main_pieri_homotopies.
+
+Thu 19 Nov 2020 : updated giftwrap_interface with an additional argument
+  to the Giftwrap_String_Size function.
+
+Sun 8 Nov 2020 : updated continuation_parameters_interface.adb and
+  phcpack_operations.adb for the renaming of drivers_for_poly_continuation
+  into main_poly_continuation.
+
+Tue 27 Oct 2020 : in cells_container.adb, changed the Deep_Clear() into
+  Shallow_Clear() of the orgcells (original) and stbcells (stable cells).
+
+Mon 28 Sep 2020 : extended job_handlers with the option to the solver of
+  polynomials in double precision, for focus on polyhedral homotopies.
+  To job_handlers, this option also for the solvers of Laurent systems
+  in double precision, as this solver is called by phcpy.
+
+Sat 22 Aug 2020 : added verbose level parameter to c_to_phcpack,
+  adjusted the calls in use_c2phc4c.adb.
+
+Fri 21 Aug 2020 : encapsulated the writing of multiprecision start and
+  target solutions in use_c2phc4c.adb, extending multprec_solutions_interface.
+
+Tue 18 Aug 2020 : encapsulated prompting for target and start system in
+  use_track.adb, extending {standard,dobldobl,quaddobl}_polysys_interface.
+
+Mon 17 Aug 2020 : updates in use_track.adb for compiler warnings.
+  Moved functions from use_c2phc4c.adb to multprec_polysys_interface.
+  Moved functions from use_track.adb to standard_polysys_interface.
+  Moved functions from use_c2fac.adb to monodromy_interface.
+
+Sun 16 Aug 2020 : new package cascade_homotopy_interface with functions
+  from use_track.adb, extended path_trackers_interface.adb with functions
+  from use_c2phc4c.adb.  New package file_management_interface with
+  functions from standard_solutions_interface, use_track.adb, and
+  use_c2phc4c.adb.  Updated use_solcon.adb.
+
+Sat 15 Aug 2020 : moved functions into path_trackers_interface, with code
+  from use_c2phc4c.adb.  Added to linear_products_interface, a function
+  from use_track.adb.  Fixed documentation error in use_c2phc4c.ads.
+  Moved functions from use_c2phc4c.adb and use_multip.adb into the new 
+  package deflation_interface.  Added verbose level to use_multip.ads.
+  Moved code from use_track.adb to diagonal_homotopy_interface,
+  from use_c2phc4c.adb to symbol_table_interface, and from use_c2fac.adb
+  to monodromy_interface.
+
+Fri 14 Aug 2020 : moved code from use_c2fac.adb into monodromy_interface.
+  Move more code from use_c2fac.adb into witness_ and monodromy_interface.
+
+Thu 13 Aug 2020 : moved functions from use_c2phc4c.adb to witness_interface.
+  New package path_trackers_interface, with code from use_track.adb.
+  Fixed some documentation errors in use_track.ads and use_c2phc4c.ads.
+  New package monodromy_interface with functions form use_c2fac.adb.
+
+Wed 12 Aug 2020 : new package continuation_parameter_interface with code
+  from use_c2phc4c.adb.  Extracted functions from use_c2fac.adb into the
+  new package witness_interface.  Added verbose level to use_c2fac.ads.
+
+Tue 11 Aug 2020 : new package standard_solspool_interface with code from
+  use_solpool.adb.  Added verbose level to use_solpool.ads.
+  New package newton_interface with code from use_c2phc4c.adb.
+
+Sun 9 Aug 2020 : new packages {standard,dobldobl,quaddobl}_syspool_interface
+  with code from use_syspool.adb.  Add verbose level to use_syspool.ads.
+
+Sat 8 Aug 2020 : new package tableau_form_interface with functions from
+  use_tabform.adb, added the verbose level to use_tabform.ads.
+  To diagonal_homotopy_interface, added job functions from use_track.adb.
+
+Fri 7 Aug 2020 : moved into standard_solutions_interface the last remaining
+  functions from use_solcon.adb so only one case handler remains.
+
+Thu 6 Aug 2020 : moved interface functions into standard_solutions_interface
+  from the job handler function use_solcon.adb.
+
+Wed 5 Aug 2020 : moved functions from use_solcon into the solution interface
+  packages, {standard, dobldobl, quaddobl}_solution_interface, and fixed
+  specification errors in {standard, dobldobl, quaddobl}_polysys_interface.
+  Moved more functions from use_solcon.adb to *_solution_interface packages.
+  To standard_solutions_interface, added more functions from use_solcon.adb.
+  To *dobl_solutions_interface, added interface function to set the value
+  of the continuation parameter to zero.
+
+Tue 4 Aug 2020 : in *_solutions_interface.adb, added close(file) at all
+  places where a file was opened for reading.  Moved the function to clear
+  the symbol table from standard_polysys_interface to symbol_table_interface
+  and moved the function to add a symbol to the table from use_syscon.adb
+  to symbol_table_interface.  In multprec_laursys_interface.adb, fixed the
+  the exception codes.  Eliminated two obsolute functions and moved the last
+  two Job functions from use_syscon to standard_polysys_interface.
+
+Mon 3 Aug 2020 : moved job functions from use_syscon.adb to the packages
+  {standard,dobldobl,quaddobl}_polysys_interface.
+
+Sun 2 Aug 2020 : moved to *solutions_interface* functions from use_solcon.adb.
+
+Sat 1 Aug 2020 : new package step_trackers_interface with the functions
+  from use_nxtsol.adb.  Added verbose level to use_nxtsol.ads.
+  Moved functions from use_reduction.adb into reduction_interface.
+  Added verbose level to use_reduction.ads.
+  Moved all functions to drop a variable by index or by name from
+  use_syscon.adb into the proper *sys_interface packages.
+  Added value of verbose level parameter in the calls to the handlers
+  in use_c2phc4c.adb.
+
+Fri 31 Jul 2020 : new package univariate_solvers_interface with jobs
+  taken from unisolve.  Passed verbose level to unisolve.
+  Moved functions from use_roco.adb into linear_products_interface,
+  a new package for linear product bounds and start systems.
+  The verbose level is added as a parameter in use_roco.ads.
+  Added new package diagonal_homotopy_interface, with functions from
+  use_track.adb, added verbose parameter to use_track.ads.
+
+Thu 30 Jul 2020 : moved job functions from use_solcon.adb to the
+  *_solution_interface packages.
+
+Wed 29 Jul 2020 : passed verbose level to the blackbox solvers in the
+  solve procedures of job_handlers.adb.
+
+Tue 28 Jul 2020 : new package cells_interface with improved versions of
+  the interface function called in use_celcon.  Moved functions out of
+  use_c2pieri.adb into a new package pieri_interface.  Added the verbose
+  level to the input of use_c2pieri.  Passed the verbose level in
+  use_c2phc4c.adb.  Moved string representation functions from use_syscon.adb
+  to *sys_interface* packages.
+
+Mon 27 Jul 2020 : moved functions from use_sweep into a new package
+  sweep_interface, added verbose level to use_sweep.
+  Added new package member_interface, with the functions from use_c2mbt,
+  added verbose level parameter to use_c2mbt.
+  Renamed and improved many functions in use_celcon,
+  added verbose level as an additional parameter.
+
+Sun 26 Jul 2020 : new package giftwrap_interface with functions taken
+  from use_giftwrap.  Updated use_c2phc4c.adb to pass verbose level.
+
+Sat 25 Jul 2020 : new package multprec_solutions_interface with functions
+  from use_solcon.  Updated use_c2phc4c.adb to pass the verbose level.
+  Moved functions from use_series.adb into power_series_interface,
+  a new package to group the functions to run Newton's method on series.
+  Moved functions from use_scaling.adb into scaling_interface,
+  to apply equation and coefficient scaling, added the verbose level
+  to use_scaling.  Moved functions from use_witsols to a new package
+  irreducible_components_interface, added verbose level to use_witsols.
+  Move functions from use_mapcon into monomial_maps_interface,
+  added verbose level to use_mapcon.  In use_c2phc4c.adb, passed the
+  verbose level to use_series, use_scaling, use_mapcon, use_witsols.
+
+Fri 24 Jul 2020 : moved functions from use_syscon.adb into new packages
+  multprec_{polysys,laursys}_interface.  Move functions from use_padcon
+  into the new package pade_continuation_interface, added the verbose
+  level as parameter to use_padcon.  Moved functions from use_c2lrhom
+  into the new package schubert_interface, added the verbose level
+  parameter to use_c2lrhom.  Move more functions from use_syscon.adb
+  into the *polysys_interface packages.
+
+Thu 23 Jul 2020 : moved functions from use_syscon.adb into new packages
+  {standard,dobldobl,quaddobl}_laursys_interface.
+
+Sun 19 Jul 2020 : small update in standard_solution_interface.ads.
+  New packages {dobldobl,quaddobl}_solution_interface with code extracted
+  from use_solcon.adb.  Updated use_c2phc4c.adb to pass the verbose level
+  to the use_syscon and use_solcon functions.  New package 
+  symbol_table_interface with code extracted from use_c2phc4c.adb.
+
+Sat 18 Jul 2020 : new package standard_polysys_interface with functions
+  extracted from use_syscon, added verbose level to use_syscon.
+  New packages {dobldobl,quaddobl}_polysys_interface with code from
+  use_syscon.adb.  New package standard_solutions_interface with functions
+  extracted from use_solcon, added verbose level to use_solcon.
+
+Fri 17 Jul 2020 : added vrblvl to use_numbtrop and redefined the functions,
+  adding verbose message and exception handlers.  Moved all functions that
+  handle jobs from use_numbtrop into numerical_tropisms_interface, a new
+  package to define the C interface to the numerical tropisms container.
+  Modified use_c2pieri.adb for compiler warnings.
+
+Fri 3 Jul 2020 : in use_c2phc4c, added vrblvl parameter.
+
 Wed 1 Jul 2020 : added close(file) to job_handlers.adb.
 
 Tue 30 Jun 2020 : extended job_handlers and use_c2phc4c with a job

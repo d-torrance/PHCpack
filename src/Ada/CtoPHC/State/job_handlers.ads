@@ -42,9 +42,13 @@ package Job_Handlers is
   --   Solves the polynomial system in the system container
   --   with the blackbox solver in standard double precision
   --   and puts the solutions into the solution container.
+  --   The start system and start solutions are stored
+  --   in the data management package.
   --   The two parameters on entry are as follows:
   --     a[0] : 1 or 2 for to be silent or not,
   --     a[1] : the number of tasks.
+  --     a[2] : 1 if the focus is on mixed volumes and polyhedral homotopies,
+  --            0 for all bounds on the number of solutions.
   --   On return in a[0] is the root count and if not silent,
   --   then a[1] contains the number of characters in b,
   --   where b is the root counter output string.
@@ -57,9 +61,15 @@ package Job_Handlers is
   --   Solves the Laurent system in the system container
   --   with the blackbox solver in standard double precision
   --   and puts the solutions into the solution container.
+  --   The start system and start solutions are stored
+  --   in the data management package.
   --   The two parameters on entry are as follows:
   --     a[0] : 1 or 2 for to be silent or not,
   --     a[1] : the number of tasks.
+  --     a[2] : 1 if the focus is on mixed volumes and polyhedral homotopies,
+  --            0 for all bounds on the number of solutions.
+  --   The focus on mixed volumes and polyhedral homotopies is automatic
+  --   if the system is a genuine Laurent system with negative exponents.
   --   On return in a[0] is the root count and if not silent,
   --   then a[1] contains the number of characters in b,
   --   where b is the root counter output string;
@@ -72,6 +82,8 @@ package Job_Handlers is
   --   Solves the polynomial system in the system container
   --   with the blackbox solver in double double precision 
   --   and puts the solutions into the solution container,
+  --   The start system and start solutions are stored
+  --   in the data management package.
   --   The two parameters on entry are as follows:
   --     a[0] : 1 or 2 for to be silent or not,
   --     a[1] : the number of tasks.
@@ -87,6 +99,8 @@ package Job_Handlers is
   --   Solves the Laurent system in the system container
   --   with the blackbox solver in double double precision 
   --   and puts the solutions into the solution container.
+  --   The start system and start solutions are stored
+  --   in the data management package.
   --   The two parameters on entry are as follows:
   --     a[0] : 1 or 2 for to be silent or not,
   --     a[1] : the number of tasks.
@@ -102,6 +116,8 @@ package Job_Handlers is
   --   Solves the polynomial system in the system container
   --   with the blackbox solver in quad double precision 
   --   and puts the solutions into the solution container,
+  --   The start system and start solutions are stored
+  --   in the data management package.
   --   The two parameters on entry are as follows:
   --     a[0] : 1 or 2 for to be silent or not,
   --     a[1] : the number of tasks.
@@ -117,12 +133,42 @@ package Job_Handlers is
   --   Solves the Laurent system in the system container
   --   with the blackbox solver in quad double precision 
   --   and puts the solutions into the solution container.
+  --   The start system and start solutions are stored
+  --   in the data management package.
   --   The two parameters on entry are as follows:
   --     a[0] : 1 or 2 for to be silent or not,
   --     a[1] : the number of tasks.
   --   On return in a[0] is the root count and if not silent,
   --   then a[1] contains the number of characters in b,
   --   where b is the root counter output string.
+
+  function Get_Gamma_Constant
+             ( a : C_intarrs.Pointer; c : C_dblarrs.Pointer;
+               vrblvl : integer32 := 0 ) return integer32;
+
+  -- DESCRIPTION :
+  --   Retrieves the gamma constant used in the solver.
+
+  -- ON ENTRY :
+  --   a        a[0] equals 1, 2, or 4, for double, double double,
+  --            or quad double precision.
+
+  -- ON RETURN :
+  --   c        c[0] is the real part of the complex gamma constant;
+  --            c[1] is the imaginary part of the complex gamma constant.
+
+  function Set_Gamma_Constant
+             ( a : C_intarrs.Pointer; c : C_dblarrs.Pointer;
+               vrblvl : integer32 := 0 ) return integer32;
+
+  -- DESCRIPTION :
+  --   Retrieves the gamma constant used in the solver.
+
+  -- ON ENTRY :
+  --   a        a[0] equals 1, 2, or 4, for double, double double,
+  --            or quad double precision;
+  --   c        c[0] is the real part of the complex gamma constant;
+  --            c[1] is the imaginary part of the complex gamma constant.
 
   function Mixed_Volume
              ( a : C_intarrs.Pointer; vrblvl : integer32 := 0 )

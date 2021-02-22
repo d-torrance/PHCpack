@@ -19,6 +19,8 @@ with Floating_Mixed_Subdivisions;        use Floating_Mixed_Subdivisions;
 with Floating_Mixed_Subdivisions_io;     use Floating_Mixed_Subdivisions_io;
 with Lifted_Configurations;              use Lifted_Configurations;
 
+with Test_Balance_Lifting;
+
 procedure ts_balance is
 
 -- DESCRIPTION :
@@ -191,5 +193,5 @@ procedure ts_balance is
   end Main;
 
 begin
-  Main;
+  Test_Balance_Lifting.Main;
 end ts_balance;

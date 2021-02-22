@@ -1,3 +1,18 @@
+Sun 1 Nov 2020 : new test_dictionary_solutions and test_maple_solutions,
+  packages with code from ts_dicsols_io and ts_mapsols_io.
+
+Wed 23 Sep 2020 : extended solution_drops with operations on solutions in
+  triple, penta, octo, and deca double precision.
+
+Tue 22 Sep 2020 : added {trip,pent,octo,deca}dobl_complex_solutions, its _io,
+  and {trip,pent,octo,deca}dobl_system_and_solutions_io. 
+
+Thu 6 Aug 2020 : updated *_system_and_solutions_io.adb to output systems
+  that have a different number of polynomials than equations.
+
+Fri 10 Jul 2020 : in {standard,dobldobl,quaddobl}_system_and_solutions_io.adb
+  made the dot dot dot consistent with other prompters.
+
 Thu 11 Jun 2020 : updated drivers_for_condition_tables for the extra
   verbose level parameter.
 

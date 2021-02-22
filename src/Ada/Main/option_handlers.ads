@@ -171,7 +171,8 @@ package Option_Handlers is
   --   outfile  name of the output file.
 
   procedure Symbols_Handler
-              ( opts : in string; infile,outfile : in string );
+              ( args : in Array_of_Strings;
+                opts : in string; infile,outfile : in string );
 
   -- DESCRIPTION :
   --   Defines the action for the option -o.
@@ -214,17 +215,15 @@ package Option_Handlers is
   --   file3    name of the output file.
 
   procedure Algorithmic_Differentiation_Handler
-              ( opts : in string; file1,file2,file3 : in string );
+              ( args : in Array_of_Strings; opts : in string );
 
   -- DESCRIPTION :
   --   Defines the action for the option -j,
   --   for path trackers with algorithmic differentation.
 
   -- ON ENTRY :
-  --   opts     options extracted from the command line arguments;
-  --   file1    name of the input file with the target system;
-  --   file2    name of the input file with the start system;
-  --   file3    name of the output file.
+  --   args     command line arguments;
+  --   opts     options extracted from the command line arguments.
 
   procedure Enumeration_Handler
               ( args : in Array_of_Strings;
@@ -325,13 +324,15 @@ package Option_Handlers is
   --   logfile  name of the output file.
 
   procedure Witness_Set_Intersection_Handler
-              ( opts,witset_one,witset_two,logfile : in string );
+              ( args : in Array_of_Strings;
+                opts,witset_one,witset_two,logfile : in string );
 
   -- DESCRIPTION :
   --   Defines the action for the option -w,
   --   to intersect two witness sets.
 
   -- ON ENTRY :
+  --   args     command line arguments;
   --   opts     options extracted from the comamnd line arguments;
   --   witset_one is the name of the first witness set;
   --   witset_two is the name of the second witness set;
