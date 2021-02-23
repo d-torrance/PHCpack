@@ -1,10 +1,7 @@
 #!/usr/bin/make -f
 
 %:
-	dh $@ --with sphinxdoc
-
-override_dh_auto_build:
-	make -C src/Objects
+	dh $@ --sourcedirectory=src/Objects --with sphinxdoc
 
 execute_before_dh_installman:
 	make -C src/doc man
