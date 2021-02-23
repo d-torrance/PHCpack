@@ -1,2 +1,3 @@
 src/doc/build/
 src/bin/phc
+src/bin/ts_*
