@@ -14,7 +14,7 @@ override_dh_auto_build:
 	pybuild --build
 	make -C src/doc man
 	make -C src/doc html
-	make -C src/Python/PHCpy3/doc
+	make -C src/Python/PHCpy3/doc html
 
 override_dh_auto_test:
 	make -C src/Objects testall
