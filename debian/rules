@@ -1,7 +1,14 @@
 #!/usr/bin/make -f
 
 %:
-	dh $@ --sourcedirectory=src/Objects --with sphinxdoc
+	dh $@ --with sphinxdoc
+
+PYTHON3 := $(shell pybuild --system distutils --print {interpreter.include_dir})
+override_dh_auto_build:
+	make -C src/Objects
+	make -C src/Objects clean
+	make -C src/Objects phcpy2c3.so PYTHON3=$(PYTHON3)
+	pybuild -d src/Python/PHCpy3 --build
 
 execute_before_dh_installman:
 	make -C src/doc man
