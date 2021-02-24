@@ -5,7 +5,7 @@
 
 export PYBUILD_DIR = src/Python/PHCpy3
 export PYBUILD_SYSTEM = distutils
-PYTHON3 := $(shell pybuild --print {interpreter.include_dir})
+PYTHON3 := $(shell pybuild --system distutils --print {interpreter.include_dir})
 
 override_dh_auto_build:
 	make -C src/Objects
