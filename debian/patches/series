@@ -1,2 +1,2 @@
-link-against-qd.patch
+use-dynamic-libs.patch
 missing-test.patch
