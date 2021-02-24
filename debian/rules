@@ -19,7 +19,7 @@ override_dh_auto_build:
 override_dh_auto_test:
 	make -C src/Objects testall
 
-override_dh_auto_clean:
+execute_after_dh_auto_clean:
 	make -C src/Objects clean
 	make -C src/doc clean
 	make -C src/Python/PHCpy3/doc clean
