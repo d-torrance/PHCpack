@@ -35,7 +35,10 @@ Description: general-purpose solver for polynomial systems
 
 Package: python3-phcpy
 Architecture: any
-Depends: ${misc:Depends}, ${shlibs:Depends}, ${sphinxdoc:Depends}
+Depends: ${misc:Depends},
+         ${python3:Depends},
+         ${shlibs:Depends},
+         ${sphinxdoc:Depends}
 Description: general-purpose solver for polynomial systems
  PHCpack is a software package to solve polynomial systems by homotopy
  continuation methods.
