@@ -5,10 +5,12 @@ Maintainer: Debian Science Maintainers <debian-science-maintainers@lists.alioth.
 Uploaders: Doug Torrance <dtorrance@piedmont.edu>
 Build-Depends: debhelper-compat (= 13),
                dh-python,
+               dvipng,
                gnat,
                libqd-dev,
                python3-all-dev,
-               python3-sphinx
+               python3-sphinx,
+               texlive-latex-base
 Standards-Version: 4.5.1
 Homepage: http://homepages.math.uic.edu/~jan/PHCpack/phcpack.html
 Vcs-Browser: https://salsa.debian.org/science-team/phcpack
