@@ -34,6 +34,7 @@ Description: general-purpose solver for polynomial systems
  of the given polynomial system.
 
 Package: python3-phcpy
+Section: python
 Architecture: any
 Depends: ${misc:Depends},
          ${python3:Depends},
