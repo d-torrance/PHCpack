@@ -1,0 +1,20 @@
+Description: Tweaks to manpage generation
+ * Only use the "User Manual" chapter, which contains the information
+   generally found in a manpage, and not the entire documentation.
+   (That can still be found in the html documentation.)
+ * Use "phc" instead of "phcpack" to match the name of the executable.
+Author: Doug Torrance <dtorrance@piedmont.edu>
+Forwarded: not-needed
+Last-Update: 2021-02-27
+
+--- a/src/doc/source/conf.py
++++ b/src/doc/source/conf.py
+@@ -222,7 +222,7 @@
+ # One entry per manual page. List of tuples
+ # (source start file, name, description, authors, manual section).
+ man_pages = [
+-    ('index', 'phcpack', u'PHCpack Documentation',
++    ('userman', 'phc', u'PHCpack Documentation',
+      [u'Jan Verschelde'], 1)
+ ]
+ 
