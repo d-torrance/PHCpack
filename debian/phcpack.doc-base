@@ -1,0 +1,9 @@
+Document: phcpack
+Title: PHCpack Documentation
+Author: Jan Verschelde
+Abstract: This documentation describes the software package PHCpack.
+Section: Science/Mathematics
+
+Format: HTML
+Index: /usr/share/doc/phcpack/html/index.html
+Files: /usr/share/doc/phcpack/html/*.html
