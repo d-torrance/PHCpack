@@ -4,7 +4,6 @@
 	dh $@ --with sphinxdoc,python3 --buildsystem=pybuild
 
 export PYBUILD_DIR = src/Python/PHCpy3
-export PYBUILD_SYSTEM = distutils
 PYTHON3 := $(shell pybuild --system distutils --print {interpreter.include_dir})
 
 override_dh_auto_build:
