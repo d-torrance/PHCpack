@@ -3,6 +3,8 @@
 %:
 	dh $@ --with sphinxdoc,python3 --buildsystem=pybuild
 
+export DEB_BUILD_MAINT_OPTIONS=hardening=+all
+
 gnat_version := $(shell gnatgcc -dumpversion)
 include /usr/share/dpkg/buildflags.mk
 include /usr/share/ada/debian_packaging-$(gnat_version).mk
