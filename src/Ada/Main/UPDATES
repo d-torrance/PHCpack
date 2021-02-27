@@ -1,3 +1,14 @@
+Fri 26 Feb 2021 : fixed the dates in greeting_banners.
+
+Wed 24 Feb 2021 : updated greeting_banners for version 2.4.84.
+
+Mon 22 Feb 2021 : updated option_handlers.adb with the call to the Main
+  procedure for the option -p -z and -z -p.
+
+Sun 21 Feb 2021 : fixed message when verbose level is positive,
+  for the renaming of mainzip into main_maple_solutions.
+  Updated option_handlers.adb for the new option -p with phc -z.
+
 Mon 14 Dec 2020 : updated greeting_banners for version 2.4.83.
 
 Sun 13 Dec 2020 : extended black_box_solvers with the return of gamma.

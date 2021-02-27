@@ -562,6 +562,10 @@ ts_odnorm:
 ts_danorm:
 	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_danorm.adb -o $(BIN)/ts_danorm
 
+ts_errfree:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_errfree.adb \
+              -o $(BIN)/ts_errfree
+
 # Test programs for Math_Lib/Polynomials :
 
 ts_poly:
@@ -913,6 +917,10 @@ ts_trasols_io:
 
 ts_mixres:
 	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_mixres.adb -o $(BIN)/ts_mixres
+
+ts_getstart:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_getstart.adb \
+              -o $(BIN)/ts_getstart
 
 # Test programs for the Deformations/Homotopy library :
 

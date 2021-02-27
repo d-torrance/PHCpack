@@ -1,3 +1,38 @@
+Sat 13 Feb 2021 : extended dbl_convolutions_host with a function to
+  compute the inverse of a series with complex coefficients.
+
+Fri 12 Feb 2021 : changed GPU_dbl_inverse into CPU_dbl_inverse in
+  dbl_convolutions_host.
+
+Wed 10 Feb 2021 : to dbl_convolutions_host, added a function to compute
+  the inverse of a power series.
+
+Mon 8 Feb 2021 : extended random_series with functions to generate series
+  for one exp(x), for complex x.  Fixed index error in random_series.cpp.
+
+Sat 6 Feb 2021 : extended random_series with functions for one exp(x) series.
+
+Sun 17 Jan 2021 : in random2_monomials.cpp, fixed the sqrt into sqr in
+  the generation of random double double complex number.
+
+Tue 12 Jan 2021 : restored the bounds on the shared memory size to 128
+  in dbl4_convolutions_kernels.h and in dbl5_convolutions_kernels.h.
+
+Sat 9 Jan 2021 : restored the bounds on the shared memory size to 64,
+  in dbl8_convolutions_kernels.h and dbl10_convolutions_kernels.h.
+
+Fri 8 Jan 2021 : in {dbl4,dbl5}_convolutions_kernels.h increased the shared
+  memory size to 192, realizing that this will not work for complex inputs...
+
+Thu 7 Jan 2021 : in dbl8_convolutions_kernels.h, dbl10_convolution_kernels.h
+  increased the shared memory size from 64 to 192 and 153 respectively.
+
+Mon 4 jan 2021 : in dbl2_convolutions_kernels.h, increased the shared memory 
+  size from 128 to 192.
+
+Thu 17 Dec 2020 : added verbose option to dbl_monomials_host.h and
+  output statements to dbl_monomials_host.cpp.
+
 Sat 28 Nov 2020 : bug fixed in dbl2_convolution_kernels.cu, the mode 3
   reverted to the default first kernel to convolute complex vectors.
   Updated the makefile_unix to compile the monomial kernels.

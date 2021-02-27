@@ -10,12 +10,13 @@ with Standard_Natural_Vectors_io;       use Standard_Natural_Vectors_io;
 with Symbol_Table,Symbol_Table_io;      use Symbol_Table;
 with Standard_Complex_Solutions_io;     use Standard_Complex_Solutions_io;
 with Standard_Solution_Filters;
+with Standard_Select_Solutions;
 with DoblDobl_Complex_Solutions_io;     use DoblDobl_Complex_Solutions_io;
 with DoblDobl_Solution_Filters;
 with QuadDobl_Complex_Solutions_io;     use QuadDobl_Complex_Solutions_io;
 with QuadDobl_Solution_Filters;
 
-package body Drivers_for_Solution_Filters is
+package body Main_Solution_Filters is
 
   procedure Write_Symbols is
 
@@ -133,7 +134,7 @@ package body Drivers_for_Solution_Filters is
     return ans;
   end Show_Menu_and_Prompt_Answer;
 
-  procedure Driver_for_Solution_Filters
+  procedure Main_Solution_Filter
                ( file : in file_type;
                  sols : in Standard_Complex_Solutions.Solution_List ) is
 
@@ -205,9 +206,9 @@ package body Drivers_for_Solution_Filters is
       put_line("The filtered list is on the output file.");
       put(file,Length_Of(filtsols),natural32(Head_Of(filtsols).n),filtsols);
     end if;
-  end Driver_for_Solution_Filters;
+  end Main_Solution_Filter;
 
-  procedure Driver_for_Solution_Filters
+  procedure Main_Solution_Filter
                ( file : in file_type;
                  sols : in DoblDobl_Complex_Solutions.Solution_List ) is
 
@@ -279,9 +280,9 @@ package body Drivers_for_Solution_Filters is
       put_line("The filtered list is on the output file.");
       put(file,Length_Of(filtsols),natural32(Head_Of(filtsols).n),filtsols);
     end if;
-  end Driver_for_Solution_Filters;
+  end Main_Solution_Filter;
 
-  procedure Driver_for_Solution_Filters
+  procedure Main_Solution_Filter
                ( file : in file_type;
                  sols : in QuadDobl_Complex_Solutions.Solution_List ) is
 
@@ -353,10 +354,10 @@ package body Drivers_for_Solution_Filters is
       put_line("The filtered list is on the output file.");
       put(file,Length_Of(filtsols),natural32(Head_Of(filtsols).n),filtsols);
     end if;
-  end Driver_for_Solution_Filters;
+  end Main_Solution_Filter;
 
-  procedure Driver_for_Standard_Solution_Filters
-               ( infile,outfile : in file_type; len,dim : in natural32 ) is
+  procedure Standard_Solution_Filter
+              ( infile,outfile : in file_type; len,dim : in natural32 ) is
 
     use Standard_Complex_Numbers;
     use Standard_Complex_Solutions;
@@ -456,10 +457,10 @@ package body Drivers_for_Solution_Filters is
            end;
       when others => null;
     end case;
-  end Driver_for_Standard_Solution_Filters;
+  end Standard_Solution_Filter;
 
-  procedure Driver_for_DoblDobl_Solution_Filters
-               ( infile,outfile : in file_type; len,dim : in natural32 ) is
+  procedure DoblDobl_Solution_Filter
+              ( infile,outfile : in file_type; len,dim : in natural32 ) is
 
     use DoblDobl_Complex_Numbers;
     use DoblDobl_Complex_Solutions;
@@ -559,10 +560,10 @@ package body Drivers_for_Solution_Filters is
            end;
       when others => null;
     end case;
-  end Driver_for_DoblDobl_Solution_Filters;
+  end DoblDobl_Solution_Filter;
 
-  procedure Driver_for_QuadDobl_Solution_Filters
-               ( infile,outfile : in file_type; len,dim : in natural32 ) is
+  procedure QuadDobl_Solution_Filter
+              ( infile,outfile : in file_type; len,dim : in natural32 ) is
 
     use QuadDobl_Complex_Numbers;
     use QuadDobl_Complex_Solutions;
@@ -662,6 +663,58 @@ package body Drivers_for_Solution_Filters is
            end;
       when others => null;
     end case;
-  end Driver_for_QuadDobl_Solution_Filters;
+  end QuadDobl_Solution_Filter;
 
-end Drivers_for_Solution_Filters;
+  procedure Read_Dimensions
+              ( infile : out file_type; len,dim : out natural32 ) is
+
+    bannered,fail : boolean;
+
+  begin
+    loop
+      new_line;
+      put_line("Reading the name of the file for the solutions.");
+      Read_Name_and_Open_File(infile);
+      Standard_Select_Solutions.Prompt_to_Scan_Banner(infile,bannered,fail);
+      exit when not fail;
+      Close(infile);
+      put("Something was wrong with the input file.");
+      put_line("  Please try again...");
+    end loop;
+    Standard_Select_Solutions.Read_Dimensions(infile,len,dim,fail);
+    put("Ready to process "); put(len,1);
+    put(" solutions of dimension "); put(dim,1); put_line(" ... ");
+  exception
+    when others => close(infile); raise;
+  end Read_Dimensions;
+
+  procedure Main ( infilename,outfilename : in string ) is
+
+    infile,outfile : file_type;
+    len,dim : natural32;
+    precision : character;
+
+  begin
+    new_line;
+    put_line("Filtering solution lists subject to criteria.");
+    declare
+    begin
+      Read_Dimensions(infile,len,dim);
+    exception
+      when others
+        => put_line("Please try again...");
+           Read_Dimensions(infile,len,dim);
+    end;
+    new_line;
+    put_line("Reading the name of the output file.");
+    Read_Name_and_Create_File(outfile);
+    precision := Communications_with_User.Prompt_for_Precision;
+    case precision is
+      when '0' => Standard_Solution_Filter(infile,outfile,len,dim);
+      when '1' => DoblDobl_Solution_Filter(infile,outfile,len,dim);
+      when '2' => QuadDobl_Solution_Filter(infile,outfile,len,dim);
+      when others => null;
+    end case;
+  end Main;
+
+end Main_Solution_Filters;

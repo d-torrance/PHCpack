@@ -1,3 +1,18 @@
+Mon 22 Feb 2021 : to standard_system_and_solutions_io added a main procedure.
+
+Wed 17 Feb 2021 : moved the scan_for_start_system from ts_getstart
+  to the package standard_system_and_solutions_io.
+  Renamed drivers_for_solution_filters into main_solution_filters,
+  moved code from ts_solfilt into test_solution_filters.
+  Updated mainfilt.adb.  Moved mainfilt into main_solution_filters,
+  removed the files mainfilt.ads and mainfilt.adb.
+
+Tue 16 Feb 2021 : extended ts_getstart.adb with a procedure to read
+  the start system and its solutions for an input file.
+
+Mon 15 Feb 2021 : new test ts_getstart.adb to extract the start system
+  and start solutions from the output file of the blackbox solver.
+
 Sun 1 Nov 2020 : new test_dictionary_solutions and test_maple_solutions,
   packages with code from ts_dicsols_io and ts_mapsols_io.
 

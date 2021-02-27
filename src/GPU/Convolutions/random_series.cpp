@@ -4,6 +4,14 @@
 #include <cmath>
 #include "random_numbers.h"
 
+void dbl_exponential ( int deg, double x, double *s )
+{
+   s[0] = 1.0;
+
+   for(int k=1; k<=deg; k++)
+      s[k] = s[k-1]*x/k;
+}
+
 void dbl_exponentials ( int deg, double x, double *plux, double *minx )
 {
    plux[0] = 1.0; minx[0] = 1.0;
@@ -15,11 +23,30 @@ void dbl_exponentials ( int deg, double x, double *plux, double *minx )
    }
 }
 
+void random_dbl_exponential ( int deg, double *x, double *s )
+{
+   *x = random_double();
+   dbl_exponential(deg,*x,s);
+}
+
 void random_dbl_exponentials
  ( int deg, double *x, double *plux, double *minx )
 {
    *x = random_double();
    dbl_exponentials(deg,*x,plux,minx);
+}
+
+void cmplx_exponential
+ ( int deg, double xre, double xim, double *sre, double *sim )
+{
+   sre[0] = 1.0; sim[0] = 0.0;
+   sre[1] = xre; sim[1] = xim;
+
+   for(int k=2; k<=deg; k++)
+   {
+      sre[k] = (sre[k-1]*xre - sim[k-1]*xim)/k;
+      sim[k] = (sre[k-1]*xim + sim[k-1]*xre)/k;
+   }
 }
 
 void cmplx_exponentials
@@ -36,6 +63,17 @@ void cmplx_exponentials
       minxre[k] = (minxre[k-1]*(-xre) - minxim[k-1]*(-xim))/k;
       minxim[k] = (minxre[k-1]*(-xim) + minxim[k-1]*(-xre))/k;
    }
+}
+
+void random_cmplx_exponential
+ ( int deg, double *xre, double *xim, double *sre, double *sim )
+{
+   const double r = random_angle();
+
+   *xre = cos(r);
+   *xim = sin(r);
+
+   cmplx_exponential(deg,*xre,*xim,sre,sim);
 }
 
 void random_cmplx_exponentials
