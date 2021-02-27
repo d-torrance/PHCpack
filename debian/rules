@@ -3,13 +3,19 @@
 %:
 	dh $@ --with sphinxdoc,python3 --buildsystem=pybuild
 
+gnat_version := $(shell gnatgcc -dumpversion)
+include /usr/share/dpkg/buildflags.mk
+include /usr/share/ada/debian_packaging-$(gnat_version).mk
+
 export PYBUILD_DIR = src/Python/PHCpy3
 PYTHON3 := $(shell pybuild --system distutils --print {interpreter.include_dir})
 
 override_dh_auto_build:
-	make -C src/Objects
+	make -C src/Objects GNATFLAGS="$(ADAFLAGS)"
 	make -C src/Objects clean
-	make -C src/Objects phcpy2c3.so PYTHON3=$(PYTHON3)
+	make -C src/Objects phcpy2c3.so \
+		PYTHON3=$(PYTHON3)      \
+		GNATFLAGS="$(ADAFLAGS)"
 	pybuild --build
 	make -C src/doc man
 	make -C src/doc html
