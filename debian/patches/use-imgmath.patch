@@ -3,7 +3,8 @@ Description: Use sphinx.ext.imgmath instead of sphinx.ext.mathjax
  privacy-breach-generic Lintian warning.
 Author: Doug Torrance <dtorrance@piedmont.edu>
 Bug-Debian: https://bugs.debian.org/739300
-Last-Update: 2021-02-26
+Forwarded: not-needed
+Last-Update: 2021-02-27
 
 --- a/src/Python/PHCpy3/doc/source/conf.py
 +++ b/src/Python/PHCpy3/doc/source/conf.py
