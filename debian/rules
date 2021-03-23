@@ -1,7 +1,7 @@
 #!/usr/bin/make -f
 
 %:
-	dh $@ --with sphinxdoc,python3 --buildsystem=pybuild
+	dh $@ --with sphinxdoc,python3,octave --buildsystem=pybuild
 
 export DEB_BUILD_MAINT_OPTIONS=hardening=+all
 
@@ -30,3 +30,22 @@ execute_after_dh_auto_clean:
 	$(MAKE) -C src/Objects clean
 	$(MAKE) -C src/doc clean
 	$(MAKE) -C src/Python/PHCpy3/doc clean
+
+M_FILES := $(patsubst src/Octave/%.m,inst/%.m,$(wildcard src/Octave/*.m))
+
+execute_after_dh_auto_install: COPYING DESCRIPTION $(M_FILES)
+	dh_auto_install --buildsystem=octave
+
+COPYING: src/Octave/COPYING.txt
+	cp $< $@
+
+include /usr/share/dpkg/pkg-info.mk
+DESCRIPTION: debian/DESCRIPTION
+	sed -e "s/@VERSION@/$(DEB_VERSION_UPSTREAM)/" \
+		-e "s/@DATE@/$(shell date -I -d@$(SOURCE_DATE_EPOCH))/" $< > $@
+
+inst/%.m: src/Octave/%.m inst
+	cp $< $@
+
+inst:
+	mkdir -p $@
