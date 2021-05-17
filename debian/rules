@@ -40,7 +40,7 @@ COPYING: src/Octave/COPYING.txt
 	cp $< $@
 
 include /usr/share/dpkg/pkg-info.mk
-DESCRIPTION: debian/DESCRIPTION
+DESCRIPTION: debian/DESCRIPTION.in
 	sed -e "s/@VERSION@/$(DEB_VERSION_UPSTREAM)/" \
 		-e "s/@DATE@/$(shell date -I -d@$(SOURCE_DATE_EPOCH))/" $< > $@
 
