@@ -61,6 +61,6 @@ Description: general-purpose solver for polynomial systems (Python)
 
 Package: octave-phclab
 Architecture: all
-Depends: phcpack (= ${source:Version}), ${misc:Depends}, ${octave:Depends}
+Depends: phcpack (>= ${source:Version}), ${misc:Depends}, ${octave:Depends}
 Description: general-purpose solver for polynomial systems (Octave)
  ${octave:Upstream-Description}
