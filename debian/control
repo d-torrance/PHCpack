@@ -58,3 +58,9 @@ Description: general-purpose solver for polynomial systems (Python)
  of the given polynomial system.
  .
  This package contains the Python interface to PHCpack.
+
+Package: octave-phclab
+Architecture: all
+Depends: phcpack (= ${source:Version}), ${misc:Depends}, ${octave:Depends}
+Description: general-purpose solver for polynomial systems (Octave)
+ ${octave:Upstream-Description}
