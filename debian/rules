@@ -35,6 +35,12 @@ M_FILES := $(patsubst src/Octave/%.m,inst/%.m,$(wildcard src/Octave/*.m))
 
 execute_after_dh_auto_install: COPYING DESCRIPTION $(M_FILES)
 	dh_auto_install --buildsystem=octave
+# dh_octave installs everything in debian/phcpack, since that's the name of the
+# source package, but we want the files under debian/tmp where dh_install can
+# find them
+	mkdir -p debian/tmp/usr/share
+	mv debian/phcpack/usr/share/octave debian/tmp/usr/share
+	rm -rf debian/phcpack
 
 COPYING: src/Octave/COPYING.txt
 	cp $< $@
