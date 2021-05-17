@@ -1,0 +1,20 @@
+PHCpack for Debian
+==================
+
+PHClab
+------
+The MATLAB/Octave interface to PHCpack is available in the
+octave-phclab binary package.  Documentation is available at the
+author's website: http://homepages.math.uic.edu/~jan/PHClab.pdf
+
+Note that loading and using PHClab in Octave has been slightly
+simplified for the Debian package as compared to what is outlined in
+the documentation:
+
+* PHClab has already been added to Octave's path, i.e., simply start
+  Octave and run "pkg load phclab".
+
+* It is not necessary to run "set_phcpath" to set the path to the phc
+  binary; it is done automatically when loading PHClab.
+
+ -- Doug Torrance <dtorrance@piedmont.edu>, Mon, 17 May 2021 11:56:46 -0400
