@@ -33,7 +33,7 @@ execute_after_dh_auto_clean:
 
 M_FILES := $(patsubst src/Octave/%.m,inst/%.m,$(wildcard src/Octave/*.m))
 
-execute_after_dh_auto_install: COPYING DESCRIPTION $(M_FILES)
+execute_after_dh_auto_install: COPYING DESCRIPTION PKG_ADD $(M_FILES)
 	dh_auto_install --buildsystem=octave
 # dh_octave installs everything in debian/phcpack, since that's the name of the
 # source package, but we want the files under debian/tmp where dh_install can
@@ -49,6 +49,9 @@ include /usr/share/dpkg/pkg-info.mk
 DESCRIPTION: debian/DESCRIPTION.in
 	sed -e "s/@VERSION@/$(DEB_VERSION_UPSTREAM)/" \
 		-e "s/@DATE@/$(shell date -I -d@$(SOURCE_DATE_EPOCH))/" $< > $@
+
+PKG_ADD:
+	echo 'set_phcpath("/usr/bin/phc")' > $@
 
 inst/%.m: src/Octave/%.m inst
 	cp $< $@

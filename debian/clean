@@ -7,3 +7,4 @@ DESCRIPTION
 inst/*.m
 global-list
 local-list
+PKG_ADD
