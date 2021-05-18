@@ -13,12 +13,21 @@ export PYBUILD_DIR = src/Python/PHCpy3
 PYTHON3 := $(shell pybuild --system distutils --print {interpreter.include_dir})
 
 override_dh_auto_build:
+	@echo "+------------------+"
+	@echo "| building PHCpack |"
+	@echo "+------------------+"
 	$(MAKE) -C src/Objects GNATFLAGS="$(ADAFLAGS)"
 	$(MAKE) -C src/Objects clean
+	@echo "+----------------+"
+	@echo "| building PHCpy |"
+	@echo "+----------------+"
 	$(MAKE) -C src/Objects phcpy2c3.so \
 		PYTHON3=$(PYTHON3)         \
 		GNATFLAGS="$(ADAFLAGS)"
 	pybuild --build
+	@echo "+------------------------+"
+	@echo "| building documentation |"
+	@echo "+------------------------+"
 	$(MAKE) -C src/doc man
 	$(MAKE) -C src/doc html
 	$(MAKE) -C src/Python/PHCpy3/doc html
@@ -29,6 +38,9 @@ override_dh_auto_build:
 M_FILES := $(patsubst src/Octave/%.m,inst/%.m,$(wildcard src/Octave/*.m))
 
 execute_after_dh_auto_install: COPYING DESCRIPTION inst/PKG_ADD $(M_FILES)
+	@echo "+-----------------+"
+	@echo "| building PHClab |"
+	@echo "+-----------------+"
 	dh_auto_install --buildsystem=octave
 # dh_octave installs everything in debian/phcpack, since that's the name of the
 # source package, but we want the files under debian/tmp where dh_install can
