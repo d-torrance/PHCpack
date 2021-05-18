@@ -26,14 +26,9 @@ override_dh_auto_build:
 #override_dh_auto_test:
 #	$(MAKE) -C src/Objects testall
 
-execute_after_dh_auto_clean:
-	$(MAKE) -C src/Objects clean
-	$(MAKE) -C src/doc clean
-	$(MAKE) -C src/Python/PHCpy3/doc clean
-
 M_FILES := $(patsubst src/Octave/%.m,inst/%.m,$(wildcard src/Octave/*.m))
 
-execute_after_dh_auto_install: COPYING DESCRIPTION PKG_ADD $(M_FILES)
+execute_after_dh_auto_install: COPYING DESCRIPTION inst/PKG_ADD $(M_FILES)
 	dh_auto_install --buildsystem=octave
 # dh_octave installs everything in debian/phcpack, since that's the name of the
 # source package, but we want the files under debian/tmp where dh_install can
@@ -50,7 +45,7 @@ DESCRIPTION: debian/DESCRIPTION.in
 	sed -e "s/@VERSION@/$(DEB_VERSION_UPSTREAM)/" \
 		-e "s/@DATE@/$(shell date -I -d@$(SOURCE_DATE_EPOCH))/" $< > $@
 
-PKG_ADD:
+inst/PKG_ADD: inst
 	echo 'set_phcpath("/usr/bin/phc")' > $@
 
 inst/%.m: src/Octave/%.m inst
@@ -58,3 +53,11 @@ inst/%.m: src/Octave/%.m inst
 
 inst:
 	mkdir -p $@
+
+execute_after_dh_auto_clean:
+	$(MAKE) -C src/Objects clean
+	$(MAKE) -C src/doc clean
+	$(MAKE) -C src/Python/PHCpy3/doc clean
+	dh_auto_clean --buildsystem=octave
+	rm -f COPYING DESCRIPTION
+	rm -rf inst
