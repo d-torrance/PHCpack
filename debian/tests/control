@@ -1,0 +1,5 @@
+Tests: phcpy-test.py
+Depends: python3-phcpy
+
+Tests: phclab-test.m
+Depends: octave-phclab
