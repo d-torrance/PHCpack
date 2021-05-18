@@ -32,7 +32,9 @@ override_dh_auto_build:
 	$(MAKE) -C src/doc html
 	$(MAKE) -C src/Python/PHCpy3/doc html
 
-#override_dh_auto_test:
+# skip upstream test suite for now
+# https://github.com/janverschelde/PHCpack/issues/41
+# override_dh_auto_test:
 #	$(MAKE) -C src/Objects testall
 
 M_FILES := $(patsubst src/Octave/%.m,inst/%.m,$(wildcard src/Octave/*.m))
