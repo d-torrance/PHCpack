@@ -21,7 +21,8 @@ Rules-Requires-Root: no
 
 Package: phcpack
 Architecture: any
-Depends: ${misc:Depends}, ${shlibs:Depends}, ${sphinxdoc:Depends}
+Depends: ${misc:Depends}, ${shlibs:Depends}
+Recommends: phcpack-doc (= ${source:Version})
 Description: general-purpose solver for polynomial systems (command line)
  PHCpack is a software package to solve polynomial systems by homotopy
  continuation methods.
@@ -37,13 +38,28 @@ Description: general-purpose solver for polynomial systems (command line)
  .
  This package contains the command line interface to PHCpack.
 
+Package: phcpack-doc
+Architecture: all
+Depends: ${misc:Depends}, ${shlibs:Depends}, ${sphinxdoc:Depends}
+Description: general-purpose solver for polynomial systems (documentation)
+ PHCpack is a software package to solve polynomial systems by homotopy
+ continuation methods.
+ .
+ A polynomial system is given as a sequence of polynomials in several
+ variables.  Homotopy continuation methods operate in two stages. In
+ the first stage, a family of polynomial systems (the so-called
+ homotopy) is constructed. This homotopy contains a polynomial system
+ with known solutions. In the second stage, numerical continuation
+ methods are applied to track the solution paths defined by the
+ homotopy, starting at the known solutions and leading to the solutions
+ of the given polynomial system.
+ .
+ This package contains demo files and documentation.
+
 Package: python3-phcpy
 Section: python
 Architecture: any
-Depends: ${misc:Depends},
-         ${python3:Depends},
-         ${shlibs:Depends},
-         ${sphinxdoc:Depends}
+Depends: ${misc:Depends}, ${python3:Depends}, ${shlibs:Depends}
 Description: general-purpose solver for polynomial systems (Python)
  PHCpack is a software package to solve polynomial systems by homotopy
  continuation methods.
@@ -57,7 +73,7 @@ Description: general-purpose solver for polynomial systems (Python)
  homotopy, starting at the known solutions and leading to the solutions
  of the given polynomial system.
  .
- This package contains the Python interface to PHCpack.
+ This package contains PHCpy, the Python interface to PHCpack.
 
 Package: octave-phclab
 Architecture: all

@@ -1,5 +1,5 @@
 Document: python3-phcpy
-Title: phcpy Documentation
+Title: PHCpy Documentation
 Author: Jan Verschelde
 Abstract: This documentation describes a collection of Python modules
  to compute solutions of polynomial systems using PHCpack.

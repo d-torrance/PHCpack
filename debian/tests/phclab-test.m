@@ -12,7 +12,7 @@ warning('off', 'Octave:legacy-function');
 f = {'ku10', 'cyclic5', 'fbrfive4', 'game4two'};
 expected = [2 70 36 9];
 for k = 1:4
-  p = read_system(['/usr/share/phcpack/Demo/' f{k}]);
+  p = read_system(['/usr/share/doc/phcpack/examples/' f{k}]);
   t0 = clock;
   s = solve_system(p);
   et = etime(clock(),t0);

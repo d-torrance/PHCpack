@@ -12,12 +12,13 @@ include /usr/share/ada/debian_packaging-$(gnat_version).mk
 export PYBUILD_DIR = src/Python/PHCpy3
 PYTHON3 := $(shell pybuild --system distutils --print {interpreter.include_dir})
 
-override_dh_auto_build:
+override_dh_auto_build-arch:
 	@echo "+------------------+"
 	@echo "| building PHCpack |"
 	@echo "+------------------+"
 	$(MAKE) -C src/Objects GNATFLAGS="$(ADAFLAGS)"
 	$(MAKE) -C src/Objects clean
+	$(MAKE) -C src/doc man
 	@echo "+----------------+"
 	@echo "| building PHCpy |"
 	@echo "+----------------+"
@@ -25,12 +26,20 @@ override_dh_auto_build:
 		PYTHON3=$(PYTHON3)         \
 		GNATFLAGS="$(ADAFLAGS)"
 	pybuild --build
-	@echo "+------------------------+"
-	@echo "| building documentation |"
-	@echo "+------------------------+"
-	$(MAKE) -C src/doc man
-	$(MAKE) -C src/doc html
+ifeq (,$(filter nodoc, $(DEB_BUILD_OPTIONS)))
+	@echo "+---------------------+"
+	@echo "| building PHCpy docs |"
+	@echo "+---------------------+"
 	$(MAKE) -C src/Python/PHCpy3/doc html
+endif
+
+ifeq (,$(filter nodoc, $(DEB_BUILD_OPTIONS)))
+override_dh_auto_build-indep:
+	@echo "+-----------------------+"
+	@echo "| building PHCpack docs |"
+	@echo "+-----------------------+"
+	$(MAKE) -C src/doc html
+endif
 
 # skip upstream test suite for now
 # https://github.com/janverschelde/PHCpack/issues/41
@@ -39,7 +48,7 @@ override_dh_auto_build:
 
 M_FILES := $(patsubst src/Octave/%.m,inst/%.m,$(wildcard src/Octave/*.m))
 
-execute_after_dh_auto_install: COPYING DESCRIPTION inst/PKG_ADD $(M_FILES)
+execute_after_dh_auto_install-indep: COPYING DESCRIPTION inst/PKG_ADD $(M_FILES)
 	@echo "+-----------------+"
 	@echo "| building PHClab |"
 	@echo "+-----------------+"
@@ -68,8 +77,10 @@ inst/%.m: src/Octave/%.m inst
 inst:
 	mkdir -p $@
 
-execute_after_dh_auto_clean:
+execute_after_dh_auto_clean-arch:
 	$(MAKE) -C src/Objects clean
+
+execute_after_dh_auto_clean-indep:
 	$(MAKE) -C src/doc clean
 	$(MAKE) -C src/Python/PHCpy3/doc clean
 	dh_auto_clean --buildsystem=octave
