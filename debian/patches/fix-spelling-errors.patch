@@ -1,5 +1,6 @@
 Description: Fix spelling errors
 Author: Doug Torrance <dtorrance@piedmont.edu>
+Origin: https://github.com/janverschelde/PHCpack/pull/46
 Last-Update: 2021-05-19
 
 --- a/src/Ada/Root_Counts/Symmetry/drivers_for_symmetric_lifting.adb
