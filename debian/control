@@ -23,6 +23,7 @@ Package: phcpack
 Architecture: any
 Depends: ${misc:Depends}, ${shlibs:Depends}
 Recommends: phcpack-doc (= ${source:Version})
+Suggests: macaulay2, octave-phcpack (= ${source:Version})
 Description: general-purpose solver for polynomial systems (command line)
  PHCpack is a software package to solve polynomial systems by homotopy
  continuation methods.
