@@ -1,3 +1,2 @@
 version=4
-https://github.com/janverschelde/PHCpack/releases \
-/janverschelde/PHCpack/archive/v?@ANY_VERSION@@ARCHIVE_EXT@
+https://github.com/janverschelde/PHCpack/releases .*/v?@ANY_VERSION@@ARCHIVE_EXT@
