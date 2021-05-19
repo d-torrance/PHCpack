@@ -4,4 +4,3 @@ src/Python/PHCpy3/phcpy/phcpy2c3.so
 src/Objects/use_c2phc_binder.ad*
 COPYING
 DESCRIPTION
-inst

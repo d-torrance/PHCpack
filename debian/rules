@@ -84,3 +84,4 @@ execute_after_dh_auto_clean-indep:
 	$(MAKE) -C src/doc clean
 	$(MAKE) -C src/Python/PHCpy3/doc clean
 	dh_auto_clean --buildsystem=octave
+	rm -rf inst
