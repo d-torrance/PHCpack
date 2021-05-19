@@ -39,6 +39,7 @@ Description: general-purpose solver for polynomial systems (command line)
  This package contains the command line interface to PHCpack.
 
 Package: phcpack-doc
+Section: doc
 Architecture: all
 Depends: ${misc:Depends}, ${shlibs:Depends}, ${sphinxdoc:Depends}
 Description: general-purpose solver for polynomial systems (documentation)
