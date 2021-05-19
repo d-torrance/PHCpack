@@ -66,7 +66,7 @@ COPYING: src/Octave/COPYING.txt
 include /usr/share/dpkg/pkg-info.mk
 DESCRIPTION: debian/DESCRIPTION.in
 	sed -e "s/@VERSION@/$(DEB_VERSION_UPSTREAM)/" \
-		-e "s/@DATE@/$(shell date -I -d@$(SOURCE_DATE_EPOCH))/" $< > $@
+	    -e "s/@DATE@/$(shell date -u -I -d@$(SOURCE_DATE_EPOCH))/" $< > $@
 
 inst/PKG_ADD: inst
 	echo 'set_phcpath("/usr/bin/phc")' > $@
