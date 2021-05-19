@@ -17,4 +17,13 @@ the documentation:
 * It is not necessary to run "set_phcpath" to set the path to the phc
   binary; it is done automatically when loading PHClab.
 
- -- Doug Torrance <dtorrance@piedmont.edu>, Mon, 17 May 2021 11:56:46 -0400
+Macaulay2
+---------
+The PHCpack source code includes two Macaulay2 packages (LRhomotopies
+and PHCpack) for interfacing with the phc binary.  These are not
+distributed with the PHCpack Debian package because they are already
+shipped with Macaulay2 (available in Debian as "macaulay2").  Note
+that LRhomotopies is not shipped as a standalone package in Macaulay2,
+but is included in NumericalSchubertCalculus.
+
+ -- Doug Torrance <dtorrance@piedmont.edu>, Wed, 19 May 2021 11:39:36 -0400
