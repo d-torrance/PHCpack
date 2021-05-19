@@ -1,0 +1,190 @@
+Description: Fix spelling errors
+Author: Doug Torrance <dtorrance@piedmont.edu>
+Last-Update: 2021-05-19
+
+--- a/src/Ada/Root_Counts/Symmetry/drivers_for_symmetric_lifting.adb
++++ b/src/Ada/Root_Counts/Symmetry/drivers_for_symmetric_lifting.adb
+@@ -53,7 +53,7 @@
+     i : array(1..6) of string(1..65);
+ 
+   begin
+-    i(1):="  Symmetric lifting allows to exploit permutation  symmetries  in";
++    i(1):="  Symmetric lifting allows one to exploit permutation  symmetries  in";
+     i(2):="the  tuple  of  Newton  polytopes.   A  symmetric  subdivision is";
+     i(3):="induced by lifting the points in the same orbit up  to  the  same";
+     i(4):="height.   The  corresponding  random coefficient start system has";
+--- a/src/Ada/Schubert/Induction/main_schubert_induction.adb
++++ b/src/Ada/Schubert/Induction/main_schubert_induction.adb
+@@ -849,7 +849,7 @@
+     new_line;
+     put_line("MENU for kind of output in Littlewood-Richardson homotopies :");
+     put_line("  0. no intermediate output will be written to file;");
+-    put_line("  1. output to file allows to monitor the progress;");
++    put_line("  1. output to file allows one to monitor the progress;");
+     put_line("  2. monitoring progress with extra verifying diagnostics.");
+     put("Type 0, 1, or 2 to select the kind of output : ");
+     Ask_Alternative(ans,"012");
+--- a/src/Ada/Math_Lib/Polynomials/standard_complex_poly_strings.adb
++++ b/src/Ada/Math_Lib/Polynomials/standard_complex_poly_strings.adb
+@@ -813,10 +813,10 @@
+       put(integer32(p),1);
+       put_line(" of " & s & " in Parse_Term.");
+       put_line("The character is " & s(p));
+-      put_line("Surrouding characters are " & s(s'first..p+1));
+-      put_line("Surrouding characters are " & s(p-3..p+1));
+-      put_line("Surrouding characters are " & s(p-5..p+1));
+-      put_line("Surrouding characters are " & s(p-7..p+1));
++      put_line("Surrounding characters are " & s(s'first..p+1));
++      put_line("Surrounding characters are " & s(p-3..p+1));
++      put_line("Surrounding characters are " & s(p-5..p+1));
++      put_line("Surrounding characters are " & s(p-7..p+1));
+       raise;
+     when others =>
+       put("Exception raised at character "); put(integer32(p),1);
+--- a/src/Ada/Deformations/Solutions/standard_select_solutions.adb
++++ b/src/Ada/Deformations/Solutions/standard_select_solutions.adb
+@@ -29,7 +29,7 @@
+ 
+   begin
+     new_line;
+-    put("Are the solutions preceeded by a system ? (y/n) ");
++    put("Are the solutions preceded by a system ? (y/n) ");
+     Ask_Yes_or_No(ans);
+     if ans = 'y' then
+       bannered := true;
+--- a/src/Ada/Deformations/Solutions/ts_quad.adb
++++ b/src/Ada/Deformations/Solutions/ts_quad.adb
+@@ -405,7 +405,7 @@
+     put_line("Reading solution list first into memory...");
+     Read_Name_and_Open_File(infile);
+     new_line;
+-    put("Is the solution list preceeded by a system ? (y/n) ");
++    put("Is the solution list preceded by a system ? (y/n) ");
+     Ask_Yes_or_No(ans);
+     if ans = 'n' then
+       get(infile,sols); fail := false;
+--- a/src/Ada/Deformations/Curves/series_path_trackers.adb
++++ b/src/Ada/Deformations/Curves/series_path_trackers.adb
+@@ -837,7 +837,7 @@
+   begin
+     new_line;
+     put("Let us define a partition of "); put(nvr,1);
+-    put(" variabes, of size "); put(mhom,1); put_line(" ...");
++    put(" variables, of size "); put(mhom,1); put_line(" ...");
+     declare
+       res : constant Standard_Natural_Vectors.Vector(1..integer32(nvr))
+           := Partitions_of_Sets_of_Unknowns_io.iget(mhom);
+--- a/src/Ada/Root_Counts/Binomials/ts_binpser.adb
++++ b/src/Ada/Root_Counts/Binomials/ts_binpser.adb
+@@ -239,7 +239,7 @@
+         put("  give the number of equations : "); get(nq);
+        -- put("  give the number of variables : "); get(nv);
+         nv := nq + 1;
+-        put("-> the number of variabes is "); put(nv,1); new_line;
++        put("-> the number of variables is "); put(nv,1); new_line;
+         lp := new Poly_Sys'(Create_Random_Binomial_System(nq,nv));
+       else
+         put_line("Reading a polynomial system...");
+--- a/src/Lib/phcpy2c3.c
++++ b/src/Lib/phcpy2c3.c
+@@ -10481,28 +10481,28 @@
+     "Returns the number of Laurent polynomials with coefficients in\n arbitrary multiprecision as stored in the systems container."},
+    {"py2c_syscon_initialize_number_of_standard_polynomials",
+      py2c_syscon_initialize_number_of_standard_polynomials, METH_VARARGS,
+-    "Initialzes the container for polynomials with coefficients in\n standard double precision.  The input argument is an integer,\n the number of polynomials in the container.\n The failure code is returned, which equals zero if all went well."},
++    "Initializes the container for polynomials with coefficients in\n standard double precision.  The input argument is an integer,\n the number of polynomials in the container.\n The failure code is returned, which equals zero if all went well."},
+    {"py2c_syscon_initialize_number_of_dobldobl_polynomials",
+      py2c_syscon_initialize_number_of_dobldobl_polynomials, METH_VARARGS,
+-    "Initialzes the container for polynomials with coefficients in\n double double precision.  The input argument is an integer,\n the number of polynomials in the container.\n The failure code is returned, which equals zero if all went well."},
++    "Initializes the container for polynomials with coefficients in\n double double precision.  The input argument is an integer,\n the number of polynomials in the container.\n The failure code is returned, which equals zero if all went well."},
+    {"py2c_syscon_initialize_number_of_quaddobl_polynomials",
+      py2c_syscon_initialize_number_of_quaddobl_polynomials, METH_VARARGS,
+-    "Initialzes the container for polynomials with coefficients in\n quad double precision.  The input argument is an integer,\n the number of polynomials in the container.\n The failure code is returned, which equals zero if all went well."},
++    "Initializes the container for polynomials with coefficients in\n quad double precision.  The input argument is an integer,\n the number of polynomials in the container.\n The failure code is returned, which equals zero if all went well."},
+    {"py2c_syscon_initialize_number_of_multprec_polynomials",
+      py2c_syscon_initialize_number_of_multprec_polynomials, METH_VARARGS,
+-    "Initialzes the container for polynomials with coefficients in\n arbitrary multiprecision.  The input argument is an integer,\n the number of polynomials in the container.\n The failure code is returned, which equals zero if all went well."},
++    "Initializes the container for polynomials with coefficients in\n arbitrary multiprecision.  The input argument is an integer,\n the number of polynomials in the container.\n The failure code is returned, which equals zero if all went well."},
+    {"py2c_syscon_initialize_number_of_standard_Laurentials",
+      py2c_syscon_initialize_number_of_standard_Laurentials, METH_VARARGS,
+-    "Initialzes the container for Laurent polynomials with coefficients\n in standard double precision.  The input argument is an integer,\n the number of polynomials in the container.\n The failure code is returned, which equals zero if all went well."},
++    "Initializes the container for Laurent polynomials with coefficients\n in standard double precision.  The input argument is an integer,\n the number of polynomials in the container.\n The failure code is returned, which equals zero if all went well."},
+    {"py2c_syscon_initialize_number_of_dobldobl_Laurentials",
+      py2c_syscon_initialize_number_of_dobldobl_Laurentials, METH_VARARGS,
+-    "Initialzes the container for Laurent polynomials with coefficients\n in double double precision.  The input argument is an integer,\n the number of polynomials in the container.\n The failure code is returned, which equals zero if all went well."},
++    "Initializes the container for Laurent polynomials with coefficients\n in double double precision.  The input argument is an integer,\n the number of polynomials in the container.\n The failure code is returned, which equals zero if all went well."},
+    {"py2c_syscon_initialize_number_of_quaddobl_Laurentials",
+      py2c_syscon_initialize_number_of_quaddobl_Laurentials, METH_VARARGS,
+-    "Initialzes the container for Laurent polynomials with coefficients\n in quad double precision.  The input argument is an integer,\n the number of polynomials in the container.\n The failure code is returned, which equals zero if all went well."},
++    "Initializes the container for Laurent polynomials with coefficients\n in quad double precision.  The input argument is an integer,\n the number of polynomials in the container.\n The failure code is returned, which equals zero if all went well."},
+    {"py2c_syscon_initialize_number_of_multprec_Laurentials",
+      py2c_syscon_initialize_number_of_multprec_Laurentials, METH_VARARGS,
+-    "Initialzes the container for Laurent polynomials with coefficients\n in arbitrary multiprecision.  The input argument is an integer,\n the number of polynomials in the container.\n The failure code is returned, which equals zero if all went well."},
++    "Initializes the container for Laurent polynomials with coefficients\n in arbitrary multiprecision.  The input argument is an integer,\n the number of polynomials in the container.\n The failure code is returned, which equals zero if all went well."},
+    {"py2c_syscon_degree_of_standard_polynomial",
+      py2c_syscon_degree_of_standard_polynomial, METH_VARARGS,
+     "Returns the degree of the k-th polynomial in the container for\n polynomials with coefficients in standard double precision.\n The index k of the polynomial is the one input argument."},
+@@ -10576,37 +10576,37 @@
+     "Returns in d the total degree of the system with coefficients in\n standard double precision, as stored in the container."},
+    {"py2c_syscon_standard_drop_variable_by_index",
+      py2c_syscon_standard_drop_variable_by_index, METH_VARARGS,
+-    "Replaces the system in the standard double precision container\n with the same system that has its k-th variable dropped.\n The index k of the vaiable is given as an input parameter.\n On return is the failure code, which equals zero if all went well."},
++    "Replaces the system in the standard double precision container\n with the same system that has its k-th variable dropped.\n The index k of the variable is given as an input parameter.\n On return is the failure code, which equals zero if all went well."},
+    {"py2c_syscon_standard_drop_variable_by_name",
+      py2c_syscon_standard_drop_variable_by_name, METH_VARARGS,
+     "Replaces the system in the standard double precision container\n with the same system that have that variable dropped\n corresponding to the name in the string s of nc characters long.\n The function has two input parameters, an integer and a string:\n 1) nc, the number of characters in the string with the name;\n 2) s, a string that holds the name of the variable.\n On return is the failure code, which equals zero if all went well."},
+    {"py2c_syscon_dobldobl_drop_variable_by_index",
+      py2c_syscon_dobldobl_drop_variable_by_index, METH_VARARGS,
+-    "Replaces the system in the double double precision container\n with the same system that has its k-th variable dropped.\n The index k of the vaiable is given as an input parameter.\n On return is the failure code, which equals zero if all went well."},
++    "Replaces the system in the double double precision container\n with the same system that has its k-th variable dropped.\n The index k of the variable is given as an input parameter.\n On return is the failure code, which equals zero if all went well."},
+    {"py2c_syscon_dobldobl_drop_variable_by_name",
+      py2c_syscon_dobldobl_drop_variable_by_name, METH_VARARGS,
+     "Replaces the system in the double double precision container\n with the same system that have that variable dropped\n corresponding to the name in the string s of nc characters long.\n The function has two input parameters, an integer and a string:\n 1) nc, the number of characters in the string with the name;\n 2) s, a string that holds the name of the variable.\n On return is the failure code, which equals zero if all went well."},
+    {"py2c_syscon_quaddobl_drop_variable_by_index",
+      py2c_syscon_quaddobl_drop_variable_by_index, METH_VARARGS,
+-    "Replaces the system in the quad double precision container\n with the same system that has its k-th variable dropped.\n The index k of the vaiable is given as an input parameter.\n On return is the failure code, which equals zero if all went well."},
++    "Replaces the system in the quad double precision container\n with the same system that has its k-th variable dropped.\n The index k of the variable is given as an input parameter.\n On return is the failure code, which equals zero if all went well."},
+    {"py2c_syscon_quaddobl_drop_variable_by_name",
+      py2c_syscon_quaddobl_drop_variable_by_name, METH_VARARGS,
+     "Replaces the system in the quad double precision container\n with the same system that have that variable dropped\n corresponding to the name in the string s of nc characters long.\n The function has two input parameters, an integer and a string:\n 1) nc, the number of characters in the string with the name;\n 2) s, a string that holds the name of the variable.\n On return is the failure code, which equals zero if all went well."},
+    {"py2c_syscon_standard_Laurent_drop_variable_by_index",
+      py2c_syscon_standard_Laurent_drop_variable_by_index, METH_VARARGS,
+-    "Replaces the Laurent system in the standard double precision container\n with the same Laurent system that has its k-th variable dropped.\n The index k of the vaiable is given as an input parameter.\n On return is the failure code, which equals zero if all went well."},
++    "Replaces the Laurent system in the standard double precision container\n with the same Laurent system that has its k-th variable dropped.\n The index k of the variable is given as an input parameter.\n On return is the failure code, which equals zero if all went well."},
+    {"py2c_syscon_standard_Laurent_drop_variable_by_name",
+      py2c_syscon_standard_Laurent_drop_variable_by_name, METH_VARARGS,
+     "Replaces the Laurent system in the standard double precision container\n with the same Laurent system that have that variable dropped\n corresponding to the name in the string s of nc characters long.\n The function has two input parameters, an integer and a string:\n 1) nc, the number of characters in the string with the name;\n 2) s, a string that holds the name of the variable.\n On return is the failure code, which equals zero if all went well."},
+    {"py2c_syscon_dobldobl_Laurent_drop_variable_by_index",
+      py2c_syscon_dobldobl_Laurent_drop_variable_by_index, METH_VARARGS,
+-    "Replaces the Laurent system in the double double precision container\n with the same Laurent system that has its k-th variable dropped.\n The index k of the vaiable is given as an input parameter.\n On return is the failure code, which equals zero if all went well."},
++    "Replaces the Laurent system in the double double precision container\n with the same Laurent system that has its k-th variable dropped.\n The index k of the variable is given as an input parameter.\n On return is the failure code, which equals zero if all went well."},
+    {"py2c_syscon_dobldobl_Laurent_drop_variable_by_name",
+      py2c_syscon_dobldobl_Laurent_drop_variable_by_name, METH_VARARGS,
+     "Replaces the Laurent system in the double double precision container\n with the same Laurent system that have that variable dropped\n corresponding to the name in the string s of nc characters long.\n The function has two input parameters, an integer and a string:\n 1) nc, the number of characters in the string with the name;\n 2) s, a string that holds the name of the variable.\n On return is the failure code, which equals zero if all went well."},
+    {"py2c_syscon_quaddobl_Laurent_drop_variable_by_index",
+      py2c_syscon_quaddobl_Laurent_drop_variable_by_index, METH_VARARGS,
+-    "Replaces the Laurent system in the quad double precision container\n with the same Laurent system that has its k-th variable dropped.\n The index k of the vaiable is given as an input parameter.\n On return is the failure code, which equals zero if all went well."},
++    "Replaces the Laurent system in the quad double precision container\n with the same Laurent system that has its k-th variable dropped.\n The index k of the variable is given as an input parameter.\n On return is the failure code, which equals zero if all went well."},
+    {"py2c_syscon_quaddobl_Laurent_drop_variable_by_name",
+      py2c_syscon_quaddobl_Laurent_drop_variable_by_name, METH_VARARGS,
+     "Replaces the Laurent system in the quad double precision container\n with the same Laurent system that have that variable dropped\n corresponding to the name in the string s of nc characters long.\n The function has two input parameters, an integer and a string:\n 1) nc, the number of characters in the string with the name;\n 2) s, a string that holds the name of the variable.\n On return is the failure code, which equals zero if all went well."},
+--- a/src/doc/source/options.rst
++++ b/src/doc/source/options.rst
+@@ -15,7 +15,7 @@
+ leading to different random constants in each run.
+ As different random values give different random start systems,
+ this may cause differences in the solution paths and fluctuations
+-in the executation time.  Another notable effect of generating a
++in the execution time.  Another notable effect of generating a
+ different random constant each time is that the order of the
+ solutions in the list may differ.  Although the same solutions
+ should be found with each run, a solution that appears first
+@@ -991,7 +991,7 @@
+ the degeneration of the given polynomial system on input such that
+ every input polynomial is degenerated to a product of linear factors.
+ 
+-The fourth option of the ``-r`` allows to take 
++The fourth option of the ``-r`` allows one to take 
+ :index:`permutation symmetry`
+ into account to construct symmetric start systems.
+ If the start system respects the same permutation symmetry as the
