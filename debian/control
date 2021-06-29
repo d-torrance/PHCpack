@@ -42,7 +42,7 @@ Description: general-purpose solver for polynomial systems (command line)
 Package: phcpack-doc
 Section: doc
 Architecture: all
-Depends: ${misc:Depends}, ${shlibs:Depends}, ${sphinxdoc:Depends}
+Depends: ${misc:Depends}, ${sphinxdoc:Depends}
 Description: general-purpose solver for polynomial systems (documentation)
  PHCpack is a software package to solve polynomial systems by homotopy
  continuation methods.
