@@ -48,6 +48,8 @@ endif
 
 M_FILES := $(patsubst src/Octave/%.m,inst/%.m,$(wildcard src/Octave/*.m))
 
+execute_before_dh_octave_version: DESCRIPTION
+
 execute_after_dh_auto_install-indep: COPYING DESCRIPTION inst/PKG_ADD $(M_FILES)
 	@echo "+-----------------+"
 	@echo "| building PHClab |"
