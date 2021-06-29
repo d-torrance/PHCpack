@@ -79,6 +79,9 @@ inst/%.m: src/Octave/%.m inst
 inst:
 	mkdir -p $@
 
+override_dh_octave_substvar:
+	dh_octave_substvar -poctave-phclab
+
 execute_after_dh_auto_clean-arch:
 	$(MAKE) -C src/Objects clean
 
