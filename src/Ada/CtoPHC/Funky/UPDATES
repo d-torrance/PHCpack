@@ -1,3 +1,16 @@
+Sun 27 Jun 2021 : removed the obsolete pieri_count, updated ts_pieri_count.c
+  to call the pieri_root_count of the Pieri folder.
+
+Wed 16 Jun 2021 : added ts_cpm.adb to the Main list of funky.gpr.
+
+Tue 15 Jun 2021 : fixed coefficient_support_{polynomials, poly_systems},
+  coefficient_solution_vectors, cosupoly.adb, cosupsys.adb, ts_cosup.adb,
+  ts_cosuptoc.adb, getsys1.adb, getsys3.adb, phc_sys_rw, phc_sol_rw,
+  ts_csols.adb, with an initial version of funky.gpr.
+
+Mon 14 Jun 2021 : moved c_double_arrays*, c_integer_arrays*, ts_arrays.adb
+  c_double_io.ads, c_integer_io.ads, c_to_ada_arrays* to ../Types.
+
 Sun 29 Nov 2020 : updated pieri_solver.adb for the renaming of the package
   drivers_for_input_planes into make_input_planes.
 

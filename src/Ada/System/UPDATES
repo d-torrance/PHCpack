@@ -1,3 +1,9 @@
+Sat 26 Jun 2021 : moved ts_ctimer.adb to the folder Basic_Timer,
+  updated system.gpr.  Modified system.gpr, as C timer is only for Windows.
+  Improved system.gpr to cover tests in the subfolders.
+
+Thu 10 Jun 2021 : defined system.gpr to build the test procedures.
+
 Sun 23 Aug 2020 : extended communications_with_user with end of input message.
 
 Fri 10 Jul 2020 : minor layout adjustments in communications_with_user.adb.

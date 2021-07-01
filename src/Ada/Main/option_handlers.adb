@@ -25,7 +25,7 @@ with QuadDobl_BlackBox_Continuations;
 with Main_Homotopy_Continuation;
 with Main_Trackers;
 with Main_Pade_Trackers;
-with Main_ADE_Trackers;
+-- with Main_ADE_Trackers;
 with Main_Factorization;
 with Main_Decomposition;
 with Main_Output_Feedback;
@@ -519,7 +519,7 @@ package body Option_Handlers is
       Greeting_Banners.help4adepath;
     else
       put_line(welcome); put_line(adepban);
-      Main_ADE_Trackers.Main(vrblvl);
+     -- Main_ADE_Trackers.Main(vrblvl);
     end if;
   end Algorithmic_Differentiation_Handler;
 

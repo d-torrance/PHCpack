@@ -59,7 +59,38 @@ dbl_matrices_host.obj:
 	@-echo ">>> compiling dbl_matrices_host ..."
 	$(CL)\cl /c -I$(CNV) dbl_matrices_host.cpp \
                  -I$(winkitucrt) -I$(includepath) -O2 \
-                 /Fo: dbl_matrices_host.obj
+                 /Fo: dbl_matrices_host.obj /EHsc
+
+dbl_matrices_kernels.obj:
+	@-echo ">>> compiling dbl_matrices_kernels ..."
+	nvcc -ccbin=$(CL) -arch=$(smflag) -c -O3 \
+                dbl_matrices_kernels.cu \
+             -o dbl_matrices_kernels.obj
+
+dbl_vectors_testers.obj:
+	@-echo ">>> compiling dbl_vectors_testers ..."
+	$(CL)\cl /c -I$(MPD) -I$(CNV) dbl_vectors_testers.cpp \
+                 -I$(winkitucrt) -I$(includepath) -O2 \
+                 /I$(CUDASDK)/include \
+                 /Fo: dbl_vectors_testers.obj /EHsc
+
+test_dbl_vectors.obj:
+	@-echo ">>> compiling test_dbl_vectors ..."
+	$(CL)\cl /c test_dbl_vectors.cpp \
+                 -I$(winkitucrt) -I$(includepath) -I$(MPD) -I$(CNV) -O2 \
+                 /I$(CUDASDK)/include \
+                 /Fo: test_dbl_vectors.obj /EHsc
+
+test_dbl_vectors: random_numbers.obj random_series.obj \
+	          random_matrices.obj dbl_convolutions_host.obj \
+                  dbl_matrices_host.obj dbl_matrices_kernels.obj \
+                  dbl_vectors_testers.obj test_dbl_vectors.obj
+	@-echo ">>> linking ..."
+	nvcc -ccbin=$(CL) -o test_dbl_vectors.exe \
+              random_numbers.obj random_series.obj random_matrices.obj \
+              dbl_convolutions_host.obj dbl_matrices_host.obj \
+              dbl_matrices_kernels.obj dbl_vectors_testers.obj \
+              test_dbl_vectors.obj
 
 dbl_matrices_testers.obj:
 	@-echo ">>> compiling dbl_matrices_testers ..."
@@ -67,29 +98,71 @@ dbl_matrices_testers.obj:
                  -I$(winkitucrt) -I$(includepath) -O2 \
                  /Fo: dbl_matrices_testers.obj /EHsc
 
-test_dbl_series_vectors.obj:
-	@-echo ">>> compiling test_dbl_series_vectors ..."
-	$(CL)\cl /c test_dbl_series_vectors.cpp \
+test_dbl_matrices.obj:
+	@-echo ">>> compiling test_dbl_matrices ..."
+	$(CL)\cl /c test_dbl_matrices.cpp \
                  -I$(winkitucrt) -I$(includepath) -I$(MPD) -I$(CNV) -O2 \
                  /I$(CUDASDK)/include \
-                 /Fo: test_dbl_series_vectors.obj /EHsc
+                 /Fo: test_dbl_matrices.obj /EHsc
 
-test_dbl_series_vectors: random_numbers.obj random_series.obj \
-	                 random_matrices.obj dbl_convolutions_host.obj \
-                         dbl_matrices_host.obj dbl_matrices_testers.obj \
-                         test_dbl_series_vectors.obj
+test_dbl_matrices: random_numbers.obj random_series.obj \
+	           random_matrices.obj dbl_convolutions_host.obj \
+                   dbl_matrices_host.obj dbl_linearization.obj \
+                   dbl_matrices_testers.obj test_dbl_matrices.obj
 	@-echo ">>> linking ..."
-	nvcc -ccbin=$(CL) -o test_dbl_series_vectors.exe \
+	nvcc -ccbin=$(CL) -o test_dbl_matrices.exe \
               random_numbers.obj random_series.obj random_matrices.obj \
               dbl_convolutions_host.obj dbl_matrices_host.obj \
-              dbl_matrices_testers.obj test_dbl_series_vectors.obj
+              dbl_linearization.obj dbl_matrices_testers.obj \
+              test_dbl_matrices.obj
+
+test_upper_jobs.obj:
+	@-echo ">>> compiling test_upper_jobs ..."
+	$(CL)\cl /c test_upper_jobs.cpp \
+                 -I$(winkitucrt) -I$(includepath) -O2 \
+                 /I$(CUDASDK)/include \
+                 /Fo: test_upper_jobs.obj /EHsc
+
+test_upper_jobs: test_upper_jobs.obj
+	@-echo ">>> linking ..."
+	nvcc -ccbin=$(CL) -o test_upper_jobs.exe test_upper_jobs.obj
+
+dbl_linearization.obj:
+	@-echo ">>> compiling dbl_linearization ..."
+	$(CL)\cl /c dbl_linearization.cpp \
+                 -I$(winkitucrt) -I$(includepath) -O2 \
+                 /I$(CUDASDK)/include \
+                 /Fo: dbl_linearization.obj /EHsc
+
+test_dbl_linearization.obj:
+	@-echo ">>> compiling test_dbl_linearization ..."
+	$(CL)\cl /c test_dbl_linearization.cpp \
+                 -I$(winkitucrt) -I$(includepath) -O2 \
+                 /I$(CUDASDK)/include \
+                 /Fo: test_dbl_linearization.obj /EHsc
+
+test_dbl_linearization: test_dbl_linearization.obj dbl_linearization.obj \
+                        random_numbers.obj random_series.obj \
+                        random_matrices.obj
+	@-echo ">>> linking ..."
+	nvcc -ccbin=$(CL) -o test_dbl_linearization.exe \
+             test_dbl_linearization.obj dbl_linearization.obj \
+             random_numbers.obj random_series.obj random_matrices.obj
 
 clean:
 	del *~
-	del test_dbl_series_vectors.obj test_series_vectors_lib
-	del test_dbl_series_vectors.exe test_dbl_series_vectors.exp
-	del random_matrices.obj dbl_matrices_host.obj
-	del dbl_matrices_testers.obj
+	del test_dbl_vectors.obj test_dbl_vectors_lib
+	del test_dbl_vectors.exe test_dbl_vectors.exp
+	del test_dbl_matrices.obj test_dbl_matrices_lib
+	del test_dbl_matrices.exe test_dbl_matrices.exp
+	del test_upper_jobs.obj test_upper_jobs_lib
+	del test_upper_jobs.exe test_upper_jobs.exp
+	del dbl_linearization.obj
+	del test_dbl_linearization.obj test_dbl_linearization_lib
+	del test_dbl_linearization.exe test_dbl_linearization.exp
+	del random_matrices.obj
+	del dbl_matrices_host.obj dbl_matrices_kernels.obj
+	del dbl_matrices_testers.obj dbl_vectors_testers.obj
 
 cleanall: clean
 	del *exe *obj *exp *lib

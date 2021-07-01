@@ -115,7 +115,7 @@ ts_threads:
 
 test_math_lib: test_numbers test_qd test_vectors test_matrices test_divisors \
                test_reduction test_polynomials test_functions test_supports \
-               test_circuits test_ad
+               test_circuits test_series test_laurent test_ad
 
 # Test programs for the library Math_Lib/Numbers :
 
@@ -770,6 +770,22 @@ ts_csersys:
 ts_sercffpol:
 	make -f $(MAKEFILE) ts_sercffpol
 
+# Test programs for the Math_Lib/Laurent library :
+
+test_laurent: ts_pslaur ts_laurmat ts_lserpol ts_lsernew
+
+ts_pslaur:
+	make -f $(MAKEFILE) ts_pslaur
+
+ts_laurmat:
+	make -f $(MAKEFILE) ts_laurmat
+
+ts_lserpol:
+	make -f $(MAKEFILE) ts_lserpol
+
+ts_lsernew:
+	make -f $(MAKEFILE) ts_lsernew
+
 # Test programs for the Math_Lib/AD library :
 
 test_ad: ts_monom ts_monvec ts_polvec ts_sys2vec
@@ -1291,10 +1307,10 @@ ts_drivsss:
 
 # Test programs for the Root_Counts/MixedVol library :
 
-test_mixedvol: convsub ts_mv2c ts_mva
+test_mixedvol: ts_convsub ts_mv2c ts_mv ts_mva
 
-convsub:
-	make -f $(MAKEFILE) convsub
+ts_convsub:
+	make -f $(MAKEFILE) ts_convsub
 
 ts_mv2c:
 	make -f $(MAKEFILE) ts_mv2c

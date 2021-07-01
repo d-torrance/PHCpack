@@ -71,57 +71,60 @@ The Ada sources are organized in a tree of directories:
 
 ::
 
-   Ada                       : Ada source code of PHC
-    |-- System               : 0. OS dependencies, e.g.: timing package
-    |-- Math_Lib             : 1. general mathematical library
-    |      |-- Numbers       : 1.1. number representations
-    |      |-- QD            : 1.2. multiple double arithmetic
-    |      |-- Vectors       : 1.3. vectors and vectors of vectors
-    |      |-- Matrices      : 1.4. matrices and linear-system solvers
-    |      |-- Divisors      : 1.5. common divisors, integer linear algebra
-    |      |-- Reduction     : 1.6. row reduction, numerical linear algebra
-    |      |-- Polynomials   : 1.7. multivariate polynomial systems
-    |      |-- Functions     : 1.8. evaluation and differentiation
-    |      |-- Supports      : 1.9. support sets and linear programming
-    |      |-- Circuits      : 1.A. circuits for algorithmic differentation
-    |      |-- Series        : 1.B. manipulating truncated series
-    |      |-- AD            : 1.C. algorithmic differentiation of Path library
-    |-- Deformations         : 2. homotopies, Newton's method & path trackers
-    |      |-- Solutions     : 2.1. solutions of systems and homotopies
-    |      |-- Homotopy      : 2.2. homotopies, scaling and reduction
-    |      |-- Newton        : 2.3. root refining and modified Newton's method
-    |      |-- Curves        : 2.4. univariate solving & plane algebraic curves
-    |      |-- End_Games     : 2.5. extrapolation end games with Puiseux series
-    |      |-- Trackers      : 2.6. path-tracking routines
-    |      |-- Sweep         : 2.7. sweeping for singularities
-    |      |-- Continuation  : 2.8. drivers and data management
-    |-- Root_Counts          : 3. root counts and homotopy construction
-    |      |-- Product       : 3.1. linear-product start systems
-    |      |-- Binomials     : 3.2. solvers for binomial and simplicial systems
-    |      |-- Implift       : 3.3. implicit lifting
-    |      |-- Stalift       : 3.4. static lifting
-    |      |-- Dynlift       : 3.5. dynamic lifting
-    |      |-- Symmetry      : 3.6. exploitation of symmetry relations
-    |      |-- MixedVol      : 3.7. translation of ACM TOMS Algorithm 846
-    |      |-- DEMiCs        : 3.8. interface to the DEMiCs program
-    |      |-- Puiseux       : 3.9. Puiseux series for curves
-    |-- Schubert             : 4. numerical Schubert calculus
-    |      |-- SAGBI         : 4.1. SAGBI homotopies
-    |      |-- Pieri         : 4.2. deformations based on Pieri's rule
-    |      |-- Induction     : 4.3. Schubert induction
-    |-- Components           : 5. numerical irreducible decomposition
-    |      |-- Samplers      : 5.1. computing witness points
-    |      |-- Interpolators : 5.2. finding equations for components
-    |      |-- Factorization : 5.3. factorization into irreducible components
-    |      |-- Decomposition : 5.4. sequence of homotopies to filter and factor
-    |      |-- Solver        : 5.5. incremental equation by equation solver
-    |      |-- Tropical      : 5.6. tropical view on witness sets
-    |-- CtoPHC               : 6. interface from C to phc
-    |      |-- Funky         : 6.1. functional interface, C -> Ada -> C 
-    |      |-- State         : 6.2. state machine gateway, C <-> Ada
-    |-- PHCtoC               : 7. GPU acceleration via a C interface
-    |-- Tasking              : 8. multitasking
-    |-- Main                 : 9. main dispatcher
+ Ada                       : Ada source code of PHC
+  |-- System               : 0. OS dependencies, e.g.: timing package
+  |-- Math_Lib             : 1. general mathematical library
+  |      |-- Numbers       : 1.1. number representations
+  |      |-- QD            : 1.2. multiple double arithmetic
+  |      |-- Vectors       : 1.3. vectors and vectors of vectors
+  |      |-- Matrices      : 1.4. matrices and linear-system solvers
+  |      |-- Divisors      : 1.5. common divisors, integer linear algebra
+  |      |-- Reduction     : 1.6. row reduction, numerical linear algebra
+  |      |-- Polynomials   : 1.7. multivariate polynomial systems
+  |      |-- Functions     : 1.8. evaluation and differentiation
+  |      |-- Supports      : 1.9. support sets and linear programming
+  |      |-- Circuits      : 1.A. circuits for algorithmic differentation
+  |      |-- Series        : 1.B. manipulating truncated series
+  |      |-- Laurent       : 1.C. series with integer leading exponents
+  |      |-- AD            : 1.D. algorithmic differentiation of Path library
+  |-- Deformations         : 2. homotopies, Newton's method & path trackers
+  |      |-- Solutions     : 2.1. solutions of systems and homotopies
+  |      |-- Homotopy      : 2.2. homotopies, scaling and reduction
+  |      |-- Newton        : 2.3. root refining and modified Newton's method
+  |      |-- Curves        : 2.4. univariate solving & plane algebraic curves
+  |      |-- End_Games     : 2.5. extrapolation end games with Puiseux series
+  |      |-- Trackers      : 2.6. path-tracking routines
+  |      |-- Sweep         : 2.7. sweeping for singularities
+  |      |-- Continuation  : 2.8. drivers and data management
+  |-- Root_Counts          : 3. root counts and homotopy construction
+  |      |-- Product       : 3.1. linear-product start systems
+  |      |-- Binomials     : 3.2. solvers for binomial and simplicial systems
+  |      |-- Implift       : 3.3. implicit lifting
+  |      |-- Stalift       : 3.4. static lifting
+  |      |-- Dynlift       : 3.5. dynamic lifting
+  |      |-- Symmetry      : 3.6. exploitation of symmetry relations
+  |      |-- MixedVol      : 3.7. translation of ACM TOMS Algorithm 846
+  |      |-- DEMiCs        : 3.8. interface to the DEMiCs program
+  |      |-- Puiseux       : 3.9. Puiseux series for curves
+  |-- Schubert             : 4. numerical Schubert calculus
+  |      |-- SAGBI         : 4.1. SAGBI homotopies
+  |      |-- Pieri         : 4.2. deformations based on Pieri's rule
+  |      |-- Induction     : 4.3. Schubert induction
+  |-- Components           : 5. numerical irreducible decomposition
+  |      |-- Samplers      : 5.1. computing witness points
+  |      |-- Interpolators : 5.2. finding equations for components
+  |      |-- Factorization : 5.3. factorization into irreducible components
+  |      |-- Decomposition : 5.4. sequence of homotopies to filter and factor
+  |      |-- Solver        : 5.5. incremental equation by equation solver
+  |      |-- Tropical      : 5.6. tropical view on witness sets
+  |-- CtoPHC               : 6. interface from C to phc
+  |      |-- Types         : 6.1. C types equivalent to Ada
+  |      |-- Structures    : 6.2. system and solution wrappers
+  |      |-- Funky         : 6.3. functional interface, C -> Ada -> C 
+  |      |-- State         : 6.4. state machine gateway, C <-> Ada
+  |-- PHCtoC               : 7. GPU acceleration via a C interface
+  |-- Tasking              : 8. multitasking
+  |-- Main                 : 9. the main programs
 
 Every directory contains a collection of test procedures.
 The following sections describe the functionality defined
@@ -303,7 +306,7 @@ polynomials in the system.
 For sparse system, the information of the Newton polytopes provides
 a much sharper root count than the ones provided by the degrees.
 
-There are eight subdirecties in the ``Root_Counts`` directory.
+There are nine subdirecties in the ``Root_Counts`` directory.
 Total degree and linear-product start systems are constructed
 in the subdirectory ``Product``.  The subdirectory ``Binomials``
 provides solvers for the sparsest polynomial systems.
@@ -311,6 +314,8 @@ The subdirectories ``Implift``, ``Stalift``, and ``Dynlift``
 implement polyhedral homotopies, respectively with implicit,
 static, and dynamic lifting methods.  In ``MixedVol`` is an
 adaptation of a fast mixed volume calculator.
+The code in the folder ``DEMiCs`` applies dynamic enumeration 
+to compute mixed cells.
 Code to exploit permutation symmetry is in the subdirectory ``Symmetry``.
 A generalization of the Newton-Puiseux algorithm is implemented in
 the subdirectory ``Puiseux``.
@@ -388,6 +393,8 @@ The directory ``CtoPHC`` has two subdirectories, ``Funky`` and ``State``,
 which define two different types of interfacing the Ada code with C.
 The first type is a functional interface, the second type is an interface
 which operates as a state machine.
+The first folder ``Types`` in ``CtoPHC`` defines the equivalenties
+between the basic array types in C and in Ada.
 
 In a functional interface, the main C program calls an Ada function,
 which then calls a C function to process the results computed by the
@@ -403,7 +410,9 @@ The subdirectory ``State`` contains the definition of the
 ``use_c2phc`` function, which defines more than 700 jobs.
 The implementation of this function relies on various container
 packages which hold the persistent objects, mainly polynomial systems
-and solution lists.
+and solution lists.  Those container types are defined in the folder
+``Structures`` intended to give the C programming access to the main
+data structures.
 
 If the main program is not an Ada procedure, but a C function,
 then ``adainit`` and ``adafinal`` must be called by the C code,
@@ -785,6 +794,9 @@ for overdetermined problems we solve in the least squares sense,
 either with a QR or an SVD decomposition.
 To solve Hermite-Laurent interpolation problems,
 a lower triangular echelon form is provided.
+
+The directory ``Laurent`` contains code to work with series
+that have a leading terms with negative or positive exponents.
 
 Homotopies, Newton's Method, and Path Trackers
 ==============================================
@@ -1192,6 +1204,18 @@ The C version of the code (written by Yan Zhuang) is contained
 for comparison and correctness verification.
 
 The code is restricted for randomly generated lifting values.
+
+DEMiCs applies dynamic enumeration to compute mixed cells
+---------------------------------------------------------
+
+The code in the directory ``DEMiCs`` was developed by
+Tomohiko Mizutani, Akiko Takeda, and Masakazu Kojima.
+The directory contains the original code with a basic interface
+and a second interface that calls the code modified with
+callback functions.
+
+The pace at which the mixed cells are computed is faster than
+MixedVol which is beneficial for pipelined polyhedral homotopies.
 
 The Newton-Puiseux Method
 -------------------------

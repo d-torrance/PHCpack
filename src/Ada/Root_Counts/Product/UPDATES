@@ -1,3 +1,9 @@
+Tue 15 Jun 2021 : fixed standard_linear_product_system_io.adb.
+
+Thu 10 Jun 2021 : added the exec_dir attribute to product.gpr.
+
+Wed 9 Jun 2021 : defines product.gpr to build the test procedures.
+
 Fri 23 Oct 2020 : new packages test_product_systems, test_pivot_selection,
   and test_start_systems, with code extracted from respectively ts_prodsys,
   ts_pivset, and ts_startsys.

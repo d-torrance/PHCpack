@@ -1,3 +1,17 @@
+Sun 27 Jun 2021 : renamed all *.c files into *1.c; nine files in total:
+  cell_stack1, form_lp1, index_tree_lp1, mixed_volume1, mv1,
+  one_level_lp1, prepare_for_mv1, relation_tabl1, zero_index_tree1;
+  and updated ts_mv2c.adb to call mv1 instead of mv.
+  Renamed convsub.adb into ts_convsub.adb.
+  Updated the mixedvol.gpr to include all test procedures and to
+  exclude no source files.  Added an #include to mixed_volume1.c
+  for a compiler warning.
+
+Sat 26 Jun 2021 : updated mixedvol.gpr for no longer need to exclude
+  the double_double.c.
+
+Thu 10 Jun 2021 : defined mixedvol.gpr to build the test procedures.
+
 Tue 8 Dec 2015 : mv_lift had too many parameters on input.
 
 Mon 30 Nov 2015 : new procedure in mixedvol_algorithm to split off the

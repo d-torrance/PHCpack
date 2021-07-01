@@ -566,8 +566,8 @@ To continue the example from above, typing at the command prompt
 will give two generic points on the sphere,
 computed in quad double precision.
 
-phc -m : mixed volume computation via lift+prune and MixedVol  
-=============================================================
+phc -m : mixed volumes, MixedVol, DEMiCs, polyhedral homotopies
+===============================================================
 
 The menu choices of ``phc -m`` are a subset of the menu of ``phc -r``.
 The focus on ``phc -m`` is on mixed volumes.  For polynomial systems

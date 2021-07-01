@@ -41,7 +41,8 @@ INCLULIBS=-I$(PHCAda)/System -I$(PHCAda)/System/Basic_Timer \
  -I$(PHCAda)/Math_Lib/Divisors -I$(PHCAda)/Math_Lib/Reduction \
  -I$(PHCAda)/Math_Lib/Polynomials -I$(PHCAda)/Math_Lib/Functions \
  -I$(PHCAda)/Math_Lib/Supports -I$(PHCAda)/Math_Lib/Circuits \
- -I$(PHCAda)/Math_Lib/Series -I$(PHCAda)/Math_Lib/AD \
+ -I$(PHCAda)/Math_Lib/Series -I$(PHCAda)/Math_Lib/Laurent \
+ -I$(PHCAda)/Math_Lib/AD \
  -I$(PHCAda)/Deformations/Solutions -I$(PHCAda)/Deformations/Homotopy \
  -I$(PHCAda)/Deformations/Newton -I$(PHCAda)/Deformations/Curves \
  -I$(PHCAda)/Deformations/End_Games -I$(PHCAda)/Deformations/Sweep \
@@ -56,8 +57,9 @@ INCLULIBS=-I$(PHCAda)/System -I$(PHCAda)/System/Basic_Timer \
  -I$(PHCAda)/Components/Samplers -I$(PHCAda)/Components/Interpolators \
  -I$(PHCAda)/Components/Factorization -I$(PHCAda)/Components/Decomposition \
  -I$(PHCAda)/Components/Solver -I$(PHCAda)/Components/Tropical \
- -I$(PHCAda)/CtoPHC/Funky -I$(PHCAda)/CtoPHC/State -I$(MPILib) \
- -I$(PHCAda)/PHCtoC -I$(PHCAda)/Tasking -I$(PHCAda)/Main
+ -I$(PHCAda)/CtoPHC/Types -I$(PHCAda)/CtoPHC/Structures \
+ -I$(PHCAda)/CtoPHC/Funky -I$(PHCAda)/CtoPHC/State \
+ -I$(MPILib) -I$(PHCAda)/PHCtoC -I$(PHCAda)/Tasking -I$(PHCAda)/Main
 # flags with full optimization, but no fast math:
 GNATFLAGS=-gnatv -O3 -gnatp -gnatv
 GNATOPTFLAGS=-gnatv -O3 -gnatp -gnatv
@@ -74,7 +76,7 @@ GNATOPTFLAGS=-gnatv -O3 -gnatp -gnatv
 
 phc: lib.a feedback.o get_clock.o get_clocks_per_sec.o  \
         inputData.o outputData.o iTest.o fTest.o reltab.o \
-        simplex4phc.o mvc4phc.o demicsrun4phc.o corecountwindows.o \
+        simplex4phc.o mvc4phc.o demicsrun4phc.o \
         parameter.o lib2path.o
 	g++ -O2 -Dcompilewgpp=1 -c $(PHCLib)/syscon.c
 	g++ -O2 -Dcompilewgpp=1 -c $(PHCLib)/solcon.c
@@ -88,13 +90,13 @@ phc: lib.a feedback.o get_clock.o get_clocks_per_sec.o  \
                  lib.a parameter.o lib2path.o \
                  inputData.o outputData.o iTest.o fTest.o reltab.o \
                  simplex4phc.o mvc4phc.o demicsrun4phc.o \
-                 get_clock.o get_clocks_per_sec.o corecountwindows.o \
+                 get_clock.o get_clocks_per_sec.o \
                  $(QD_LIB)/libqd.a -o $(BIN)/phc -lm \
 --LINK="g++ -static-libgcc -static-libstdc++ -Wl,-Bstatic,--whole-archive -Wl,--no-whole-archive"
 
 phc_noqd: lib.a feedback.o get_clock.o get_clocks_per_sec.o  \
         inputData.o outputData.o iTest.o fTest.o reltab.o \
-        simplex4phc.o mvc4phc.o demicsrun4phc.o corecountwindows.o \
+        simplex4phc.o mvc4phc.o demicsrun4phc.o \
         parameter.o lib2path_d.o
 	g++ -O2 -Dcompilewgpp=1 -c $(PHCLib)/syscon.c
 	g++ -O2 -Dcompilewgpp=1 -c $(PHCLib)/solcon.c
@@ -108,7 +110,7 @@ phc_noqd: lib.a feedback.o get_clock.o get_clocks_per_sec.o  \
                  lib.a parameter.o lib2path_d.o \
                  inputData.o outputData.o iTest.o fTest.o reltab.o \
                  simplex4phc.o mvc4phc.o demicsrun4phc.o \
-                 get_clock.o get_clocks_per_sec.o corecountwindows.o \
+                 get_clock.o get_clocks_per_sec.o \
                  -o $(BIN)/phc -lm \
 --LINK="g++ -static-libgcc -static-libstdc++ -Wl,-Bstatic,--whole-archive -Wl,--no-whole-archive"
 
@@ -460,7 +462,7 @@ ts_ddqrd: get_clock.o get_clocks_per_sec.o
                  -largs get_clock.o get_clocks_per_sec.o
 
 ts_tdqrd: get_clock.o get_clocks_per_sec.o
-	gnatmake -o $(BIN)/ts_tdqrd $(INCLULIBS) $(GNATOPTFLAGS) ts_ddqrd.adb \
+	gnatmake -o $(BIN)/ts_tdqrd $(INCLULIBS) $(GNATOPTFLAGS) ts_tdqrd.adb \
                  -largs get_clock.o get_clocks_per_sec.o
 
 ts_qdqrd: get_clock.o get_clocks_per_sec.o
@@ -920,6 +922,24 @@ ts_csersys:
 ts_sercffpol:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_sercffpol.adb \
               -o $(BIN)/ts_sercffpol
+
+# Test programs for the Math_Lib/Laurent library :
+
+ts_pslaur:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_pslaur.adb \
+              -o $(BIN)/ts_pslaur
+
+ts_laurmat:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_laurmat.adb \
+              -o $(BIN)/ts_laurmat
+
+ts_lserpol:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_lserpol.adb \
+              -o $(BIN)/ts_lserpol
+
+ts_lsernew:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_lsernew.adb \
+              -o $(BIN)/ts_lsernew
 
 # Test programs for the Math_Lib/AD library :
 
@@ -1522,6 +1542,33 @@ ts_puiseux:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_puiseux.adb \
               -o $(BIN)/ts_puiseux
 
+# Test programs for the Root_Counts/MixedVol library :
+
+ts_convsub:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_convsub.adb \
+              -o $(BIN)/ts_convsub
+
+ts_mv2c:
+	gcc -c $(PHCAda)/Root_Counts/MixedVol/cell_stack1.c
+	gcc -c $(PHCAda)/Root_Counts/MixedVol/form_lp1.c
+	gcc -c $(PHCAda)/Root_Counts/MixedVol/one_level_lp1.c
+	gcc -c $(PHCAda)/Root_Counts/MixedVol/index_tree_lp1.c
+	gcc -c $(PHCAda)/Root_Counts/MixedVol/zero_index_tree1.c
+	gcc -c $(PHCAda)/Root_Counts/MixedVol/relation_table1.c
+	gcc -c $(PHCAda)/Root_Counts/MixedVol/prepare_for_mv1.c
+	gcc -c $(PHCAda)/Root_Counts/MixedVol/mixed_volume1.c
+	gcc -c $(PHCAda)/Root_Counts/MixedVol/mv1.c
+	gnatmake -o $(BIN)/ts_mv2c $(INCLULIBS) $(GNATOPTFLAGS) ts_mv2c.adb \
+                 -largs cell_stack1.o form_lp1.o one_level_lp1.o \
+                        index_tree_lp1.o zero_index_tree1.o relation_table1.o \
+			prepare_for_mv1.o mixed_volume1.o mv1.o -lm
+
+ts_mv:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_mv.adb -o $(BIN)/ts_mv
+
+ts_mva:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_mva.adb -o $(BIN)/ts_mva
+
 # Test programs for the Root_Counts/DEMiCs library :
 
 ts_calldemics:
@@ -1586,22 +1633,23 @@ outputData.o:
                -c $(PHCAda)/Root_Counts/DEMiCs/outputData.cpp
 
 simplex4phc.o:
-	$(gpp) -Dcompilewgpp=1 -Dcompile4phc=1 $(DEMiCS_CFLAGS) \
+	$(gpp) -Dcompilewgpp=1 -Dcompile4phc=1 $(DEMiCs_CFLAGS) \
             -c $(PHCAda)/Root_Counts/DEMiCs/simplex.cpp -o simplex4phc.o
 
 mvc4phc.o:
-	$(gpp) -Dcompilewgpp=1 -Dcompile4phc=1 $(DEMiCS_CFLAGS) \
+	$(gpp) -Dcompilewgpp=1 -Dcompile4phc=1 $(DEMiCs_CFLAGS) \
             -c $(PHCAda)/Root_Counts/DEMiCs/mvc.cpp -o mvc4phc.o
 
 demicsrun4phc.o:
-	$(gpp) -Dcompilewgpp=1 -Dcompile4phc=1 $(DEMiCS_CFLAGS) \
+	$(gpp) -Dcompilewgpp=1 -Dcompile4phc=1 $(DEMiCs_CFLAGS) \
             -c $(PHCAda)/Root_Counts/DEMiCs/demicsrun.cpp -o demicsrun4phc.o
 
 demicsrun.o:
 	$(gpp) $(DEMiCs_CFLAGS) -c $(PHCAda)/Root_Counts/DEMiCs/demicsrun.cpp
 
 ts_demicsrun: inputData.o outputData.o iTest.o fTest.o \
-              simplex4phc.o reltab.o mvc4phc.o demicsrun4phc.o
+              simplex4phc.o reltab.o mvc4phc.o demicsrun4phc.o \
+	      get_clock.o get_clocks_per_sec.o
 	gnatmake -c $(INCLULIBS) $(GNATFLAGS) use_c2phc.adb
 	gnatmake -c $(INCLULIBS) $(GNATFLAGS) ts_demicsrun.adb \
                  -o ts_demicsrun.o
@@ -2086,10 +2134,10 @@ ts_cpm:
 	gnatbl -o $(BIN)/ts_cpm ts_cpm.ali
 
 ts_pieri_count:
-	gnatmake -c $(INCLULIBS) $(GNATFLAGS) pieri_count.adb
-	gcc -c $(PHCAda)/CtoPHC/ts_pieri_count.c
-	gnatbind -n -C pieri_count
-	gnatlink -o $(BIN)/ts_pieri_count ts_pieri_count.o -C pieri_count
+	gnatmake -c $(INCLULIBS) $(GNATFLAGS) pieri_root_count.adb
+	gcc -c $(PHCAda)/CtoPHC/Funky/ts_pieri_count.c
+	gnatbind -n pieri_root_count
+	gnatlink -o $(BIN)/ts_pieri_count ts_pieri_count.o -C pieri_root_count
 
 ts_pieri_solver:
 	gnatmake -c $(INCLULIBS) $(GNATFLAGS) pieri_solver.adb
@@ -2186,10 +2234,14 @@ lib2path.o:
 corecountwindows.o:
 	$(gcc) -c $(PHCAda)/Tasking/corecountwindows.c -o corecountwindows.o
 
-ts_corecount: corecountwindows.o
-	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) ts_corecount.adb
-	gnatbind ts_corecount
-	gnatlink ts_corecount corecountwindows.o -o $(BIN)/ts_corecount
+# ts_corecount: corecountwindows.o
+# 	gnatmake -c $(INCLULIBS) $(GNATOPTFLAGS) ts_corecount.adb
+# 	gnatbind ts_corecount
+# 	gnatlink ts_corecount corecountwindows.o -o $(BIN)/ts_corecount
+
+ts_corecount:
+	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_corecount.adb \
+                 -o $(BIN)/ts_corecount
 
 ts_mtmatvec:
 	gnatmake $(INCLULIBS) $(GNATOPTFLAGS) ts_mtmatvec.adb \
@@ -2369,7 +2421,10 @@ ts_bbsolve: get_clock.o get_clocks_per_sec.o \
                  simplex4phc.o reltab.o mvc4phc.o demicsrun4phc.o \
                  -o $(BIN)/ts_bbsolve --LINK=$(gpp) 
 
-ts_opthand: corecountwindows.o inputData.o outputData.o iTest.o fTest.o \
+ts_actopt:
+	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_actopt.adb -o $(BIN)/ts_actopt
+
+ts_opthand: inputData.o outputData.o iTest.o fTest.o \
             simplex4phc.o reltab.o mvc4phc.o demicsrun4phc.o mvc4phc.o \
             parameter.o lib2path.o feedback.o lib.a
 	$(gpp) -O2 -Dcompilewgpp=1 -c $(PHCLib)/syscon.c
@@ -2380,7 +2435,7 @@ ts_opthand: corecountwindows.o inputData.o outputData.o iTest.o fTest.o \
 	gnatmake -c $(INCLULIBS) $(GNATFLAGS) use_c2phc.adb
 	gnatmake -c $(INCLULIBS) $(GNATFLAGS) pieri_solver.adb
 	gnatbind ts_opthand use_c2phc pieri_solver
-	gnatlink ts_opthand corecountwindows.o inputData.o outputData.o \
+	gnatlink ts_opthand inputData.o outputData.o \
                             iTest.o fTest.o simplex4phc.o reltab.o mvc4phc.o \
                             demicsrun4phc.o lib2path.o $(QD_LIB)/libqd.a \
                             syscon.o solcon.o phcpack.o parameter.o \

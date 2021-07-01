@@ -4,12 +4,14 @@
 #include <cstdlib>
 #include <cmath>
 #include "dbl_convolutions_host.h"
+#include "dbl_matrices_host.h"
 
-// for debugging
+// for debugging and verbose mode
 #include <iostream>
+
 using namespace std;
 
-void real_inner_product
+void CPU_dbl_inner_product
  ( int dim, int deg, double **x, double **y, double *z )
 {
    double *prod = new double[deg+1];
@@ -25,7 +27,7 @@ void real_inner_product
    free(prod);
 }
 
-void cmplx_inner_product
+void CPU_cmplx_inner_product
  ( int dim, int deg,
    double **xre, double **xim, double **yre, double **yim,
    double *zre, double *zim )
@@ -49,22 +51,22 @@ void cmplx_inner_product
    free(prodre); free(prodim);
 }
 
-void real_matrix_vector_product
+void CPU_dbl_matrix_vector_product
  ( int rows, int cols, int deg, double ***A, double **x, double **y )
 {
    for(int k=0; k<rows; k++)
-      real_inner_product(cols,deg,A[k],x,y[k]);
+      CPU_dbl_inner_product(cols,deg,A[k],x,y[k]);
 }
 
-void cmplx_matrix_vector_product
+void CPU_cmplx_matrix_vector_product
  ( int rows, int cols, int deg, double ***Are, double ***Aim,
    double **xre, double **xim, double **yre, double **yim )
 {
    for(int k=0; k<rows; k++)
-      cmplx_inner_product(cols,deg,Are[k],Aim[k],xre,xim,yre[k],yim[k]);
+      CPU_cmplx_inner_product(cols,deg,Are[k],Aim[k],xre,xim,yre[k],yim[k]);
 }
 
-void real_matrix_matrix_product
+void CPU_dbl_matrix_matrix_product
  ( int rows, int dim, int cols, int deg, 
    double ***A, double ***B, double ***C )
 {
@@ -87,7 +89,7 @@ void real_matrix_matrix_product
    free(prod);
 }
 
-void cmplx_matrix_matrix_product
+void CPU_cmplx_matrix_matrix_product
  ( int rows, int dim, int cols, int deg, 
    double ***Are, double ***Aim, double ***Bre, double ***Bim,
    double ***Cre, double ***Cim )
@@ -118,8 +120,8 @@ void cmplx_matrix_matrix_product
    free(prodre); free(prodim);
 }
 
-void real_lower_solver
- ( int dim, int deg, double ***L, double **b, double **x  )
+void CPU_dbl_lower_solver
+ ( int dim, int deg, double ***L, double **b, double **x, bool verbose )
 {
    double *prod = new double[deg+1]; // for products
    // double *accu = new double[deg+1]; // accumulates products
@@ -127,15 +129,28 @@ void real_lower_solver
    // CPU_dbl_inverse(deg,L[0][0],prod);      // prod = 1/L[0][0]
    // CPU_dbl_product(deg,b[0],prod,x[0]);    // x[0] = b[0]/L[0][0]
 
+   if(verbose) cout << "Level of operations in forward substitution :"
+                    << endl;
+
+   if(verbose) cout << "x[0] = b[0], level 0" << endl;
+
    for(int k=0; k<=deg; k++) x[0][k] = b[0][k];
 
    for(int i=1; i<dim; i++)
    {
+      if(verbose) cout << "x[" << i << "] = b[" << i << "], level 0" << endl;
+
       for(int k=0; k<=deg; k++) x[i][k] = b[i][k];
 
       for(int j=0; j<i; j++)
       {
+         if(verbose) cout << "prod = L[" << i << "][" << j << "]*x[" << j
+                          << "], level " << 2*(j+1)-1 << endl;
+
          CPU_dbl_product(deg,L[i][j],x[j],prod);
+
+         if(verbose) cout << "x[" << i << "] = x[" << i
+                          << "] - prod, level " << 2*(j+1) << endl;
 
          for(int k=0; k<=deg; k++) x[i][k] = x[i][k] - prod[k];
       }
@@ -145,12 +160,17 @@ void real_lower_solver
    free(prod); // free(accu);
 }
 
-void cmplx_lower_solver
+void CPU_cmplx_lower_solver
  ( int dim, int deg, double ***Lre, double ***Lim,
-   double **bre, double **bim, double **xre, double **xim )
+   double **bre, double **bim, double **xre, double **xim, bool verbose )
 {
    double *prodre = new double[deg+1];
    double *prodim = new double[deg+1];
+
+   if(verbose) cout << "Level of operations in forward substitution :"
+                    << endl;
+
+   if(verbose) cout << "x[0] = b[0], level 0" << endl;
 
    for(int k=0; k<=deg; k++)
    {
@@ -159,6 +179,8 @@ void cmplx_lower_solver
    }
    for(int i=1; i<dim; i++)
    {
+      if(verbose) cout << "x[" << i << "] = b[" << i << "], level 0" << endl;
+
       for(int k=0; k<=deg; k++)
       {
          xre[i][k] = bre[i][k];
@@ -166,8 +188,14 @@ void cmplx_lower_solver
       }
       for(int j=0; j<i; j++)
       {
+         if(verbose) cout << "prod = L[" << i << "][" << j << "]*x[" << j
+                          << "], level " << 2*(j+1)-1 << endl;
+
          CPU_cmplx_product
             (deg,Lre[i][j],Lim[i][j],xre[j],xim[j],prodre,prodim);
+
+         if(verbose) cout << "x[" << i << "] = x[" << i
+                          << "] - prod, level " << 2*(j+1) << endl;
 
          for(int k=0; k<=deg; k++)
          {
@@ -179,63 +207,224 @@ void cmplx_lower_solver
    free(prodre); free(prodim);
 }
 
-void real_upper_solver
- ( int dim, int deg, double ***U, double **b, double **x  )
+void CPU_dbl_upper_solver
+ ( int dim, int deg, double ***U, double **b, double **x, bool verbose )
 {
    double *prod = new double[deg+1];
    double *work = new double[deg+1];
+   int lvl;
+
+   if(verbose) cout << "Level of operations in backward substitution :"
+                    << endl;
 
    for(int i=dim-1; i>=0; i--)
    {
+      if(verbose) cout << "prod = b[" << i << "], level 0" << endl;
+
       for(int k=0; k<=deg; k++) prod[k] = b[i][k];
 
-      for(int j=i+1; j<dim; j++)
+      lvl = 1;
+
+      for(int j=dim-1; j>i; j--)
       {
+         if(verbose) cout << "work = U[" << i << "][" << j << "]*x[" << j
+                          << "], level " << ++lvl << endl;
+
          CPU_dbl_product(deg,U[i][j],x[j],work);
 
+         if(verbose) cout << "prod = prod - work, level = "
+                          << ++lvl << endl;
+
          for(int k=0; k<=deg; k++) prod[k] = prod[k] - work[k];
+
+         lvl = lvl + 1;
       }
+      if(verbose) cout << "work = 1/U[" << i << "][" << i
+                       << "], level 0" << endl;
+
       CPU_dbl_inverse(deg,U[i][i],work);
+
+      if(verbose) cout << "x[" << i << "] = prod/U["
+                       << i << "][" << i << "], level "
+                       << lvl << endl;
+
       CPU_dbl_product(deg,work,prod,x[i]);
    }
    free(prod); free(work);
 }
 
-void cmplx_upper_solver
+void CPU_cmplx_upper_solver
  ( int dim, int deg, double ***Ure, double ***Uim,
-   double **bre, double **bim, double **xre, double **xim )
+   double **bre, double **bim, double **xre, double **xim, bool verbose )
 {
    double *prodre = new double[deg+1];
    double *prodim = new double[deg+1];
    double *workre = new double[deg+1];
    double *workim = new double[deg+1];
+   int lvl;
+
+   if(verbose) cout << "Level of operations in backward substitution :"
+                    << endl;
 
    for(int i=dim-1; i>=0; i--)
    {
+      if(verbose) cout << "prod = b[" << i << "], level 0" << endl;
+
       for(int k=0; k<=deg; k++)
       {
          prodre[k] = bre[i][k];
          prodim[k] = bim[i][k];
       }
-      for(int j=i+1; j<dim; j++)
+      lvl = 1;
+
+      for(int j=dim-1; j>i; j--)
       {
+         if(verbose) cout << "work = U[" << i << "][" << j << "]*x[" << j
+                          << "], level " << ++lvl << endl;
+
          CPU_cmplx_product
             (deg,Ure[i][j],Uim[i][j],xre[j],xim[j],workre,workim);
+
+         if(verbose) cout << "prod = prod - work, level = "
+                          << ++lvl << endl;
 
          for(int k=0; k<=deg; k++)
          {
             prodre[k] = prodre[k] - workre[k];
             prodim[k] = prodim[k] - workim[k];
          }
+         lvl = lvl + 1;
       }
+      if(verbose) cout << "work = 1/U[" << i << "][" << i
+                       << "], level 0" << endl;
+
       CPU_cmplx_inverse(deg,Ure[i][i],Uim[i][i],workre,workim);
+
+      if(verbose) cout << "x[" << i << "] = prod/U["
+                       << i << "][" << i << "], level "
+                       << lvl << endl;
+
       CPU_cmplx_product(deg,workre,workim,prodre,prodim,xre[i],xim[i]);
    }
    free(prodre); free(workre);
    free(prodim); free(workim);
 }
 
-void real_lufac ( int dim, int deg, double ***A, int *pivots )
+void CPU_dbl_upper_lead_solver
+ ( int dim, double **U, double *b, double *x )
+{
+   int idx = dim-1;
+   x[idx] = b[idx]/U[idx][idx];
+
+   for(int i=idx-1; i>=0; i--)
+   {
+      x[i] = b[i];
+      for(int j=i+1; j<dim; j++) x[i] = x[i] - U[i][j]*x[j];
+      x[i] = x[i]/U[i][i];
+   }
+}
+
+void CPU_cmplx_upper_lead_solver
+ ( int dim, double **Ure, double **Uim, double *bre, double *bim,
+   double *xre, double *xim )
+{
+   double zre,zim,det,vre,vim;
+   int idx = dim-1;
+
+   det = Ure[idx][idx]*Ure[idx][idx] + Uim[idx][idx]*Uim[idx][idx];
+   vre = Ure[idx][idx]/det;   // vim is the real part of 1/U[idx][idx]
+   vim = -Uim[idx][idx]/det;  // vim is imaginary part of 1/U[idx][idx]
+   xre[idx] = bre[idx]*vre - bim[idx]*vim;
+   xim[idx] = bim[idx]*vre + bre[idx]*vim; // x[idx] = b[idx]/U[idx][idx];
+
+   for(int i=idx-1; i>=0; i--)
+   {
+      xre[i] = bre[i]; xim[i] = bim[i];
+      for(int j=i+1; j<dim; j++) // x[i] = x[i] - U[i][j]*x[j];
+      {
+         zre = Ure[i][j]*xre[j] - Uim[i][j]*xim[j];
+         zim = Uim[i][j]*xre[j] + Ure[i][j]*xim[j];
+         xre[i] = xre[i] - zre;
+         xim[i] = xim[i] - zim;
+      }
+      det = Ure[i][i]*Ure[i][i] + Uim[i][i]*Uim[i][i];
+      vre = Ure[i][i]/det;   // vim is the real part of 1/U[i][i]
+      vim = -Uim[i][i]/det;  // vim is imaginary part of 1/U[i][i]
+      zre = xre[i]*vre - xim[i]*vim;
+      zim = xim[i]*vre - xre[i]*vim;
+      xre[i] = zre; xim[i] = zim;     // x[i] = x[i]/U[i][i];
+   }
+}
+
+void CPU_dbl_upper_linearized_solver
+ ( int dim, int deg, double ***U, double **b, double **x )
+{
+   CPU_dbl_upper_lead_solver(dim,U[0],b[0],x[0]);
+
+   double *work = new double[dim];
+   double prod;
+
+   for(int i=1; i<deg; i++)
+   {
+      for(int j=0; j<dim; j++) work[j] = b[i][j];
+      for(int j=1; j<=i; j++)
+      {                            // multiply U[j] with x[i-j]
+         for(int k=0; k<dim; k++)  // multiply k-th row of U[j] with x[i-j]
+         {
+            prod = 0.0;                   // accumulate over dim columns
+            for(int L=0; L<dim; L++)
+               prod = prod + U[j][k][L]*x[i-j][L];
+            work[k] = work[k] - prod;
+         }
+      }
+      CPU_dbl_upper_lead_solver(dim,U[0],work,x[i]);
+   }
+   free(work);
+}
+
+void CPU_cmplx_upper_linearized_solver
+ ( int dim, int deg, double ***Ure, double ***Uim,
+   double **bre, double **bim, double **xre, double **xim )
+{
+   CPU_cmplx_upper_lead_solver
+      (dim,Ure[0],Uim[0],bre[0],bim[0],xre[0],xim[0]);
+
+   double *workre = new double[dim];
+   double *workim = new double[dim];
+   double prodre,prodim,zre,zim;
+
+   for(int i=1; i<deg; i++)
+   {
+      for(int j=0; j<dim; j++)
+      {
+         workre[j] = bre[i][j];
+         workim[j] = bim[i][j];
+      }
+      for(int j=1; j<=i; j++)
+      {                            // multiply U[j] with x[i-j]
+         for(int k=0; k<dim; k++)  // multiply k-th row of U[j] with x[i-j]
+         {
+            prodre = 0.0;                   // accumulate over dim columns
+            prodim = 0.0;
+            for(int L=0; L<dim; L++)  // prod = prod + U[j][k][L]*x[i-j][L]
+            {
+               zre = Ure[j][k][L]*xre[i-j][L] - Uim[j][k][L]*xim[i-j][L];
+               zim = Ure[j][k][L]*xim[i-j][L] + Uim[j][k][L]*xre[i-j][L];
+               prodre = prodre + zre;
+               prodim = prodim + zim;
+            }
+            workre[k] = workre[k] - prodre;
+            workim[k] = workim[k] - prodim;
+         }
+      }
+      CPU_cmplx_upper_lead_solver
+         (dim,Ure[0],Uim[0],workre,workim,xre[i],xim[i]);
+   }
+   free(workre); free(workim);
+}
+
+void CPU_dbl_lufac
+ ( int dim, int deg, double ***A, int *pivots, bool verbose )
 {
    double valmax,valtmp;
    int idxmax,idxtmp;
@@ -286,8 +475,8 @@ void real_lufac ( int dim, int deg, double ***A, int *pivots )
    free(work); free(prod);
 }
 
-void cmplx_lufac
- ( int dim, int deg, double ***Are, double ***Aim, int *pivots )
+void CPU_cmplx_lufac
+ ( int dim, int deg, double ***Are, double ***Aim, int *pivots, bool verbose )
 {
    double valmax,valtmp;
    int idxmax,idxtmp;
@@ -357,24 +546,25 @@ void cmplx_lufac
    free(prodre); free(prodim);
 }
 
-void real_lu_solver
- ( int dim, int deg, double ***A, int *pivots, double **b, double **x )
+void CPU_dbl_lu_solver
+ ( int dim, int deg, double ***A, int *pivots, double **b, double **x,
+   bool verbose )
 {
-   real_lufac(dim,deg,A,pivots);
+   CPU_dbl_lufac(dim,deg,A,pivots,verbose);
   
    for(int i=0; i<dim; i++)        // permute b according to the pivots
    {
       for(int d=0; d<=deg; d++) x[i][d] = b[pivots[i]][d];
    }
-   real_lower_solver(dim,deg,A,x,b); // forward substitution
-   real_upper_solver(dim,deg,A,b,x); // backward substitution
+   CPU_dbl_lower_solver(dim,deg,A,x,b,verbose); // forward substitution
+   CPU_dbl_upper_solver(dim,deg,A,b,x,verbose); // backward substitution
 }
 
-void cmplx_lu_solver
+void CPU_cmplx_lu_solver
  ( int dim, int deg, double ***Are, double ***Aim, int *pivots,
-   double **bre, double **bim, double **xre, double **xim )
+   double **bre, double **bim, double **xre, double **xim, bool verbose )
 {
-   cmplx_lufac(dim,deg,Are,Aim,pivots);
+   CPU_cmplx_lufac(dim,deg,Are,Aim,pivots,verbose);
   
    for(int i=0; i<dim; i++)        // permute b according to the pivots
    {
@@ -384,6 +574,6 @@ void cmplx_lu_solver
          xim[i][d] = bim[pivots[i]][d];
       }
    }
-   cmplx_lower_solver(dim,deg,Are,Aim,xre,xim,bre,bim);
-   cmplx_upper_solver(dim,deg,Are,Aim,bre,bim,xre,xim);
+   CPU_cmplx_lower_solver(dim,deg,Are,Aim,xre,xim,bre,bim,verbose);
+   CPU_cmplx_upper_solver(dim,deg,Are,Aim,bre,bim,xre,xim,verbose);
 }

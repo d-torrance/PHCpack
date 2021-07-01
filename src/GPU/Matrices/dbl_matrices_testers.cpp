@@ -7,214 +7,11 @@
 #include "random_numbers.h"
 #include "random_series.h"
 #include "random_matrices.h"
+#include "dbl_linearization.h"
 #include "dbl_matrices_host.h"
 #include "dbl_matrices_testers.h"
 
 using namespace std;
-
-void test_real_inner_product ( void )
-{
-   cout << "Give the dimension : ";
-   int dim; cin >> dim;
-
-   cout << "Give a degree larger than one : ";
-   int deg; cin >> deg;
-
-   double *x = new double[dim];
-   double **px = new double*[dim];
-   double **mx = new double*[dim];
-
-   for(int i=0; i<dim; i++)
-   {
-      px[i] = new double[deg+1];
-      mx[i] = new double[deg+1];
-   }
-   random_dbl_series_vectors(dim,deg,x,px,mx);
-
-   cout << scientific << setprecision(16);
-
-   for(int k=0; k<dim; k++)
-   {
-      cout << "a random x : " << x[k] << endl;
-      cout << "series for exp(+x) :" << endl; 
-      for(int i=0; i<=deg; i++) cout << px[k][i] << endl;
-      cout << "series for exp(-x) :" << endl; 
-      for(int i=0; i<=deg; i++) cout << mx[k][i] << endl;
-   }
-
-   double *ip = new double[deg+1];
-
-   real_inner_product(dim,deg,px,mx,ip);
-
-   cout << "the inner product :" << endl;
-   for(int i=0; i<=deg; i++) cout << ip[i] << endl;
-}
-
-void test_cmplx_inner_product ( void )
-{
-   cout << "Give the dimension : ";
-   int dim; cin >> dim;
-
-   cout << "Give a degree larger than one : ";
-   int deg; cin >> deg;
-
-   double *xre = new double[dim];
-   double *xim = new double[dim];
-   double **pxre = new double*[dim];
-   double **pxim = new double*[dim];
-   double **mxre = new double*[dim];
-   double **mxim = new double*[dim];
-
-   for(int i=0; i<dim; i++)
-   {
-      pxre[i] = new double[deg+1];
-      pxim[i] = new double[deg+1];
-      mxre[i] = new double[deg+1];
-      mxim[i] = new double[deg+1];
-   }
-   random_cmplx_series_vectors
-      (dim,deg,xre,xim,pxre,pxim,mxre,mxim);
-
-   cout << scientific << setprecision(16);
-
-   for(int k=0; k<dim; k++)
-   {
-      cout << "a random x : "
-           << xre[k] << "  " << xim[k] << endl;
-      cout << "series for exp(+x) :" << endl; 
-      for(int i=0; i<=deg; i++)
-         cout << pxre[k][i] << "  " << pxim[k][i] << endl;
-      cout << "series for exp(-x) :" << endl; 
-      for(int i=0; i<=deg; i++)
-         cout << mxre[k][i] << "  " << mxim[k][i] << endl;
-   }
-
-   double *ipre = new double[deg+1];
-   double *ipim = new double[deg+1];
-
-   cmplx_inner_product(dim,deg,pxre,pxim,mxre,mxim,ipre,ipim);
-
-   cout << "the inner product :" << endl;
-   for(int i=0; i<=deg; i++)
-      cout << ipre[i] << "  " << ipim[i] << endl;
-}
-
-void test_real_matrix_vector_product ( void )
-{
-   cout << "Give the number of rows : ";
-   int nbrows; cin >> nbrows;
-
-   cout << "Give the number of columns : ";
-   int nbcols; cin >> nbcols;
-
-   cout << "Give a degree larger than one : ";
-   int deg; cin >> deg;
-
-   double **rnd = new double*[nbrows];
-   double ***mat = new double**[nbrows];
-   for(int i=0; i<nbrows; i++)
-   {
-      rnd[i] = new double[nbcols];
-      mat[i] = new double*[nbcols];
-      for(int j=0; j<nbcols; j++)
-         mat[i][j] = new double[deg+1];
-   }
-   random_dbl_series_matrix(nbrows,nbcols,deg,rnd,mat);
-
-   cout << scientific << setprecision(16);
-
-   for(int i=0; i<nbrows; i++)
-      for(int j=0; j<nbcols; j++)
-      {
-         cout << "A[" << i << "][" << j << "] is exp("
-              << rnd[i][j] << ") :" << endl;
-         for(int k=0; k<=deg; k++) cout << mat[i][j][k] << endl;
-      }
-   
-   double **x = new double*[nbcols];
-   for(int i=0; i<nbcols; i++) x[i] = new double[deg+1];
-   double **y = new double*[nbrows];
-   for(int i=0; i<nbrows; i++) y[i] = new double[deg+1];
-
-   for(int i=0; i<nbcols; i++)
-      dbl_exponential(deg,-rnd[nbrows-1][i],x[i]);
-
-   real_matrix_vector_product(nbrows,nbcols,deg,mat,x,y);
-   for(int i=0; i<nbrows; i++)
-   {
-      cout << "y[" << i << "] :" << endl;
-      for(int k=0; k<=deg; k++) cout << y[i][k] << endl;
-   }
-}
-
-void test_cmplx_matrix_vector_product ( void )
-{
-   cout << "Give the number of rows : ";
-   int nbrows; cin >> nbrows;
-
-   cout << "Give the number of columns : ";
-   int nbcols; cin >> nbcols;
-
-   cout << "Give a degree larger than one : ";
-   int deg; cin >> deg;
-
-   double **rndre = new double*[nbrows];
-   double **rndim = new double*[nbrows];
-   double ***matre = new double**[nbrows];
-   double ***matim = new double**[nbrows];
-   for(int i=0; i<nbrows; i++)
-   {
-      rndre[i] = new double[nbcols];
-      rndim[i] = new double[nbcols];
-      matre[i] = new double*[nbcols];
-      matim[i] = new double*[nbcols];
-      for(int j=0; j<nbcols; j++)
-      {
-         matre[i][j] = new double[deg+1];
-         matim[i][j] = new double[deg+1];
-      }
-   }
-   random_cmplx_series_matrix(nbrows,nbcols,deg,rndre,rndim,matre,matim);
-
-   cout << scientific << setprecision(16);
-
-   for(int i=0; i<nbrows; i++)
-      for(int j=0; j<nbcols; j++)
-      {
-         cout << "A[" << i << "][" << j << "] is exp("
-              << rndre[i][j] << ", "
-              << rndim[i][j] << ") :" << endl;
-         for(int k=0; k<=deg; k++)
-            cout << matre[i][j][k] << "  " << matim[i][j][k] << endl;
-      }
-   
-   double **xre = new double*[nbcols];
-   double **xim = new double*[nbcols];
-   for(int i=0; i<nbcols; i++)
-   {
-      xre[i] = new double[deg+1];
-      xim[i] = new double[deg+1];
-   }
-   double **yre = new double*[nbrows];
-   double **yim = new double*[nbrows];
-   for(int i=0; i<nbrows; i++)
-   {
-      yre[i] = new double[deg+1];
-      yim[i] = new double[deg+1];
-   }
-   for(int i=0; i<nbcols; i++)
-      cmplx_exponential
-         (deg,-rndre[nbrows-1][i],-rndim[nbrows-1][i],xre[i],xim[i]);
-
-   cmplx_matrix_vector_product
-      (nbrows,nbcols,deg,matre,matim,xre,xim,yre,yim);
-   for(int i=0; i<nbrows; i++)
-   {
-      cout << "y[" << i << "] :" << endl;
-      for(int k=0; k<=deg; k++)
-         cout << yre[i][k] << "  " << yim[i][k] << endl;
-   }
-}
 
 void test_real_upper_solver ( void )
 {
@@ -255,19 +52,44 @@ void test_real_upper_solver ( void )
       x[i][0] = 1.0;
       for(int k=1; k<=deg; k++) x[i][k] = 0.0;
    }
-   real_matrix_vector_product(dim,dim,deg,mat,x,b);
+   CPU_dbl_matrix_vector_product(dim,dim,deg,mat,x,b);
    for(int i=0; i<dim; i++)
    {
       cout << "b[" << i << "] :" << endl;
       for(int k=0; k<=deg; k++) cout << b[i][k] << endl;
    }
-   real_upper_solver(dim,deg,mat,b,x);
+   CPU_dbl_upper_solver(dim,deg,mat,b,x);
 
    cout << "The solution of the upper triangular system :" << endl;
    for(int i=0; i<dim; i++)
    {
       cout << "x[" << i << "] :" << endl;
       for(int k=0; k<=deg; k++) cout << x[i][k] << endl;
+   }
+   cout << "Testing the linearized version ..." << endl;
+
+   double **z = new double*[deg+1];
+   for(int i=0; i<=deg; i++) z[i] = new double[dim];
+
+   double **linb = new double*[deg+1];
+   for(int i=0; i<=deg; i++) linb[i] = new double[dim];
+   dbl_linear_series_vector(dim,deg,b,linb);
+
+   double ***linmat = new double**[deg+1];
+   for(int i=0; i<=deg; i++) 
+   {
+      linmat[i] = new double*[dim];
+      for(int j=0; j<dim; j++) linmat[i][j] = new double[dim];
+   }
+   dbl_linear_series_matrix(dim,dim,deg,mat,linmat);
+
+   CPU_dbl_upper_linearized_solver(dim,deg,linmat,linb,z);
+
+   cout << "The solution of the upper triangular system :" << endl;
+   for(int i=0; i<dim; i++)
+   {
+      cout << "z[" << i << "] :" << endl;
+      for(int k=0; k<=deg; k++) cout << z[k][i] << endl;
    }
 }
 
@@ -333,14 +155,14 @@ void test_cmplx_upper_solver ( void )
          xim[i][k] = 0.0;
       }
    }
-   cmplx_matrix_vector_product(dim,dim,deg,matre,matim,xre,xim,bre,bim);
+   CPU_cmplx_matrix_vector_product(dim,dim,deg,matre,matim,xre,xim,bre,bim);
    for(int i=0; i<dim; i++)
    {
       cout << "b[" << i << "] :" << endl;
       for(int k=0; k<=deg; k++)
          cout << bre[i][k] << "  " << bim[i][k] << endl;
    }
-   cmplx_upper_solver(dim,deg,matre,matim,bre,bim,xre,xim);
+   CPU_cmplx_upper_solver(dim,deg,matre,matim,bre,bim,xre,xim);
 
    cout << "The solution of the upper triangular system :" << endl;
    for(int i=0; i<dim; i++)
@@ -348,6 +170,48 @@ void test_cmplx_upper_solver ( void )
       cout << "x[" << i << "] :" << endl;
       for(int k=0; k<=deg; k++)
          cout << xre[i][k] << "  " << xim[i][k] << endl;
+   }
+   cout << "Testing the linearized version ..." << endl;
+
+   double **zre = new double*[deg+1];
+   double **zim = new double*[deg+1];
+   for(int i=0; i<=deg; i++)
+   {
+      zre[i] = new double[dim];
+      zim[i] = new double[dim];
+   }
+   double **linbre = new double*[deg+1];
+   double **linbim = new double*[deg+1];
+   for(int i=0; i<=deg; i++)
+   {
+      linbre[i] = new double[dim];
+      linbim[i] = new double[dim];
+   }
+   cmplx_linear_series_vector(dim,deg,bre,bim,linbre,linbim);
+
+   double ***linmatre = new double**[deg+1];
+   double ***linmatim = new double**[deg+1];
+   for(int i=0; i<=deg; i++) 
+   {
+      linmatre[i] = new double*[dim];
+      linmatim[i] = new double*[dim];
+      for(int j=0; j<dim; j++)
+      {
+         linmatre[i][j] = new double[dim];
+         linmatim[i][j] = new double[dim];
+      }
+   }
+   cmplx_linear_series_matrix(dim,dim,deg,matre,matim,linmatre,linmatim);
+
+   CPU_cmplx_upper_linearized_solver
+      (dim,deg,linmatre,linmatim,linbre,linbim,zre,zim);
+
+   cout << "The solution of the upper triangular system :" << endl;
+   for(int i=0; i<dim; i++)
+   {
+      cout << "z[" << i << "] :" << endl;
+      for(int k=0; k<=deg; k++)
+         cout << zre[k][i] << "  " << zim[k][i] << endl;
    }
 }
 
@@ -395,7 +259,7 @@ void test_real_lufac ( void )
 
    int *pivots = new int[dim];
 
-   real_lufac(dim,deg,A,pivots);
+   CPU_dbl_lufac(dim,deg,A,pivots);
    cout << "done with LU factorization ... " << endl;
 
    double ***L = new double**[dim]; // lower triangular part of A
@@ -457,7 +321,7 @@ void test_real_lufac ( void )
    cout << endl;
 
    cout << "doing the matrix-matrix product ... " << endl;
-   real_matrix_matrix_product(dim,dim,dim,deg,L,U,B);
+   CPU_dbl_matrix_matrix_product(dim,dim,dim,deg,L,U,B);
 
    for(int i=0; i<dim; i++)
       for(int j=0; j<dim; j++)
@@ -530,7 +394,7 @@ void test_cmplx_lufac ( void )
 
    int *pivots = new int[dim];
 
-   cmplx_lufac(dim,deg,Are,Aim,pivots);
+   CPU_cmplx_lufac(dim,deg,Are,Aim,pivots);
    cout << "done with LU factorization ... " << endl;
 
    double ***Lre = new double**[dim]; // lower triangular part of A
@@ -614,7 +478,7 @@ void test_cmplx_lufac ( void )
    cout << endl;
 
    cout << "doing the matrix-matrix product ... " << endl;
-   cmplx_matrix_matrix_product(dim,dim,dim,deg,Lre,Lim,Ure,Uim,Bre,Bim);
+   CPU_cmplx_matrix_matrix_product(dim,dim,dim,deg,Lre,Lim,Ure,Uim,Bre,Bim);
 
    for(int i=0; i<dim; i++)
       for(int j=0; j<dim; j++)
@@ -686,7 +550,7 @@ void test_real_lu_solver ( void )
       sol[i][0] = 1.0;
       for(int k=1; k<=deg; k++) sol[i][k] = 0.0;
    }
-   real_matrix_vector_product(dim,dim,deg,A,sol,rhs);
+   CPU_dbl_matrix_vector_product(dim,dim,deg,A,sol,rhs);
 
    double **x = new double*[dim]; // space for the solution
    double **b = new double*[dim]; // copy of right hand side
@@ -697,7 +561,7 @@ void test_real_lu_solver ( void )
       b[i] = new double[deg+1];
       for(int k=0; k<=deg; k++) b[i][k] = rhs[i][k];
    }
-   real_lu_solver(dim,deg,Acopy,pivots,b,x);
+   CPU_dbl_lu_solver(dim,deg,Acopy,pivots,b,x);
 
    cout << "The pivots :";
    for(int i=0; i<dim; i++) cout << " " << pivots[i];
@@ -786,7 +650,8 @@ void test_cmplx_lu_solver ( void )
          solim[i][k] = 0.0;
       }
    }
-   cmplx_matrix_vector_product(dim,dim,deg,Are,Aim,solre,solim,rhsre,rhsim);
+   CPU_cmplx_matrix_vector_product
+      (dim,dim,deg,Are,Aim,solre,solim,rhsre,rhsim);
 
    double **xre = new double*[dim]; // space for the solution
    double **xim = new double*[dim];
@@ -806,7 +671,7 @@ void test_cmplx_lu_solver ( void )
          bim[i][k] = rhsim[i][k];
       }
    }
-   cmplx_lu_solver(dim,deg,Arecopy,Aimcopy,pivots,bre,bim,xre,xim);
+   CPU_cmplx_lu_solver(dim,deg,Arecopy,Aimcopy,pivots,bre,bim,xre,xim);
 
    cout << "The pivots :";
    for(int i=0; i<dim; i++) cout << " " << pivots[i];

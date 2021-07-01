@@ -6,8 +6,17 @@
 # MAKEFILE = makefile_windows
 MAKEFILE = makefile_unix
 
-test_dbl_series_vectors:
-	make -f $(MAKEFILE) test_dbl_series_vectors
+test_dbl_vectors:
+	make -f $(MAKEFILE) test_dbl_vectors
+
+test_dbl_matrices:
+	make -f $(MAKEFILE) test_dbl_matrices
+
+test_upper_jobs:
+	make -f $(MAKEFILE) test_upper_jobs
+
+test_dbl_linearization:
+	make -f $(MAKEFILE) test_dbl_linearization
 
 clean:
 	make -f $(MAKEFILE) clean

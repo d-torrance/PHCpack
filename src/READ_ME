@@ -1,4 +1,4 @@
-The public distribution for PHCpack version 2.4.84 contains
+The public distribution for PHCpack version 2.4.85 contains
 
   Ada        Ada sources
   bin        binary versions of phc
@@ -12,6 +12,7 @@ The public distribution for PHCpack version 2.4.84 contains
              and PHCpack.m2 with Elizabeth Gross and Sonja Petrovic,
              with contributions of Anton Leykin
   Maple      simple Maple interface, forerunner of PHCmaple with Anton Leykin
+  Mod        defines the code of the extension module for Python
   MPI        parallel PHCpack, bindings to MPI,
              in collaboration with Yusong Wang, Anton Leykin, Yan Zhuang
   Objects    makefile, .o and .ali files to create phc
@@ -29,6 +30,7 @@ For each release, a single one line description gives a title to the release.
 While 2.4 could be viewed as another major release, marking it as 2.4.00
 simply continues the process of frequent releases.
 
+release 2.4.85 on 2021-06-30 : phc -u has Laurent series; use of gprbuild
 release 2.4.84 on 2021-02-26 : new combined option phc -z -p or phc -p -z
 release 2.4.83 on 2020-12-15 : improved phc -u and phcpy 1.1.0
 release 2.4.82 on 2020-11-30 : crash fixed in phc -b2 and -b4

@@ -4,7 +4,7 @@
 #ifndef __dbl_matrices_host_h__
 #define __dbl_matrices_host_h__
 
-void real_inner_product
+void CPU_dbl_inner_product
  ( int dim, int deg, double **x, double **y, double *z );
 /*
  * DESCRIPTION :
@@ -22,7 +22,7 @@ void real_inner_product
  *   z        the sum of all x[k]*y[k] for k from 0 to dim-1,
  *            as a power series truncated to the degree deg. */
 
-void cmplx_inner_product
+void CPU_cmplx_inner_product
  ( int dim, int deg,
    double **xre, double **xim, double **yre, double **yim,
    double *zre, double *zim );
@@ -47,7 +47,7 @@ void cmplx_inner_product
  *   zim      imaginary parts of the sum of all x[k]*y[k] for k from 0
  *            to dim-1, as a power series truncated to the degree deg. */
 
-void real_matrix_vector_product
+void CPU_dbl_matrix_vector_product
  ( int rows, int cols, int deg, double ***A, double **x, double **y );
 /*
  * DESCRIPTION :
@@ -69,7 +69,7 @@ void real_matrix_vector_product
  * ON RETURN :
  *   y        product of A with x. */
 
-void cmplx_matrix_vector_product
+void CPU_cmplx_matrix_vector_product
  ( int rows, int cols, int deg, double ***Are, double ***Aim,
    double **xre, double **xim, double **yre, double **yim );
 /*
@@ -99,7 +99,7 @@ void cmplx_matrix_vector_product
  *   yre      real parts of the product of A with x;
  *   yim      imaginary parts of the product of A with x. */
 
-void real_matrix_matrix_product
+void CPU_dbl_matrix_matrix_product
  ( int rows, int dim, int cols, int deg, 
    double ***A, double ***B, double ***C );
 /*
@@ -121,7 +121,7 @@ void real_matrix_matrix_product
  * ON RETURN :
  *   C        product of A with B. */
 
-void cmplx_matrix_matrix_product
+void CPU_cmplx_matrix_matrix_product
  ( int rows, int dim, int cols, int deg, 
    double ***Are, double ***Aim, double ***Bre, double ***Bim,
    double ***Cre, double ***Cim );
@@ -151,8 +151,8 @@ void cmplx_matrix_matrix_product
  *   Cre      real parts of the product of A with B;
  *   Cim      imaginary parts of the product of A with B. */
 
-void real_lower_solver
- ( int dim, int deg, double ***L, double **b, double **x  );
+void CPU_dbl_lower_solver
+ ( int dim, int deg, double ***L, double **b, double **x, bool verbose=true );
 /*
  * DESCRIPTION :
  *   Solves the lower triangular system L*x = b with forward substitution,
@@ -165,14 +165,16 @@ void real_lower_solver
  *   deg      truncation degree of the series;
  *   L        lower triangular series matrix;
  *   b        right hand side vector;
- *   x        space for dim power series truncated at degree deg.
+ *   x        space for dim power series truncated at degree deg;
+ *   verbose  if true, then the level of each operation is printed,
+ *            otherwise, the solver remains silent.
  *
  * ON RETURN :
  *   x        the solution to L*x = b. */
 
-void cmplx_lower_solver
+void CPU_cmplx_lower_solver
  ( int dim, int deg, double ***Lre, double ***Lim,
-   double **bre, double **bim, double **xre, double **xim );
+   double **bre, double **bim, double **xre, double **xim, bool verbose=true );
 /*
  * DESCRIPTION :
  *   Solves the lower triangular system L*x = b with forward substitution,
@@ -188,14 +190,16 @@ void cmplx_lower_solver
  *   bre      real part of the right hand side vector;
  *   bim      imaginary part of the right hand side vector;
  *   xre      space for dim power series truncated at degree deg;
- *   xim      space for dim power series truncated at degree deg.
+ *   xim      space for dim power series truncated at degree deg;
+ *   verbose  if true, then the level of each operation is printed,
+ *            otherwise, the solver remains silent.
  *
  * ON RETURN :
  *   xre      real part of the solution to L*x = b;
  *   xim      imaginary part of the solution to L*x = b. */
 
-void real_upper_solver
- ( int dim, int deg, double ***U, double **b, double **x  );
+void CPU_dbl_upper_solver
+ ( int dim, int deg, double ***U, double **b, double **x, bool verbose=true );
 /*
  * DESCRIPTION :
  *   Solves the upper triangular system U*x = b with back substitution,
@@ -206,14 +210,17 @@ void real_upper_solver
  *   deg      truncation degree of the series;
  *   U        upper triangular series matrix;
  *   b        right hand side vector;
- *   x        space for dim power series truncated at degree deg.
+ *   x        space for dim power series truncated at degree deg;
+ *   verbose  if true, then the level of each operation is printed,
+ *            otherwise, the solver remains silent.
  *
  * ON RETURN :
  *   x        the solution to U*x = b. */
 
-void cmplx_upper_solver
+void CPU_cmplx_upper_solver
  ( int dim, int deg, double ***Ure, double ***Uim,
-   double **bre, double **bim, double **xre, double **xim );
+   double **bre, double **bim, double **xre, double **xim,
+   bool verbose=true );
 /*
  * DESCRIPTION :
  *   Solves the upper triangular system U*x = b with back substitution,
@@ -227,13 +234,77 @@ void cmplx_upper_solver
  *   bre      real part of the right hand side vector;
  *   bim      imaginary part of the right hand side vector;
  *   xre      space for dim power series truncated at degree deg;
- *   xim      space for dim power series truncated at degree deg.
+ *   xim      space for dim power series truncated at degree deg;
+ *   verbose  if true, then the level of each operation is printed,
+ *            otherwise, the solver remains silent.
  *
  * ON RETURN :
  *   xre      real part of the solution to U*x = b;
  *   xim      real part of the solution to U*x = b. */
 
-void real_lufac ( int dim, int deg, double ***A, int *pivots );
+void CPU_dbl_upper_lead_solver
+ ( int dim, double **U, double *b, double *x );
+/*
+ * DESCRIPTION :
+ *   Solves the upper triangular linear system with matrix in U,
+ *   right hand sides in b, and computed solution in x,
+ *   as the first step in the CPU_dbl_linearized solver. */
+
+void CPU_cmplx_upper_lead_solver
+ ( int dim, double **Ure, double **Uim, double *bre, double *bim,
+   double *xre, double *xim );
+/*
+ * DESCRIPTION :
+ *   Solves the upper triangular linear system with matrix in U,
+ *   right hand sides in b, and computed solution in x,
+ *   as the first step in the CPU_cmplx_linearized solver. */
+
+void CPU_dbl_upper_linearized_solver
+ ( int dim, int deg, double ***U, double **b, double **x );
+/*
+ * DESCRIPTION :
+ *   Solves the upper triangular system U*x = b with back substitution,
+ *   on real data, using linearization.
+ *
+ * ON ENTRY :
+ *   dim      number of rows and columns in the coefficient matrices;
+ *   deg      truncation degree of the series;
+ *   U        series with upper triangular coefficient matrices;
+ *   b        series with the right hand side vectors;
+ *   x        space for power series truncated at degree deg,
+ *            with coefficient vectors of dimension dim.
+ *
+ * ON RETURN :
+ *   x        the solution to U*x = b, in linearized format. */
+
+void CPU_cmplx_upper_linearized_solver
+ ( int dim, int deg, double ***Ure, double ***Uim, double **bre,
+   double **bim, double **xre, double **xim );
+/*
+ * DESCRIPTION :
+ *   Solves the upper triangular system U*x = b with back substitution,
+ *   on complex data, using linearization.
+ *
+ * ON ENTRY :
+ *   dim      number of rows and columns in the coefficient matrices;
+ *   deg      truncation degree of the series;
+ *   Ure      real part of series 
+ *            with upper triangular coefficient matrices;
+ *   Uim      imaginary part of series 
+ *            with upper triangular coefficient matrices;
+ *   bre      real part of series with the right hand side vectors;
+ *   bim      imaginary part of series with the right hand side vectors;
+ *   xre      space for real power series truncated at degree deg,
+ *            with coefficient vectors of dimension dim;
+ *   xim      space for imaginary power series truncated at degree deg,
+ *            with coefficient vectors of dimension dim.
+ *
+ * ON RETURN :
+ *   xre      real part of the solution to U*x = b, in linearized format;
+ *   xim      imaginary part of the linearized solution to U*x = b. */
+
+void CPU_dbl_lufac
+ ( int dim, int deg, double ***A, int *pivots, bool verbose=true );
 /*
  * DESCRIPTION :
  *   Does an inplace LU factorization with pivoting on the matrix A,
@@ -243,15 +314,18 @@ void real_lufac ( int dim, int deg, double ***A, int *pivots );
  *   dim      number of rows and columns in the matrix A;
  *   deg      truncation degree of the series;
  *   A        matrix of power series;
- *   pivots   space for dim pivots.
+ *   pivots   space for dim pivots;
+ *   verbose  if true, then the level of each operation is printed,
+ *            otherwise, the solver remains silent.
  *
  * ON RETURN :
  *   A        the lower triangular part of A contains the multipliers
  *            and the upper triangular part of A the row reduced A;
  *   pivots   are the pivots used. */
 
-void cmplx_lufac
- ( int dim, int deg, double ***Are, double ***Aim, int *pivots );
+void CPU_cmplx_lufac
+ ( int dim, int deg, double ***Are, double ***Aim, int *pivots,
+   bool verbose=true );
 /*
  * DESCRIPTION :
  *   Does an inplace LU factorization with pivoting on the matrix A,
@@ -262,7 +336,9 @@ void cmplx_lufac
  *   deg      truncation degree of the series;
  *   Are      real parts of a matrix of power series;
  *   Aim      imaginary parts of a matrix of power series;
- *   pivots   space for dim pivots.
+ *   pivots   space for dim pivots;
+ *   verbose  if true, then the level of each operation is printed,
+ *            otherwise, the solver remains silent.
  *
  * ON RETURN :
  *   Are      real parts of the lower triangular part with multipliers
@@ -271,8 +347,9 @@ void cmplx_lufac
  *            and the upper triangular part of the row reduced matrix;
  *   pivots   are the pivots used. */
 
-void real_lu_solver
- ( int dim, int deg, double ***A, int *pivots, double **b, double **x );
+void CPU_dbl_lu_solver
+ ( int dim, int deg, double ***A, int *pivots, double **b, double **x,
+   bool verbose=true );
 /*
  * DESCRIPTION :
  *   Does an inplace LU factorization with pivoting on the matrix A,
@@ -285,7 +362,9 @@ void real_lu_solver
  *   A        matrix of power series;
  *   pivots   space for dim pivots;
  *   b        right hand side vector;
- *   x        space for dim power series truncated at degree deg.
+ *   x        space for dim power series truncated at degree deg;
+ *   verbose  if true, then the level of each operation is printed,
+ *            otherwise, the solver remains silent.
  *
  * ON RETURN :
  *   A        the lower triangular part of A contains the multipliers
@@ -293,9 +372,10 @@ void real_lu_solver
  *   b        used as work space;
  *   x        the solution to A*x = b. */
 
-void cmplx_lu_solver
+void CPU_cmplx_lu_solver
  ( int dim, int deg, double ***Are, double ***Aim, int *pivots,
-   double **bre, double **bim, double **xre, double **xim );
+   double **bre, double **bim, double **xre, double **xim,
+   bool verbose=true );
 /*
  * DESCRIPTION :
  *   Does an inplace LU factorization with pivoting on the matrix A,
@@ -311,7 +391,9 @@ void cmplx_lu_solver
  *   bre      real parts of the right hand side vector;
  *   bim      imaginary parts of the right hand side vector;
  *   xre      space for dim power series truncated at degree deg;
- *   xim      space for dim power series truncated at degree deg.
+ *   xim      space for dim power series truncated at degree deg;
+ *   verbose  if true, then the level of each operation is printed,
+ *            otherwise, the solver remains silent.
  *
  * ON RETURN :
  *   Are      real parts of the lower triangular part with multipliers,

@@ -1,3 +1,11 @@
+Tue 15 Jun 2021 : extended multprec_complex_polynomials_io for the
+  instantiation of the multprec_complex_poly_ring_io.
+  Fixed multprec_laur_poly_convertors.adb.
+
+Thu 10 Jun 2021 : added the exec_dir attribute to polynomials.gpr.
+
+Tue 8 Jun 2021 : defined polynomials.gpr to build the test procedures.
+
 Sat 5 Dec 2020 : moved mainsymb into the new package symbol_table_order.
 
 Wed 2 Dec 2020 : moved the code for maingood into the Main procedure of
