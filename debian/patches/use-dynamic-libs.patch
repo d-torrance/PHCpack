@@ -6,8 +6,8 @@ Last-Update: 2021-02-24
 
 --- a/src/Objects/makefile_unix
 +++ b/src/Objects/makefile_unix
-@@ -109,7 +109,7 @@
-                  parameter.o lib2path.o corecount.o \
+@@ -112,7 +112,7 @@
+                  parameter.o lib2path.o \
                   inputData.o outputData.o iTest.o fTest.o reltab.o \
                   simplex4phc.o mvc4phc.o demicsrun4phc.o \
 -                 lib.a $(QD_LIB)/libqd.a \
@@ -15,7 +15,7 @@ Last-Update: 2021-02-24
                   get_clock.o get_clocks_per_sec.o \
                -o $(BIN)/phc -lm --LINK=$(gpp)
  
-@@ -4083,8 +4083,7 @@
+@@ -4115,8 +4115,7 @@
  	ar ruv phcpy2c3.a *.o
  	ranlib phcpy2c3.a
  	$(gpp) -shared -o ../Python/PHCpy3/phcpy/phcpy2c3.so -lm \

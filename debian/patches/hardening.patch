@@ -4,10 +4,10 @@ Last-Update: 2021-02-27
 
 --- a/src/Objects/makefile_unix
 +++ b/src/Objects/makefile_unix
-@@ -97,9 +97,9 @@
+@@ -100,9 +100,9 @@
  phc: lib.a feedback.o get_clock.o get_clocks_per_sec.o parameter.o lib2path.o \
       inputData.o outputData.o iTest.o fTest.o reltab.o \
-      simplex4phc.o mvc4phc.o demicsrun4phc.o corecount.o
+      simplex4phc.o mvc4phc.o demicsrun4phc.o
 -	$(gpp) -O2 -Dcompilewgpp=1 -c $(PHCLib)/syscon.c
 -	$(gpp) -O2 -Dcompilewgpp=1 -c $(PHCLib)/solcon.c
 -	$(gpp) -O2 -Dcompilewgpp=1 -c $(PHCLib)/phcpack.c
@@ -17,7 +17,7 @@ Last-Update: 2021-02-27
  	gnatmake -c $(INCLULIBS) $(GNATFLAGS) pieri_solver.adb
  	gnatmake -c $(INCLULIBS) -I$(PHCAda)/PHCtoC/Main_full \
                      $(GNATFLAGS) phctop.adb
-@@ -163,10 +163,10 @@
+@@ -166,10 +166,10 @@
  	gnatmake $(INCLULIBS) $(GNATFLAGS) ts_timer.adb -o $(BIN)/ts_timer
  
  get_clock.o:
@@ -30,7 +30,7 @@ Last-Update: 2021-02-27
  
  ts_ctimer: get_clock.o get_clocks_per_sec.o
  	gnatmake -o $(BIN)/ts_ctimer $(INCLULIBS) ts_ctimer.adb \
-@@ -1426,19 +1426,19 @@
+@@ -1443,19 +1443,19 @@
  DEMiCs_CFLAGS = -O3 -DNDEBUG
  
  inputData.o:
@@ -54,7 +54,7 @@ Last-Update: 2021-02-27
  
  mvc.o:
  	$(gpp) $(DEMiCs_CFLAGS) -c $(PHCAda)/Root_Counts/DEMiCs/mvc.cpp
-@@ -1474,19 +1474,19 @@
+@@ -1491,19 +1491,19 @@
  
  outputData.o:
  	$(gpp) -O2 -Dcompilewgpp=1 \
@@ -62,23 +62,23 @@ Last-Update: 2021-02-27
 +               -c $(CPPFLAGS) $(CXXFLAGS) $(PHCAda)/Root_Counts/DEMiCs/outputData.cpp
  
  simplex4phc.o:
- 	$(gpp) -Dcompilewgpp=1 -Dcompile4phc=1 $(DEMiCS_CFLAGS) \
+ 	$(gpp) -Dcompilewgpp=1 -Dcompile4phc=1 $(DEMiCs_CFLAGS) \
 -            -c $(PHCAda)/Root_Counts/DEMiCs/simplex.cpp -o simplex4phc.o
 +            -c $(CPPFLAGS) $(CXXFLAGS) $(PHCAda)/Root_Counts/DEMiCs/simplex.cpp -o simplex4phc.o
  
  mvc4phc.o:
- 	$(gpp) -Dcompilewgpp=1 -Dcompile4phc=1 $(DEMiCS_CFLAGS) \
+ 	$(gpp) -Dcompilewgpp=1 -Dcompile4phc=1 $(DEMiCs_CFLAGS) \
 -            -c $(PHCAda)/Root_Counts/DEMiCs/mvc.cpp -o mvc4phc.o
 +            -c $(CPPFLAGS) $(CXXFLAGS) $(PHCAda)/Root_Counts/DEMiCs/mvc.cpp -o mvc4phc.o
  
  demicsrun4phc.o:
- 	$(gpp) -Dcompilewgpp=1 -Dcompile4phc=1 $(DEMiCS_CFLAGS) \
+ 	$(gpp) -Dcompilewgpp=1 -Dcompile4phc=1 $(DEMiCs_CFLAGS) \
 -            -c $(PHCAda)/Root_Counts/DEMiCs/demicsrun.cpp -o demicsrun4phc.o
 +            -c $(CPPFLAGS) $(CXXFLAGS) $(PHCAda)/Root_Counts/DEMiCs/demicsrun.cpp -o demicsrun4phc.o
  
  demicsrun.o:
  	$(gpp) $(DEMiCs_CFLAGS) -c $(PHCAda)/Root_Counts/DEMiCs/demicsrun.cpp
-@@ -2061,7 +2061,7 @@
+@@ -2078,7 +2078,7 @@
  # files in feedback :
  
  lib.a:$(PHCAda)/../Feedback/*.c $(PHCAda)/../Feedback/*.h
@@ -87,7 +87,7 @@ Last-Update: 2021-02-27
  	ar ruv lib.a    dc_interpolation.o  dcmplx.o       poly_matrix.o\
         append_dcmatrix.o    dc_inverse.o        pieri_sols.o   poly_smith.o\
         c2ada_dc_matrix.o    dc_matrix.o         poly_dcmplx.o  realization.o\
-@@ -2077,7 +2077,7 @@
+@@ -2094,7 +2094,7 @@
                   get_clock.o get_clocks_per_sec.o
  
  feedback.o:
@@ -96,7 +96,7 @@ Last-Update: 2021-02-27
  
  # Test program to test the C interface to GPU acceleration :
  
-@@ -3004,19 +3004,19 @@
+@@ -3021,19 +3021,19 @@
  
  parameter.o:
  	$(gpp) -O3 -fPIC -I$(PHCgpu)/Path/Host2 \
@@ -119,16 +119,16 @@ Last-Update: 2021-02-27
  
  ademanypaths.o:
  	$(gpp) -O2 -I$(PHCLib) -I$(QD_ROOT)/include \
-@@ -3047,7 +3047,7 @@
+@@ -3064,7 +3064,7 @@
  # Test programs for the Tasking :
  
  corecount.o:
 -	gcc -c $(PHCAda)/Tasking/corecount.c
 +	gcc -c $(CPPFLAGS) $(CFLAGS) $(PHCAda)/Tasking/corecount.c
  
- ts_corecount: corecount.o
- 	gnatmake -c $(INCLULIBS) $(GNATFLAGS) ts_corecount.adb
-@@ -4041,56 +4041,56 @@
+ # ts_corecount: corecount.o
+ # 	gnatmake -c $(INCLULIBS) $(GNATFLAGS) ts_corecount.adb
+@@ -4065,56 +4065,56 @@
  
  phcpy2c3.so: parameter.o lib2path.o
  	/bin/rm -f -r phcpy2c2.o phcpy2c2.a phcpy2c3.o phcpy2c3.a
@@ -207,8 +207,8 @@ Last-Update: 2021-02-27
                 -c $(PHCAda)/Root_Counts/DEMiCs/demicsrun.cpp -o demicsrun4phc.o
  	$(gpp) -Dcompilewgpp=1 -static -c -fPIC -O3 -I$(PYTHON3) -I$(PHCLib) \
                 -I$(PHCgpu)/Path/Complex -I$(PHCgpu)/Path/Host2 \
--               -I$(PHCgpu)/Path/Poly3 $(PHCLib)/phcpy2c3.c
-+               -I$(PHCgpu)/Path/Poly3 $(CPPFLAGS) $(CXXFLAGS) $(PHCLib)/phcpy2c3.c
+-               -I$(PHCgpu)/Path/Poly3 $(PHCmod)/phcpy2c3.c
++               -I$(PHCgpu)/Path/Poly3 $(CPPFLAGS) $(CXXFLAGS) $(PHCmod)/phcpy2c3.c
  	gnatmake -static -c -fPIC $(INCLULIBS) $(GNATFLAGS) use_c2phc.adb
  	gnatbind -n -static use_c2phc -o use_c2phc_binder.adb
  	gnatmake -static -c -fPIC $(INCLULIBS) $(GNATFLAGS) use_c2phc_binder.adb

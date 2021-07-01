@@ -2,4 +2,3 @@ use-dynamic-libs.patch
 use-imgmath.patch
 manpage.patch
 hardening.patch
-fix-spelling-errors.patch
