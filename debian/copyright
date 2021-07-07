@@ -12,6 +12,13 @@ Copyright: 2007 Tomohiko Mizutani
 	   2007 Akiko Takeda
 License: GPL-2+
 
+Files: src/Ada/Root_Counts/MixedVol/*
+Copyright: 2003 Tangan Gao
+	   2003 T. Y. Li
+	   2003 Xing Li
+	   2003 Mengnien Wu
+License: GPL-2+
+
 Files: src/doc/*
        src/Python/PHCpy2/doc/*
        src/Python/PHCpy3/doc/*
