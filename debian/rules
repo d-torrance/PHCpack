@@ -17,11 +17,11 @@ override_dh_auto_build-arch:
 	@echo "| building PHCpack |"
 	@echo "+------------------+"
 	$(MAKE) -C src/Objects phc_noqd GNATFLAGS="$(ADAFLAGS)"
-	$(MAKE) -C src/Objects clean
 	$(MAKE) -C src/doc man
 	@echo "+----------------+"
 	@echo "| building PHCpy |"
 	@echo "+----------------+"
+	$(MAKE) -C src/Objects clean # clean so we can recompile with -fPIC
 	$(MAKE) -C src/Objects phcpy2c3.so \
 		PYTHON3=$(PYTHON3)         \
 		GNATFLAGS="$(ADAFLAGS)"
