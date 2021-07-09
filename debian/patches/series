@@ -1,4 +1,4 @@
-use-dynamic-libs.patch
+use-dynamic-gnat-libs.patch
 use-imgmath.patch
 manpage.patch
 hardening.patch

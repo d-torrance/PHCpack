@@ -1,0 +1,16 @@
+Description: Link against dynamic gnat libraries.
+Author: Doug Torrance <dtorrance@piedmont.edu>
+Bug: https://github.com/janverschelde/PHCpack/issues/26
+Last-Update: 2021-07-09
+
+--- a/src/Objects/makefile_unix
++++ b/src/Objects/makefile_unix
+@@ -4116,7 +4116,7 @@
+ 	ranlib phcpy2c3.a
+ 	$(gpp) -shared -o ../Python/PHCpy3/phcpy/phcpy2c3.so -lm \
+             -Wl,-whole-archive phcpy2c3.a $(QD_LIB)/libqd.a \
+-            $(ADALIB)/libgnat_pic.a $(ADALIB)/libgnarl_pic.a \
++            -lgnat -lgnarl \
+             -Wl,-no-whole-archive -lrt
+ 
+ # phcpy2c with double version of Path library :
