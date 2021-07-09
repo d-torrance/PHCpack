@@ -24,6 +24,7 @@ override_dh_auto_build-arch:
 	@echo "| building PHCpack |"
 	@echo "+------------------+"
 	cd src/Ada/Main && gprbuild $(GPRBUILD_OPTS) main.gpr
+	cp src/bin/phctop src/bin/phc
 	$(MAKE) -C src/doc man
 	@echo "+----------------+"
 	@echo "| building PHCpy |"
