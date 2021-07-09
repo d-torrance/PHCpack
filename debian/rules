@@ -16,7 +16,7 @@ override_dh_auto_build-arch:
 	@echo "+------------------+"
 	@echo "| building PHCpack |"
 	@echo "+------------------+"
-	$(MAKE) -C src/Objects GNATFLAGS="$(ADAFLAGS)"
+	$(MAKE) -C src/Objects phc_noqd GNATFLAGS="$(ADAFLAGS)"
 	$(MAKE) -C src/Objects clean
 	$(MAKE) -C src/doc man
 	@echo "+----------------+"
