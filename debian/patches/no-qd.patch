@@ -1,0 +1,25 @@
+Description: Don't link again non-DFSG QD library.
+Author: Doug Torrance <dtorrance@piedmont.edu>
+Bug: TODO
+Last-Update: 2021-07-09
+
+--- a/src/Objects/makefile_unix
++++ b/src/Objects/makefile_unix
+@@ -132,7 +132,7 @@
+                  parameter.o lib2path_d.o \
+                  inputData.o outputData.o iTest.o fTest.o reltab.o \
+                  simplex4phc.o mvc4phc.o demicsrun4phc.o \
+-                 lib.a $(QD_LIB)/libqd.a \
++                 lib.a \
+                  get_clock.o get_clocks_per_sec.o \
+               -o $(BIN)/phc -lm --LINK=$(gpp)
+ 
+@@ -4115,7 +4115,7 @@
+ 	ar ruv phcpy2c3.a *.o
+ 	ranlib phcpy2c3.a
+ 	$(gpp) -shared -o ../Python/PHCpy3/phcpy/phcpy2c3.so -lm \
+-            -Wl,-whole-archive phcpy2c3.a $(QD_LIB)/libqd.a \
++            -Wl,-whole-archive phcpy2c3.a \
+             -lgnat -lgnarl \
+             -Wl,-no-whole-archive -lrt
+ 

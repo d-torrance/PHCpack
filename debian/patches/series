@@ -1,4 +1,5 @@
 use-dynamic-gnat-libs.patch
+no-qd.patch
 use-imgmath.patch
 manpage.patch
 hardening.patch

@@ -216,6 +216,6 @@ Last-Update: 2021-02-27
  	ranlib phcpy2c3.a
 -	$(gpp) -shared -o ../Python/PHCpy3/phcpy/phcpy2c3.so -lm \
 +	$(gpp) $(LDFLAGS) -shared -o ../Python/PHCpy3/phcpy/phcpy2c3.so -lm \
-             -Wl,-whole-archive phcpy2c3.a -lqd -lgnat -lgnarl \
+             -Wl,-whole-archive phcpy2c3.a \
+             -lgnat -lgnarl \
              -Wl,-no-whole-archive -lrt
- 
