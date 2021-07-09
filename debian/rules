@@ -5,6 +5,12 @@
 
 export DEB_BUILD_MAINT_OPTIONS=hardening=+all optimize=-lto
 
+ifeq (,$(filter terse,$(DEB_BUILD_OPTIONS)))
+GPRBUILD_OPTS = -v
+else
+GPRBUILD_OPTS =
+endif
+
 gnat_version := $(shell gnatgcc -dumpversion)
 include /usr/share/dpkg/buildflags.mk
 include /usr/share/ada/debian_packaging-$(gnat_version).mk
@@ -16,12 +22,12 @@ override_dh_auto_build-arch:
 	@echo "+------------------+"
 	@echo "| building PHCpack |"
 	@echo "+------------------+"
-	$(MAKE) -C src/Objects phc_noqd GNATFLAGS="$(ADAFLAGS)"
+	cd src/Ada/Main && gprbuild $(GPRBUILD_OPTS) main.gpr
 	$(MAKE) -C src/doc man
 	@echo "+----------------+"
 	@echo "| building PHCpy |"
 	@echo "+----------------+"
-	$(MAKE) -C src/Objects clean # clean so we can recompile with -fPIC
+	cd src/Ada/Main && gprclean main.gpr # so we can recompile with -fPIC
 	$(MAKE) -C src/Objects phcpy2c3.so \
 		PYTHON3=$(PYTHON3)         \
 		GNATFLAGS="$(ADAFLAGS)"
