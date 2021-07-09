@@ -219,3 +219,19 @@ Last-Update: 2021-02-27
              -Wl,-whole-archive phcpy2c3.a \
              -lgnat -lgnarl \
              -Wl,-no-whole-archive -lrt
+--- a/src/Ada/Main/main.gpr
++++ b/src/Ada/Main/main.gpr
+@@ -149,8 +149,11 @@
+ 
+     package Compiler is
+ 
+-       -- for Default_Switches ("Ada") use ("-gnatwa", "-gnatva");
+-        for Default_Switches ("Ada") use ("-O3", "-gnatv", "-gnatp", "-gnatf");
++        for Default_Switches ("C++") use External_As_List ("CPPFLAGS", " ") &
++            External_As_List ("CXXFLAGS", " ");
++        for Default_Switches ("C") use External_As_List ("CPPFLAGS", " ") &
++            External_As_List ("CFLAGS", " ");
++        for Default_Switches ("Ada") use External_As_List ("ADAFLAGS", " ");
+ 
+         for Switches ("use_c2phc.adb") use ("-c");
+ 
