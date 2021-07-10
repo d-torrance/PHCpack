@@ -61,10 +61,8 @@ M_FILES := $(patsubst src/Octave/%.m,inst/%.m,$(wildcard src/Octave/*.m))
 
 execute_before_dh_octave_version: DESCRIPTION
 
-execute_after_dh_auto_install-indep: COPYING DESCRIPTION inst/PKG_ADD $(M_FILES)
-	@echo "+-----------------+"
-	@echo "| building PHClab |"
-	@echo "+-----------------+"
+execute_after_dh_auto_install-indep: phclab-banner COPYING DESCRIPTION \
+	inst/PKG_ADD $(M_FILES)
 	dh_auto_install --buildsystem=octave
 # dh_octave installs everything in debian/phcpack, since that's the name of the
 # source package, but we want the files under debian/tmp where dh_install can
@@ -72,6 +70,11 @@ execute_after_dh_auto_install-indep: COPYING DESCRIPTION inst/PKG_ADD $(M_FILES)
 	mkdir -p debian/tmp/usr/share
 	mv debian/phcpack/usr/share/octave debian/tmp/usr/share
 	rm -rf debian/phcpack
+
+phclab-banner:
+	@echo "+-----------------+"
+	@echo "| building PHClab |"
+	@echo "+-----------------+"
 
 COPYING: src/Octave/COPYING.txt
 	cp $< $@
@@ -101,3 +104,5 @@ execute_after_dh_auto_clean-indep:
 	$(MAKE) -C src/doc clean
 	dh_auto_clean --buildsystem=octave
 	rm -rf inst
+
+.PHONY: phclab-banner
