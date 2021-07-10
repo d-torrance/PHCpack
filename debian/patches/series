@@ -3,3 +3,4 @@ no-qd.patch
 use-imgmath.patch
 manpage.patch
 hardening.patch
+no-intersphinx.patch
