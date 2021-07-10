@@ -12,6 +12,7 @@ Build-Depends: debhelper-compat (= 13),
                jdupes,
                python3-all-dev,
                python3-sphinx,
+               python3-tk,
                texlive-latex-base,
                texlive-latex-extra
 Standards-Version: 4.5.1
