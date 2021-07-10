@@ -113,7 +113,7 @@ Last-Update: 2021-02-27
              -Wl,-no-whole-archive -lrt
 --- a/src/Ada/Main/main.gpr
 +++ b/src/Ada/Main/main.gpr
-@@ -149,8 +149,11 @@
+@@ -149,24 +149,32 @@
  
      package Compiler is
  
@@ -126,4 +126,37 @@ Last-Update: 2021-02-27
 +        for Default_Switches ("Ada") use External_As_List ("ADAFLAGS", " ");
  
          for Switches ("use_c2phc.adb") use ("-c");
+ 
+         for Switches ("simplex.cpp") use 
+         (
+             "-Dcompilewgpp=1", "-Dcompile4phc=1"
+-        );
++        ) & External_As_List ("CPPFLAGS", " ") &
++            External_As_List ("CXXFLAGS", " ");
+         for Switches ("mvc.cpp") use
+         (
+             "-Dcompilewgpp=1", "-Dcompile4phc=1"
+-        );
++        ) & External_As_List ("CPPFLAGS", " ") &
++            External_As_List ("CXXFLAGS", " ");
+         for Switches ("demicsrun.cpp") use 
+         (
+             "-Dcompilewgpp=1", "-Dcompile4phc"
+-        );
+-        for Switches ("outputData.cpp") use ("-Dcompilewgpp=1");
++        ) External_As_List ("CPPFLAGS", " ") &
++            External_As_List ("CXXFLAGS", " ");
++        for Switches ("outputData.cpp") use ("-Dcompilewgpp=1") &
++            External_As_List ("CPPFLAGS", " ") &
++            External_As_List ("CXXFLAGS", " ");
+ 
+     end Compiler;
+ 
+@@ -179,6 +187,7 @@
+     end Binder;
+ 
+     package Linker is
++        for Default_Switches ("C++") use External_As_List ("LDFLAGS", " ");
+ 
+         for Switches ("main.cpp") use ("-o demics");
  
