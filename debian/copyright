@@ -4,7 +4,7 @@ Source: https://github.com/janverschelde/PHCpack
 Files-Excluded: src/Ada/Math_Lib/QD/*.c
 		src/Ada/Math_Lib/QD/*.h
 Comment: We remove code derived from the QD library, which has a non-DFSG
- license.  See src/ADA/Math_Lib/QD/READ_ME.
+	 license.  See src/Ada/Math_Lib/QD/READ_ME.
 
 Files: *
 Copyright: 2013-2021 Jan Verschelde
