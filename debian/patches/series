@@ -4,3 +4,4 @@ use-imgmath.patch
 manpage.patch
 hardening.patch
 no-intersphinx.patch
+import-polynomials.patch
