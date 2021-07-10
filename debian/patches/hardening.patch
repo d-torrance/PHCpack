@@ -130,7 +130,7 @@ Last-Update: 2021-02-27
  # 	gnatmake -c $(INCLULIBS) $(GNATFLAGS) ts_corecount.adb
 @@ -4065,56 +4065,56 @@
  
- phcpy2c3.so: parameter.o lib2path.o
+ phcpy2c3.so: parameter.o lib2path_d.o
  	/bin/rm -f -r phcpy2c2.o phcpy2c2.a phcpy2c3.o phcpy2c3.a
 -	$(gpp) -Dcompilewgpp=1 -static -c -fPIC -O3 $(PHCLib)/syscon.c
 -	$(gpp) -Dcompilewgpp=1 -static -c -fPIC -O3 $(PHCLib)/tabform.c

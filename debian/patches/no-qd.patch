@@ -14,6 +14,15 @@ Last-Update: 2021-07-09
                   get_clock.o get_clocks_per_sec.o \
                -o $(BIN)/phc -lm --LINK=$(gpp)
  
+@@ -4063,7 +4063,7 @@
+             $(ADALIB)/libgnat_pic.a $(ADALIB)/libgnarl_pic.a \
+             -Wl,-no-whole-archive -lrt
+ 
+-phcpy2c3.so: parameter.o lib2path.o
++phcpy2c3.so: parameter.o lib2path_d.o
+ 	/bin/rm -f -r phcpy2c2.o phcpy2c2.a phcpy2c3.o phcpy2c3.a
+ 	$(gpp) -Dcompilewgpp=1 -static -c -fPIC -O3 $(PHCLib)/syscon.c
+ 	$(gpp) -Dcompilewgpp=1 -static -c -fPIC -O3 $(PHCLib)/tabform.c
 @@ -4115,7 +4115,7 @@
  	ar ruv phcpy2c3.a *.o
  	ranlib phcpy2c3.a
@@ -23,3 +32,218 @@ Last-Update: 2021-07-09
              -lgnat -lgnarl \
              -Wl,-no-whole-archive -lrt
  
+--- a/src/GPU/Path/Complex/complexH.h
++++ b/src/GPU/Path/Complex/complexH.h
+@@ -5,7 +5,6 @@
+ #define __COMPLEXH_H__
+ 
+ #include <iostream>
+-#include <qd/qd_real.h>
+ #include <stdlib.h>
+ 
+ using namespace std;
+@@ -23,12 +22,8 @@
+       complexH operator= ( const complexH& );
+       complexH operator= ( const int& );
+       complexH operator= ( const double& );
+-      complexH operator= ( const dd_real& );
+-      complexH operator= ( const qd_real& );
+ 
+       complexH ( const double&, const double& );
+-      complexH ( const dd_real&, const dd_real& );
+-      complexH ( const qd_real&, const qd_real& );
+ 
+       complexH ( const int& );
+       complexH ( const double& );
+@@ -40,12 +35,6 @@
+       void init ( const double&, const double& );
+       // define a complex number with a tuple of doubles
+ 
+-      void init ( const dd_real&, const dd_real& );
+-      // define a complex number with a tuple of double doubles
+-
+-      void init ( const qd_real&, const qd_real& );
+-      // define a complex number with a tuple of quad doubles
+-
+       // operators for complex arithmetic are below
+       complexH operator+ ( const complexH& );
+       void     operator+= ( const complexH& );
+--- a/src/GPU/Path/Complex/complexH.cpp
++++ b/src/GPU/Path/Complex/complexH.cpp
+@@ -56,24 +56,6 @@
+    return *this;
+ }
+ 
+-template <class T>
+-complexH<T> complexH<T>::operator=(const dd_real& a)
+-{
+-   real = a;
+-   imag = 0.0;
+-
+-   return *this;
+-}
+-
+-template <class T>
+-complexH<T> complexH<T>::operator=(const qd_real& a)
+-{
+-   real = a;
+-   imag = 0.0;
+-
+-   return *this;
+-}
+-
+ template<class T>
+ inline complexH<T>::complexH(const double& a, const double& b )
+ {
+@@ -81,34 +63,6 @@
+    imag = b;
+ }
+ 
+-template<class T>
+-inline complexH<T>::complexH(const dd_real& a, const dd_real& b )
+-{
+-   real = a;
+-   imag = b;
+-}
+-
+-template<class T>
+-inline complexH<T>::complexH(const qd_real& a, const qd_real& b )
+-{
+-   real = a;
+-   imag = b;
+-}
+-
+-template<>
+-inline complexH<qd_real>::complexH(const char* a)
+-{
+-   real = qd_real(a);
+-   imag = 0.0;
+-}
+-
+-template<>
+-inline complexH<dd_real>::complexH(const char* a)
+-{
+-   real = dd_real(a);
+-   imag = 0.0;
+-}
+-
+ template<>
+ inline complexH<double>::complexH(const char* a)
+ {
+@@ -117,20 +71,6 @@
+ }
+ 
+ template<>
+-inline complexH<qd_real>::complexH(const char* a, const char* b)
+-{
+-   real = qd_real(a);
+-   imag = qd_real(b);
+-}
+-
+-template<>
+-inline complexH<dd_real>::complexH(const char* a, const char* b)
+-{
+-   real = dd_real(a);
+-   imag = dd_real(b);
+-}
+-
+-template<>
+ inline complexH<double>::complexH(const char* a, const char* b)
+ {
+    real = atof(a);
+@@ -160,21 +100,6 @@
+    imag = temp.imag;
+ }
+ 
+-template <class T>
+-void complexH<T>::init(const dd_real& a, const dd_real& b)
+-{
+-   real = a;
+-   imag = b;
+-}
+-
+-template <class T>
+-void complexH<T>::init(const qd_real& a, const qd_real& b)
+-{
+-   real = a;
+-   imag = b;
+-}
+-
+-
+ /*template <class T>
+ __device__ complexH<T> complexH<T>::operator+(complexH<T> a)
+ {
+--- a/src/GPU/Path/Host2/newton_host.h
++++ b/src/GPU/Path/Host2/newton_host.h
+@@ -18,16 +18,6 @@
+  * Returns the largest sum_norm of the first dim numbers in sol.
+  */
+ 
+-double max_norm ( complexH<dd_real>* sol, int dim );
+-/*
+- * Returns the largest sum_norm of the first dim numbers in sol.
+- */
+-
+-double max_norm ( complexH<qd_real>* sol, int dim );
+-/*
+- * Returns the largest sum_norm of the first dim numbers in sol.
+- */
+-
+ template <class ComplexType, class RealType>
+ bool CPU_Newton
+  ( Workspace<ComplexType>& workspace_cpu,
+--- a/src/GPU/Path/Host2/newton_host.tpp
++++ b/src/GPU/Path/Host2/newton_host.tpp
+@@ -16,28 +16,6 @@
+    return max_delta;
+ }
+ 
+-double max_norm ( complexH<dd_real>* sol, int dim )
+-{
+-   double max_delta = sum_norm(sol[0].real.x[0],sol[0].imag.x[0]);
+-   for(int k=1; k<dim; k++)
+-   {
+-      double tmp_delta = sum_norm(sol[k].real.x[0],sol[k].imag.x[0]);
+-      if(tmp_delta>max_delta) max_delta = tmp_delta;
+-   }
+-   return max_delta;
+-}
+-
+-double max_norm ( complexH<qd_real>* sol, int dim )
+-{
+-   double max_delta = sum_norm(sol[0].real.x[0],sol[0].imag.x[0]);
+-   for(int k=1; k<dim; k++)
+-   {
+-      double tmp_delta = sum_norm(sol[k].real.x[0],sol[k].imag.x[0]);
+-      if(tmp_delta>max_delta) max_delta = tmp_delta;
+-   }
+-   return max_delta;
+-}
+-
+ template <class ComplexType, class RealType>
+ bool CPU_Newton 
+  ( Workspace<ComplexType>& workspace_cpu,
+--- a/src/GPU/Path/Host2/lib2path_d.h
++++ b/src/GPU/Path/Host2/lib2path_d.h
+@@ -34,10 +34,6 @@
+ 
+ void lib2path_read_standard_sys
+  ( int verbose, PolySys<complexH<double>,double>& sys );
+-void lib2path_read_dobldobl_sys
+- ( int verbose, PolySys<complexH<dd_real>,dd_real>& sys );
+-void lib2path_read_quaddobl_sys
+- ( int verbose, PolySys<complexH<qd_real>,qd_real>& sys );
+ /*
+  * DESCRIPTION :
+  *   Reads a polynomial system from the systems container
+--- a/src/GPU/Path/Host2/mgs_host.h
++++ b/src/GPU/Path/Host2/mgs_host.h
+@@ -10,6 +10,8 @@
+ #ifndef __MGS2_H__
+ #define __MGS2_H__
+ 
++#include <cmath> // for sqrt
++
+ template <class ComplexType, class RealType>
+ void CPU_normalize_and_reduce
+  ( ComplexType** v, int rows, int cols, int pivot );
