@@ -144,7 +144,7 @@ Last-Update: 2021-02-27
              "-Dcompilewgpp=1", "-Dcompile4phc"
 -        );
 -        for Switches ("outputData.cpp") use ("-Dcompilewgpp=1");
-+        ) External_As_List ("CPPFLAGS", " ") &
++        ) & External_As_List ("CPPFLAGS", " ") &
 +            External_As_List ("CXXFLAGS", " ");
 +        for Switches ("outputData.cpp") use ("-Dcompilewgpp=1") &
 +            External_As_List ("CPPFLAGS", " ") &
