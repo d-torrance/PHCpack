@@ -1,5 +1,6 @@
 Description: Use CPPFLAGS/CFLAGS/CXXFLAGS for hardening.
 Author: Doug Torrance <dtorrance@piedmont.edu>
+Bug: https://github.com/janverschelde/PHCpack/issues/54
 Last-Update: 2021-02-27
 
 --- a/src/Objects/makefile_unix

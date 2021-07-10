@@ -1,7 +1,7 @@
 Description: Add directory containing phcpy to sys.path for sphinx
  Otherwise, 'import polynomials' fails when it tries to 'import phcpy'.
 Author: Doug Torrance <dtorrance@piedmont.edu>
-Forwarded: TODO
+Forwarded: https://github.com/janverschelde/PHCpack/pull/52
 Last-Update: 2020-07-10
 
 --- a/src/Python/PHCpy3/doc/source/conf.py
