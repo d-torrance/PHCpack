@@ -1,6 +1,12 @@
 PHCpack for Debian
 ==================
 
+QD library
+----------
+The Debian package is built without the use of the QD library for
+double-double and quad-double floating point numbers, as it has a
+non-free license.
+
 PHClab
 ------
 The MATLAB/Octave interface to PHCpack is available in the
@@ -26,4 +32,4 @@ shipped with Macaulay2 (available in Debian as "macaulay2").  Note
 that LRhomotopies is not shipped as a standalone package in Macaulay2,
 but is included in NumericalSchubertCalculus.
 
- -- Doug Torrance <dtorrance@piedmont.edu>, Wed, 19 May 2021 11:39:36 -0400
+ -- Doug Torrance <dtorrance@piedmont.edu>, Sat, 10 Jul 2021 15:38:53 -0400
