@@ -5,8 +5,8 @@ Description: Tweaks to manpage generation
  * Use "phc" instead of "phcpack" to match the name of the executable.
  * Fix a couple typo-in-manual-page warnings.
 Author: Doug Torrance <dtorrance@piedmont.edu>
-Forwarded: not-needed
-Last-Update: 2021-02-27
+Forwarded: https://github.com/janverschelde/PHCpack/pull/51
+Last-Update: 2021-07-10
 
 --- a/src/doc/source/conf.py
 +++ b/src/doc/source/conf.py
