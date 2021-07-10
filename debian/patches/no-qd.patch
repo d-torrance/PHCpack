@@ -1,19 +1,10 @@
-Description: Don't link again non-DFSG QD library.
+Description: Don't link against non-DFSG QD library.
 Author: Doug Torrance <dtorrance@piedmont.edu>
 Bug: TODO
 Last-Update: 2021-07-09
 
 --- a/src/Objects/makefile_unix
 +++ b/src/Objects/makefile_unix
-@@ -132,7 +132,7 @@
-                  parameter.o lib2path_d.o \
-                  inputData.o outputData.o iTest.o fTest.o reltab.o \
-                  simplex4phc.o mvc4phc.o demicsrun4phc.o \
--                 lib.a $(QD_LIB)/libqd.a \
-+                 lib.a \
-                  get_clock.o get_clocks_per_sec.o \
-               -o $(BIN)/phc -lm --LINK=$(gpp)
- 
 @@ -4063,7 +4063,7 @@
              $(ADALIB)/libgnat_pic.a $(ADALIB)/libgnarl_pic.a \
              -Wl,-no-whole-archive -lrt
