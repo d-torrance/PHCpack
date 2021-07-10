@@ -96,6 +96,9 @@ inst:
 override_dh_octave_substvar:
 	dh_octave_substvar -poctave-phclab
 
+override_dh_clean:
+	dh_clean -Xbak
+
 execute_after_dh_auto_clean-arch:
 	$(MAKE) -C src/Objects clean
 	$(MAKE) -C src/Python/PHCpy3/doc clean
