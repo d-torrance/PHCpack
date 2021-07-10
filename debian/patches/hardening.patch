@@ -156,7 +156,7 @@ Last-Update: 2021-02-27
      end Binder;
  
      package Linker is
-+        for Default_Switches ("C++") use External_As_List ("LDFLAGS", " ");
++        for Default_Switches ("Ada") use External_As_List ("LDFLAGS", " ");
  
          for Switches ("main.cpp") use ("-o demics");
  
