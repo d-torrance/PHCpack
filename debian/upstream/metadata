@@ -1,0 +1,24 @@
+Repository: https://github.com/janverschelde/PHCpack
+Bug-Database: https://github.com/janverschelde/PHCpack/issues
+Funding:
+  - NSF DMS 98-04846
+  - NSF DMS 01-05739
+  - NSF DMS 01-34611
+  - NSF DMS 04-10036
+  - NSF DMS 07-13018
+  - NSF CCF 11-15777
+  - NSF OAC 14-40534
+  - NSF DMS 18-54513
+Reference:
+  Author: Verschelde, Jan
+  Title: >
+    Algorithm 795: PHCpack: A general-purpose solver for polynomial
+    systems by homotopy continuation
+  Journal: ACM Trans. Math. Software
+  Volume: 25
+  Number: 2
+  Pages: 251-276
+  Year: 1999
+Webservice:
+  - https://pascal.math.uic.edu/
+  - https://kepler.math.uic.edu/
