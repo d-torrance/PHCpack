@@ -17,8 +17,8 @@ Build-Depends: debhelper-compat (= 13),
                texlive-latex-extra
 Standards-Version: 4.6.0
 Homepage: http://homepages.math.uic.edu/~jan/PHCpack/phcpack.html
-Vcs-Browser: https://salsa.debian.org/science-team/phcpack
-Vcs-Git: https://salsa.debian.org/science-team/phcpack.git
+Vcs-Browser: https://salsa.debian.org/math-team/phcpack
+Vcs-Git: https://salsa.debian.org/math-team/phcpack.git
 Rules-Requires-Root: no
 
 Package: phcpack
