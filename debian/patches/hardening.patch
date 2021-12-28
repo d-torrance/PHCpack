@@ -1,5 +1,5 @@
 Description: Use CPPFLAGS/CFLAGS/CXXFLAGS for hardening.
-Author: Doug Torrance <dtorrance@piedmont.edu>
+Author: Doug Torrance <dtorrance@debian.org>
 Bug: https://github.com/janverschelde/PHCpack/issues/54
 Last-Update: 2021-02-27
 

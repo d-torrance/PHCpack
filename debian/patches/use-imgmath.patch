@@ -1,7 +1,7 @@
 Description: Use sphinx.ext.imgmath instead of sphinx.ext.mathjax
  Otherwise, sphinx will insert links to a CDN for MathJax, resulting in a
  privacy-breach-generic Lintian warning.
-Author: Doug Torrance <dtorrance@piedmont.edu>
+Author: Doug Torrance <dtorrance@debian.org>
 Bug-Debian: https://bugs.debian.org/739300
 Forwarded: not-needed
 Last-Update: 2021-02-27

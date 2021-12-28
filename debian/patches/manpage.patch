@@ -4,7 +4,7 @@ Description: Tweaks to manpage generation
    (That can still be found in the html documentation.)
  * Use "phc" instead of "phcpack" to match the name of the executable.
  * Fix a couple typo-in-manual-page warnings.
-Author: Doug Torrance <dtorrance@piedmont.edu>
+Author: Doug Torrance <dtorrance@debian.org>
 Forwarded: https://github.com/janverschelde/PHCpack/pull/51
 Last-Update: 2021-07-10
 

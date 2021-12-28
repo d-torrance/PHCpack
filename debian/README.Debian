@@ -32,4 +32,4 @@ shipped with Macaulay2 (available in Debian as "macaulay2").  Note
 that LRhomotopies is not shipped as a standalone package in Macaulay2,
 but is included in NumericalSchubertCalculus.
 
- -- Doug Torrance <dtorrance@piedmont.edu>, Sat, 10 Jul 2021 15:38:53 -0400
+ -- Doug Torrance <dtorrance@debian.org>, Sat, 10 Jul 2021 15:38:53 -0400

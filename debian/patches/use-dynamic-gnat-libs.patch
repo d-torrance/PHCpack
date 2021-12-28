@@ -1,5 +1,5 @@
 Description: Link against dynamic gnat libraries.
-Author: Doug Torrance <dtorrance@piedmont.edu>
+Author: Doug Torrance <dtorrance@debian.org>
 Bug: https://github.com/janverschelde/PHCpack/issues/26
 Last-Update: 2021-07-09
 

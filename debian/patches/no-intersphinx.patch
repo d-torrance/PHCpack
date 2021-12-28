@@ -1,6 +1,6 @@
 Description: Don't use intersphinx; tries to access network
  Also appears to be unused
-Author: Doug Torrance <dtorrance@piedmont.edu>
+Author: Doug Torrance <dtorrance@debian.org>
 Forwarded: https://github.com/janverschelde/PHCpack/pull/52
 Bug-Debian: https://bugs.debian.org/830186
 Last-Update: 2021-07-10

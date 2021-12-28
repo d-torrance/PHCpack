@@ -1,6 +1,6 @@
 Description: Add directory containing phcpy to sys.path for sphinx
  Otherwise, 'import polynomials' fails when it tries to 'import phcpy'.
-Author: Doug Torrance <dtorrance@piedmont.edu>
+Author: Doug Torrance <dtorrance@debian.org>
 Forwarded: https://github.com/janverschelde/PHCpack/pull/52
 Last-Update: 2020-07-10
 

@@ -1,5 +1,5 @@
 Description: Don't link against non-DFSG QD library.
-Author: Doug Torrance <dtorrance@piedmont.edu>
+Author: Doug Torrance <dtorrance@debian.org>
 Bug: https://github.com/janverschelde/PHCpack/issues/53
 Last-Update: 2021-07-09
 
