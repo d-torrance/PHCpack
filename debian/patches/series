@@ -6,3 +6,4 @@ hardening.patch
 no-intersphinx.patch
 import-polynomials.patch
 escape-backslash.patch
+avoid-gcc-bug.patch

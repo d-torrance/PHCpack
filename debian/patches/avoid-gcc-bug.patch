@@ -1,0 +1,38 @@
+Description: Avoid internal compiler errors with GCC 11.
+Author: Doug Torrance <dtorrance@debian.org>
+Bug: https://gcc.gnu.org/bugzilla/show_bug.cgi?id=103859
+Last-Update: 2021-12-29
+
+--- a/src/Feedback/dc_matrix.h
++++ b/src/Feedback/dc_matrix.h
+@@ -53,7 +53,7 @@
+    the matrix a and array ipvt are the output of lufac, the array
+    b contains the solution on return */
+ 
+-dcmplx determinant( int n, dcmplx a[n][n] );
++dcmplx determinant( int n, dcmplx (*a)[n] );
+ /* returns the determinant of matrix a */
+ 
+ void I_dcmatrix(int n, dcmplx a[n][n]);
+--- a/src/Feedback/dc_roots.h
++++ b/src/Feedback/dc_roots.h
+@@ -78,7 +78,7 @@
+         otherwise, the integer on return is the number of iterations
+                    that was needed to reach the accuracy requirement. */
+ 
+-dcmplx horner ( int n, dcmplx p[n], dcmplx x );
++dcmplx horner ( int n, dcmplx *p, dcmplx x );
+ 
+ /* DESCRIPTION :
+       Horner's method to evaluate a polynomial at a point.
+--- a/src/Feedback/poly_matrix.h
++++ b/src/Feedback/poly_matrix.h
+@@ -35,7 +35,7 @@
+ void free_matrix ( int n, int m, POLY a[n][m]);
+ /* free the memory for each entry in a polynomial matrix */
+ 
+-POLY Inverse_Poly ( int n, POLY M[n][n] );
++POLY Inverse_Poly ( int n, POLY (*M)[n] );
+ /* get the inverse matrix of polynomial matrix M, M_Inverse = 1/ds * M, where the ds is the
+ least 
+   common denominator of the inverse matrix, M is the corresponding polynomial matrix */
