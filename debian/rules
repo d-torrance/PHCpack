@@ -3,7 +3,10 @@
 %:
 	dh $@ --with sphinxdoc,python3,octave --buildsystem=pybuild
 
-export DEB_BUILD_MAINT_OPTIONS=hardening=+all optimize=-lto
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all optimize=-lto
+
+# drop back to C++14 (https://github.com/janverschelde/PHCpack/issues/55)
+export DEB_CXXFLAGS_MAINT_APPEND = -std=gnu++14
 
 ifeq (,$(filter terse,$(DEB_BUILD_OPTIONS)))
 GPRBUILD_OPTS = -v
