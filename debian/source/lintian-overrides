@@ -1,2 +1,2 @@
 # false positive; not a minified javascript file
-source-is-missing src/Python/Jupyter/custom.js line length is 660 characters (>512)
+source-is-missing src/Python/Jupyter/custom.js
