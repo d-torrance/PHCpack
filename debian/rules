@@ -114,7 +114,7 @@ execute_after_dh_auto_clean-arch:
 
 execute_after_dh_auto_clean-indep:
 	$(MAKE) -C src/doc clean
-	dh_auto_clean --buildsystem=octave
+	dh_auto_clean --buildsystem=octave || true
 	rm -rf inst
 
 .PHONY: phclab-banner
