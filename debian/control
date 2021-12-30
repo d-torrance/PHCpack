@@ -44,6 +44,7 @@ Description: general-purpose solver for polynomial systems (command line)
 Package: phcpack-doc
 Section: doc
 Architecture: all
+Multi-Arch: foreign
 Depends: ${misc:Depends}, ${sphinxdoc:Depends}
 Built-Using: ${sphinxdoc:Built-Using}
 Description: general-purpose solver for polynomial systems (documentation)
