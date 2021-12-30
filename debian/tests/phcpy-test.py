@@ -4,7 +4,7 @@ import phcpy
 
 # phcpy.examples.test()
 # this doesn't completely work, so we include the parts that do:
-phcpy.phcpy2c3.py2c_set_seed(834798278)
+phcpy.phcpy2c3.py2c_set_seed(834798279)
 phcpy.examples.solve_binomials()
 phcpy.examples.solve_cyclic7()
 phcpy.examples.solve_sysd1()
