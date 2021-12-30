@@ -1,3 +1,19 @@
+phcpack (2.4.85+dfsg-3) UNRELEASED; urgency=medium
+
+  * debian/control
+    - Set Multi-Arch to "foreign" for phcpack-doc.
+    - Split Python build dependencies into Build-Depends-Arch and Octave
+      build dependencies into Build-Depends-Indep.
+  * debian/rules
+    - Add %-arch and %-indep targets for dealing with Python and Octave
+      builds, respectively.
+    - Don't let dh_auto_clean fail when dh_octave isn't present.
+  * debian/tests/phcpy-test.py
+    - Tweak random seed; otherwise solve_rps10() fails on i386, presumably
+      due to 80-bit floating point precision.
+
+ -- Doug Torrance <dtorrance@piedmont.edu>  Thu, 30 Dec 2021 12:54:42 -0500
+
 phcpack (2.4.85+dfsg-2) unstable; urgency=medium
 
   * Source-only upload for transition to testing.
