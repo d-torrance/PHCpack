@@ -5,12 +5,12 @@ Maintainer: Debian Math Team <team+math@tracker.debian.org>
 Uploaders: Doug Torrance <dtorrance@debian.org>
 Build-Depends: debhelper-compat (= 13),
                dvipng,
-               gnat,
                python3-sphinx,
                texlive-latex-base,
                texlive-latex-extra
 Build-Depends-Arch: dh-python,
                     dh-sequence-python3,
+                    gnat,
                     gprbuild,
                     jdupes,
                     python3-all-dev,
