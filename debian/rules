@@ -27,7 +27,7 @@ endif
 
 GPRBUILD_OPTS += -R # prevent custom-library-search-path lintian error
 
-ifneq (,$(shell command -v gnatcc))
+ifneq (,$(shell command -v gnatgcc))
 gnat_version := $(shell gnatgcc -dumpversion)
 DPKG_EXPORT_BUILDFLAGS = 1
 include /usr/share/dpkg/buildflags.mk
