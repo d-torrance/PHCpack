@@ -9,7 +9,12 @@ Build-Depends: debhelper-compat (= 13),
                python3-sphinx,
                texlive-latex-base,
                texlive-latex-extra
-Build-Depends-Arch: dh-python, gprbuild, jdupes, python3-all-dev, python3-tk
+Build-Depends-Arch: dh-python,
+                    dh-sequence-python3,
+                    gprbuild,
+                    jdupes,
+                    python3-all-dev,
+                    python3-tk
 Build-Depends-Indep: dh-octave
 Standards-Version: 4.6.0
 Homepage: http://homepages.math.uic.edu/~jan/PHCpack/phcpack.html
