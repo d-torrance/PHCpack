@@ -1,13 +1,17 @@
 #!/usr/bin/make -f
 
+ifneq (,$(shell command -v dh_octave_version))
+DH_OPTIONS := --with sphinxdoc,octave
+else
+DH_OPTIONS := --with sphinxdoc
+endif
+
+ifneq (,$(shell command -v pybuild))
+DH_OPTIONS += --buildsystem=pybuild
+endif
+
 %:
-	dh $@
-
-%-arch:
-	dh $@ --with sphinxdoc,python3 --buildsystem=pybuild
-
-%-indep:
-	dh $@ --with sphinxdoc,octave
+	dh $@ $(DH_OPTIONS)
 
 export DEB_BUILD_MAINT_OPTIONS = hardening=+all optimize=-lto
 
