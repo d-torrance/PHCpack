@@ -8,6 +8,7 @@ endif
 
 ifneq (,$(shell command -v pybuild))
 DH_OPTIONS += --buildsystem=pybuild
+PYTHON3 := $(shell pybuild --system distutils --print {interpreter.include_dir})
 endif
 
 %:
@@ -32,7 +33,6 @@ include /usr/share/dpkg/buildflags.mk
 include /usr/share/ada/debian_packaging-$(gnat_version).mk
 
 export PYBUILD_DIR = src/Python/PHCpy3
-PYTHON3 := $(shell pybuild --system distutils --print {interpreter.include_dir})
 
 override_dh_auto_build-arch:
 	@echo "+------------------+"
