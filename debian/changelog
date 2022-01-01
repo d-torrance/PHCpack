@@ -1,3 +1,11 @@
+phcpack (2.4.85+dfsg-4) unstable; urgency=medium
+
+  * debian/rules
+    - Use /bin/sh for calling "command" shell builtin; should fix builds in
+      kFreeBSD and Hurd.
+
+ -- Doug Torrance <dtorrance@debian.org>  Sat, 01 Jan 2022 15:24:53 -0500
+
 phcpack (2.4.85+dfsg-3) unstable; urgency=medium
 
   * debian/control
