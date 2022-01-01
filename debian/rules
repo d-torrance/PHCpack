@@ -1,9 +1,7 @@
 #!/usr/bin/make -f
 
 ifneq (,$(shell command -v dh_octave_version))
-DH_OPTIONS := --with sphinxdoc,octave
-else
-DH_OPTIONS := --with sphinxdoc
+DH_OPTIONS = --with octave
 endif
 
 ifneq (,$(shell command -v pybuild))
