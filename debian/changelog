@@ -1,18 +1,22 @@
-phcpack (2.4.85+dfsg-3) UNRELEASED; urgency=medium
+phcpack (2.4.85+dfsg-3) unstable; urgency=medium
 
   * debian/control
+    - Split build dependencies needed only for architecture dependent
+      (resp., independent) packages to Build-Depends-Arch (resp.,
+      Build-Depends-Indep).
+    - Add dh-sequence-* build dependencies for python3 and sphinxdoc.
     - Set Multi-Arch to "foreign" for phcpack-doc.
-    - Split Python build dependencies into Build-Depends-Arch and Octave
-      build dependencies into Build-Depends-Indep.
   * debian/rules
-    - Add %-arch and %-indep targets for dealing with Python and Octave
-      builds, respectively.
-    - Don't let dh_auto_clean fail when dh_octave isn't present.
+    - Several updates to facilitate the Build-Depends-Arch/Indep split:
+      + Customize dh options based on whether dh_octave/pybuild are
+        present.
+      + Only set build flags when gnatgcc is present.
+      + Don't let dh_auto_clean fail when dh_octave isn't present.
   * debian/tests/phcpy-test.py
     - Tweak random seed; otherwise solve_rps10() fails on i386, presumably
       due to 80-bit floating point precision.
 
- -- Doug Torrance <dtorrance@piedmont.edu>  Thu, 30 Dec 2021 12:54:42 -0500
+ -- Doug Torrance <dtorrance@debian.org>  Sat, 01 Jan 2022 00:16:57 -0500
 
 phcpack (2.4.85+dfsg-2) unstable; urgency=medium
 
