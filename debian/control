@@ -18,7 +18,7 @@ Build-Depends-Arch: dh-python,
                     python3-tk
 Build-Depends-Indep: dh-octave
 Standards-Version: 4.6.0
-Homepage: http://homepages.math.uic.edu/~jan/PHCpack/phcpack.html
+Homepage: https://homepages.math.uic.edu/~jan/PHCpack/phcpack.html
 Vcs-Browser: https://salsa.debian.org/math-team/phcpack
 Vcs-Git: https://salsa.debian.org/math-team/phcpack.git
 Rules-Requires-Root: no
