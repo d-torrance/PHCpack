@@ -1,4 +1,5 @@
-Repository: https://github.com/janverschelde/PHCpack
+Bug-Submit: https://github.com/janverschelde/PHCpack/issues/new
+Repository: https://github.com/janverschelde/PHCpack.git
 Bug-Database: https://github.com/janverschelde/PHCpack/issues
 Funding:
   - NSF DMS 98-04846
@@ -19,6 +20,7 @@ Reference:
   Number: 2
   Pages: 251-276
   Year: 1999
+Repository-Browse: https://github.com/janverschelde/PHCpack
 Webservice:
   - https://pascal.math.uic.edu/
   - https://kepler.math.uic.edu/

@@ -2,9 +2,9 @@ Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: PHCpack
 Source: https://github.com/janverschelde/PHCpack
 Files-Excluded: src/Ada/Math_Lib/QD/*.c
-		src/Ada/Math_Lib/QD/*.h
+ 		src/Ada/Math_Lib/QD/*.h
 Comment: We remove code derived from the QD library, which has a non-DFSG
-	 license.  See src/Ada/Math_Lib/QD/READ_ME.
+         license.  See src/Ada/Math_Lib/QD/READ_ME.
 
 Files: *
 Copyright: 2013-2021 Jan Verschelde
@@ -12,15 +12,15 @@ License: GPL-3+
 
 Files: src/Ada/Root_Counts/DEMiCs/*
 Copyright: 2007 Tomohiko Mizutani
-	   2007 Masakazu Kojima
-	   2007 Akiko Takeda
+           2007 Masakazu Kojima
+           2007 Akiko Takeda
 License: GPL-2+
 
 Files: src/Ada/Root_Counts/MixedVol/*
 Copyright: 2003 Tangan Gao
-	   2003 T. Y. Li
-	   2003 Xing Li
-	   2003 Mengnien Wu
+           2003 T. Y. Li
+           2003 Xing Li
+           2003 Mengnien Wu
 License: GPL-2+
 
 Files: src/doc/*
@@ -31,8 +31,8 @@ License: CC-BY-SA-3.0
 
 Files: src/Macaulay2/PHCpack*
 Copyright: 2013 Elizabeth Gross
-	   2013 Sonja Petrovic
-	   2013 Jan Verschelde
+           2013 Sonja Petrovic
+           2013 Jan Verschelde
 License: GPL-2+
 
 Files: debian/*
