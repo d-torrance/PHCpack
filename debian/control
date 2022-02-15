@@ -9,13 +9,13 @@ Build-Depends: debhelper-compat (= 13),
                python3-sphinx,
                texlive-latex-base,
                texlive-latex-extra
-Build-Depends-Arch: dh-python,
-                    dh-sequence-python3,
+Build-Depends-Arch: dh-python <!nopython>,
+                    dh-sequence-python3 <!nopython>,
                     gnat,
                     gprbuild,
-                    jdupes,
-                    python3-all-dev,
-                    python3-tk
+                    jdupes <!nopython>,
+                    python3-all-dev <!nopython>,
+                    python3-tk <!nopython>
 Build-Depends-Indep: dh-octave
 Standards-Version: 4.6.0
 Homepage: https://homepages.math.uic.edu/~jan/PHCpack/phcpack.html
@@ -72,6 +72,7 @@ Depends: ${misc:Depends},
          ${shlibs:Depends},
          ${sphinxdoc:Depends}
 Built-Using: ${sphinxdoc:Built-Using}
+Build-Profiles: <!nopython>
 Description: general-purpose solver for polynomial systems (Python)
  PHCpack is a software package to solve polynomial systems by homotopy
  continuation methods.
