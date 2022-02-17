@@ -6,7 +6,7 @@ Uploaders: Doug Torrance <dtorrance@debian.org>
 Build-Depends: debhelper-compat (= 13),
                dh-sequence-sphinxdoc <!nodoc>,
                dvipng <!nodoc>,
-               python3-sphinx <!nodoc>,
+               python3-sphinx ,
                texlive-latex-base <!nodoc>,
                texlive-latex-extra <!nodoc>
 Build-Depends-Arch: dh-python <!nopython>,
