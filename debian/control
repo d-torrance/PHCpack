@@ -4,16 +4,16 @@ Priority: optional
 Maintainer: Debian Math Team <team+math@tracker.debian.org>
 Uploaders: Doug Torrance <dtorrance@debian.org>
 Build-Depends: debhelper-compat (= 13),
-               dh-sequence-sphinxdoc,
-               dvipng,
-               python3-sphinx,
-               texlive-latex-base,
-               texlive-latex-extra
+               dh-sequence-sphinxdoc <!nodoc>,
+               dvipng <!nodoc>,
+               python3-sphinx <!nodoc>,
+               texlive-latex-base <!nodoc>,
+               texlive-latex-extra <!nodoc>
 Build-Depends-Arch: dh-python <!nopython>,
                     dh-sequence-python3 <!nopython>,
                     gnat,
                     gprbuild,
-                    jdupes <!nopython>,
+                    jdupes <!nopython !nodoc>,
                     python3-all-dev <!nopython>,
                     python3-tk <!nopython>
 Build-Depends-Indep: dh-octave
@@ -49,6 +49,7 @@ Architecture: all
 Multi-Arch: foreign
 Depends: ${misc:Depends}, ${sphinxdoc:Depends}
 Built-Using: ${sphinxdoc:Built-Using}
+Build-Profiles: <!nodoc>
 Description: general-purpose solver for polynomial systems (documentation)
  PHCpack is a software package to solve polynomial systems by homotopy
  continuation methods.
