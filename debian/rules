@@ -43,7 +43,7 @@ override_dh_auto_build-arch:
 	cd src/Ada/Main && gprbuild $(GPRBUILD_OPTS) main.gpr
 	cp src/bin/phctop src/bin/phc
 	$(MAKE) -C src/doc man
-ifneq (,$(filter nopython, $(DEB_BUILD_PROFILES)))
+ifeq (,$(filter nopython, $(DEB_BUILD_PROFILES)))
 	@echo "+----------------+"
 	@echo "| building PHCpy |"
 	@echo "+----------------+"
