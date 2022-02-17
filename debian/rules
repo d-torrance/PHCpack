@@ -118,7 +118,7 @@ override_dh_clean:
 
 execute_after_dh_auto_clean-arch:
 	$(MAKE) -C src/Objects clean
-	$(MAKE) -C src/Python/PHCpy3/doc clean || true
+	$(MAKE) -C src/Python/PHCpy3/doc clean
 
 execute_after_dh_auto_clean-indep:
 	$(MAKE) -C src/doc clean
